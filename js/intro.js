@@ -1,11 +1,13 @@
-﻿// Introt: flykten från Räfsnäs till Dalarna och skidfärden mot Norge.
-// En kort film som inte går att hoppa över. Spelaren får trycka, men kan inte stoppa det som sker.
+﻿// Introt: Stockholms blodbad, flykten från Räfsnäs till Dalarna och skidfärden mot Norge.
+// En kort film (Hoppa över finns i hörnet). Spelaren får trycka, men kan inte stoppa det som sker.
 // Varje rad bygger på docs/historia.md.
 (function () {
   'use strict';
   const V = window.VASA, Geo = V.Geo, R = V.Rike, Scene = V.Scene, Fx = V.Fx, Folk = V.Folk, B = V.Bygge;
   let UI, L, waits = [], hooks = [], temp = [], tempM = [], regn = false, aka = null, tid = 0;
   const vanta = s => new Promise(r => waits.push({ t: s, r }));
+  // Filmernas kamera står längre ut (Johannes 2026-11-28: "Alla cutscenes nu var väldigt inzoomade"): avståndet blir en och en halv gång så långt, högst spelets vanliga utsikt (30).
+  const filmD = d => Math.max(d, Math.min(30, d * 1.5));
   const text = t => UI.film.text(t), plats = t => UI.film.plats(t);
   function gubbar(n, cx, cz, slag, rad) { const list = []; for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, d = 0.5 + Math.random() * (rad || 2); const u = Folk.add(cx + Math.cos(a) * d, cz + Math.sin(a) * d * 0.8, slag); list.push(u); temp.push(u); } return list; }
   let skyltar = [], stader = [];          // stader: städer byggda för en scen (filmstad.js), rivs i rensa()
@@ -80,6 +82,68 @@
       hoppEl.addEventListener('pointerdown', ev => { ev.stopPropagation(); ev.preventDefault(); I.hoppa(); }); film.appendChild(hoppEl); }
     const d = syns ? '' : 'none'; if (hoppEl.style.display !== d) hoppEl.style.display = d;
   }
+  // ---- Stockholms blodbad, november 1520 (Johannes 2026-11-28: "Ja, ta tillbaka blodbadsfilmen") ----------------------------
+  // Kort och stilla: kröningen, portarna som stängs, torget och bålet. Varje rad står i docs/historia.md (Stockholms blodbad).
+  // Ingen ordning eller räkning hittas på: bara att biskoparna dog först, att Gustavs far var bland adelsmännen och att bödeln räknade 82.
+  // Spelaren kan trycka, men det som sker går inte att stoppa: ett tryck ger bara ett dovt slag.
+  let KR = null, TR = null;
+  function figur(sort) { const e = Object.create(V.Gustav); e.init(Scene.scene, sort); e.utanRing = true; return e; }
+  async function blodbad() {
+    const p = R.P.stockholm, K = B.K, st = V.Varld.tomt && V.Varld.tomt.stockholm, T = st && st.plan ? st.plan().torg : { x: 0, z: 0.2 }, tx = p.x + T.x * K, tz = p.z + T.z * K;
+    const fri = (x, z) => (!V.Hinder || V.Hinder.bra(x, z, 0.15)) && Geo.sdAt(x, z) > 0.3 && Geo.riverAt(x, z) > 0.4, stall = (x, z, slag, o) => { if (!fri(x, z)) return null; const u = Folk.add(x, z, slag, o); temp.push(u); return u; };
+    if (!KR) KR = figur('kristian'); if (!TR) TR = figur('trolle');
+    const nara = (x, z) => { for (let r = 0; r < 2; r += 0.1) for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, qx = x + Math.cos(a) * r, qz = z + Math.sin(a) * r; if (fri(qx, qz)) return { x: qx, z: qz }; } return { x, z }; }, kung = nara(tx - 0.15, tz - 0.55), ark = nara(kung.x + 1.0, kung.z - 0.05), sta = (e, q, ang) => hooks.push(dt => e.place(q.x, q.z, ang, 0, tid, dt, false, true));
+    const ta = () => { KR.g.visible = false; TR.g.visible = false; };
+    try {
+      // ---- Storkyrkan och torget, 4 november ----
+      UI.film.svart(1, 0); Scene.setSeason(0.84); regn = false; Fx.sno = false;
+      KR.g.visible = true; TR.g.visible = true; sta(KR, kung, 0); sta(TR, ark, -0.3); skylt('Kristian II', () => kung, 1.85); skylt('Gustav Trolle', () => ark, 1.6);
+      for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) stall(tx + (i - 2.5) * 0.36, tz + 0.35 + r * 0.38, r ? 'borgare' : 'borgare', r === 0 ? { col: '#2f4f8a', ang: Math.PI } : { ang: Math.PI });
+      for (const s of [-1, 1]) for (let j = 0; j < 2; j++) stall(tx + s * (1.25 + j * 0.3), tz - 0.35, 'dansk', { pike: true, ang: Math.PI });
+      Scene.cam.lut = 56; Scene.jump(tx, tz + 1.3, filmD(15)); plats('Stockholm, 4 november 1520');
+      UI.film.svart(0, 1.6); await vanta(1.8);
+      text('Kristian II kröns till Sveriges kung i Storkyrkan. Ärkebiskop Gustav Trolle kröner honom.'); [0, 1, 2, 3, 4, 5].forEach(k => setTimeout(() => L.klockton && L.klockton(k % 2 ? 294 : 392, undefined, 0.14), k * 700));
+      await vanta(8); text('Kungen har lovat nåd för allt som har skett mot honom. Festen på slottet pågår i tre dagar.'); await vanta(8);
+      // ---- slottet, 7 november ----
+      UI.film.svart(1, 0.8); await vanta(0.9); hooks = []; rensa(); ta();
+      const bp = st && st.borgPos || [2.6, -2.2], kx = p.x + bp[0] * K, kz = p.z + (bp[1] + 2.5) * K;          // framför slottet (bygge.js lägger borgen i stadens norra del)
+      const gaster = []; for (let i = 0; i < 8; i++) { const u = stall(kx - 0.6 + (i % 4) * 0.36, kz + 0.45 + Math.floor(i / 4) * 0.38, 'borgare', i < 4 ? { col: '#2f4f8a', ang: 0.2 } : { ang: 0.2 }); if (u) gaster.push(u); }
+      const vakt = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, u = stall(kx - 0.06 + Math.cos(a) * 2.6, kz + 0.64 + Math.sin(a) * 1.9, 'dansk', { pike: true, ang: Math.atan2(-Math.cos(a), -Math.sin(a)) }); if (u) vakt.push({ u, a }); }
+      hooks.push(dt => vakt.forEach(v => { const r = Math.max(1.2, Math.hypot(v.u.x - kx + 0.06, (v.u.z - kz - 0.64) / 0.73) - dt * 0.35); const nx = kx - 0.06 + Math.cos(v.a) * r, nz = kz + 0.64 + Math.sin(v.a) * r * 0.73; if (fri(nx, nz)) { v.u.x = nx; v.u.z = nz; } }));          // vakterna sluter sig runt gästerna
+      Scene.cam.lut = 50; Scene.jump(kx - 0.1, kz + 0.9, filmD(16)); plats('Slottet, 7 november');
+      UI.film.svart(0, 1.4); await vanta(1.6);
+      text('Mitt på dagen stängs slottets portar.'); await vanta(1.2); L.spela('port'); Scene.shake(0.4); UI.film.svart(0.3, 1.5); await vanta(4.5);
+      text('Gustav Trolle anklagar arton namngivna personer och Stockholms borgmästare och råd för kätteri.'); await vanta(7.5);
+      text('Kungens löfte om nåd gäller inte kättare. Nästa dag dömer fjorton kyrkomän dem.'); await vanta(8);
+      // ---- Stortorget, 8 november ----
+      UI.film.svart(1, 0.8); await vanta(0.9); hooks = []; rensa();
+      const rad = []; for (let i = 0; i < 8; i++) { const u = stall(tx + (i - 3.5) * 0.42, tz - 0.25, 'borgare', i < 2 ? { col: '#6a2a7a', col2: '#f2eee2', ang: Math.PI, lean: 0.3 } : i < 5 ? { col: '#2f4f8a', ang: Math.PI, lean: 0.3 } : { ang: Math.PI, lean: 0.3 }); if (u) rad.push(u); }
+      const b0 = rad[0], b1 = rad[1] || rad[0], far = rad[4], tagg = [];          // namnen: biskoparna under ett namn (de står tätt), och Gustavs far
+      if (b0) tagg[0] = skylt('Biskoparna Mattias och Vincent', () => ({ x: (b0.x + b1.x) / 2, z: b0.z }), 1.2); if (far) tagg[1] = skylt('Erik Johansson', () => far, 1.2);
+      for (let i = 0; i < 10; i++) { const a = Math.PI * (1.12 + i / 9 * 0.76); stall(tx + Math.cos(a) * 1.9, tz - 0.25 + Math.sin(a) * 1.25, 'dansk', { pike: true, ang: Math.atan2(-Math.cos(a), -Math.sin(a)) }); }
+      for (let i = 0; i < 12; i++) stall(tx + (i % 6 - 2.5) * 0.4, tz + 1.55 + Math.floor(i / 6) * 0.4, i % 3 ? 'borgare' : 'bonde', { ang: Math.PI });
+      Scene.cam.lut = 56; Scene.jump(tx, tz + 1.4, filmD(15)); plats('Stortorget, 8 november');
+      UI.film.svart(0.25, 1.6); await vanta(1.8);
+      I.tar = () => L.spela('trumma');
+      text('Avrättningarna börjar mitt på dagen. Först de två biskoparna.');
+      const bort = u => { if (!u) return; L.spela('klocka'); UI.film.svart(0.55, 0.25); setTimeout(() => UI.film.svart(0.25, 1.2), 300); u.vis = false; if (u === b1 && tagg[0]) tagg[0].bort(); if (u === far && tagg[1]) tagg[1].bort(); };
+      await vanta(3); bort(rad[0]); await vanta(2.4); bort(rad[1]); await vanta(3);
+      text('Sedan adelsmän, bland dem Gustav Erikssons far Erik Johansson. Borgmästare och rådmän hängs.');
+      for (let i = 2; i < rad.length; i++) { await vanta(1.6); bort(rad[i]); }
+      await vanta(2.5); text('Nästa dag fortsätter det. Bödeln räknar till 82 döda.'); await vanta(7.5);
+      I.tar = null;
+      // ---- Södermalm, 10 november ----
+      UI.film.svart(1, 0.8); await vanta(0.9); hooks = []; rensa();
+      const so = Geo.place(18.079, 59.3157), RR = (st && st.R || 8) * K + 1.5; let bx = so.x, bz = so.z;          // Södermalm, där Katarina kyrkogård ligger i dag: på land och utanför staden
+      for (let k = 0; k < 80 && (Geo.sdAt(bx, bz) < 0.6 || Math.hypot(bx - p.x, bz - p.z) < RR); k++) bz += 0.3;
+      for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + 0.4; stall(bx + Math.cos(a) * 1.3, bz + Math.sin(a) * 0.9, 'dansk', { pike: true, ang: Math.atan2(-Math.cos(a), -Math.sin(a)) }); }
+      hooks.push(dt => { if (Math.random() < dt * 26) Fx.spawn({ x: bx + (Math.random() - 0.5) * 0.8, y: Geo.groundAt(bx, bz) + 0.2, z: bz + (Math.random() - 0.5) * 0.6, vx: 0.4 + Math.random() * 0.3, vy: 1.0 + Math.random() * 0.6, vz: 0.1, size: 0.22, grow: 0.5, r: 0.12, gr: 0.11, b: 0.1, a: 0.5, max: 4 }); if (Math.random() < dt * 14) Fx.gnista(bx, Geo.groundAt(bx, bz) + 0.15, bz); });
+      Scene.cam.lut = 0; Scene.jump(bx, bz + 1.2, filmD(16)); plats('Södermalm, 10 november');
+      UI.film.svart(0.2, 1.6); await vanta(1.8);
+      text('Kropparna bränns på Södermalm. Också Sten Stures kropp grävs upp och kastas på bålet.'); await vanta(8.5);
+      UI.film.svart(1, 1.6); text(''); plats(''); await vanta(2);
+    } finally { hooks = []; rensa(); ta(); I.tar = null; Scene.cam.lut = 0; }
+  }
   const I = V.Intro = {
     ifilm: false, hoppar: false,
     hoppa() {
@@ -90,7 +154,7 @@
     tar: null, fart: +new URLSearchParams(location.search).get('introfart') || 1,          // ?introfart=4 spolar filmen (för prov)
     // Ett helt nytt spel börjar med trailern och titelskärmen Kronan (js/titel.js). Sedan börjar förspelet direkt.
     titel(klar) { UI = V.UI; L = V.Ljud; V.Titel.kor(klar); },
-    // Gustavs värld börjar med flykten från Räfsnäs (blodbadet sägs med en rad där).
+    // Gustavs värld börjar med blodbadet i Stockholm, sedan flykten från Räfsnäs.
     kor(klar) {
       UI = V.UI; L = V.Ljud; Scene.cam.locked = true; UI.visa(false); UI.film.svart(1, 0);
       const sth = R.P.stockholm; Scene.setSeason(0.835); Scene.jump(sth.x - 8, sth.z + 9, 120); Fx.sno = false;
@@ -100,14 +164,15 @@
     async film(klar) {
       I.ifilm = true;
       const K = B.K;
-      // Johannes 2026-11-28: världen börjar med flykten från Räfsnäs, så att man inte ser hela blodbadet igen. Budet om det kommer på Räfsnäs.
+      // Johannes 2026-11-28 (04:31) tog bort blodbadet, och samma kväll ville han ha det tillbaka som en kort film (blodbad() ovan).
       UI.film.pa(true); if (V.Musik) V.Musik.spar('blodbadet');
+      await blodbad(); if (I.hoppar) { I.hoppar = false; I._slapp(); text(''); plats(''); }          // Hoppa över gällde blodbadet: flykten från Räfsnäs kommer ändå
       // ---- Räfsnäs ----
-      hooks = []; rensa(); regn = false; const raf = R.P.rafsnas; Scene.setSeason(0.87); Scene.jump(raf.x, raf.z + 1.5, 20);
-      V.Gustav.place(raf.x, raf.z, 2.2, 0, 0, 1, false); V.Gustav.g.visible = true; Scene.flyTo(raf.x, raf.z + 1, 16, 14);
+      hooks = []; rensa(); regn = false; const raf = R.P.rafsnas; Scene.setSeason(0.87); Scene.jump(raf.x, raf.z + 1.5, filmD(20));
+      V.Gustav.place(raf.x, raf.z, 2.2, 0, 0, 1, false); V.Gustav.g.visible = true; Scene.flyTo(raf.x, raf.z + 1, filmD(16), 14);
       // Filmen fortsätter där förspelet slutade: han kom hem över havet i maj. Den berättar inte om gisslan och Lübeck en gång till.
       UI.film.svart(0.2, 2.5); plats('Räfsnäs vid Mälaren, november 1520'); await vanta(2.2); text('Gustav Eriksson kom hem över havet i maj. Nu är han på sin fars gård Räfsnäs.');
-      await vanta(7); text('Hit når budet från Stockholm: kungen har låtit avrätta åttiotvå människor. Hans far är en av de döda, och kungens män letar efter honom.');
+      await vanta(7); text('Hit når budet från Stockholm. Hans far är en av de döda, och kungens män letar efter honom.');
       await vanta(7.5);
       // Flykten är det första spelaren gör själv i Gustavs värld: till häst från Räfsnäs, sedan på skidor genom Dalarna till Sälen.
       // Två stopp på vägen där något händer (Rankhyttan och Isala), talet i Mora, och skidlöparna vid Sälen (Johannes 2026-11-26).
@@ -124,7 +189,7 @@
       const ben3 = Wv._runt([[isala.x, isala.z + 0.9], [ratt.x + 0.3, ratt.z + 3.0]].concat(R.path('rattvik', 'mora').filter(q => !nara(q, mora, 3.6) && !nara(q, ratt, 3.2)), [talplats]), null, null, true);
       const ben4 = Wv._runt([talplats].concat(R.path('mora', 'salen').filter(q => !nara(q, mora, 3.6))), null, null, true), L4 = R.length(ben4);
       const stanna = (ben) => { const a = R.along(ben, R.length(ben)); hooks.push(dt => V.Gustav.place(a.x, a.z, a.ang, 0, tid, dt, false)); return a; };
-      const a0 = R.along(ben1, 0); V.Gustav.place(a0.x, a0.z, a0.ang, 0, 0, 1, false); Scene.jump(a0.x, a0.z + 1.5, 19); UI.film.svart(0, 1.6);
+      const a0 = R.along(ben1, 0); V.Gustav.place(a0.x, a0.z, a0.ang, 0, 0, 1, false); Scene.jump(a0.x, a0.z + 1.5, filmD(19)); UI.film.svart(0, 1.6);
       // första benet: till Rankhyttan, där han tar tjänst som dräng
       await akFard(ben1, 0, R.length(ben1), 1.05, 'Åk', 'Tryck för att åka', { rader: [[0.3, 'Dalarna, november 1520', 'På vägen måste han gömma sig och byta kläder.']] });
       UI.film.knapp(null); I.tar = null; let st = stanna(ben1); plats('Rankhyttan'); text('Han tar tjänst som dräng på en gård och tröskar säd.');
@@ -152,7 +217,7 @@
       await akFard(ben4, 0, L4 - 1.5, 1.05, 'Åk', 'Tryck för att åka', { rader: [[0.5, '', 'Han ger upp och åker västerut, mot Norge.'], [L4 - 12, 'Sälen', 'Bakom honom kommer två skidlöpare från Mora.']] });
       UI.film.knapp(null); I.tar = null;
       await new Promise(res => hooks.push(dt => { let klara = 0; jag.forEach((j, k) => { const mal = L4 - 2.4 - k * 0.7; if (j.d < 0) j.d = L4 - 12 - k * 1.2; j.d = Math.min(mal, j.d + 6 * dt); const a = R.along(ben4, j.d); j.u.x = a.x + k * 0.3; j.u.z = a.z; j.u.ang = a.ang; if (j.d >= mal) { klara++; j.u.gar = false; j.u.lean = 0; } }); if (klara === 2) { hooks = []; res(); } }));
-      { const ga = R.along(ben4, L4 - 1.5); hooks.push(dt => V.Gustav.place(ga.x, ga.z, ga.ang + Math.PI, 0, tid, dt, false)); Scene.flyTo(ga.x, ga.z + 1, 15, 2); }          // han vänder sig om mot dem
+      { const ga = R.along(ben4, L4 - 1.5); hooks.push(dt => V.Gustav.place(ga.x, ga.z, ga.ang + Math.PI, 0, tid, dt, false)); Scene.flyTo(ga.x, ga.z + 1, filmD(15), 2); }          // han vänder sig om mot dem
       skylt('Lars från Kättilbo', () => jag[0].u, 1.2); skylt('Engelbrekt från Morkarlby', () => jag[1].u, 1.75);          // namnen på olika höjd så att de inte ligger på varandra
       plats('Sälen, nyåret 1521'); text('I Sälen hinner skidlöpare från Mora upp honom. Det berättas att två av dem heter Lars och Engelbrekt.'); L.spela('klart'); await vanta(6.5);
       text('Budet om blodbadet har nått Dalarna. Mora har ändrat sig.'); await vanta(6.5);
@@ -163,10 +228,10 @@
       UI.film.knapp(null); I.tar = null; await vanta(2);
       UI.film.svart(1, 1.5); text(''); plats(''); await vanta(1.8);
       // ---- Mora, januari 1521 ----
-      rensa(); Scene.setSeason(0.04); Scene.jump(mora.x, fz + 1.5, 24); V.Gustav.place(mora.x, fz - 1.3, 0, 0, 0, 1, false);
+      rensa(); Scene.setSeason(0.04); Scene.jump(mora.x, fz + 1.5, filmD(24)); V.Gustav.place(mora.x, fz - 1.3, 0, 0, 0, 1, false);
       const jubel = []; for (let k = 0; k < 24; k++) { const a = 0.3 + k / 24 * 2.6, d = 1.5 + (k % 4) * 0.45, u = Folk.add(mora.x + Math.cos(a) * d * 1.3, fz + 0.4 + Math.sin(a) * d * 0.7, 'bonde', { ang: Math.PI, pike: k % 3 === 0 }); jubel.push(u); temp.push(u); }
       hooks.push(() => jubel.forEach((u, i) => { u.y = Math.abs(Math.sin(tid * 7 + i)) * 0.09; }));
-      UI.film.svart(0, 2); plats('Mora, januari 1521'); Scene.flyTo(mora.x, fz + 1, 17, 6); await vanta(1.5);
+      UI.film.svart(0, 2); plats('Mora, januari 1521'); Scene.flyTo(mora.x, fz + 1, filmD(17), 6); await vanta(1.5);
       text('Dalkarlarna väljer honom till sin ledare.'); L.spela('klart'); Fx.guld(mora.x, mora.y + 0.4, fz, 80, 2.5);
       await vanta(6.5); text(''); plats('');
       I.slut(klar);
@@ -186,7 +251,7 @@
         const bat = V.skepp('sverige'); bat.scale.setScalar(0.95); bat.position.set(sx, 0.02, sz); bat.rotation.y = Math.atan2(forst.x - sx, forst.z - sz); Scene.scene.add(bat); tempM.push(bat);
         const sex = []; for (let i = 0; i < 5; i++) { const u = Folk.add(sx - 1.0 - (i % 3) * 0.32, sz - 0.25 + Math.floor(i / 3) * 0.38, 'borgare', { ang: 1.6 }); sex.push(u); temp.push(u); }
         const ge = gustavE(), star = dt => ge.place(sx - 1.72, sz + 0.2, 1.6, 0, tid, dt, false, true); ge.ang = 1.6; ge.utanRing = true; hooks.push(star); /* inget namn över honom här: att han är en av de sex får man veta i texten (Johannes 2026-11-27) */          // den sjätte är Gustav Eriksson, 22 år
-        Scene.jump((sx + forst.x) / 2, sz + 2.4, 30); plats('Stockholm, hösten 1518'); hooks.push(lagg);
+        Scene.jump((sx + forst.x) / 2, sz + 2.4, filmD(30)); plats('Stockholm, hösten 1518'); hooks.push(lagg);
         await vanta(2); text('Kristian har förlorat slaget och vill förhandla. Hans bud kräver sex svenska herrar ombord på skeppen, som säkerhet.'); await vanta(8.5);
         sex.forEach(u => Folk.remove(u)); temp = temp.filter(u => sex.indexOf(u) < 0); hooks = hooks.filter(h => h !== star); ge.g.visible = false;
         await akFard(pts, 0, R.length(pts) - 0.9, 0.7, 'Skicka', 'Tryck för att skicka ut dem', { kd: innerWidth < innerHeight ? 31 : 27, sikt: [forst.x, forst.z], ljud: 'vag', satt: a => { bat.position.set(a.x, 0.02 + Math.sin(tid * 2) * 0.02, a.z); bat.rotation.y = a.ang; } });
@@ -202,7 +267,7 @@
         const L0 = V.Rike.length(pts), folk = [];
         for (let s = L0 * 0.45; s < L0 - 0.8; s += 0.55) { const a = V.Rike.along(pts, s); for (const sd of [-1, 1]) { const x = a.x + Math.cos(a.ang) * 0.36 * sd, z = a.z - Math.sin(a.ang) * 0.36 * sd; if (Geo.sdAt(x, z) > 0.4 && !V.Filmstad.iHus(st, x, z)) {          /* längs gatan, framför husen och aldrig inne i ett */ const u = Folk.add(x, z, folk.length % 4 === 3 ? 'kvinna' : 'borgare', { ang: a.ang + sd * 1.571 }); folk.push(u); temp.push(u); } } }
         const ge = gustavE(), g = { x: pts[0][0], z: pts[0][1], ang: 0, v: 0 }; hooks.push(dt => ge.place(g.x, g.z, g.ang, g.v, tid, dt, false, false));          // till häst skylt('Gustav', () => g, 1.8);
-        Scene.jump(pts[0][0], pts[0][1] + 2, 24); plats('Stockholm, midsommar 1523');
+        Scene.jump(pts[0][0], pts[0][1] + 2, filmD(24)); plats('Stockholm, midsommar 1523');
         await vanta(2); text('Stockholm har gett upp efter två års belägring. Portarna står öppna.'); await vanta(7);
         await akFard(pts, 0, L0 - 0.3, 0.7, 'Rid in', 'Tryck för att rida in i staden', { kd: 20, ljud: 'hov', satt: (a, v) => { g.x = a.x; g.z = a.z; g.ang = a.ang; g.v = v; } });
         UI.film.knapp(null); I.tar = null; folk.forEach((u, i) => setTimeout(() => { u.y = 0.1; setTimeout(() => { u.y = 0; }, 180); }, i * 40)); L.spela('klart');
@@ -215,7 +280,7 @@
         const ge = gustavE(), g = { x: cx, z: cz - 0.9 }; hooks.push(dt => ge.place(g.x, g.z, 0, 0, tid, dt, false, true)); skylt('Kungen', () => g, 1.8);
         const stand = [['Rådet', 'borgare', '#5a2f2f'], ['Adeln', 'borgare', '#2f4f8a'], ['Borgarna', 'borgare', null], ['Bergsmännen', 'bergsman', null], ['Bönderna', 'bonde', null]], skyltar0 = [];
         const kallaIn = k => { const s = stand[k]; if (!s) return; const rz = cz + 0.1 + k * 0.42; for (let i = 0; i < 5; i++) { const x = cx + (i - 2) * 0.38; if (V.Hinder && !V.Hinder.bra(x, rz, 0.15)) continue;          /* inte i eller bakom torgets hus (js/hinder.js) */ const u = Folk.add(x, rz, s[1], s[2] ? { col: s[2], ang: Math.PI } : { ang: Math.PI }); temp.push(u); u.y = 0.1; setTimeout(() => { u.y = 0; }, 160); } skyltar0.push(skylt(s[0], () => ({ x: cx + 1.25, z: rz }), 0.9)); Fx.damm(cx, Geo.groundAt(cx, rz), rz, 4); };
-        Scene.cam.lut = 60; Scene.jump(cx, cz + 1.4, 15); plats('Västerås, juni 1527');
+        Scene.cam.lut = 60; Scene.jump(cx, cz + 1.4, filmD(15)); plats('Västerås, juni 1527');
         await vanta(2); text('Kungen har kallat riksdagen till Västerås. Den samlas i dominikanklostrets sal.'); await vanta(7);
         text('Tryck för att kalla in stånden');
         const n = await tryckN('Kalla in', 5, k => { kallaIn(k - 1); L.spela('trumma'); if (k === 2) text(''); }, 20);
@@ -229,7 +294,7 @@
         const p = R.P.stockholm, K = B.K, st = V.Varld.tomt.stockholm, T = st && st.plan ? st.plan().torg : { x: 0, z: 0.2 }, cx = p.x + T.x * K, cz = p.z + T.z * K; Scene.setSeason(0.47);
         const ge = gustavE(), g = { x: cx, z: cz - 0.9 }; hooks.push(dt => ge.place(g.x, g.z, 0, 0, tid, dt, false, true)); skylt('Kung Gustav, 64 år', () => g, 1.8);
         const lyss = []; for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) { const u = Folk.add(cx + (i - 2.5) * 0.36, cz + 0.15 + r * 0.4, r === 3 ? 'bonde' : r === 2 ? 'bergsman' : 'borgare', r === 0 ? { col: '#2f4f8a', ang: Math.PI } : { ang: Math.PI }); lyss.push(u); temp.push(u); }
-        Scene.cam.lut = 60; Scene.jump(cx, cz + 1.4, 15); plats('Stockholm, midsommar 1560');
+        Scene.cam.lut = 60; Scene.jump(cx, cz + 1.4, filmD(15)); plats('Stockholm, midsommar 1560');
         await vanta(2); text('Gustav har styrt riket i nästan fyrtio år. Nu har han kallat riksdagen till Stockholm för att tala till den en sista gång.'); await vanta(8);
         const delar = ['Han påminner om hur riket blev fritt.', 'Han ber dem hålla fast vid den nya läran.', 'Han ber dem vara trogna mot hans söner.'];
         text('Tryck för att låta kungen tala');
@@ -248,7 +313,7 @@
         stand.forEach((s, r) => { const rad = []; for (let i = 0; i < 6; i++) { const x = cx + (i - 2.5) * 0.36, z = cz + 0.35 + r * 0.38; if (!fritt(T, x, z)) continue; const u = Folk.add(x, z, s[0], s[1] ? { col: s[1], ang: Math.PI } : { ang: Math.PI }); rad.push(u); temp.push(u); } rader.push(rad); });
         const lb = []; for (let i = 0; i < 2; i++) { const x = cx + 1.5, z = cz - 0.6 + i * 0.35; if (fritt(T, x, z)) { const u = Folk.add(x, z, 'borgare', { col: i ? '#f2ede2' : '#b8312a', ang: -1.2 }); lb.push(u); temp.push(u); } }
         if (lb.length) skylt('Lübecks sändebud', () => lb[0], 1.35);
-        Scene.cam.lut = 58; Scene.jump(cx, cz + 1.3, 14); plats('Strängnäs, juni 1523');
+        Scene.cam.lut = 58; Scene.jump(cx, cz + 1.3, filmD(14)); plats('Strängnäs, juni 1523');
         await vanta(2); text('Kristian är avsatt i Danmark och har flytt. Rikets män har samlats i Strängnäs för att välja en kung.'); await vanta(7);
         text('Tryck för att låta rikets män rösta');
         const hylla = k => { const rad = rader[(k - 1) % rader.length] || []; rad.forEach((u, i) => setTimeout(() => { u.y = 0.1; setTimeout(() => { u.y = 0; }, 170); }, i * 50)); L.spela('sorl'); if (k === 2) text(''); };
@@ -266,7 +331,7 @@
         const press = B.mesh(mb); press.position.set(cx, Geo.groundAt(cx, cz), cz - 0.4); press.scale.setScalar(B.K * 0.8); Scene.scene.add(press); tempM.push(press);
         const hog = new V.MB(); hog.snow = 0; hog.box(0, 0, 0, 0.3, 0.012, 0.42, '#f2ecd8', { low: '#d8d0b8' }); const ark = [];
         const tr = []; for (let i = 0; i < 2; i++) { const u = Folk.add(cx - 0.5 + i * 1.0, cz - 0.1, 'borgare', { ang: i ? -1.2 : 1.2 }); tr.push(u); temp.push(u); }
-        Scene.cam.lut = 64; Scene.jump(cx, cz + 0.3, 8); plats('Stockholm, 1526');
+        Scene.cam.lut = 64; Scene.jump(cx, cz + 0.3, filmD(8)); plats('Stockholm, 1526');
         await vanta(2); text('Olaus Petri och Laurentius Andreae har översatt Nya testamentet till svenska.'); await vanta(7);
         text('Tryck för att dra pressen');
         const dra = k => { const m = B.mesh(hog), x = cx + 0.55 * B.K * 0.8, z = cz - 0.4 + 0.1; m.position.set(x, Geo.groundAt(x, z) + 0.02 + k * 0.018, z); m.rotation.y = (k % 3 - 1) * 0.08; m.scale.setScalar(B.K * 0.8); Scene.scene.add(m); tempM.push(m); ark.push(m); press.position.y = Geo.groundAt(cx, cz - 0.4) - 0.03; setTimeout(() => { press.position.y = Geo.groundAt(cx, cz - 0.4); }, 160); tr.forEach(u => { u.y = 0.06; setTimeout(() => { u.y = 0; }, 160); }); L.spela('trumma'); if (k === 2) text(''); };
@@ -285,7 +350,7 @@
         klocka.position.set(sx0, k0, sz0); klocka.scale.setScalar(B.K * 0.8); Scene.scene.add(klocka); tempM.push(klocka);
         const fogde = []; for (let i = 0; i < 3; i++) { const u = Folk.add(sx0 + 0.4 + i * 0.3, sz0 + 0.5, 'knekt', { pike: i !== 1, ang: -0.6 }); fogde.push(u); temp.push(u); } skylt('Kungens män', () => fogde[1], 1.3);
         let sving = 0; hooks.push(dt => { sving += dt; klocka.rotation.z = Math.sin(sving * 2.2) * 0.06; });
-        Scene.cam.lut = 62; Scene.jump(sx0 + 0.6, sz0 + 0.5, 8.5); plats('Leksand, 1531');
+        Scene.cam.lut = 62; Scene.jump(sx0 + 0.6, sz0 + 0.5, filmD(8.5)); plats('Leksand, 1531');
         await vanta(2); text('Skulden till Lübeck är inte betald. Kungen kräver en klocka från varje kyrka.'); await vanta(7);
         text('Tryck för att ta ned klockan');
         const ned = k => { klocka.position.y = k0 - k * 0.22; L.spela('klocka'); fogde.forEach(u => { u.y = 0.05; setTimeout(() => { u.y = 0; }, 150); }); if (k === 2) text(''); };
@@ -304,7 +369,7 @@
         const mb = new V.MB(); mb.snow = 0; mb.box(0, 0, 0, 1.0, 0.24, 0.42, '#6b4a2c', { low: '#4f3620' }); mb.box(0, 0.24, 0, 1.06, 0.03, 0.48, '#7a1f2a'); mb.box(0, 0.27, 0, 0.32, 0.005, 0.22, '#f2ecd8'); const bord = B.mesh(mb); bord.position.set(cx, Geo.groundAt(cx, cz), cz - 0.15); bord.scale.setScalar(B.K * 0.85); Scene.scene.add(bord); tempM.push(bord);
         const stand = [['Rådet', 'borgare', '#5a2f2f'], ['Adeln', 'borgare', '#2f4f8a'], ['Prästerna', 'borgare', '#2a2a2a'], ['Borgarna', 'borgare', null], ['Bönderna', 'bonde', null]], sig = [];
         const folk = []; stand.forEach((s, r) => { for (let i = 0; i < 4; i++) { const x = cx + (i - 1.5) * 0.36 + (r % 2) * 0.1, z = cz + 0.45 + r * 0.36; if (!fritt(T, x, z)) continue; const u = Folk.add(x, z, s[1], s[2] ? { col: s[2], ang: Math.PI } : { ang: Math.PI }); temp.push(u); (folk[r] || (folk[r] = [])).push(u); } });
-        Scene.cam.lut = 70; Scene.jump(cx, cz + 0.8, 11); plats('Västerås, januari 1544');
+        Scene.cam.lut = 70; Scene.jump(cx, cz + 0.8, filmD(11)); plats('Västerås, januari 1544');
         await vanta(2); text('Kungen har kallat riksdagen till Västerås. Kronan ska inte längre väljas. Den ska gå i arv.'); await vanta(7);
         text('Tryck för att låta stånden sätta sina sigill');
         const satt = k => { const s = stand[k - 1]; if (!s) return; const m = new V.MB(); m.snow = 0; m.cyl(0, 0, 0, 0.035, 0.035, 0.015, 8, '#b3262a'); const x = cx - 0.36 + (k - 1) * 0.18, z = cz - 0.15 + 0.05; const me = B.mesh(m); me.position.set(x, Geo.groundAt(cx, cz) + 0.25 * B.K * 0.85 + 0.01, z); me.scale.setScalar(B.K); Scene.scene.add(me); tempM.push(me); sig.push(me); (folk[k - 1] || []).forEach(u => { u.y = 0.08; setTimeout(() => { u.y = 0; }, 170); }); L.spela('trumma'); if (k === 2) text(''); };
@@ -321,7 +386,7 @@
         const skepp = []; for (let i = 0; i < 3; i++) { const s = V.skepp('sverige'); s.scale.setScalar(1.4); s.position.set(hav.x + (i - 1) * 1.3, 0.02, hav.z + (i % 2) * 0.8); s.rotation.y = Math.atan2(cx - hav.x, cz - hav.z); Scene.scene.add(s); tempM.push(s); skepp.push(s); }
         const platser = []; for (let i = 0; i < 6; i++) platser.push([cx + (i % 3 - 1) * 0.95, cz + (Math.floor(i / 3) - 0.5) * 0.85]);
         const stader = ['Borgå', 'Ekenäs', 'Raumo', 'Ulvsby'], folk = [];
-        Scene.cam.lut = 55; Scene.jump(cx, cz + 1.0, 13); plats('Vanda å, 1550');
+        Scene.cam.lut = 55; Scene.jump(cx, cz + 1.0, filmD(13)); plats('Vanda å, 1550');
         await vanta(2); text('Handeln med Ryssland går genom Reval. Kungen vill ha en egen stad på den här sidan viken.'); await vanta(7);
         text('Borgare från Borgå, Ekenäs, Raumo och Ulvsby måste flytta hit.'); await vanta(6);
         text('Tryck för att bygga');
@@ -338,7 +403,7 @@
         const jo = johanE(); jo.klad('Hertig'); const j = { x: cx - 0.55, z: cz + 0.3 }; hooks.push(dt => jo.place(j.x, j.z, Math.PI, 0, tid, dt, false, true)); skylt('Hertig Johan', () => j, 1.7);
         const ka = karlE(false), k = { x: cx + 0.55, z: cz + 0.3 }; hooks.push(dt => ka.place(k.x, k.z, Math.PI, 0, tid, dt, false, true)); skylt('Hertig Karl', () => k, 1.7);
         const folk = []; for (let i = 0; i < 10; i++) { const x = cx + (i % 5 - 2) * 0.36, z = cz + 0.9 + Math.floor(i / 5) * 0.36; if (fritt(T, x, z)) { const u = Folk.add(x, z, i % 2 ? 'borgare' : 'bonde', { ang: Math.PI }); folk.push(u); temp.push(u); } }
-        Scene.cam.lut = 60; Scene.jump(cx, cz + 0.9, 12); plats('Arboga, april 1561');
+        Scene.cam.lut = 60; Scene.jump(cx, cz + 0.9, filmD(12)); plats('Arboga, april 1561');
         await vanta(2); text('Erik litar inte på sina bröder. Vid riksdagen i Arboga ska hertigarna lova att lyda kungen.'); await vanta(7);
         const art = ['Hertigarnas folk ska svära kungen trohet.', 'Deras soldater står under kungens befäl i krig.', 'De får inte sluta förbund utan kungens lov.', 'Den högsta domstolen är kungens.'];
         text('Tryck för att läsa upp artiklarna');
@@ -359,7 +424,7 @@
           const m = B.mesh(mb); m.position.set(sx, Geo.groundAt(sx, sz), sz); m.rotation.y = vrid; m.scale.setScalar(B.K * 1.1); Scene.scene.add(m); tempM.push(m); steg.forEach(q => { Scene.scene.remove(q); }); steg.push(m); return m; };
         lagg(0);
         const folk = []; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283, x = sx + Math.cos(a) * 1.1, z = sz + Math.sin(a) * 1.1; if (Geo.sdAt(x, z) > 0.4) { const u = Folk.add(x, z, i % 2 ? 'bonde' : 'knekt', { ang: Math.atan2(sx - x, sz - z) }); folk.push(u); temp.push(u); } }
-        Scene.cam.lut = 55; Scene.jump(sx, sz + 1.2, 11); plats('Björkenäs, 1561');
+        Scene.cam.lut = 55; Scene.jump(sx, sz + 1.2, filmD(11)); plats('Björkenäs, 1561');
         await vanta(2); text('Erik vill ha ett krigsskepp större än något som har funnits. Vid Björkenäs norr om Kalmar sträcks kölen.'); await vanta(7);
         text('Tryck för att bygga');
         const bygg = q => { lagg(q); L.spela('hammare'); Fx.damm(sx, Geo.groundAt(sx, sz) + 0.1, sz, 8); folk.forEach(u => { u.y = 0.06; setTimeout(() => { u.y = 0; }, 140); }); if (q === 2) text(''); };
@@ -367,7 +432,7 @@
         text('1563 går hon av stapeln.'); steg.forEach(q => Scene.scene.remove(q));
         const s = V.skepp('sverige', true); s.scale.setScalar(2.6); s.rotation.y = vrid; Scene.scene.add(s); tempM.push(s); let d = 0;
         const ut = bast + 1.4; hooks.push(dt => { d = Math.min(ut, d + dt * 0.7); s.position.set(sx + lx * d, Math.max(0.02, Geo.groundAt(sx + lx * d, sz + lz * d)), sz + lz * d); });
-        Scene.flyTo(sx + lx * ut * 0.6, sz + lz * ut * 0.6 + 1.2, 13, 3); L.spela('klart'); await vanta(4);
+        Scene.flyTo(sx + lx * ut * 0.6, sz + lz * ut * 0.6 + 1.2, filmD(13), 3); L.spela('klart'); await vanta(4);
         text('Skeppet heter Mars, men folk kallar henne Makalös.'); await vanta(7); tillbaka();
       },
       // 10 juli 1569. Johan och Katarina kröns samma dag i Uppsala domkyrka. Man bär själv fram de två kronorna.
@@ -377,7 +442,7 @@
         const kat = Folk.add(cx + 0.3, cz - 0.7, 'kvinna', { col: '#8a2a3a', col2: '#f2eee2', sc: 1.35, ang: 0 }); temp.push(kat); skylt('Katarina', () => kat, 1.4);
         for (let i = 0; i < 12; i++) { const x = cx + (i % 6 - 2.5) * 0.36, z = cz + 0.4 + Math.floor(i / 6) * 0.38; if (fritt(T, x, z)) temp.push(Folk.add(x, z, i < 6 ? 'borgare' : 'bonde', i < 6 ? { col: '#2f4f8a', ang: Math.PI } : { ang: Math.PI })); }
         const krona = (x, z) => { const mb = new V.MB(); mb.snow = 0; mb.cyl(0, 0, 0, 0.07, 0.075, 0.045, 10, '#e8c040', { low: '#a8801e' }); for (let k = 0; k < 6; k++) { const v = k / 6 * 6.283; mb.cone(Math.cos(v) * 0.068, 0.045, Math.sin(v) * 0.068, 0.014, 0.035, 4, '#e8c040'); } const m = B.mesh(mb); m.scale.setScalar(B.K * 1.4); Scene.scene.add(m); tempM.push(m); return m; };
-        Scene.cam.lut = 64; Scene.jump(cx, cz + 0.6, 11); plats('Uppsala, 10 juli 1569');
+        Scene.cam.lut = 64; Scene.jump(cx, cz + 0.6, filmD(11)); plats('Uppsala, 10 juli 1569');
         await vanta(2); text('Erik är avsatt och sitter fången. Johan ska krönas i Uppsala domkyrka, och drottning Katarina med honom.'); await vanta(7.5);
         text('Tryck för att bära fram kronorna');
         const bar = q => { if (q === 1) { jo.klad('Kung'); Fx.guld(j.x, Geo.groundAt(j.x, j.z) + 0.75, j.z, 30, 0.3); } else { const m = krona(); m.position.set(kat.x, Geo.groundAt(kat.x, kat.z) + 0.58, kat.z); Fx.guld(kat.x, Geo.groundAt(kat.x, kat.z) + 0.7, kat.z, 30, 0.3); } L.spela('klocka'); };
@@ -393,7 +458,7 @@
         for (let i = 0; i < 6 && ry.length < 4; i++) { const x = bx + 1.2 + (i % 2) * 0.35, z = bz + Math.floor(i / 2) * 0.35 - 0.35; if (!fritt(T, x, z)) continue; const u = Folk.add(x, z, 'rysk', { ang: -1.571 }); ry.push(u); temp.push(u); }
         if (!sv.length) sv.push(Folk.add(bx - 0.6, bz + 0.4, 'borgare', { col: '#2f4f8a' })); if (!ry.length) ry.push(Folk.add(bx + 0.6, bz + 0.4, 'rysk'));
         skylt('Sten Banér', () => sv[0], 1.35); skylt('Tsarens sändebud', () => ry[0], 1.7);
-        Scene.cam.lut = 60; Scene.jump(bx, bz + 0.8, 12); plats('Teusina, maj 1595');
+        Scene.cam.lut = 60; Scene.jump(bx, bz + 0.8, filmD(12)); plats('Teusina, maj 1595');
         await vanta(2); text('Kriget mot Ryssland har pågått i tjugofem år. I byn Teusina vid gränsen möts sändebuden.'); await vanta(7);
         const pkt = ['Estland blir svenskt.', 'Kexholm går tillbaka till Ryssland.'];
         text('Tryck för att skriva under');
@@ -407,7 +472,7 @@
         const ka = karlE(false), k = { x: cx, z: cz - 0.8 }; hooks.push(dt => ka.place(k.x, k.z, 0, 0, tid, dt, false, true)); skylt('Karl', () => k, 1.8);
         const hj = Folk.add(cx + 0.75, cz - 0.55, 'borgare', { col: '#5a2f2f', ang: -0.8 }); temp.push(hj); const hs = skylt('Hertig Johan, 15 år', () => hj, 1.35);
         const rader = []; for (let r = 0; r < 4; r++) { const rad = []; for (let i = 0; i < 6; i++) { const x = cx + (i - 2.5) * 0.36, z = cz + 0.35 + r * 0.38; if (!fritt(T, x, z)) continue; const u = Folk.add(x, z, r === 3 ? 'bonde' : r === 2 ? 'bergsman' : 'borgare', r === 0 ? { col: '#2f4f8a', ang: Math.PI } : { ang: Math.PI }); rad.push(u); temp.push(u); } rader.push(rad); }
-        Scene.cam.lut = 58; Scene.jump(cx, cz + 1.0, 12); plats('Norrköping, 1604');
+        Scene.cam.lut = 58; Scene.jump(cx, cz + 1.0, filmD(12)); plats('Norrköping, 1604');
         await vanta(2); text('Sigismund är avsatt. Hans halvbror hertig Johan avsäger sig sin rätt till tronen.'); await vanta(7);
         text('Tryck för att låta stånden hylla Karl');
         const hyll = q => { (rader[q - 1] || []).forEach((u, i) => setTimeout(() => { u.y = 0.1; setTimeout(() => { u.y = 0; }, 170); }, i * 50)); L.spela('sorl'); if (q === 2) text(''); };
@@ -422,7 +487,7 @@
         const hog = new V.MB(); hog.snow = 0; hog.cone(0, 0, 0, 0.2, 0.18, 6, '#d8dde2', { snowLow: 0, snowTip: 0 }); const silver = B.mesh(hog); silver.position.set(cx, Geo.groundAt(cx, cz) + 0.48, cz - 0.3); silver.scale.setScalar(0.01); Scene.scene.add(silver); tempM.push(silver);
         const ek = johanE(), g = { x: cx - 0.9, z: cz - 0.5 }; hooks.push(dt => ek.place(g.x, g.z, 0.6, 0, tid, dt, false, true)); skylt('Kung Johan', () => g, 1.8);
         const kon = []; for (let i = 0; i < 6; i++) { const u = Folk.add(cx + 0.2 + i * 0.4, cz + 1.4 + (i % 2) * 0.2, 'bonde', { ang: Math.PI }); kon.push(u); temp.push(u); }
-        Scene.cam.lut = 60; Scene.jump(cx, cz + 1.2, 13); plats('Stockholm, 1571');
+        Scene.cam.lut = 60; Scene.jump(cx, cz + 1.2, filmD(13)); plats('Stockholm, 1571');
         await vanta(2); text('Älvsborg ska lösas ut. I varje socken skrivs det upp vad gårdarna äger, och på det tas en skatt.'); await vanta(6);
         text('Tryck för att ta emot silvret');
         let fyllt = 0; const n = await tryckN('Ta emot', 6, k => { const u = kon[k - 1]; if (u) { u.x = cx + 0.2; u.z = cz - 0.05; u.y = 0.08; setTimeout(() => { u.y = 0; }, 180); } fyllt = k / 6; silver.scale.setScalar(K * (0.3 + fyllt * 0.9)); Fx.guld(cx, Geo.groundAt(cx, cz) + 0.5, cz - 0.3, 14, 0.4); L.spela('kop'); if (k === 2) text(''); }, 20);
@@ -435,7 +500,7 @@
         const skepp = V.skepp('sverige', true); skepp.scale.setScalar(2.1); const a0 = R.along(ut, 0.5); skepp.position.set(a0.x, 0.02, a0.z); skepp.rotation.y = a0.ang; Scene.scene.add(skepp); tempM.push(skepp);
         const ek = johanE(), g = { x: p.x + 0.9, z: p.z + 0.6 }; hooks.push(dt => ek.place(g.x, g.z, Math.atan2(hav.x - g.x, hav.z - g.z), 0, tid, dt, false, true)); skylt('Kung Johan', () => g, 1.8);
         const sig = { x: a0.x, z: a0.z }; skylt('Sigismund', () => ({ x: skepp.position.x, z: skepp.position.z }), 1.6);
-        Scene.jump((g.x + a0.x) / 2, (g.z + a0.z) / 2 + 2, 22); plats('Kalmar, september 1587');
+        Scene.jump((g.x + a0.x) / 2, (g.z + a0.z) / 2 + 2, filmD(22)); plats('Kalmar, september 1587');
         await vanta(2); text('Sigismund är 21 år. Han ska bli kung i Polen.'); await vanta(6);
         text('Sverige och Polen ska inte blandas samman, står det i stadgarna.'); await vanta(6);
         await akFard(ut, 0.5, L0, 0.7, 'Segla', 'Tryck för att segla', { kd: 26, ljud: 'vag', sikt: [g.x, g.z], satt: (a) => { skepp.position.set(a.x, 0.02 + Math.sin(tid * 1.4) * 0.03, a.z); skepp.rotation.y = a.ang; } });
@@ -447,7 +512,7 @@
         const ek = johanE(), g = { x: cx - 0.35, z: cz - 0.3 }; hooks.push(dt => ek.place(g.x, g.z, 1.4, 0, tid, dt, false, true)); skylt('Kung Johan', () => g, 1.8);
         const sig = Folk.add(cx + 0.4, cz - 0.3, 'borgare', { col: '#6a1f2a', sc: 1.3, ang: -1.4 }); temp.push(sig); skylt('Sigismund', () => sig, 1.6);
         const rad = []; for (let i = 0; i < 8; i++) { const u = Folk.add(cx + (i - 3.5) * 0.36, cz + 0.6 + (i % 2) * 0.25, 'borgare', { ang: Math.PI }); rad.push(u); temp.push(u); }
-        Scene.cam.lut = 60; Scene.jump(cx, cz + 1.1, 13); plats('Reval, september 1589');
+        Scene.cam.lut = 60; Scene.jump(cx, cz + 1.1, filmD(13)); plats('Reval, september 1589');
         await vanta(2); text('Johan har inte sett sin son på två år. Han vill att Sigismund ska komma hem till Sverige.'); await vanta(7);
         text('Tryck för att övertala honom');
         await tryckN('Övertala', 3, k => { L.spela('sorl'); sig.y = 0.06; setTimeout(() => { sig.y = 0; }, 160); if (k === 1) text(''); }, 15);
@@ -461,7 +526,7 @@
         const platser = []; for (let i = 0; i < 9; i++) platser.push({ x: p.x + (i % 3 - 1) * 1.0, z: p.z + (Math.floor(i / 3) - 1) * 0.9, a: 0 });          // tre rader med tre stugor
         while (platser.length < 9) platser.push({ x: p.x + (platser.length - 4) * 0.5, z: p.z + 1.6, a: 0 });
         for (let i = 0; i < 6; i++) temp.push(Folk.add(p.x - 1 + i * 0.4, p.z + 2.1 + (i % 2) * 0.2, 'borgare'));
-        Scene.cam.lut = 58; Scene.jump(p.x, p.z + 1.4, 15); plats('Hisingen, 1604');
+        Scene.cam.lut = 58; Scene.jump(p.x, p.z + 1.4, filmD(15)); plats('Hisingen, 1604');
         await vanta(2); text('Holländska köpmän ska bo i den nya staden vid Göta älv, mitt emot Älvsborg.'); await vanta(6.5);
         text('Tryck för att bygga');
         const n = await tryckN('Bygg', 9, k => { const q = platser[k - 1], mb = new V.MB(); B.stuga(mb, 0.9 + (k % 3) * 0.1, 0.6, 0.34, k % 2 ? 'span' : 'torv', { skorsten: k % 3 === 0 ? 1 : 0 }); const m = B.mesh(mb); m.position.set(q.x, Geo.groundAt(q.x, q.z), q.z); m.rotation.y = -q.a; m.scale.setScalar(K * 0.45); Scene.scene.add(m); tempM.push(m); Fx.damm(q.x, Geo.groundAt(q.x, q.z), q.z, 12); L.spela('hammare'); if (k === 1) text(''); }, 25);
@@ -472,7 +537,7 @@
         const p = R.P.uppsala, K = B.K, st = V.Varld.tomt.uppsala, T = st && st.plan ? st.plan().torg : { x: 0, z: 0.2 }, cx = p.x + T.x * K, cz = p.z + T.z * K; Scene.setSeason(0.2);
         const ka = karlE(false), g = { x: cx, z: cz - 0.4 }; hooks.push(dt => ka.place(g.x, g.z, 0, 0, tid, dt, false, true)); skylt('Karl', () => g, 1.8);
         for (let i = 0; i < 10; i++) temp.push(Folk.add(cx + (i - 4.5) * 0.34, cz + 0.7 + (i % 2) * 0.25, i % 3 ? 'borgare' : 'bonde', { ang: Math.PI }));
-        Scene.cam.lut = 60; Scene.jump(cx, cz + 1.1, 13); plats('Uppsala, mars 1607');
+        Scene.cam.lut = 60; Scene.jump(cx, cz + 1.1, filmD(13)); plats('Uppsala, mars 1607');
         await vanta(2); text('Karl har kallat sig kung i flera år. Nu ska han krönas i Uppsala domkyrka.'); await vanta(6.5);
         text('Tryck för att bära fram kronan');
         await tryckN('Bär fram', 3, k => { L.spela('sorl'); if (k === 1) text(''); }, 15);
@@ -484,7 +549,7 @@
         const mb = new V.MB(); B.stuga(mb, 1.1, 0.7, 0.38, 'torv', { skorsten: 1, ljus: 1 }); const hus = B.mesh(mb); hus.position.set(cx, Geo.groundAt(cx, cz), cz - 0.5); hus.scale.setScalar(K); Scene.scene.add(hus); tempM.push(hus);
         const ka = karlE(true), g = { x: cx - 0.7, z: cz + 0.3 }; hooks.push(dt => ka.place(g.x, g.z, 1.2, 0, tid, dt, false, true)); skylt('Kung Karl', () => g, 1.8);
         const folk = []; for (let i = 0; i < 4; i++) { const u = Folk.add(cx + 0.1 + i * 0.3, cz - 0.1, i === 3 ? 'kvinna' : 'bonde', { ang: Math.PI * 1.3, vis: false }); folk.push(u); temp.push(u); }
-        Scene.cam.lut = 58; Scene.jump(cx, cz + 1.1, 12); plats('Bergslagen, 1611');
+        Scene.cam.lut = 58; Scene.jump(cx, cz + 1.1, filmD(12)); plats('Bergslagen, 1611');
         await vanta(2); text('Karl tycker om bergsfolket, och de tycker om honom.'); await vanta(6);
         text('Tryck för att hälsa på');
         await tryckN('Hälsa på', 4, k => { const u = folk[k - 1]; if (u) { u.vis = true; u.z = cz + 0.2; } L.spela('sorl'); if (k === 1) text(''); }, 16);
@@ -499,7 +564,7 @@
         const skepp = V.skepp('sverige', true); skepp.scale.setScalar(2.1); const a0 = R.along(in_, d0); skepp.position.set(a0.x, 0.02, a0.z); skepp.rotation.y = a0.ang; Scene.scene.add(skepp); tempM.push(skepp);
         skylt('Sigismund och Anna', () => ({ x: skepp.position.x, z: skepp.position.z }), 1.7);
         for (let i = 0; i < 7; i++) temp.push(Folk.add(cx + (i - 3) * 0.34, cz + 0.9 + (i % 2) * 0.22, 'borgare'));
-        Scene.jump(a0.x, a0.z + 2, 22); plats('Stockholm, 30 september 1593');
+        Scene.jump(a0.x, a0.z + 2, filmD(22)); plats('Stockholm, 30 september 1593');
         await vanta(2); text('Sigismund är 27 år och kung av Polen. Nu kommer han för att ta Sveriges krona.'); await vanta(6);
         text('Med honom reser drottning Anna och påvens sändebud Germanico Malaspina.'); await vanta(6);
         await akFard(in_, d0, d1, 0.7, 'Segla', 'Tryck för att segla in till Stockholm', { kd: 24, ljud: 'vag', sikt: [cx, cz], satt: (a) => { skepp.position.set(a.x, 0.02 + Math.sin(tid * 1.4) * 0.03, a.z); skepp.rotation.y = a.ang; } });
@@ -513,7 +578,7 @@
         const ek = sigE(), g = { x: cx - 0.1, z: cz - 0.75 }; hooks.push(dt => ek.place(g.x, g.z, 0, 0, tid, dt, false, true)); skylt('Kung Sigismund', () => g, 1.8);
         const ka = karlE(), kg = { x: cx + 0.75, z: cz + 0.25 }; hooks.push(dt => ka.place(kg.x, kg.z, -2.4, 0, tid, dt, false, true)); skylt('Hertig Karl', () => kg, 1.8);
         for (let i = 0; i < 8; i++) temp.push(Folk.add(cx + (i - 3.5) * 0.36, cz + 0.85 + (i % 2) * 0.25, 'borgare', { ang: Math.PI }));
-        Scene.cam.lut = 60; Scene.jump(cx, cz + 1.1, 13); plats('Uppsala, februari 1594');
+        Scene.cam.lut = 60; Scene.jump(cx, cz + 1.1, filmD(13)); plats('Uppsala, februari 1594');
         await vanta(2); text('Ständerna kröner inte Sigismund förrän han lovar att hålla fast vid Uppsala mötes beslut.'); await vanta(7);
         text('Tryck för att skriva under');
         await tryckN('Skriv under', 3, k => { L.spela('sorl'); if (k === 1) text(''); }, 15);
@@ -528,7 +593,7 @@
         const ek = sigE(), g = { x: cx - 0.85, z: cz }; hooks.push(dt => ek.place(g.x, g.z, Math.PI / 2, 0, tid, dt, false, true)); skylt('Kung Sigismund', () => g, 1.8);
         const ka = karlE(), kg = { x: cx + 0.85, z: cz }; hooks.push(dt => ka.place(kg.x, kg.z, -Math.PI / 2, 0, tid, dt, false, true)); skylt('Hertig Karl', () => kg, 1.8);
         for (let i = 0; i < 4; i++) temp.push(Folk.add(cx + (i - 1.5) * 0.4, cz + (i % 2 ? 0.55 : -0.55), 'borgare', { ang: i % 2 ? Math.PI : 0 }));
-        Scene.cam.lut = 58; Scene.jump(cx, cz + 1.2, 13); plats('Linköping, september 1598');
+        Scene.cam.lut = 58; Scene.jump(cx, cz + 1.2, filmD(13)); plats('Linköping, september 1598');
         await vanta(2); text('Kungen har förlorat vid Stångebro. Hertig Karl ställer sina villkor.'); await vanta(6.5);
         text('Tryck för att skriva under');
         await tryckN('Skriv under', 3, k => { L.spela('sorl'); if (k === 1) text(''); }, 15);
@@ -547,7 +612,7 @@
         // vakterna med sköldarna på båda sidor om mattan, bara där det är fri gata
         for (let d = 0.9; d < L0 - 1.6; d += 1.05) { const q = R.along(vag, d); for (const s of [-1, 1]) { const x = q.x + Math.cos(q.ang) * 0.42 * s, z = q.z - Math.sin(q.ang) * 0.42 * s; if ((!S || S.ledig(x, z)) && (!V.Hinder || V.Hinder.syns(x, z, 42))) temp.push(Folk.add(x, z, 'knekt', { pike: true, ang: q.ang - s * 1.571 })); } }          // bara där de syns, inte bakom husen (js/hinder.js)
         const ek = erikE(false), g = { x: a[0], z: a[1], ang: R.along(vag, 0).ang, v: 0 }; hooks.push(dt => ek.place(g.x, g.z, g.ang, g.v, tid, dt, false, true)); skylt('Erik', () => g, 1.8);
-        Scene.jump(a[0], a[1] + 1.5, 17); plats('Uppsala, 29 juni 1561');
+        Scene.jump(a[0], a[1] + 1.5, filmD(17)); plats('Uppsala, 29 juni 1561');
         await vanta(2); text('Erik går från slottet till domkyrkan på en röd matta, under en himmel av röd sammet.'); await vanta(6);
         await akFard(vag, 0, L0 - 0.1, 0.6, 'Gå', 'Tryck för att gå till kyrkan', { kd: 16, ljud: 'steg', satt: (q, v) => { g.x = q.x; g.z = q.z; g.ang = q.ang; g.v = v; } });
         UI.film.knapp(null); I.tar = null; g.v = 0;
@@ -564,18 +629,18 @@
           mb => { mb.box(0, 0.006, 0, 0.13, 0.012, 0.012, GULD, { low: GULDL }); mb.cyl(-0.075, 0, 0, 0.022, 0.022, 0.012, 8, GULD); mb.box(0.055, 0.006, 0.014, 0.02, 0.012, 0.03, GULD); }          // nyckeln
         ], namn = ['Kronan', 'Spiran', 'Äpplet', 'Nyckeln'];
         const namnSk = [], visa = k => { const mb = new V.MB(); mb.snow = 0; regal[k](mb); const m = B.mesh(mb), x = bankX + sx * (-0.33 + k * 0.22) * K * 0.75, z = bankZ + sz * (-0.33 + k * 0.22) * K * 0.75, y = Geo.groundAt(bankX, bankZ) + 0.18 * K * 0.75; m.position.set(x, y, z); m.rotation.y = g.ang; m.scale.setScalar(K * 1.6); Scene.scene.add(m); tempM.push(m); Fx.guld(x, y + 0.1, z, 18, 0.15); namnSk.push(skylt(namn[k], () => ({ x, z }), 0.45 + (k % 2) * 0.22)); return m; };
-        Scene.cam.lut = 52; Scene.flyTo(bankX, bankZ + 0.3, 7.5, 2.5); await vanta(2.5);
+        Scene.cam.lut = 52; Scene.flyTo(bankX, bankZ + 0.3, filmD(7.5), 2.5); await vanta(2.5);
         const delar = ['Kronan. En sluten krona har ingen kung i Norden haft förut.', 'Spiran.', 'Äpplet.', 'Nyckeln. Den finns inte i något annat land.'], visade = [];
         text('Tryck för att bära fram regalierna');
         const n = await tryckN('Bär fram', 4, k => { text(delar[k - 1]); L.spela('klocka'); visade.push(visa(k - 1)); }, 26);
         for (let k = n; k < 4; k++) { text(delar[k]); visade.push(visa(k)); await vanta(3); }
-        await vanta(3.5); erikE(true); Scene.flyTo(g.x, g.z + 0.6, 10, 2); visade[0].visible = false; namnSk.forEach(q => q.bort()); Fx.guld(g.x, Geo.groundAt(g.x, g.z) + 0.8, g.z, 30, 0.4); L.spela('klart');
+        await vanta(3.5); erikE(true); Scene.flyTo(g.x, g.z + 0.6, filmD(10), 2); visade[0].visible = false; namnSk.forEach(q => q.bort()); Fx.guld(g.x, Geo.groundAt(g.x, g.z) + 0.8, g.z, 30, 0.4); L.spela('klart');
         text('Ärkebiskop Laurentius Petri predikar, och Erik svär sin ed på Bibeln.'); await vanta(7);
       },
       // 24 maj 1567, Uppsala slott. Allvarligt och lugnt: inget blod, bara det som hände. Ingen knapp att trycka på.
       async sturemord() {
         const p = R.P.uppsala, K = B.K, bx = p.x + 2.4 * K, bz = p.z - 1.5 * K; Scene.setSeason(0.4);
-        Scene.jump(bx, bz + 2.2, 20); plats('Uppsala slott, 24 maj 1567');
+        Scene.jump(bx, bz + 2.2, filmD(20)); plats('Uppsala slott, 24 maj 1567');
         await vanta(2); text('Sturarna sitter fångna på slottet. Kungen besöker Svante Sture och ber honom om förlåtelse.'); await vanta(8);
         text('Sedan förlorar kungen all besinning.'); await vanta(6);
         UI.film.svart(0.65, 2); await vanta(2.5);
@@ -590,7 +655,7 @@
         const ek = erikE(true), g = { x: cx - 0.25, z: cz - 0.55 }; hooks.push(dt => ek.place(g.x, g.z, 0, 0, tid, dt, false, true)); skylt('Kung Erik', () => g, 1.8);
         const karin = Folk.add(cx + 0.3, cz - 0.55, 'kvinna', { col: '#f2eee2', col2: '#8a1f24', sc: 1.3, ang: 0 }); temp.push(karin); skylt('Karin Månsdotter', () => karin, 1.6);
         const folk = []; for (let r = 0; r < 3; r++) for (let i = 0; i < 7; i++) { const u = Folk.add(cx + (i - 3) * 0.36, cz + 0.3 + r * 0.4, (i + r) % 3 ? 'borgare' : 'kvinna', { ang: Math.PI }); folk.push(u); temp.push(u); }
-        Scene.cam.lut = 60; Scene.jump(cx, cz + 1.3, 14); plats('Stockholm, 4 juli 1568');
+        Scene.cam.lut = 60; Scene.jump(cx, cz + 1.3, filmD(14)); plats('Stockholm, 4 juli 1568');
         await vanta(2); text('Kungen gifter sig med Karin Månsdotter, en knekts dotter. De har redan två barn, Sigrid och Gustav.'); await vanta(8);
         text('Tryck för att ringa i kyrkklockorna');
         await tryckN('Ring', 4, k => { L.spela('klocka'); folk.forEach((u, i) => { if (i % 4 === k % 4) { u.y = 0.1; setTimeout(() => { u.y = 0; }, 200); } }); if (k === 2) text(''); }, 18);
@@ -604,7 +669,7 @@
         const talt = () => { const q = ring[satta++]; if (!q) return; const mb = new V.MB(); B.talt(mb); const m = B.mesh(mb); m.position.set(q[0], Geo.groundAt(q[0], q[1]), q[1]); m.rotation.y = satta * 1.7; m.scale.setScalar(K); Scene.scene.add(m); tempM.push(m);
           let fx = q[0] + (p.x - q[0]) * 0.16, fz = q[1] + (p.z - q[1]) * 0.16; if (V.Hinder && !V.Hinder.bra(fx, fz, 0.15)) { const l = Math.hypot(q[0] - p.x, q[1] - p.z) || 1; fx = q[0] + (q[0] - p.x) / l * 0.55; fz = q[1] + (q[1] - p.z) / l * 0.55; }          // bakom borgen syns han inte: då står han utanför sitt tält (js/hinder.js)
           const u = Folk.add(fx, fz, satta % 2 ? 'knekt' : 'bonde', { pike: true, ang: Math.atan2(p.x - q[0], p.z - q[1]) }); temp.push(u); Fx.damm(q[0], Geo.groundAt(q[0], q[1]), q[1], 5); };
-        Scene.jump(p.x, p.z + 1.6, 25); plats('Stäket vid Mälaren, 1516');
+        Scene.jump(p.x, p.z + 1.6, filmD(25)); plats('Stäket vid Mälaren, 1516');
         await vanta(2); text('Ärkebiskop Gustav Trolle håller på Danmarks kung. Sten Sture stänger in honom i hans borg.'); await vanta(7);
         text('Tryck för att slå läger runt borgen');
         await tryckN('Slå läger', 6, k => { for (let j = 0; j < per; j++) talt(); L.spela('hammare'); L.spela('trumma'); if (k === 2) text(''); }, 18);
@@ -635,17 +700,17 @@
           hooks.push(h); };
         // stadens eget folk kliver undan medan scenen går
         const undan = Folk.units.filter(u => u.vis && herrar.indexOf(u) < 0 && Math.hypot(u.x - tx, u.z - tz) < 3.5); undan.forEach(u => { u.vis = false; }); hooks.push(() => undan.forEach(u => { u.vis = false; }));
-        Scene.cam.lut = 52; Scene.jump(tx, tz + 0.15, 12); plats('Stockholm, november 1517');          // längre ut, så att hela mötet syns (Johannes 2026-11-28: "väldigt inzoomad")
+        Scene.cam.lut = 52; Scene.jump(tx, tz + 0.15, filmD(12)); plats('Stockholm, november 1517');          // längre ut, så att hela mötet syns (Johannes 2026-11-28: "väldigt inzoomad")
         await vanta(2); text('Mötet har bestämt: ärkebiskopen avsätts och hans borg ska rivas. Nu sätter alla sitt sigill under brevet.'); await vanta(8);
         text('Tryck för att sätta sigillen');
         const n = await tryckN('Sigill', 6, k => { fram(k - 1, () => { sigill(k - 1); L.spela('trumma'); }); if (k === 2) text(''); }, 20);
         for (let k = n; k < 6; k++) sigill(k);
         await vanta(1.6);
         // Brask: lappen syns en kort stund innan sigillet läggs över den
-        const brask = skylt('Biskop Brask', () => herrar[6], 1.25); Scene.flyTo(tx + 0.35, tz + 0.15, 12, 1.6);
+        const brask = skylt('Biskop Brask', () => herrar[6], 1.25); Scene.flyTo(tx + 0.35, tz + 0.15, filmD(12), 1.6);
         let lapp = null; fram(6, () => { const mb = new V.MB(); mb.snow = 0; mb.box(0.27, 0.314, 0.08, 0.09, 0.004, 0.06, '#fffbe8'); lapp = B.mesh(mb); lapp.position.copy(bm.position); lapp.scale.setScalar(K); Scene.scene.add(lapp); tempM.push(lapp); setTimeout(() => { sigill(6); L.spela('trumma'); }, 900); });
         text('Det berättas att biskop Brask gömmer en lapp under sitt sigill: "Härtill är jag nödd och tvungen."'); await vanta(8); brask.bort();
-        Scene.flyTo(tx, tz + 0.15, 12, 1.5);
+        Scene.flyTo(tx, tz + 0.15, filmD(12), 1.5);
         text('Den som har sitt sigill under brevet har varit med om att avsätta en ärkebiskop.'); await vanta(7);
         undan.forEach(u => { u.vis = true; });
       },
@@ -662,7 +727,7 @@
         const ge = gustavE(), g = { x: port[0] - 0.25, z: port[1], ang: Math.PI, v: 0 }, visa = dt => ge.place(g.x, g.z, g.ang, g.v, tid, dt, false, true); ge.ang = g.ang; hooks.push(visa); skylt('Gustav Eriksson', () => g, 1.8);
         [[k.x + 0.35, k.z + 1.45], [k.x + 0.95, k.z + 1.4]].forEach(q => temp.push(Folk.add(q[0], q[1], 'dansk', { pike: true, ang: 0 })));          // vakterna vid porten ser ut över viken
         const flykt = SK.vag([g.x, g.z], ut);
-        Scene.jump(k.x + 0.4, k.z + 1.6, 20); plats('Kalø slott i Danmark, 1519');
+        Scene.jump(k.x + 0.4, k.z + 1.6, filmD(20)); plats('Kalø slott i Danmark, 1519');
         await vanta(2); text('Gustav Eriksson har suttit fången här i nästan ett år.'); await vanta(6);
         await akFard(flykt, 0, R.length(flykt) - 0.2, 0.8, 'Rym', 'Tryck för att rymma', { kd: 17, ljud: 'steg', satt: (a, v) => { g.x = a.x; g.z = a.z; g.ang = a.ang; g.v = v; } });
         UI.film.knapp(null); I.tar = null; g.v = 0; text('Han tar sig till Lübeck, en fri och rik handelsstad i Tyskland.'); await vanta(5.5);
@@ -683,11 +748,11 @@
         SL.vandrare(10, ['borgare', 'kvinna', 'borgare', 'bonde'], [Tg.x, Tg.z, 7.5]);
         const fram = SL.UV(0, radV / K + 1.0), pt = SL.port, inv = SL.vag([pt.ute[0], pt.ute[1]], fram);
         g.x = pt.ute[0]; g.z = pt.ute[1]; g.ang = Math.PI; g.v = 0; ge.ang = g.ang; hooks.push(visa);
-        Scene.jump(pt.x, pt.z + 1.6, 19); UI.film.svart(0, 1.2); plats('Lübeck, hösten 1519');
+        Scene.jump(pt.x, pt.z + 1.6, filmD(19)); UI.film.svart(0, 1.2); plats('Lübeck, hösten 1519');
         await vanta(1.5);
         await akFard(inv, 0, R.length(inv) - 0.1, 0.9, 'Gå', 'Tryck för att gå in i staden', { kd: 17, ljud: 'steg', satt: (a, v) => { g.x = a.x; g.z = a.z; g.ang = a.ang; g.v = v; } });
         UI.film.knapp(null); I.tar = null; g.v = 0; g.ang = Math.atan2(-vx, -vz); const radSkylt = skylt('Lübecks råd', () => rad[2], 1.35);
-        Scene.cam.lut = 58; Scene.flyTo((g.x + rad[2].x) / 2, (g.z + rad[2].z) / 2 + 0.4, 15, 2.5);          // brantare, så att husen framför torget inte skymmer
+        Scene.cam.lut = 58; Scene.flyTo((g.x + rad[2].x) / 2, (g.z + rad[2].z) / 2 + 0.4, filmD(15), 2.5);          // brantare, så att husen framför torget inte skymmer
         await vanta(2.5); text('Slottsherren från Kalø kommer efter och kräver att få honom tillbaka.');
         const jagare = Folk.add(pt.ute[0], pt.ute[1], 'dansk', { pike: true, gar: true }); temp.push(jagare); skylt('Slottsherren', () => jagare, 1.35);
         const jv = SL.vag(pt.ute, SL.UV(0.75, radV / K + 1.05)), jL = R.length(jv); let jd = 0;
@@ -707,7 +772,7 @@
           Bu.place(a.x, a.z, a.ang, v * (aka ? aka.ork : 1), t, dt, false); Bu.g.userData.ring.visible = false;
           const bx = a.x - Math.sin(a.ang) * 1.15 * sk, bz = a.z - Math.cos(a.ang) * 1.15 * sk; sl.position.set(bx, Math.max(0.02, Geo.groundAt(bx, bz)) + 0.01, bz); sl.rotation.y = a.ang;
         };
-        const s = R.along(pts, d0); Bu.ang = s.ang; lagg(s, 0, tid, 0.016); Scene.jump(s.x, s.z + 1.5, 19); plats('Mälarens is, februari 1520');
+        const s = R.along(pts, d0); Bu.ang = s.ang; lagg(s, 0, tid, 0.016); Scene.jump(s.x, s.z + 1.5, filmD(19)); plats('Mälarens is, februari 1520');
         let slut = s; hooks.push(dt => { if (!aka) lagg(slut, 0, tid, dt); });
         await vanta(2); text('En kanonkula har träffat Sten Sture i benet. Hans här är slagen, och han körs hem mot Stockholm i släde.'); await vanta(7.5);
         hooks = []; await akFard(pts, d0, d1, 1, 'Kör', 'Tryck för att köra', { kd: 18, ljud: 'hov', satt: lagg });
@@ -721,7 +786,7 @@
         const folk = [], stall = (x, z, slag, o) => { const u = Folk.add(x, z, slag, o); folk.push(u); temp.push(u); };
         for (let j = 0; j < 4; j++) for (const s of [-1, 1]) stall(kx + s * (0.6 + j * 0.56), kz + 0.04 + (j % 2) * 0.14, j % 2 ? 'borgare' : 'knekt', { pike: j % 2 === 0, ang: 0 });          // i rad framför slottsmuren, där hon står
         for (let i = 0; i < 4; i++) stall(kx - 3.1 - (i % 2) * 0.5, kz + 0.5 + Math.floor(i / 2) * 0.5, i % 2 ? 'knekt' : 'borgare', { pike: i === 1, ang: 1.3 });
-        Scene.jump(kx - 0.4, kz + 2.0, 19); plats('Stockholms slott, sommaren 1520'); skylt('Kristina', () => kr || { x: kx, z: kz }, 1.5);
+        Scene.jump(kx - 0.4, kz + 2.0, filmD(19)); plats('Stockholms slott, sommaren 1520'); skylt('Kristina', () => kr || { x: kx, z: kz }, 1.5);
         await vanta(2); text('September 1520. Stockholm har hållit ut hela sommaren, men ingen hjälp har kommit.'); await vanta(7);
         if (!V.Game.s.aktivt || !V.Game.s.aktivt.val) {          // spelas scenen för sig själv (?scen=vallen) manar man som förut
         text('Tryck för att mana dem');
@@ -737,13 +802,13 @@
         const km = R.P.kalmar, alla = R.seaPath('lubeck', 'kalmar'), L0 = R.length(alla), d0 = Math.max(0, L0 - 26); Scene.setSeason(0.4);
         const s = V.skepp('lubeck'); s.scale.setScalar(2.1); Scene.scene.add(s); tempM.push(s);
         const satt = a => { s.position.set(a.x, 0.02 + Math.sin(tid * 1.4) * 0.03, a.z); s.rotation.y = a.ang; s.rotation.z = Math.sin(tid * 1.2) * 0.05; };
-        const a0 = R.along(alla, d0); satt(a0); Scene.jump(a0.x, a0.z + 2, 40); plats('Kalmarsund, maj 1520'); hooks.push(() => { if (!aka) satt(R.along(alla, d0)); });
+        const a0 = R.along(alla, d0); satt(a0); Scene.jump(a0.x, a0.z + 2, filmD(40)); plats('Kalmarsund, maj 1520'); hooks.push(() => { if (!aka) satt(R.along(alla, d0)); });
         await vanta(2); text('Lybska köpmän hjälper honom hem över havet.'); await vanta(7);
         hooks = []; await akFard(alla, d0, L0 - 0.8, 1.5, 'Segla', 'Tryck för att segla', { kd: 40, ljud: 'vag', satt });
         UI.film.knapp(null); I.tar = null; const slut = R.along(alla, L0 - 0.8); hooks.push(() => satt(slut));
         const h = km.hav || km; let gx = h.x, gz = h.z; for (let k = 0; k < 40 && Geo.sdAt(gx, gz) < 0.35; k++) { gx += (km.x - h.x) * 0.04; gz += (km.z - h.z) * 0.04; }
         const ge = gustavE(), g = { x: gx, z: gz, ang: Math.atan2(km.x - gx, km.z - gz) }; ge.ang = g.ang;
-        hooks.push(dt => { g.x += Math.sin(g.ang) * dt * 0.4; g.z += Math.cos(g.ang) * dt * 0.4; ge.place(g.x, g.z, g.ang, 0.45, tid, dt, false, true); }); Scene.flyTo(gx, gz + 1.6, 24, 3);
+        hooks.push(dt => { g.x += Math.sin(g.ang) * dt * 0.4; g.z += Math.cos(g.ang) * dt * 0.4; ge.place(g.x, g.z, g.ang, 0.45, tid, dt, false, true); }); Scene.flyTo(gx, gz + 1.6, filmD(24), 3);
         plats('Kalmar, 31 maj 1520'); text('Han går i land vid Stensö udde, strax utanför Kalmar.'); await vanta(7);
         text('Han är hemma. Men Sten Sture är död, och Kristians armé står utanför Stockholm.'); await vanta(7.5);
       }
@@ -779,7 +844,7 @@
         aka.d = Math.min(aka.d1, aka.d + aka.v * aka.fartX * dt * (I.aktiv || I.hoppar ? fart : 1)); aka.stilla += dt;
         const a = R.along(aka.pts, aka.d); if (aka.satt) aka.satt(a, aka.v / 3.4, t, dt); else V.Gustav.place(a.x, a.z, a.ang, aka.v / 3.4, t, dt, false);
         V.Varld.friExtra = [[a.x, a.z, 1.1]];
-        { const sk = aka.sikt; Scene.cam.fly = null; Scene.cam.tx = sk ? (a.x + sk[0]) / 2 : a.x; Scene.cam.tz = (sk ? (a.z + sk[1]) / 2 : a.z) + 1.5; Scene.cam.td = aka.kd; }          /* sikt = kameran håller både den som far och målet i bild */
+        { const sk = aka.sikt; Scene.cam.fly = null; Scene.cam.tx = sk ? (a.x + sk[0]) / 2 : a.x; Scene.cam.tz = (sk ? (a.z + sk[1]) / 2 : a.z) + 1.5; Scene.cam.td = filmD(aka.kd); }          /* sikt = kameran håller både den som far och målet i bild */
         if (aka.rader && aka.radNr < aka.rader.length && aka.d >= aka.rader[aka.radNr][0]) { const r = aka.rader[aka.radNr++]; if (r[1] !== null) UI.film.plats(r[1]); UI.film.text(r[2]); aka.radT = 7; aka.stilla = 0; }          // en rad om det man just åker förbi
         if (aka.radT > 0) { aka.radT -= dt; if (aka.radT <= 0) UI.film.text(''); }
         else if (aka.stilla > 5) { UI.film.text(aka.rad); aka.stilla = 0; } else if (aka.v > 1.5 && aka.d > aka.d0 + 2) UI.film.text('');

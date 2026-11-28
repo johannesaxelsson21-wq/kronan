@@ -365,7 +365,7 @@
     _mal(f, nu) { let k = -1; f.d.stopp.forEach((s, i) => { if (dat(s) <= nu + 1e-6) k = i; }); return k; },
     update(dt, t) {
       if (!scene || !figs.length) return;
-      const S = V.Game.s, nu = datumNu(), dold = !!(V.Intro && V.Intro.aktiv) || S.slut || V.Game.skede() === 'strid';
+      const S = V.Game.s, nu = datumNu(), dold = !!(V.Intro && (V.Intro.aktiv || V.Intro.ifilm)) || S.slut || V.Game.skede() === 'strid';
       for (const f of figs) {
         const st = f.d.stopp, intro = !L._introducerad(f.d, S.nasta), mal = (f.d.ej && S.hjalte === f.d.ej) || intro ? -1 : L._mal(f, nu);          // efter: personen syns först när steget med hans egen introduktion är klart 
         if (f.k === undefined || mal < f.k) { f.k = mal; f.leg = null; f.vandra = null; f.pos = mal >= 0 && st[mal][2] ? punkt(st[mal][2]) : null; }      // vid start: personen står på sin plats
@@ -499,7 +499,7 @@
     },
     // ortsskyltarna: platser som den här världens texter nämner, och platser där personerna är, som inte redan har ett namn på kartan
     orter(upptagna) {
-      const S = V.Game.s; if (V.Game.skede() === 'strid' || (V.Intro && V.Intro.aktiv)) return [];
+      const S = V.Game.s; if (V.Game.skede() === 'strid' || (V.Intro && (V.Intro.aktiv || V.Intro.ifilm))) return [];
       const nyckel = S.varld + ':' + S.nasta + ':' + figs.filter(f => f.syns).length;
       if (!orter || orterV !== nyckel) {          // kartan växer med berättelsen: bara platser som har nämnts hittills, och dit personerna och härarna har gått
         orterV = nyckel; const steg = D.UPPDRAG, ids = {};
