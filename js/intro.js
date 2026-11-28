@@ -31,7 +31,7 @@
     return new Promise(res => {
       o = o || {}; aka = { pts, d: d0, d0, d1, v: 0, fartX: fartX || 1, res, stilla: 0, rad: rad || 'Tryck för att åka', satt: o.satt, kd: o.kd || 19, sikt: o.sikt || null, ljud: o.ljud, ork: 1, rader: o.rader || null, radNr: 0, radT: 0 };
       UI.film.text(aka.rad); UI.film.knapp(knapp || 'Åk', () => I.tar && I.tar());
-      I.tar = () => { if (!aka) return; aka.v = Math.min(3.4, aka.v + 0.8 * aka.ork); aka.stilla = 0; L.spela(aka.ljud || (V.Gustav.sno === false ? 'hov' : 'skida')); };
+      I.tar = () => { if (!aka) return; aka.v = Math.min(3.4, aka.v + 0.8); aka.stilla = 0; L.spela(aka.ljud || (V.Gustav.sno === false ? 'hov' : 'skida')); };
     });
   }
   const MELLAN = 100;          // så många sekunders spelande måste det gå mellan två scener (120 fram till 2026-11-26, sänkt när produktionen höjdes och stegen kom tätare)
@@ -95,7 +95,7 @@
       UI = V.UI; L = V.Ljud; Scene.cam.locked = true; UI.visa(false); UI.film.svart(1, 0);
       const sth = R.P.stockholm; Scene.setSeason(0.835); Scene.jump(sth.x - 8, sth.z + 9, 120); Fx.sno = false;
       UI.film.text('<span class="under">November 1520</span>'); document.getElementById('film-text').classList.add('mitt');
-      UI.film.knapp('Fortsätt', () => { UI.film.knapp(null); document.getElementById('film-text').classList.remove('mitt'); text(''); I.film(klar).catch(e => { console.error(e); I.slut(klar); }); });
+      UI.film.knapp('Fortsätt', () => { UI.film.knapp(null); document.getElementById('film-text').classList.remove('mitt'); text(''); I.film(klar).catch(e => { console.error(e); if (I._filmIgen) { I.slut(klar); return; } I._filmIgen = true; I._slapp(); I.hoppar = false; hooks = []; waits = []; rensa(); aka = null; I.tar = null; I.film(klar).catch(e2 => { console.error(e2); I.slut(klar); }); }); });          // ett fel i filmen: den börjar om, en gång
     },
     async film(klar) {
       I.ifilm = true;
@@ -104,7 +104,7 @@
       UI.film.pa(true); if (V.Musik) V.Musik.spar('blodbadet');
       // ---- Räfsnäs ----
       hooks = []; rensa(); regn = false; const raf = R.P.rafsnas; Scene.setSeason(0.87); Scene.jump(raf.x, raf.z + 1.5, 20);
-      V.Gustav.place(raf.x, raf.z, 2.2, 0, 0, 1, false); V.Gustav.g.visible = true; Scene.flyTo(raf.x, raf.z + 1, 13, 14);
+      V.Gustav.place(raf.x, raf.z, 2.2, 0, 0, 1, false); V.Gustav.g.visible = true; Scene.flyTo(raf.x, raf.z + 1, 16, 14);
       // Filmen fortsätter där förspelet slutade: han kom hem över havet i maj. Den berättar inte om gisslan och Lübeck en gång till.
       UI.film.svart(0.2, 2.5); plats('Räfsnäs vid Mälaren, november 1520'); await vanta(2.2); text('Gustav Eriksson kom hem över havet i maj. Nu är han på sin fars gård Räfsnäs.');
       await vanta(7); text('Hit når budet från Stockholm: kungen har låtit avrätta åttiotvå människor. Hans far är en av de döda, och kungens män letar efter honom.');
@@ -152,7 +152,7 @@
       await akFard(ben4, 0, L4 - 1.5, 1.05, 'Åk', 'Tryck för att åka', { rader: [[0.5, '', 'Han ger upp och åker västerut, mot Norge.'], [L4 - 12, 'Sälen', 'Bakom honom kommer två skidlöpare från Mora.']] });
       UI.film.knapp(null); I.tar = null;
       await new Promise(res => hooks.push(dt => { let klara = 0; jag.forEach((j, k) => { const mal = L4 - 2.4 - k * 0.7; if (j.d < 0) j.d = L4 - 12 - k * 1.2; j.d = Math.min(mal, j.d + 6 * dt); const a = R.along(ben4, j.d); j.u.x = a.x + k * 0.3; j.u.z = a.z; j.u.ang = a.ang; if (j.d >= mal) { klara++; j.u.gar = false; j.u.lean = 0; } }); if (klara === 2) { hooks = []; res(); } }));
-      { const ga = R.along(ben4, L4 - 1.5); hooks.push(dt => V.Gustav.place(ga.x, ga.z, ga.ang + Math.PI, 0, tid, dt, false)); Scene.flyTo(ga.x, ga.z + 1, 13, 2); }          // han vänder sig om mot dem
+      { const ga = R.along(ben4, L4 - 1.5); hooks.push(dt => V.Gustav.place(ga.x, ga.z, ga.ang + Math.PI, 0, tid, dt, false)); Scene.flyTo(ga.x, ga.z + 1, 15, 2); }          // han vänder sig om mot dem
       skylt('Lars från Kättilbo', () => jag[0].u, 1.2); skylt('Engelbrekt från Morkarlby', () => jag[1].u, 1.75);          // namnen på olika höjd så att de inte ligger på varandra
       plats('Sälen, nyåret 1521'); text('I Sälen hinner skidlöpare från Mora upp honom. Det berättas att två av dem heter Lars och Engelbrekt.'); L.spela('klart'); await vanta(6.5);
       text('Budet om blodbadet har nått Dalarna. Mora har ändrat sig.'); await vanta(6.5);
@@ -642,7 +642,7 @@
         for (let k = n; k < 6; k++) sigill(k);
         await vanta(1.6);
         // Brask: lappen syns en kort stund innan sigillet läggs över den
-        const brask = skylt('Biskop Brask', () => herrar[6], 1.25); Scene.flyTo(tx + 0.35, tz + 0.15, 9.5, 1.6);
+        const brask = skylt('Biskop Brask', () => herrar[6], 1.25); Scene.flyTo(tx + 0.35, tz + 0.15, 12, 1.6);
         let lapp = null; fram(6, () => { const mb = new V.MB(); mb.snow = 0; mb.box(0.27, 0.314, 0.08, 0.09, 0.004, 0.06, '#fffbe8'); lapp = B.mesh(mb); lapp.position.copy(bm.position); lapp.scale.setScalar(K); Scene.scene.add(lapp); tempM.push(lapp); setTimeout(() => { sigill(6); L.spela('trumma'); }, 900); });
         text('Det berättas att biskop Brask gömmer en lapp under sitt sigill: "Härtill är jag nödd och tvungen."'); await vanta(8); brask.bort();
         Scene.flyTo(tx, tz + 0.15, 12, 1.5);
@@ -756,11 +756,15 @@
       UI = V.UI; L = V.Ljud; I.aktiv = true; I.spelade++; I.nu = namn; autoT = 0; I.scenFart = Math.min(6, +new URLSearchParams(location.search).get('snabb') || 1);
       if (V.Varld.popKlart) V.Varld.popKlart();
       if (V.Musik) V.Musik.spar(V.Musik.har(namn) ? namn : { staket: 'krig', gisslan: 'krig', vallen: 'krig', kalo: 'vinter', isen: 'vinter', kalmar: 'vinter' }[namn]);          // varje scen har sitt eget spår
-      const c = Scene.cam, hem = { x: c.x, z: c.z, d: c.d }; c.locked = true; c.fly = null; c.fri = true; UI.visa(false); UI.dolj(); UI.textBort(); UI.film.pa(true); L.spela('klocka');
+      const c = Scene.cam, hem = c.fly ? { x: c.fly.x1, z: c.fly.z1, d: c.fly.d1 } : { x: c.tx, z: c.tz, d: c.td }; c.locked = true;          // dit kameran var på väg: inte ett läge mitt i en inzoomning c.fly = null; c.fri = true; UI.visa(false); UI.dolj(); UI.textBort(); UI.film.pa(true); L.spela('klocka');
       const Bu = V.Bud, budSyns = Bu.g.visible; if (namn !== 'isen') Bu.g.visible = false; const Hj = V.Gustav, hjSyns = Hj.g.visible; if (V.Game.s.varld >= 2) Hj.g.visible = false; V.Varld.scenDolj(true);          // budet hör inte hemma i scenen (på isen är det hästen som drar släden)
-      try { await I.scener[namn](); } catch (e) { console.error(e); }
+      let felet = null; try { await I.scener[namn](); } catch (e) { console.error(e); felet = e; }
       I._slapp(); UI.film.knapp(null); I.tar = null; text(''); plats(''); await new Promise(r => setTimeout(r, 950));          // sista raden tonar bort innan rutan kommer (i riktig tid, också i snabbspolning)
-      Bu.g.visible = budSyns; if (V.Game.s.varld >= 2) V.Gustav.g.visible = hjSyns; V.Varld.scenDolj(false); c.lut = 0; hooks = []; waits = []; aka = null; I.tar = null; I.nu = null; UI.film.knapp(null); [GE, EE, JE, SE, KE].forEach(e => { if (e) e.g.visible = false; }); if (V.Musik) V.Musik.spar(V.Musik.grund()); rensa(); text(''); plats(''); UI.film.svart(0, 0.6); UI.film.pa(false); UI.visa(true); c.locked = false; c.fri = false; Scene.jump(hem.x, hem.z, Math.max(hem.d, 32)); I.aktiv = false; I.scenFart = 1; I.hoppar = false; hoppKnapp(); if (klar) klar();
+      try { Bu.g.visible = budSyns; if (V.Game.s.varld >= 2) V.Gustav.g.visible = hjSyns; V.Varld.scenDolj(false); c.lut = 0; hooks = []; waits = []; aka = null; I.tar = null; I.nu = null; UI.film.knapp(null); [GE, EE, JE, SE, KE].forEach(e => { if (e) e.g.visible = false; }); if (V.Musik) V.Musik.spar(V.Musik.grund()); rensa(); text(''); plats(''); UI.film.svart(0, 0.6); UI.film.pa(false); }
+      catch (e) { console.error(e); hooks = []; waits = []; aka = null; I.tar = null; I.nu = null; }          // städningen får inte lämna spelet stående i filmen
+      UI.film.pa(false); UI.visa(true); c.locked = false; c.fri = false; c.lut = 0; Scene.jump(hem.x, hem.z, Math.max(hem.d, 32)); I.aktiv = false; I.scenFart = 1; I.hoppar = false; hoppKnapp();          // kameran tillbaka där spelaren var, aldrig närmare än vanligt
+      if (felet && I._omspelad !== namn) { I._omspelad = namn; setTimeout(() => I.scen(namn, klar, true), 400); return; }          // gick något fel i filmen spelas den om från början, en gång (Johannes 2026-11-28: man ska komma tillbaka till före filmen)
+      I._omspelad = null; if (klar) klar();
     },
     slut(klar) { I.ifilm = false; I.hoppar = false; I._slapp(); hoppKnapp(); hooks = []; waits = []; rensa(); aka = null; I.tar = null; regn = false; UI.film.knapp(null); UI.film.tal(null); UI.film.text(''); UI.film.plats(''); UI.film.svart(0, 1); UI.film.pa(false); Fx.sno = true; V.Varld._ruttKlar = false; V.Varld._ruttKey = null; klar(); },
     update(dt, t) {
@@ -771,7 +775,8 @@
       if (regn) { const c = Scene.cam, n = Math.round(dt * 240); for (let k = 0; k < n; k++) Fx.spawn({ x: c.x + (Math.random() - 0.5) * c.d * 1.6, y: c.gy + 3 + Math.random() * 6, z: c.z + (Math.random() - 0.7) * c.d * 1.2, vx: 1.2, vy: -11, vz: 0.4, size: 0.03 + c.d * 0.0012, r: 0.7, gr: 0.76, b: 0.86, a: 0.5, max: 0.9, golv: 1, fade: 0 }); }
       if ((I.aktiv || I.ifilm) && fart > 1 && I.tar) { autoT += dt; if (autoT > 0.08) { autoT = 0; I.tar(); } }          // i snabbspolning (provet) trycker scenen själv
       if (aka) {
-        aka.v = Math.max(0, aka.v - 0.75 * dt); aka.d = Math.min(aka.d1, aka.d + aka.v * aka.fartX * dt * (I.aktiv || I.hoppar ? fart : 1)); aka.stilla += dt;
+        aka.v = Math.max(0, aka.v - 0.75 * dt); if (aka.stilla < 3) aka.tt = (aka.tt || 0) + dt; if (aka.tt > 20) aka.v = Math.max(aka.v, 1.4);          // den som trycker lugnt kommer också fram: efter 20 sekunders tryckande glider det vidare av sig självt (2026-11-28, släden på isen tog flera minuter med ett tryck i sekunden)
+        aka.d = Math.min(aka.d1, aka.d + aka.v * aka.fartX * dt * (I.aktiv || I.hoppar ? fart : 1)); aka.stilla += dt;
         const a = R.along(aka.pts, aka.d); if (aka.satt) aka.satt(a, aka.v / 3.4, t, dt); else V.Gustav.place(a.x, a.z, a.ang, aka.v / 3.4, t, dt, false);
         V.Varld.friExtra = [[a.x, a.z, 1.1]];
         { const sk = aka.sikt; Scene.cam.fly = null; Scene.cam.tx = sk ? (a.x + sk[0]) / 2 : a.x; Scene.cam.tz = (sk ? (a.z + sk[1]) / 2 : a.z) + 1.5; Scene.cam.td = aka.kd; }          /* sikt = kameran håller både den som far och målet i bild */

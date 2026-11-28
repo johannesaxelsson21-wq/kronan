@@ -460,7 +460,7 @@
     _foljNu() {
       const fo = W._foljer; if (!fo) return; const c = Scene.cam, p = c.user > fo.t || c.locked || V.tyst ? null : fo.pos();
       if (!p) { W._foljer = null; return; } if (c.fly) return;
-      c.tx = p.x; c.tz = p.z + (Scene.lyft ? 0 : 1); if (p.d) c.td += (p.d - c.td) * 0.03;
+      c.tx = p.x; c.tz = p.z + (Scene.lyft ? 0 : 1); if (p.d && !(c.zoomT > (vis ? vis.start : 0))) c.td += (p.d - c.td) * 0.03;          // har spelaren själv zoomat under steget, får steget inte zooma igen (2026-11-28: man fick scrolla ut hela tiden)
     },
     // Kameran följer det som är ute på uppdrag, tills spelaren själv flyttar kartan.
     _folj(x, z, d) { W._foljVis = { x, z, d }; const c = Scene.cam; if (V.tyst || !vis || c.fly || c.user > vis.start) return; c.tx = x; c.tz = z + (Scene.lyft ? 0 : 1); c.td += (d - c.td) * 0.03; },
@@ -1009,7 +1009,7 @@
       const Gu = V.Gustav, f = Math.min(1, a.t / a.dur), K0 = a.k0 || G.KAMP, gf = Math.min(1, f / K0), kamp = f > K0, P = G._plan(u), pt = a.t - a.dur * K0, slut = kamp ? Math.max(0, Math.min(1, (pt - P.slut + 2) / 4)) : 0;
       const DR = 0.4, DK = 0.32, dist = Math.max(0, vis.len - 4.4) * gf, lead = R.along(vis.pts, dist), fx = Math.sin(lead.ang), fz = Math.cos(lead.ang), o = vis.of, gy = (x, z) => Geo.groundAt(x, z);
       vis.ram = { sx: Math.cos(lead.ang), sz: -Math.sin(lead.ang) };
-      if (kamp) { W._folj((lead.x + o.x) / 2, (lead.z + o.z) / 2 + 0.4, 15); if (!vis.iSlag) { vis.iSlag = true; W.foljUppdraget(); } } else W._folj(lead.x, lead.z, 30);          // kameran ser både dalkarlarna och staden
+      if (kamp) { W._folj((lead.x + o.x) / 2, (lead.z + o.z) / 2 + 0.4, 19); if (!vis.iSlag) { vis.iSlag = true; W.foljUppdraget(); } } else W._folj(lead.x, lead.z, 30);          // kameran ser både dalkarlarna och staden
       const bak0 = vis.gustav ? 0.95 : 0;
       if (vis.gustav) { Gu.slass = 0; Gu.stupad = false; Gu.place(lead.x - fx * 0.2 - Math.cos(lead.ang) * 1.0, lead.z - fz * 0.2 + Math.sin(lead.ang) * 1.0, lead.ang, gf < 1 ? 0.9 : 0, t, dt, false, false); }
       const flytta = (e, tx, tz, v) => { const dx = tx - e.jx, dz = tz - e.jz, d = Math.hypot(dx, dz), s = Math.min(d, v * dt); if (d > 1e-4) { e.jx += dx / d * s; e.jz += dz / d * s; e.ang = Math.atan2(dx, dz); } return d; };
@@ -1047,7 +1047,7 @@
       const typ = u.typ, fred = typ === 'samtal' || typ === 'overfall';
       const ps = kamp && u.order ? W._pose(dt, a, u, K0) : { A: 1, B: 0.85, flyE: 0, flyO: 0, sida: 0, verb: '' };          // vad leden gör just nu, efter orderns rad (Johannes 2026-11-28: "gubbarna ska göra det som står")
       const in0 = Math.min(1, kf / 0.3), A = in0 * ps.A + (vis.stot > 0 ? 0.12 : 0.35) * (vis.stot || 0), Bf = in0 * ps.B, ut = kamp ? Geo.smooth(0, 0.22, kf) : 0, P = u.order ? G._plan(u) : null, pt = a.t - a.dur * K0, flykt = forlust ? (P ? (a.kula ? Math.min(1, (vis.kulaT = (vis.kulaT || 0) + dt) / 7) : Math.max(0, Math.min(1, (pt - P.slut) / 5))) : Math.max(0, (kf - 0.45) / 0.55)) : 0, vinst = !forlust ? (P ? Math.max(0, Math.min(1, (pt - P.slut + 3) / 5)) : Math.max(0, (kf - 0.6) / 0.4)) : 0;
-      if (kamp) { vis.kampT = (vis.kampT || 0) + dt; const st = vis.bredd > 14, d = (vinst > 0.3 || flykt > 0.3) ? (st ? 32 : 26) : vis.kampT < 4 ? (st ? 14 : 11) : (st ? 20 : 14);          // nära när leden möts, högt över fältet när det är avgjort
+      if (kamp) { vis.kampT = (vis.kampT || 0) + dt; const st = vis.bredd > 14, d = (vinst > 0.3 || flykt > 0.3) ? (st ? 32 : 26) : vis.kampT < 4 ? (st ? 20 : 18) : (st ? 22 : 20);          // nära när leden möts, högt över fältet när det är avgjort (förut 11 och 14: för inzoomat, Johannes 2026-11-28)
         W._folj(lead.x + fx * 1.1, lead.z + fz * 1.1 + 0.4, d); if (!vis.iSlag) { vis.iSlag = true; W.foljUppdraget(); } } else W._folj(lead.x, lead.z, 30);
       if (vis.gustav) { const hf = kamp ? A - 0.55 - (a.kula ? 3.2 * Math.max(0, flykt - 0.15) : flykt * 2) : 0; Gu.slass = kamp && !fred && ps.narkamp && !flykt && !a.kula ? 1 : 0; Gu.stupad = !!a.kula; Gu.place(lead.x + fx * hf, lead.z + fz * hf, lead.ang, gf < 1 ? 0.9 : 0, t, dt, false, !!a.kula); }
       if (u.rader && kamp) { const nr = Math.min(u.rader.length - 1, Math.floor(kf * u.rader.length)); if (vis.radNr !== nr) { vis.radNr = nr; if (!V.tyst) V.UI.text(u.rader[nr], 4.5); } }          // ett slag där du inte är med: raderna säger vad som händer

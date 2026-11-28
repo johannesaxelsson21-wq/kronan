@@ -105,7 +105,7 @@
         if (pts.has(e.pointerId)) pts.set(e.pointerId, e);
         if (pts.size === 2 && !cam.locked) {            // nyp för att zooma
           const [a, b] = [...pts.values()], dist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-          if (pinch) cam.td = Math.max(cam.minD, Math.min(cam.maxD, cam.td * pinch / dist)); pinch = dist; moved = true; return;
+          if (pinch) { cam.td = Math.max(cam.minD, Math.min(cam.maxD, cam.td * pinch / dist)); cam.zoomT = performance.now(); } pinch = dist; moved = true; return;
         }
         if (down && pts.size === 1) {
           if (!moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) moved = true;
@@ -115,7 +115,7 @@
       const up = e => { pts.delete(e.pointerId); if (down && !moved && S.onClick) S.onClick(e, S.groundPoint(e.clientX, e.clientY)); if (!pts.size) down = null; pinch = 0; };
       canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', e => { pts.delete(e.pointerId); down = null; });
       canvas.addEventListener('wheel', e => {
-        e.preventDefault(); if (cam.locked) return; cam.user = performance.now();
+        e.preventDefault(); if (cam.locked) return; cam.user = cam.zoomT = performance.now();          // zoomT: spelaren har själv valt avståndet
         const g = S.groundPoint(e.clientX, e.clientY), f = Math.exp(e.deltaY * 0.0012), nd = Math.max(cam.minD, Math.min(cam.maxD, cam.td * f)), k = nd / cam.td;
         if (g) { cam.tx = g.x + (cam.tx - g.x) * k; cam.tz = g.z + (cam.tz - g.z) * k; } cam.td = nd; cam.fly = null;
       }, { passive: false });

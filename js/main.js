@@ -7,7 +7,10 @@
   const SPAR = 'kronan_v1';
   let spelar = false, arstid = 0, last = 0, uiAcc = 0, sparAcc = 0, frames = 0, snabb = +q.get('snabb') || 1, byter = false;
 
-  function skriv() { try { G.s.sparad = Date.now(); G.s.arstid = arstid; localStorage.setItem(SPAR, JSON.stringify(G.s)); } catch (e) { /* fullt eller avstängt */ } }
+  // Läget före steget som pågår (Johannes 2026-11-28: "om man startat ett q och det buggar" ska man komma tillbaka dit, med resurserna kvar).
+  // Laddar man om mitt i ett steg börjar man alltså före steget och kan starta det igen.
+  let foreSteg = null; const omgjort = {};
+  function skriv() { try { G.s.sparad = Date.now(); G.s.arstid = arstid; const a = G.s.aktivt, f = foreSteg && a && foreSteg.id === a.id ? foreSteg : null; localStorage.setItem(SPAR, f ? f.s : JSON.stringify(G.s)); } catch (e) { /* fullt eller avstängt */ } }
   function spara() { if (spelar && !byter) skriv(); }
   function ladda() { try { const t = localStorage.getItem(SPAR); if (t) { G.ladda(JSON.parse(t)); return true; } } catch (e) { /* trasig sparfil: börja om */ } return false; }
   // Ladda om sidan utan ?ny, så att den nya sparfilen gäller.
@@ -64,7 +67,8 @@
     else if (typ === 'klart') {
       const u = d.u; V.Ljud.spela(u.strid === 'nederlag' ? 'nej' : 'klart'); if (V.Musik) V.Musik.spar(V.Musik.grund()); UI.textBort();
       if (!V.tyst && Scene.cam.d < UTSIKT - 2 && !Scene.cam.locked) Scene.flyTo(Scene.cam.x, Scene.cam.z, UTSIKT, 1.8);
-      if (!V.tyst) { if (u.scen && V.Intro && V.Intro.scener[u.scen]) setTimeout(() => V.Intro.scen(u.scen, () => UI.klart(u)), (u.slag === 'tag' ? 250 : 1800) / Math.min(snabb, 10)); else UI.klart(u); }          // först scenen, sedan rutan som säger vad som hände
+      foreSteg = null;          // steget är klart: nu gäller läget efter det
+      if (!V.tyst) { if (u.scen && V.Intro && V.Intro.scener[u.scen]) { G.s.scenKvar = u.id; setTimeout(() => V.Intro.scen(u.scen, () => efterScen(u)), (u.slag === 'tag' ? 250 : 1800) / Math.min(snabb, 10)); } else UI.klart(u); }          // först scenen, sedan rutan som säger vad som hände. scenKvar: laddar man om under filmen spelas den igen (Johannes 2026-11-28)
       if (u.ger && u.ger.titel && !V.tyst) setTimeout(() => UI.skylt(u.ger.titel === 'Kung' ? 'Sveriges kung' : u.ger.titel), 900);
       if (u.ger && u.ger.slut) setTimeout(() => UI.slut(), 5000);
       spara();
@@ -117,6 +121,22 @@
     if (svar && w) UI.flyt(w.x, w.y + 2.2, w.z, svar, 'nej');
   }
   function hemma() { return Varld.pos((D.VARLDAR[G.s.varld] || D.VARLDAR[1]).hem); }
+  function efterScen(u) { delete G.s.scenKvar; spara(); UI.klart(u); }
+  // Ett fel i en del av spelet får aldrig stoppa resten (2026-11-28: när en person som seglade på kartan kom fram stannade hela spelet vid Brännkyrka).
+  // Händer felet medan ett steg pågår går spelet tillbaka till läget före steget, med resurserna kvar, så att man kan starta det igen.
+  const felSett = {};
+  function fel(var_, e) {
+    const k = var_ + ': ' + (e && e.message); if (!felSett[k]) { felSett[k] = 1; console.error('Kronan, fel i ' + k, e); }
+    const a = G.s.aktivt, stegets = var_ === 'spelet' || /^händelse (skickat|slagStart|order|orderSvar|orderVanta|hugg|kula|malVald|malForst|slagTryck|val|klart)$/.test(var_);          // fel i stegets egna regler och händelser, inte i det som bara syns runt omkring
+    if (a && stegets && foreSteg && foreSteg.id === a.id && !omgjort[a.id]) tillbaka();
+  }
+  function forsok(var_, f) { try { f(); } catch (e) { fel(var_, e); } }
+  function tillbaka() {
+    const f = foreSteg; if (!f) return; foreSteg = null; omgjort[f.id] = 1;
+    forsok('tillbaka', () => Varld._slutVis()); G.ladda(JSON.parse(f.s)); G.s.sparad = Date.now();
+    UI.dolj(); UI.efter = null; UI.textBort(); Scene.cam.locked = false; Varld._foljer = null;
+    forsok('tillbaka', () => Varld.sync(true)); UI.tick(true); skriv();
+  }
   function start(nyss) {
     spelar = true; UI.visa(true); UI.film.pa(false); Scene.cam.locked = false;
     const p = hemma(); if (nyss) Scene.flyTo(p.x, p.z + 1.5, G.s.varld === 0 ? 34 : 30, 2.2); UI.tick(true);
@@ -130,7 +150,10 @@
     if (!hade) G.nyVarld(q.has('varld') ? +q.get('varld') : q.has('fusk') ? 1 : 0);
     V.lugn = true;          // förspelet är lugnt: färre gnistor, lägre ljud, nästan ingen skakning (Johannes 2026-11-26: "det ska vara lugnt och skönt")
     UI.init(); Varld.init(Scene.scene);
-    G.ut = handelse; V.Ljud.init(); V.Ljud.pa(G.s.ljud); if (V.Musik) { V.Musik.satt(G.s.ljud && G.s.musik !== false); V.Musik.spar(V.Musik.grund()); }
+    G.ut = (typ, d) => { try { handelse(typ, d); } catch (e) { fel('händelse ' + typ, e); } };          // ett fel i det som visas får inte avbryta spelets regler mitt i
+    { const skicka0 = G.skicka; G.skicka = function () { const fore = JSON.stringify(Object.assign({}, G.s, { sparad: Date.now(), arstid })); const ok = skicka0.apply(G, arguments); if (ok && G.s.aktivt) foreSteg = { s: fore, id: G.s.aktivt.id }; return ok; }; }          // läget före steget
+    if (G.s.aktivt && G.s.aktivt.lasa) G.s.aktivt.lasa = 0;          // rutan före striden finns inte kvar efter en omladdning: striden får inte vänta på den
+    V.Ljud.init(); V.Ljud.pa(G.s.ljud); if (V.Musik) { V.Musik.satt(G.s.ljud && G.s.musik !== false); V.Musik.spar(V.Musik.grund()); }
     if (q.has('fusk')) V.fusk(+q.get('fusk'));
     Varld.sync(true);
     arstid = hade && G.s.arstid >= 0 && !q.has('fusk') ? G.s.arstid % 1 : ((senaste().man - 1) / 12) % 1; Scene.setSeason(q.has('season') ? +q.get('season') : arstid);
@@ -171,31 +194,33 @@
     else {
       if (S.varld >= 1) S.intro = true; start(false);
       if (q.has('scen') && V.Intro) setTimeout(() => V.Intro.scen(q.get('scen'), null, true), 1200);          // ?scen=kalo spelar en scen direkt (för prov och skärmbilder)
-      if (hade) { const b = G.borta((Date.now() - S.sparad) / 1000); if (b && (b.fick.man > 1 || b.fick.mark > 1)) UI.borta(b); }
+      const b = hade ? G.borta((Date.now() - S.sparad) / 1000) : null, visaB = () => { if (b && (b.fick.man > 1 || b.fick.mark > 1)) UI.borta(b); };
+      const su = S.scenKvar && D.UPPDRAG.find(u => u.id === S.scenKvar);          // laddade man om mitt i en film börjar den om (Johannes 2026-11-28: "Om nåt buggar under en cutscene, så ska man komma tillbaka innan den")
+      if (su && su.scen && V.Intro && V.Intro.scener[su.scen]) setTimeout(() => V.Intro.scen(su.scen, () => { efterScen(su); visaB(); }, true), 1200); else { delete S.scenKvar; visaB(); }
     }
     requestAnimationFrame(frame);
   }
   function frame(now) {
+    requestAnimationFrame(frame);          // först, så att ett fel längre ner aldrig kan stoppa spelet
     let dt = Math.min(0.1, (now - (last || now)) / 1000); last = now; const t = (V.U.uTime.value += dt);
     if (spelar && !(V.Intro && V.Intro.aktiv)) {
       // att hålla in knappen eller mellanslag trycker inte längre av sig själv: varje tryck räknas en gång (Johannes 2026-11-28: "Man ska inte kunna hålla in, man måste trycka")
       if (!UI.pausar()) {                                 // tiden står still medan rutan i början läses
-        for (let k = 0; k < snabb; k++) G.steg(dt);
+        forsok('spelet', () => { for (let k = 0; k < snabb; k++) G.steg(dt); });
         // (förspelet startade förr nästa steg av sig själv. Johannes 2026-11-27: "Inget startar förrän man har alla resurser".)
-        arstidSteg(dt * snabb);
+        forsok('årstiden', () => arstidSteg(dt * snabb));
       }
-      if (!q.has('season')) Scene.setSeason(arstid);
-      Varld.update(dt * Math.min(snabb, 4), t);
+      forsok('årstiden', () => { if (!q.has('season')) Scene.setSeason(arstid); });
+      forsok('världen', () => Varld.update(dt * Math.min(snabb, 4), t));
       sparAcc += dt; if (sparAcc > 10) { sparAcc = 0; spara(); }
-    } else if (V.Intro && V.Intro.update) V.Intro.update(dt, t);
-    Varld.fri(); V.Folk.update(t); V.Fx.mat.uniforms.uH.value = Scene.renderer.domElement.height * 1.866; V.Fx.update(dt, Scene.cam);
-    Scene.keyPan(dt); Scene.update(dt); Scene.render(); UI.frame();
-    uiAcc += dt; if (uiAcc > 0.1) { uiAcc = 0; if (spelar) UI.tick(); }
+    } else if (V.Intro && V.Intro.update) forsok('filmen', () => V.Intro.update(dt, t));
+    forsok('folket', () => { Varld.fri(); V.Folk.update(t); V.Fx.mat.uniforms.uH.value = Scene.renderer.domElement.height * 1.866; V.Fx.update(dt, Scene.cam); });
+    forsok('kameran', () => { Scene.keyPan(dt); Scene.update(dt); Scene.render(); }); forsok('rutorna', () => UI.frame());
+    uiAcc += dt; if (uiAcc > 0.1) { uiAcc = 0; if (spelar) forsok('rutorna', () => UI.tick()); }
     if (++frames === 3) { document.getElementById('load').classList.add('gone'); window.VASA_READY = true; }
     V.fps = V.fps ? V.fps * 0.95 + (1 / Math.max(dt, 0.001)) * 0.05 : 60;
     // orkar datorn inte med sänks skärpan först och skuggorna sedan
     if (frames > (Scene.mobil ? 200 : 400) && frames % (Scene.mobil ? 120 : 240) === 0 && V.fps < 27 && !document.hidden) { const r = Scene.renderer; if (V.Efterbild && V.Efterbild.pa) V.Efterbild.pa = false; else if (r.getPixelRatio() > 1) { r.setPixelRatio(1); Scene.resize(); } else if (r.shadowMap.enabled) { r.shadowMap.enabled = false; Scene.scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); } }
-    requestAnimationFrame(frame);
   }
   window.addEventListener('load', () => setTimeout(boot, 30));
 })();

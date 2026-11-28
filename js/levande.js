@@ -392,7 +392,7 @@
         if (f.h) { if (syns) f.h.place(x, z, ang, fart, t, dt, sjo, fots); else f.h.g.visible = false; }
         if (f.u) { f.u.vis = syns && !sjo; if (syns) { f.u.x = x; f.u.z = z; f.u.ang = ang; f.u.gar = fart > 0; } }
         // till sjöss: ett skepp
-        if (syns && sjo) {
+        if (syns && sjo && f.leg) {          // f.leg är borta den bild då resan tar slut: då har personen kommit i land (annars stannade hela spelet, 2026-11-28)
           if (!f.skepp || f.skeppFlagga !== f.leg.sjo) { if (f.skepp) scene.remove(f.skepp); f.skepp = V.skepp(f.leg.sjo); f.skepp.scale.setScalar(2.0); f.skeppFlagga = f.leg.sjo; scene.add(f.skepp); }
           f.skepp.visible = true; f.skepp.position.set(x, 0.02 + Math.sin(t * 1.4) * 0.03, z); f.skepp.rotation.y = ang;
         } else if (f.skepp) f.skepp.visible = false;
