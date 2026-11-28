@@ -77,6 +77,7 @@
 
   // ---- scenerna ------------------------------------------------------------------------------------------
   // Varje scen bygger det som syns och ger kam(f) (kameran, f = 0..1 genom scenen) och steg(dt, f) (det som rör sig).
+  // Kameran står ungefär en och en halv gång längre ut än förut (Johannes 2026-11-28: "Alla cutscenes nu var väldigt inzoomade").
   // rader visas en i taget; var och en står kvar tills man trycker, eller så länge det tar att läsa den.
   const SCENER = [
     { ort: 'Kalmar', tid: 'juni 1397', sasong: 0.47, el: 24, varm: 0.3, utanFlagg: true,
@@ -103,7 +104,7 @@
         for (let k = 0; k < 200 && ss.length < 10; k++) { const o = spir(k, 0, 0.16), x = bx + o[0], z = bz + o[1]; if (fritt(x, z) && ss.every(q => Math.hypot(q[0] - x, q[1] - z) > 0.36)) ss.push([x, z]); }
         ss.forEach((q0, i) => folk(q0[0], q0[1], slag[i % 5], { ang: vant(q0[0], q0[1], mal[0], mal[1]) }));
         const gx = ss.length ? ss.reduce((a, q) => a + q[0], 0) / ss.length : cx, gz = ss.length ? ss.reduce((a, q) => a + q[1], 0) / ss.length : cz;
-        return { kam(f) { return { x: mix(gx, mal[0], 0.2), z: mix(gz, mal[1], 0.2), d: mix(15, 11, mjuk(f)), p: mix(34, 28, f), y: mix(168, 138, f), h: 0.3 }; } };
+        return { kam(f) { return { x: mix(gx, mal[0], 0.2), z: mix(gz, mal[1], 0.2), d: mix(22, 17, mjuk(f)), p: mix(34, 28, f), y: mix(168, 138, f), h: 0.3 }; } };
       } },
     { ort: 'Dalarna', tid: 'sommaren 1434', sasong: 0.53, el: 22, varm: 0.3, utanFlagg: true, glanta: 1,
       rader: ['Unionens kung styr från Danmark. Hans danska fogdar är hårda mot folket, och skatterna är tunga.', 'I Dalarna och Bergslagen reser sig folket, med Engelbrekt Engelbrektsson i spetsen.'],
@@ -117,7 +118,7 @@
         const kvinkel = dt => { const m = rikt(Math.max(0, d - 1.6)); if (ky === null) ky = m; else { let e = m - ky; while (e > Math.PI) e -= 2 * Math.PI; while (e < -Math.PI) e += 2 * Math.PI; ky += e * Math.min(1, dt * 0.8); } return ky; };
         const satt = () => { tag.forEach((u, i) => { const s0 = Math.max(0, d - 0.55 - Math.floor(i / 2) * 0.55), b = R.along(l, s0), r = rikt(s0), s = (i % 2 ? 1 : -1) * 0.22; u.x = b.x + Math.cos(r) * s; u.z = b.z - Math.sin(r) * s; u.ang = r; }); };
         return { steg(dt) { d = Math.min(L0, d + dt * 0.38); satt(); kvinkel(dt); const a = R.along(l, d), b = R.along(l, Math.max(0, d - 5)); T._fri = [[a.x, a.z, b.x, b.z, -2.4]]; },
-          kam(f) { const a = R.along(l, Math.max(0, d - 1.6)); if (ky === null) kvinkel(0); return { x: a.x, z: a.z, d: mix(10, 8.5, f), p: mix(30, 26, f), y: grader(ky) + mix(-62, -78, f), h: 0.3 }; } };
+          kam(f) { const a = R.along(l, Math.max(0, d - 1.6)); if (ky === null) kvinkel(0); return { x: a.x, z: a.z, d: mix(15, 13, f), p: mix(30, 26, f), y: grader(ky) + mix(-62, -78, f), h: 0.3 }; } };
       } },
     { ort: 'Brunkeberg', tid: 'oktober 1471', sasong: 0.76, el: 14, varm: 0.45, utanFlagg: true, glanta: 1,
       rader: ['Riksföreståndaren Sten Sture den äldre styr Sverige. Danmarks kung Kristian I kommer med en här för att störta honom.', 'Vid Brunkeberg, strax norr om Stockholm, vinner Sten Sture.'],
@@ -169,7 +170,7 @@
             // gnistor där vapnen möts
             if (tm >= 0 && bryt < 0) { gT -= dt; if (gT <= 0) { gT = 0.25 + Math.random() * 0.4; const k = Math.floor(Math.random() * N), a = fram(D, k), b = fram(Sv, k); if (a && b) { const x = (a.x + b.x) / 2, z = (a.z + b.z) / 2; Fx.gnista(x, Geo.groundAt(x, z) + 0.42, z); Fx.gnista(x, Geo.groundAt(x, z) + 0.46, z); } } }
           },
-          kam(f) { return { x: mx + 0.2, z: mz, d: mix(9.8, 8.9, mjuk(f)), p: mix(44, 40, f), y: mix(-7, 4, f), h: 0.4 }; } };          // söderifrån: svenskarna till vänster, danskarna till höger och vattnet bortom dem
+          kam(f) { return { x: mx + 0.2, z: mz, d: mix(15, 13.5, mjuk(f)), p: mix(44, 40, f), y: mix(-7, 4, f), h: 0.4 }; } };          // söderifrån: svenskarna till vänster, danskarna till höger och vattnet bortom dem
       } },
     { ort: 'Stockholm', tid: 'januari 1512', sasong: null, el: 12, varm: 0.45,
       rader: ['Sverige har ingen kung. Riksföreståndaren Svante Nilsson har styrt riket sedan 1504, och nu är han död.', 'Det är krig med kung Hans av Danmark, som en gång var Sveriges kung. Svantes son Sten är inte ens tjugo år.'],
@@ -178,7 +179,7 @@
         const st = V.Varld.tomt.stockholm, h0 = V.Varld.pos(V.DATA.VARLDAR[0].hem), q0 = torr(h0.x, h0.z + 0.5, st), s = hjalte('sten', 'Riddare');
         const a0 = -20 * RAD;          // han ser mot kameran, med solen på sig
         return { steg(dt) { s.place(q0[0], q0[1], a0, 0, tid, dt, false, true); T._liv(dt); },
-          kam(f) { const e = mjuk(f); return { x: q0[0], z: q0[1], d: mix(28, 8, e), p: mix(38, 30, e), y: mix(12, -20, f), h: mix(0, 0.55, e) }; } };
+          kam(f) { const e = mjuk(f); return { x: q0[0], z: q0[1], d: mix(28, 12, e), p: mix(38, 30, e), y: mix(12, -20, f), h: mix(0, 0.55, e) }; } };
       } }
   ];
   const lasTid = t => Math.max(5, 2 + t.length * 0.055);          // så länge en rad står kvar utan tryck
