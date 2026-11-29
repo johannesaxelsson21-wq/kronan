@@ -1044,6 +1044,20 @@
       });
     },
     _lugn(dt, a) { const m = a && a.lasa ? 1 : 0; vis.lugn = vis.lugn === undefined ? m : vis.lugn + (m - vis.lugn) * Math.min(1, dt * 1.5); return vis.lugn < 0.01 ? 0 : vis.lugn; },          // 1 medan inledningen före slaget läses: härarna står stilla
+    // Närstriden: medan leden är inne i varandra faller män i främsta ledet, på båda sidor. Hur det väger följer stapeln (a.lage), så ett slag som går dåligt kostar fler egna.
+    _narstrid(dt, a, u, ps, fred, flykt, vinst, forlust) {
+      if (fred || a.lasa || !ps.narkamp || flykt > 0.05 || vinst > 0.2) return;
+      vis.dodT = (vis.dodT === undefined ? 1.2 : vis.dodT) - dt; if (vis.dodT > 0) return; vis.dodT = 0.8 + Math.random() * 1.1;
+      const gy = (x, z) => Geo.groundAt(x, z), Lj = V.Ljud, lage = a.lage === undefined ? 0.5 : a.lage;
+      const eg = vis.enh.filter(e => e.br < 2 && e.fall < 0.3 && !e.stupar && !e.sparad && e.vis !== false), fi = vis.fi.filter(m => m.br < 2 && !m.dod && !m.bunden && !m.gett && m.fall < 0.3);
+      const egDoda = vis.enh.filter(e => e.stupar).length, fiDoda = vis.fi.filter(m => m.dod).length;
+      const egenOk = eg.length > 2 && egDoda < vis.enh.length * (forlust ? 0.35 : 0.18), fiOk = fi.length > 2 && fiDoda < vis.fi.length * 0.45;          // det ska finnas kvar att trycka på
+      const egen = egenOk && (!fiOk || Math.random() < 1 - lage);
+      if (egen) { const e = eg[Math.floor(Math.random() * eg.length)]; e.stupar = 1; W._blink(e); Fx.damm(e.x, gy(e.x, e.z) + 0.05, e.z, 5); }
+      else if (fiOk) { const m = fi[Math.floor(Math.random() * fi.length)]; m.dod = 1; m.fall = 0; m.vant = 1; W._blink(m); W._aj(m, true); Fx.damm(m.x, gy(m.x, m.z) + 0.05, m.z, 5); }
+      else return;
+      if (Lj) { Lj.spela('svard'); setTimeout(() => Lj.spela('fall'), 380); }
+    },
     _tag0(dt, t, a, u) {
       if (u.typ === 'overfall' && vis.of) return W._overfall(dt, t, a, u);
       const lu = W._lugn(dt, a);
@@ -1067,6 +1081,8 @@
         if (kamp) {
           const fg = e.bk > (vis.bredd - 1) / 2 - vis.bredd / 3 ? ps.sida : 0, j = Math.sin(t * 11 + e.fas) * (e.br < 2 ? 0.05 : 0.015) * (1 - lu), fl = flykt * (2.5 + (i % 5) * 0.5 + (e.sparad ? 1.5 : 0)) + ps.flyO * (2.2 + (i % 5) * 0.3), fram = A + j - e.br * DR - fl + fg * 1.1, bx = lead.x + fx * fram + sx * (e.bk * DK + fg * 1.0), bz = lead.z + fz * fram + sz * (e.bk * DK + fg * 1.0);          // flanken: högra tredjedelen svänger runt fiendens sida
           x += (bx - x) * ut; z += (bz - z) * ut; ang = (flykt > 0.05 || ps.flyO > 0.3) && e.fall < 0.3 ? lead.ang + Math.PI : lead.ang;
+          if (e.typ === 'bage' && !e.pike && e.br < 3) e.vapen = 'svard';          // i de främsta leden slåss bågskyttarna med svärd, rakt fram
+          if (e.stupar) e.fall = Math.min(1, e.fall + dt * 2.5);          // fälld i närstriden
           if (forlust && !e.sparad && i % 3 === 0 && kf > 0.3 + (i % 9) * 0.05) e.fall = Math.min(1, e.fall + dt * 3);          // de som räddas (tryck på ringen vid de egna) faller inte
           if (e.fall > 0.3) { if (e.lx === undefined) { e.lx = e.x; e.lz = e.z; } x = e.lx; z = e.lz; }          // den som har fallit blir liggande där han föll
         }
@@ -1076,6 +1092,7 @@
       if (vis.fana) { const e0 = vis.enh[0]; vis.fana.position.set(e0.x, Geo.groundAt(e0.x, e0.z) + 0.1, e0.z); }
       if (vis.fana2) { const m0 = vis.fi.find(q => !q.dod) || vis.fi[0]; if (!(vinst > 0.05)) vis.fana2.position.set(m0.x, Geo.groundAt(m0.x, m0.z) + 0.1, m0.z); vis.fana2.rotation.z = -Math.min(1.45, vinst * 2.5); }          // fiendens fana faller när slaget är vunnet
       if (!kamp) return;
+      W._narstrid(dt, a, u, ps, fred, flykt, vinst, forlust);
       if (!fred && a.mom && !a.mom.svar && a.mom.typ !== 'vanta') { vis.trT = (vis.trT || 0) - dt; if (vis.trT <= 0) { vis.trT = 1.5; V.Ljud && V.Ljud.spela('trumma'); } }          // en lugn trumma medan en order pågår
       if (ps.verb === 'skjut' || ps.verb === 'brann') { vis.skT = (vis.skT || 0) - dt; if (vis.skT <= 0) {          // de skjuter så länge ordern gäller, och det brinner där det ska brinna
           const gy = (x, z) => Geo.groundAt(x, z), e = vis.enh[Math.floor(Math.random() * Math.min(vis.enh.length, vis.bredd * 2))], m = vis.fi.filter(q => !q.dod && q.fall < 0.3)[Math.floor(Math.random() * Math.min(vis.fi.length, vis.bredd * 2))];
