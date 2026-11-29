@@ -26,7 +26,7 @@
   let haller = false, hallT = 0;          // mellanslag eller knappen hålls in: buden går i jämn takt utan att man behöver hamra
   // Slag där man trycker direkt på fienden (Johannes 2026-11-28): fältslag, överfall, samtal och sjöslag. Belägringarna har kvar sina ringar.
   function fritt(u) { u = u || G.uppdrag(); return !!(u && u.order); }          // alla slag och händelser med order, också belägringarna (Johannes 2026-11-28: "Inga ringar i eventen")
-  function slagHur(u) { u = u || {}; return u.belagring ? 'Tryck för att göra det som raden säger.' : u.typ === 'overfall' ? 'Tryck på vakterna.' : u.typ === 'samtal' ? 'Tryck på dem.' : u.slag === 'flotta' ? 'Tryck på fiendens skepp.' : 'Tryck på dem för att slåss!'; }
+  function slagHur(u) { u = u || {}; return u.belagring ? (u.mod ? 'Raden längst ner säger vad som händer i staden. Tryck på staden för att göra det: skjuta med kanonerna, mana försvararna och besegla Kristinas brev.<br>Stapeln högst upp är stadens mod. Den sjunker när det går emot staden.' : 'Tryck för att göra det som raden säger.') : u.typ === 'overfall' ? 'Tryck på vakterna.' : u.typ === 'samtal' ? 'Tryck på dem.' : u.slag === 'flotta' ? 'Tryck på fiendens skepp.' : 'Tryck på dem för att slåss!'; }
   // Slagets inledning (Johannes 2026-11-29: "slagen startar rushat, man fattar inte"). Klockan står still under den (a.lasa).
   // 1 titelkortet: plats, datum och skälen (stegets Läs mer-text), med Läs mer. 2 uppställningen: kameran visar fienden och sedan de egna, med en rad om var och en.
   // 3 målet och en knapp som startar slaget. Texterna säger bara det man vet före slaget, aldrig hur det går. Ett tryck på slagfältet går vidare.

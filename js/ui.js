@@ -107,6 +107,8 @@
       $('hitta').addEventListener('click', () => { V.Ljud && V.Ljud.vakna(); UI.onHitta && UI.onHitta(); });
       $('m-bok').addEventListener('click', UI.kronika); $('m-logg').addEventListener('click', UI.logg); $('m-krona').addEventListener('click', UI.regenter); $('m-kugg').addEventListener('click', UI.installningar); $('m-fraga').addEventListener('click', () => UI.forklara(G.s.varld, true));
       $('m-ljud').addEventListener('click', () => { G.s.ljud = !G.s.ljud; V.Ljud && V.Ljud.pa(G.s.ljud); V.Musik && V.Musik.satt(G.s.ljud && G.s.musik !== false); UI.tick(true); });
+      { const sparr = ev => { for (let n = ev.target; n && n !== document; n = n.parentNode) if (n._visT && performance.now() - n._visT < 650) { ev.stopPropagation(); ev.preventDefault(); return; } };          // en nyss öppnad ruta tar inte emot tryck på 0,65 s: den som trycker snabbt råkar inte trycka bort nästa ruta (Johannes 2026-11-29)
+        ['pointerdown', 'click'].forEach(t => document.addEventListener(t, sparr, true)); }
       $('ruta').addEventListener('click', e => { if (e.target.id === 'ruta' && !UI._last) UI.stang(); });
       root.addEventListener('pointerdown', e => { if (e.target.closest('button, .bas')) V.Ljud && V.Ljud.vakna(); }, true);
       window.addEventListener('resize', () => { sistaBaser = ''; });
@@ -689,7 +691,7 @@
         '<div class="ber-perg"><p class="ber-txt">' + text + '</p>' +
         (med.length ? '<div class="ber-lin">✦</div><div class="ber-med' + (med.length > 3 ? ' manga' : '') + '">' + med.map(m => '<div class="ber-mk' + (m.ny ? ' ny' : '') + '"><div class="ber-rund">' + (M[m.ik] || M.krona || '') + '</div><div class="ber-stor' + (String(m.stor).length > 11 ? ' lang' : '') + '">' + m.stor + '</div><div class="ber-liten">' + m.liten + '</div></div>').join('') + '</div>' : '') +
         '<div class="ber-fot">' + (mer ? '<a href="#" class="ber-mer">' + IK.bok + 'Läs mer</a>' : '<span></span>') + '<button>Fortsätt <svg viewBox="0 0 14 14"><path d="M3 2l8 5-8 5z"/></svg></button></div></div>';
-      b.style.display = ''; b.classList.remove('in'); void b.offsetWidth; b.classList.add('in'); if (caption) { caption.remove(); caption = null; }
+      b.style.display = ''; b._visT = performance.now(); b.classList.remove('in'); void b.offsetWidth; b.classList.add('in'); if (caption) { caption.remove(); caption = null; }
       if (mer) b.querySelector('.ber-mer').addEventListener('click', ev => { ev.preventDefault(); mer(); });
       b.querySelector('button').addEventListener('click', () => { b.style.display = 'none'; const f = UI.efter; UI.efter = null; if (f) f(); });
     },
@@ -971,7 +973,7 @@
       UI._kungStopp = () => { if (!lever) return; lever = false; UI._kungStopp = null; try { ren.dispose(); ren.forceContextLoss(); } catch (e) { /* redan borta */ } };
       requestAnimationFrame(ruta);
     },
-    ruta(html, last) { const r = $('ruta'); r.classList.remove('sida'); r.innerHTML = '<div class="ruta-in">' + html + '</div>'; r.style.display = ''; UI._last = !!last; const x = r.querySelector('.stang'); if (x) x.addEventListener('click', UI.stang); return r; },
+    ruta(html, last) { const r = $('ruta'); r.classList.remove('sida'); r.innerHTML = '<div class="ruta-in">' + html + '</div>'; r.style.display = ''; r._visT = performance.now(); UI._last = !!last; const x = r.querySelector('.stang'); if (x) x.addEventListener('click', UI.stang); return r; },
     // Knappen uppe till höger i läsrutan: rutan flyttas åt sidan och blir mindre, så att man ser kartan. Ett tryck till tar den tillbaka (Johannes 2026-11-29).
     _sidKnapp(r) {
       const IN = '<svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4.5" y="5.5" width="5" height="5" rx="1" fill="currentColor"/></svg>',
@@ -1033,7 +1035,7 @@
       text(t) { const e = $('film-text'); e.classList.remove('syns'); if (t) { e.innerHTML = t; void e.offsetWidth; e.classList.add('syns'); } },
       tal(t) { $('film-tal').textContent = t === null ? '' : t; $('film-tal').classList.toggle('syns', t !== null); },
       svart(a, sek) { const e = $('film-svart'); e.style.transition = 'opacity ' + (sek === undefined ? 1.2 : sek) + 's'; e.style.opacity = a; },
-      knapp(txt, fn) { const e = $('film-knapp'); e.innerHTML = ''; if (!txt) return null; const b = el('button', 'filmknapp' + (txt === 'Åk' ? ' rund' : ''), txt); e.appendChild(b); b.addEventListener('pointerdown', ev => { ev.preventDefault(); V.Ljud && V.Ljud.vakna(); fn(); }); return b; }
+      knapp(txt, fn) { const e = $('film-knapp'); e.innerHTML = ''; if (!txt) return null; const b = el('button', 'filmknapp' + (txt === 'Åk' ? ' rund' : ''), txt); e.appendChild(b); b._visT = performance.now(); b.addEventListener('pointerdown', ev => { ev.preventDefault(); V.Ljud && V.Ljud.vakna(); fn(); }); return b; }
     }
   };
 })();

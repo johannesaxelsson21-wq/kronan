@@ -11,6 +11,7 @@
   function svans(pts, max) { let d = 0; for (let k = pts.length - 1; k > 0; k--) { d += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); if (d >= max) return pts.slice(k - 1); } return pts; }
   const idx = id => { const i = D.UPPDRAG.findIndex(u => u.id === id); return i < 0 ? 1e9 : i; };          // uppdrag från en annan värld räknas som aldrig gjorda
   const stegAv = L => Math.min(MAXSTEG, Math.floor((L || 0) / 5));          // ett nytt kvarter var femte nivå (Johannes 2026-11-28: städerna ska synligt växa när man bygger ut dem)
+  function kanonMesh() { const mb = new V.MB(); mb.box(0, 0.04, 0, 0.12, 0.07, 0.34, '#6b4a2e'); for (const w of [-1, 1]) mb.push().move(w * 0.085, 0.075, -0.04).rotZ(Math.PI / 2).cyl(0, -0.015, 0, 0.075, 0.075, 0.03, 8, '#4e3624').pop(); mb.push().move(0, 0.13, -0.08).rotX(Math.PI / 2 - 0.12).cyl(0, 0, 0, 0.038, 0.03, 0.44, 8, '#3b3d42').pop(); return B.mesh(mb); }          // en fältkanon på lavett, pipan framåt (+z)
   function lager(p, n) { const mb = new V.MB(); for (let k = 0; k < (n || 9); k++) { const a = k * 2.4, d = 0.5 + (k % 3) * 0.6; mb.push().move(Math.cos(a) * d, 0, Math.sin(a) * d * 0.8).rotY(a); B.talt(mb); mb.pop(); } B.eld(mb); const m = B.mesh(mb); m.position.set(p.x, Geo.groundAt(p.x, p.z), p.z); m.scale.setScalar(B.K); B.smoke.push({ x: p.x, y: Geo.groundAt(p.x, p.z) + 0.3, z: p.z, slag: 'eld', bas: 'stockholm' }); return m; }
   const finns = b => !(b.varld && b.varld.indexOf(G.s.varld) < 0) && (G.s.varld >= 2 || !(b.slag === 'slott' || b.ny || b.id === 'sala'));          // fanns platsen redan (1520, eller 1560 i Eriks värld)? En plats med varld finns bara i de världarna
   const JAMN = 0.6;          // förspelet: så stor del av toppfarten håller den som rider rundan, hela tiden
@@ -497,7 +498,7 @@
     },
     _slutVis() {
       if (!vis) return; V.Gustav.slass = 0; V.Gustav.stupad = false; W._foljVis = null;
-      V.slagZon = null; (vis.flSkepp || []).forEach(s => scene.remove(s)); if (vis.flIn) { vis.flIn.skepp.forEach(s => scene.remove(s)); vis.flIn.folk.forEach(m => Folk.remove(m)); } vis.enh.forEach(e => Folk.remove(e)); vis.fi.forEach(e => Folk.remove(e)); vis.skepp.forEach(s => scene.remove(s)); (vis.fiende || []).forEach(s => scene.remove(s)); (vis.lagerM || []).forEach(m => scene.remove(m));
+      V.slagZon = null; Scene.cam.maxD = 560; (vis.flSkepp || []).forEach(s => scene.remove(s)); if (vis.flIn) { vis.flIn.skepp.forEach(s => scene.remove(s)); vis.flIn.folk.forEach(m => Folk.remove(m)); } vis.enh.forEach(e => Folk.remove(e)); vis.fi.forEach(e => Folk.remove(e)); vis.skepp.forEach(s => scene.remove(s)); (vis.fiende || []).forEach(s => scene.remove(s)); (vis.lagerM || []).forEach(m => scene.remove(m));
       if (vis.fana) scene.remove(vis.fana); if (vis.fana2) scene.remove(vis.fana2); if (vis.stallning) scene.remove(vis.stallning); vis = null;
     },
     vis() { return vis; },
@@ -913,19 +914,22 @@
     _belTorn(u) { const p = R.P[u.plats]; return u.plats === 'stockholm' && W._tornLagen && W._tornLagen.length ? W._tornLagen : [{ x: p.x + 1.4, z: p.z - 1.3 }, { x: p.x - 1.2, z: p.z - 0.9 }]; },
     _belStart(p) {
       if (G.s.varld === 0 && vis.u.plats === 'stockholm') { const st = tomt.stockholm, Rr = (st ? st.R : 8) + 2.5, land = (dx, dz) => { for (let d = Rr; d < Rr + 9; d += 0.7) { const x = p.x + dx * d, z = p.z + dz * d; if (Geo.sdAt(x, z) > 1.0) return { x, z }; } return null; };          // 1520: lägret utanför murarna, där kameran ser det (källorna: härarna låg vid förorterna, en. Wikipedia, Siege of Stockholm 1520)
-        vis.lager = [[1, -0.4], [-1, -0.2], [0, -1]].map(v => { const L = Math.hypot(v[0], v[1]); return land(v[0] / L, v[1] / L); }).filter(Boolean).slice(0, 1); vis.lagerM = vis.lager.map(c => { const m = lager(c, 8); scene.add(m); return m; }); if (vis.lager[0]) vis._lagerP = vis.lager[0]; }
+        vis.lager = [[1, -0.4], [-1, -0.2], [0, -1]].map(v => { const L = Math.hypot(v[0], v[1]); return land(v[0] / L, v[1] / L); }).filter(Boolean).slice(0, 1); vis.lagerM = vis.lager.map(c => { const m = lager(c, 8); scene.add(m); return m; }); if (vis.lager[0]) vis._lagerP = vis.lager[0];
+        if (vis.u.mod && vis.lager[0]) { const c = vis.lager[0], kan = (x, z, mot) => { const m = kanonMesh(), a = Math.atan2(mot.x - x, mot.z - z); m.position.set(x, Geo.groundAt(x, z), z); m.rotation.y = a; m.scale.setScalar(3.2); scene.add(m); vis.lagerM.push(m); return { x: x + Math.sin(a) * 1.3, y: Geo.groundAt(x, z) + 0.45, z: z + Math.cos(a) * 1.3, m, a }; };          // kanonerna syns: stadens vid tornen, Kristians framför lägret
+          { const dc = Math.hypot(c.x - p.x, c.z - p.z) || 1, vx = (c.x - p.x) / dc, vz = (c.z - p.z) / dc, Rs = (tomt.stockholm ? tomt.stockholm.R : 6) - 2.0; vis.belKan = [0, -1.5, 1.5].map(s => { let x = p.x + vx * Rs - vz * s, z = p.z + vz * Rs + vx * s; for (let k = 0; k < 6 && Geo.sdAt(x, z) < 0.3; k++) { x -= vx * 0.5; z -= vz * 0.5; } return kan(x, z, c); }); }          // stadens kanoner på muren mot lägret
+          const d = Math.hypot(p.x - c.x, p.z - c.z) || 1, ux = (p.x - c.x) / d, uz = (p.z - c.z) / d; vis.lagKan = [-1, 1].map(s => kan(c.x + ux * 0.5 - uz * s * 1.1, c.z + uz * 0.5 + ux * s * 1.1, p)); } }
       if (G.s.varld >= 2) { const m = lager(W._belLagerP(vis.u), 10); scene.add(m); vis.lagerM = [m]; }          // hertigarnas läger 1568 (spelets bild: där Jöran Perssons kropp sattes upp)
       const K = B.K, kr = W._kristina, kx = kr ? (kr.bx !== undefined ? kr.bx : kr.x) : p.x + 1.9 * K, kz = kr ? kr.z : p.z - 0.5 * K;
       for (let j = 0; j < 4; j++) for (const s of [-1, 1]) vis.enh.push(Folk.add(kx + s * (0.6 + j * 0.56), kz + 0.5 + (j % 2) * 0.16, j % 2 ? 'borgare' : 'knekt', { pike: j % 2 === 0, ang: 0 }));
     },
     _belBild(bild, bra, nar) {
       if (vis && vis.u.belagring === 2) return W._bel2Bild(bild, bra, nar);
-      const p = R.P[vis.u.plats] || R.P.stockholm, Lj = V.Ljud, kr = W._kristina, gy = (x, z) => Geo.groundAt(x, z), torn = W._tornLagen && W._tornLagen.length ? W._tornLagen : [{ x: p.x + 1.6, z: p.z - 1.2 }];
+      const p = R.P[vis.u.plats] || R.P.stockholm, Lj = V.Ljud, kr = W._kristina, gy = (x, z) => Geo.groundAt(x, z), torn = vis && vis.belKan ? vis.belKan : W._tornLagen && W._tornLagen.length ? W._tornLagen : [{ x: p.x + 1.6, z: p.z - 1.2 }];
       if (bild === 'mana') { if (vis) vis.enh.forEach((u, i) => { if (bra || i % 2) { u.y = 0.1; setTimeout(() => { u.y = 0; }, 170 + i * 15); } }); if (kr) kr.hoppT = 0.45; if (Lj) Lj.spela(nar === 'hugg' ? 'sorl' : bra ? 'klart' : 'nej'); return; }
       if (bild === 'kanon') {
         const b = W._belLagerP(vis.u) || p, mot = () => [b.x + (Math.random() - 0.5) * 1.4, b.z + (Math.random() - 0.5) * 1.4];
-        if (nar === 'hugg') { const q = torn[Math.floor(Math.random() * torn.length)], m = mot(); W._kula(q.x, gy(q.x, q.z) + 1.5, q.z, m[0], m[1], false); if (Lj) Lj.spela('kanon'); return; }          // ett tryck: ett torn skjuter mot lägret, och man ser kulan flyga
-        if (bra) torn.forEach((q, i) => setTimeout(() => { const m = mot(); W._kula(q.x, gy(q.x, q.z) + 1.5, q.z, m[0], m[1], false); }, i * 220));          // tornen skjuter mot lägret
+        if (nar === 'hugg') { const q = torn[Math.floor(Math.random() * torn.length)], m = mot(); W._kula(q.x, q.y !== undefined ? q.y : gy(q.x, q.z) + 1.5, q.z, m[0], m[1], false); if (q.m) q.rek = 1; if (Lj) Lj.spela('kanon'); return; }          // ett tryck: ett torn skjuter mot lägret, och man ser kulan flyga
+        if (bra) torn.forEach((q, i) => setTimeout(() => { const m = mot(); W._kula(q.x, q.y !== undefined ? q.y : gy(q.x, q.z) + 1.5, q.z, m[0], m[1], false); }, i * 220));          // tornen skjuter mot lägret
         else { const x = p.x + (Math.random() - 0.5) * 2.4, z = p.z + 0.6 + Math.random() * 1.2; W._kula(b.x, gy(b.x, b.z) + 0.4, b.z, x, z, true); }          // en kula från lägret slår ner bland husen
         if (Lj) Lj.spela('kanon'); return;
       }
@@ -1268,6 +1272,7 @@
     },
     _uppdrag(dt, t) {
       const S = G.s; if (!vis) return; const a = S.aktivt; if (!a) return;
+      if (vis.u.strid || vis.u.belagring) { const c = Scene.cam; c.maxD = 48; if (c.td > 48) c.td = 48; }          // under slag och belägring stannar kameran nära, så figurerna syns (Johannes 2026-11-29)
       const u = vis.u, f = Math.min(1, a.t / a.dur), p = R.P[u.plats], strid = !!u.strid, K0 = G.KAMP, gf = strid ? Math.min(1, f / K0) : f, kamp = strid && f > K0, kf = strid ? Math.max(0, (f - K0) / (1 - K0)) : 0;
       if (vis.stot > 0) vis.stot = Math.max(0, vis.stot - dt * 2.5); else if (vis.stot < 0) vis.stot = Math.min(0, vis.stot + dt * 0.8);
       if (vis.noll) return W._tag0(dt, t, a, u);
@@ -1278,7 +1283,7 @@
         if (u.nytt && V.kalender && !V.tyst) { const m = V.kalender().man; vis.nytt = vis.nytt || {}; u.nytt.forEach((q, i) => { if (!vis.nytt[i] && m >= q[0]) { vis.nytt[i] = 1; V.UI.text(q[1], 7); } }); }          // nyheter medan staden är instängd
         W._belT = (W._belT === undefined ? 1.5 : W._belT) - dt;
         if (W._belT <= 0 && u.order) { W._belN = (W._belN || 0) + 1; W._belT = 3.2 + Math.random() * 2.4; const b = W._belLagerP(u), ute = W._belN % 2 === 1;          // förspelet: man ser kulorna flyga, från lägret in i staden och från tornen till lägret
-          if (b) { if (ute) { const x = p.x + (Math.random() - 0.5) * 2.2, z = p.z + 0.4 + Math.random() * 1.2; W._kula(b.x, Geo.groundAt(b.x, b.z) + 0.4, b.z, x, z, true); } else { const t = W._tornLagen && W._tornLagen.length ? W._tornLagen[W._belN % W._tornLagen.length] : { x: p.x + 1.4, z: p.z - 1.3 }; W._kula(t.x, Geo.groundAt(t.x, t.z) + 1.5, t.z, b.x + (Math.random() - 0.5) * 1.2, b.z + (Math.random() - 0.5) * 1.2, false); } } }
+          if (b) { if (ute) { const x = p.x + (Math.random() - 0.5) * 2.2, z = p.z + 0.4 + Math.random() * 1.2, lk = vis.lagKan && vis.lagKan[W._belN % vis.lagKan.length]; if (lk) W._kula(lk.x, lk.y, lk.z, x, z, true); else W._kula(b.x, Geo.groundAt(b.x, b.z) + 0.4, b.z, x, z, true); } else { const t = W._tornLagen && W._tornLagen.length ? W._tornLagen[W._belN % W._tornLagen.length] : { x: p.x + 1.4, z: p.z - 1.3 }; W._kula(t.x, Geo.groundAt(t.x, t.z) + 1.5, t.z, b.x + (Math.random() - 0.5) * 1.2, b.z + (Math.random() - 0.5) * 1.2, false); } } }
         else if (W._belT <= 0) { W._belN = (W._belN || 0) + 1; W._belT = 1.8 + Math.random() * 2.4; const ute = W._belN % 2 === 1, q = ute ? R.P.brunkeberg : p, x = q.x + (Math.random() - 0.5) * 1.6, z = q.z + (ute ? 0.5 : -0.9); Fx.krut(x, Geo.groundAt(x, z) + (ute ? 0.3 : 1.2), z); if (!ute && V.Ljud) V.Ljud.spela('kanon'); if (!ute && W._tornLagen && W._tornLagen.length) { const q = W._tornLagen[W._belN % W._tornLagen.length]; Fx.krut(q.x, Geo.groundAt(q.x, q.z) + 1.7, q.z); } }
       }
       if (vis.pts && (u.slag === 'tag' || u.slag === 'bud' || u.slag === 'rid')) {
