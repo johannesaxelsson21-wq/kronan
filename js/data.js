@@ -599,9 +599,10 @@
 
   // Län utan stad på kartan (Johannes 2026-11-29): skatten från länet kommer in som en egen rad under Mark, var tionde sekund. p = mark i sekunden.
   // Stäkes län (Bro, Håbo och Ärlinghundra härad, sv. Wikipedia, Stäkes län efter Almquist 1917): Sten Sture drog in länet kring Stäket 1515 (sv. Wikipedia, Stäkets rivning;
-  // SBL Sten Sture d.y. 34642: kvarstad), och det är det striden med ärkebiskopen gäller. Det kommer med steget sStaket hösten 1516. Hur mycket länet gav står inte i källorna: p är spelets.
+  // SBL Sten Sture d.y. 34642: kvarstad). Striden började om länet, men belägringen 1516 gällde att ärkebiskopen hade förhandlat med Danmark, och målet var att avsätta honom
+  // (riksmötet november 1517; Johannes 2026-11-29: "vill de inte ta han och avsätta honom?"). Det kommer med steget sStaket hösten 1516. Hur mycket länet gav står inte i källorna: p är spelets.
   const LAN = {
-    stakeslan: { namn: 'Stäkes län', plats: 'staket', p: 40, rad: 'Bro, Håbo och Ärlinghundra härad kring Stäket. Sten Sture har dragit in länet, och skatten därifrån går till dig' }
+    stakeslan: { namn: 'Stäkes län', plats: 'staket', p: 40, rad: 'Bro, Håbo och Ärlinghundra härad kring Stäket. Sten Sture har dragit in länet från ärkebiskopen, och skatten därifrån går till dig' }
   };
 
   const UPPROR = {
