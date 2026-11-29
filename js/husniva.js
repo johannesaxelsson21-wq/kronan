@@ -2,7 +2,7 @@
 // Platsen är tom tills byggnaden byggs. Varje nivå lägger till en ny bit där den hör hemma: bryggorna en ny brygga med en skuta vid stranden,
 // garnisonen fler tält vid slottet, gårdarna en gård till ute i bygden, hyttan en hytta eller kolmilor till och så vidare.
 // Det som fanns i staden före spelets början (stadens egna bryggor, myntverket i Hedemora) står kvar: bitarna läggs bredvid.
-// Här finns bara var bitarna står och hur de ser ut. Varld._husNiva sätter ut dem, och platserna sparas (S.husPos2) så att de står kvar.
+// Här finns bara var bitarna står och hur de ser ut. Varld._husNiva sätter ut dem, och platserna sparas (S.husPos3, förut husPos2: de räknades om 2026-11-29 så att allt syns) så att de står kvar.
 // En plats är [x, z, vinkel, i vattnet, sort] i stadens egna mått (som tomten i bygge.js). Vinkeln vänder bitens +z mot vattnet eller gatan.
 (function () {
   'use strict';
@@ -28,14 +28,34 @@
     const w = varldAv(t, x, z); if (Geo.sdAt(w[0], w[1]) < (minSd === undefined ? 0.45 : minSd) || Geo.riverAt(w[0], w[1]) < 0.3) return false;
     for (const o of t.occ) if (!(utom && utom(o)) && Math.hypot(o[0] - x, o[1] - z) < o[2] + r) return false; return true;
   }
+  // Syns en bit som står här från kameran, som alltid står söderut (Johannes 2026-11-29: "gör att allt man bygger syns tydligt i städerna")?
+  // Strålen från bitens tak mot kameran får inte gå under något som redan är ritat (js/hinder.js vet hur högt det når), och biten får inte
+  // stå i skuggan norr om slottet eller kyrkan i tomten (de stora platserna, som kan ritas senare). r = bitens radie, h = dess höjd (tomtens mått).
+  function syns(t, x, z, r, h, utom) {
+    for (const o of t.occ) if (o[2] >= 1.0 && !(utom && utom(o))) { const dz = o[1] - z; if (dz > 0.35 && dz < o[2] * 2.4 && Math.abs(o[0] - x) < o[2] * 0.75) return false; }
+    const H = V.Hinder; if (!H || !H.hojd) return true;
+    const w = varldAv(t, x, z), tl = Math.tan(45 * Math.PI / 180), rr = r * K, hh = (h || 0.4) * K;
+    try {
+      for (const dx of [0, -rr * 0.4, rr * 0.4]) { let ok = true; for (let s = rr + 0.05; s < 6; s += 0.1) { const y = Geo.groundAt(w[0], w[1]) + hh + (s - rr) * tl; if (y > 4) break; if (H.hojd(w[0] + dx, w[1] + s) > y) { ok = false; break; } } if (ok) return true; }
+    } catch (e) { return true; }
+    return false;
+  }
   // n lediga platser i en ring kring (cx, cz), minst 'mellan' från varandra. rnd gör ordningen olika för varje byggnad men alltid densamma.
+  // Platser som kameran ser tas först; räcker de inte fylls det på med de andra, hellre det än en byggnad som inte växer.
   function ring(t, cx, cz, rmin, rmax, r, n, mellan, rnd, minSd, utom) {
-    const ut = [], tagna = [];
-    for (let k = 0; k < 400 && ut.length < n; k++) {
+    const ut = [], tagna = [], reserv = [];
+    for (let k = 0; k < 600 && ut.length < n; k++) {
       const a = rnd() * 6.283, d = rmin + (rmax - rmin) * Math.min(1, rnd() * (0.35 + k / 160)), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
       if (!ledig(t, x, z, r, minSd, utom) || ut.some(q => Math.hypot(q[0] - x, q[1] - z) < mellan)) continue;
+      if (!syns(t, x, z, r, 0.4, utom)) { if (reserv.length < n) reserv.push([x, z]); continue; }
       ut.push([x, z]); tagna.push([x, z, r]); t.occ.push([x, z, r]);          // tas tillfälligt, så att nästa inte hamnar ovanpå
     }
+    for (let k = 0; k < 300 && ut.length < n; k++) {          // en bit längre ut, om det finns platser där som syns
+      const a = rnd() * 6.283, d = rmax + (rmax * 0.35) * rnd(), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+      if (!ledig(t, x, z, r, minSd, utom) || ut.some(q => Math.hypot(q[0] - x, q[1] - z) < mellan) || !syns(t, x, z, r, 0.4, utom)) continue;
+      ut.push([x, z]); tagna.push([x, z, r]); t.occ.push([x, z, r]);
+    }
+    for (const q of reserv) { if (ut.length >= n) break; if (ut.some(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < mellan) || !ledig(t, q[0], q[1], r, minSd, utom)) continue; ut.push(q); tagna.push([q[0], q[1], r]); t.occ.push([q[0], q[1], r]); }
     t.occ.length -= tagna.length; return ut;
   }
   // fler platser längre ut när de närmaste inte räcker: de första hålls upptagna medan nästa ring letas
@@ -55,7 +75,9 @@
     const brygga = off => { const ox = t.p.x - uz * off, oz = t.p.z + ux * off; let s = 0.3; for (; s < d + 3; s += 0.12) if (Geo.sdAt(ox + ux * s, oz + uz * s) < 0.1) break; return s >= d + 3 ? null : { s, bx: ox + ux * (s - 0.3), bz: oz + uz * (s - 0.3) }; };
     for (let k = 0; k < n0; k++) { const q = brygga((k - (n0 - 1) / 2) * 0.9); if (q) linjer.push([[q.bx, q.bz], [q.bx + ux * 2.1, q.bz + uz * 2.1]]); }          // stadens egna bryggor
     const mitt = brygga(0), maxR = Math.max(t.R * 1.25, mitt ? Math.hypot(mitt.bx - t.p.x, mitt.bz - t.p.z) + 2.5 : 0);          // en by som Gävle har stranden en bit bort
+    let strikt = true;          // först bara bryggor som kameran ser (Johannes 2026-11-29), sedan de andra om det inte räcker
     const prova = (bx, bz, dx, dz) => {          // går en brygga härifrån ut i vattnet, utan att stå i ett hus eller för nära en annan brygga?
+      if (strikt && !syns(t, (bx + dx * 0.9 - t.p.x) / K, (bz + dz * 0.9 - t.p.z) / K, 0.3, 0.15)) return false;
       if (Geo.sdAt(bx, bz) < 0.02 || Math.hypot(bx - t.p.x, bz - t.p.z) > maxR || Geo.sdAt(bx + dx * 2.0, bz + dz * 2.0) > -0.3 || Geo.sdAt(bx + dx * 1.1, bz + dz * 1.1) > 0.05) return false;
       const lx = (bx - t.p.x) / K, lz = (bz - t.p.z) / K; if (t.occ.some(o => o[2] >= 0.38 && Math.hypot(o[0] - lx, o[1] - lz) < o[2] + 0.2)) return false;
       const L = [[bx, bz], [bx + dx * 2.6, bz + dz * 2.6]]; if (linjer.some(M => Math.min(tillLinje(L[0][0], L[0][1], M[0], M[1]), tillLinje(L[1][0], L[1][1], M[0], M[1]), tillLinje(M[0][0], M[0][1], L[0], L[1]), tillLinje(M[1][0], M[1][1], L[0], L[1])) < 1.05)) return false;
@@ -69,6 +91,7 @@
       const kand = [];
       for (let v = 0; v < 6.283; v += 0.06) { const cx = Math.cos(v), cz = Math.sin(v); let s = 0.3; for (; s < maxR; s += 0.12) if (Geo.sdAt(t.p.x + cx * s, t.p.z + cz * s) < 0.1) break; if (s >= maxR) continue; const bx = t.p.x + cx * (s - 0.3), bz = t.p.z + cz * (s - 0.3), w = motVatten(bx, bz); kand.push({ bx, bz, dx: Math.sin(w), dz: Math.cos(w), fel: Math.abs(Math.atan2(Math.sin(v - Math.atan2(uz, ux)), Math.cos(v - Math.atan2(uz, ux)))) }); }
       kand.sort((p, q) => p.fel - q.fel); for (const c of kand) { if (piren.length >= n) break; prova(c.bx, c.bz, c.dx, c.dz); }
+      if (piren.length < n) { strikt = false; for (const off of offs) { if (piren.length >= n) break; const q = brygga(off); if (q) prova(q.bx, q.bz, ux, uz); } for (const c of kand) { if (piren.length >= n) break; prova(c.bx, c.bz, c.dx, c.dz); } }
     }
     // skutor för ankar: ute på vattnet framför hamnen, en bit från stranden och från alla bryggor
     const cx = t.p.x + ux * (d + 1.4), cz = t.p.z + uz * (d + 1.4), ankrade = [];
@@ -116,8 +139,8 @@
       const c = f[0]; return landa([c].concat(rest), p => p === c ? vand(t, p[0], p[1]) : Math.atan2(c[0] - p[0], c[1] - p[1]));
     }
     if (s === 'radstuga') {          // på den tomma tomten kring rådstugan (D.BYGGNADER tomt), som hålls fri tills rådstugan växer
-      const r0 = V.DATA.BYGGNADER.find(q => q.id === 'radstuga'), c = r0 ? [r0.x, r0.z] : [0, 0], egen = o => o[0] === c[0] && o[1] === c[1] && o[2] > 1;
-      const q = utfyll(t, ring(t, c[0], c[1], 0.8, 1.5, 0.3, n, 0.58, rnd, 0.45, egen), 0.3, n, k => ring(t, c[0], c[1], 1.5, 3.2, 0.32, k, 0.6, rnd));
+      const r0 = V.DATA.BYGGNADER.find(q => q.id === 'radstuga'), c = r0 ? [r0.x, r0.z] : [0, 0], egen = o => o[0] === c[0] && o[1] === c[1];          // tomten kring rådstugan och rådstugan själv: bitarna står minst 0,8 från mitten, bredvid huset
+      const q = utfyll(t, ring(t, c[0], c[1], 0.7, 1.5, 0.25, n, 0.58, rnd, 0.45, egen), 0.3, n, k => ring(t, c[0], c[1], 1.5, 3.2, 0.32, k, 0.6, rnd));          // tätt intill rådstugan (gator och torg runt om)
       return landa(q, p => Math.atan2(c[0] - p[0], c[1] - p[1]));
     }          // husen vid rådstugan vänder sig mot den
     return landa(ring(t, 0, 0, 1.5, R * 0.9, 0.5, n, 0.9, rnd));

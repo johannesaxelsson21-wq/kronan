@@ -190,7 +190,8 @@
     constructor(base, p) { this.b = base; this.p = p; this.K = K; this.occ = []; this.vag = [];
       // vägarna in till platsen hålls fria, så blir det gator mellan husen
       for (const pts of (V.Rike.vagarVid ? V.Rike.vagarVid(base.id) : [])) { let last = null; for (const q of pts) { const d = Math.hypot(q[0] - p.x, q[1] - p.z); if (d > 9) break; if (last && Math.hypot(q[0] - last[0], q[1] - last[1]) < 0.5) continue; last = q; this.occ.push([(q[0] - p.x) / K, (q[1] - p.z) / K, 0.36]); this.vag.push([(q[0] - p.x) / K, (q[1] - p.z) / K]); } }
-      for (const h of V.DATA.BYGGNADER) if (h.plats === base.id && !h.niva && h.x !== undefined && h.id !== 'torn') this.occ.push([h.x, h.z, h.tomt && V.Game && V.Game.s && V.Game.s.varld === (h.varld || 0) ? h.tomt : 0.75]);          // köpta byggnader har sin plats från början (tomt: rådstugan har en tom tomt runt sig att växa på, husniva.js)
+      for (const h of V.DATA.BYGGNADER) if (h.plats === base.id && !h.niva && h.x !== undefined && h.id !== 'torn') { this.occ.push([h.x, h.z, h.tomt && V.Game && V.Game.s && V.Game.s.varld === (h.varld || 0) ? h.tomt : 0.75]);          // köpta byggnader har sin plats från början (tomt: rådstugan har en tom tomt runt sig att växa på, husniva.js)
+        if (h.sikt) for (const q of h.sikt) this.occ.push([h.x + q[0], h.z + q[1], q[2]]); }          // sikt: en fri gång söderut, så att inga hus skymmer byggnaden för kameran (Johannes 2026-11-29)
       this.rnd = Geo.rng(base.id.length * 7919 + base.id.charCodeAt(0) * 131 + base.id.charCodeAt(1)); this.R = V.Rike.RADIE[base.slag] * (base.stor ? 1.35 : 1); }
     ok(x, z, r) {
       const wx = this.p.x + x * K, wz = this.p.z + z * K; if (Geo.sdAt(wx, wz) < 0.45 || Geo.riverAt(wx, wz) < 0.3) return false;
@@ -285,14 +286,19 @@
     if (b.slag === 'bygd') {
       const tak = () => rnd() < 0.6 ? 'torv' : 'span';
       if (s === 0) {
+        // slottet och domkyrkan där de låg i verkligheten när orter.js vet det (Åbo: slottet vid åns mynning, domkyrkan i staden), annars
+        // som förut. Platserna tas före husen, så att inga hus hamnar där och domkyrkan inte senare ställs framför något som byggs (Johannes 2026-11-29).
+        const lg = (b.borg || b.dom) && V.Stadsplan ? V.Stadsplan(b.id, t.p) || {} : {}, bp = lg.borg || [2.3, -1.6];
+        if (b.borg) { t.take(bp[0], bp[1], 1.5); t.borgPos = bp; }
+        if (b.dom && lg.dom) { t.take(lg.dom[0], lg.dom[1], 1.3); t.domPos = lg.dom; }
         t.take(0, 0.5, 0.5); put(0, 0.5, 0, eld); fire.push({ x: t.p.x, z: t.p.z + 0.5 * K, y: t.p.y }); addSmoke(t, 0, 0.3, 0.5, 'eld');
         hus(0.9, 1.6, 2, m => stuga(m, 0.95, 0.62, 0.34, tak(), { skorsten: 1, ljus: 1 })); hus(1.0, 1.8, 1, harbre, 0.45);
         if (b.kloster) { t.take(-0.3, -2.4, 1.3); put(-0.3, -2.4, 0, m => { kyrka(m); m.box(1.3, 0, 0.8, 1.2, 0.5, 0.5, '#e2dbc9', { low: '#bfb7a5', noTop: true }); m.gable(1.3, 0.5, 0.8, 1.2, 0.36, 0.5, TAK.span.c, { gable: '#e2dbc9' }); }); }
-        if (b.borg) { t.take(2.3, -1.6, 1.5); put(2.3, -1.6, 0, m => borg(m, b.borg, 0)); t.flag = [2.2, 1.9, -1.8]; }
+        if (b.borg) { put(bp[0], bp[1], 0, m => borg(m, b.borg, 0)); t.flag = [bp[0] - 0.1, 1.9, bp[1] - 0.2]; }
         if (b.kyrka && !b.kloster) { t.take(-0.4, -2.0, 1.15); put(-0.4, -2.0, 0, kyrka); }          // sockenkyrkan står där från början
       } else if (s === 1) {
         if (b.kyrka && !b.kloster) { const k = t.find(1.4, 2.6, 0.42); if (k) put(k[0], k[1], 0, klockstapel); }
-        if (b.dom) { const q = t.find(1.8, 2.8, 1.3) || [0, -2.5]; put(q[0], q[1], 0, m => domkyrka(m, 1, 0.7)); }
+        if (b.dom) { const q = t.domPos || t.find(1.8, 2.8, 1.3) || [0, -2.5]; put(q[0], q[1], 0, m => domkyrka(m, 1, 0.7)); }
         hus(1.3, 2.4, 2, m => stuga(m, 0.9, 0.6, 0.32, tak(), { skorsten: 1 })); hus(1.4, 2.6, 1, lada, 0.75);
       } else if (s === 2) { hus(1.6, 3.0, 3, m => stuga(m, 0.9 + rnd() * 0.2, 0.6, 0.33, tak(), { skorsten: 1, ljus: 1 })); hus(1.4, 2.8, 2, harbre, 0.45); hus(0.9, 1.6, 1, stand, 0.4); }
       else if (s === 3) { hus(1.8, 3.4, 2, m => { stuga(m, 1.25, 0.7, 0.62, 'span', { skorsten: 1, ljus: 1 }); }, 0.8); hus(2.0, 3.6, 2, lada, 0.75); hus(1.0, 2.0, 2, stand, 0.4); }
@@ -318,7 +324,7 @@
       if (s === 0) {
         const lg = V.Stadsplan ? V.Stadsplan(b.id, t.p) || {} : {}, fri = q => { if (!q) return null; for (let r = 0; r < 1.8; r += 0.3) for (let v = 0; v < 6.283; v += r ? 0.6 / r : 7) { const x = q[0] + Math.cos(v) * r, z = q[1] + Math.sin(v) * r; if (t.ok(x, z, 0.6)) return [x, z]; } return null; };          // slottets och domkyrkans riktiga lägen i staden (orter.js)
         if (b.borg) { const bp = fri(lg.borg), bx = bp ? bp[0] : b.stor ? 2.6 : 2.4, bz = bp ? bp[1] : b.stor ? -2.2 : -1.5; t.borgPos = [bx, bz]; t.take(bx, bz, b.borg === 'stockholm' ? 2.2 : 1.6); put(bx, bz, 0, m => borg(m, b.borg, 0)); t.flag = [bx + (b.borg === 'stockholm' ? 0.2 : -0.1), b.borg === 'stockholm' ? 2.84 : b.borg === 'viborg' ? 3.0 : 2.1, bz + (b.borg === 'stockholm' ? -0.1 : -0.2)]; }
-        if (b.dom) { const dp = fri(lg.dom), dx = dp ? dp[0] : b.stor ? -1.6 : -0.9, dz = dp ? dp[1] : -1.9; t.take(dx, dz, 1.5 * (b.stor ? 0.8 : 0.72)); put(dx, dz, 0, m => domkyrka(m, b.dom, b.stor ? 0.8 : 0.72)); }
+        if (b.dom) { const dp = fri(lg.dom), dx = dp ? dp[0] : b.stor ? -1.6 : -0.9, dz = dp ? dp[1] : -1.9; t.domPos = [dx, dz]; t.take(dx, dz, 1.5 * (b.stor ? 0.8 : 0.72)); put(dx, dz, 0, m => domkyrka(m, b.dom, b.stor ? 0.8 : 0.72)); }
         else if (b.kyrka) { t.take(-0.6, -1.8, 1.1); put(-0.6, -1.8, 0, kyrka); }
         if (b.mynt) { t.take(1.4, -0.9, 0.7); put(1.4, -0.9, 0, m => { m.box(0, 0, 0, 0.9, 0.5, 0.7, '#9a948a', { low: '#6a655d', noTop: true }); m.gable(0, 0.5, 0, 0.9, 0.4, 0.7, TAK.tegel.c, { gable: '#9a948a' }); m.box(0.25, 0.5, 0, 0.18, 0.6, 0.18, '#7a746b'); dorr(m, -0.1, 0.356, 0.3, 0.14); }); addSmoke(t, 1.65, 1.2, -0.9, 'rok'); }
         if (b.hamn && t.p.hav && !b.ny) hamn(t, mb, b.stor ? 3 : 2);          // en nygrundad stad har ingen hamn förrän den byggs (Hamnen i D.BYGGNADER)

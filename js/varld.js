@@ -33,7 +33,7 @@
     // Se till att världen stämmer med spelets läge (vid start, efter laddning och efter varje uppdrag).
     sync(tyst) {
       const S = G.s; if (!S.bas[sistaBas]) sistaBas = Object.keys(S.bas)[0];
-      if (S.husPos2) for (const id in S.husPos2) { const h = D.BYGGNADER.find(q => q.id === id); if (h) W._husTa(h, S.husPos2[id]); } if (V.Gustav.klad) V.Gustav.klad(S.titel);          // stadens byggnader står kvar där de byggdes, och inga andra hus på deras platser
+      if (S.husPos3) for (const id in S.husPos3) { const h = D.BYGGNADER.find(q => q.id === id); if (h) W._husTa(h, S.husPos3[id]); } if (V.Gustav.klad) V.Gustav.klad(S.titel);          // stadens byggnader står kvar där de byggdes, och inga andra hus på deras platser
       for (const b of D.BASER) {
         // det som byggdes i förspelet står kvar, också i Kristians händer
         if (b.varld && b.varld.indexOf(S.varld) < 0) continue;          // platser som bara hör till en annan värld
@@ -183,9 +183,10 @@
     },
     // Stadens byggnader med nivåer (husniva.js): platserna räknas ut första gången och sparas, så står de kvar när spelet laddas.
     // Platserna på land tas i tomten, så att inga andra hus byggs där. Bitarna i vattnet (bryggor och skutor) tar ingen mark.
-    _husTa(h, q) { const t = tomt[h.plats]; if (!t || (t._hus && t._hus[h.id])) return; (t._hus || (t._hus = {}))[h.id] = 1; const r = V.HusNiva.RAD[V.HusNiva.typ(h)] || 0.5; for (const p of q) if (!p[3]) t.take(p[0], p[1], r); else if (p[4] === 'b') t.take(p[0], p[1], 0.3); },
+    _husTa(h, q) { const t = tomt[h.plats]; if (!t || (t._hus && t._hus[h.id])) return; (t._hus || (t._hus = {}))[h.id] = 1; const r = V.HusNiva.RAD[V.HusNiva.typ(h)] || 0.5; for (const p of q) if (!p[3]) { t.take(p[0], p[1], r); t.take(p[0], p[1] + r + 0.3, 0.28); t.take(p[0], p[1] + r + 0.85, 0.28); } else if (p[4] === 'b') t.take(p[0], p[1], 0.3); },          // och en fri gång söderut, så att inga hus som byggs senare skymmer biten för kameran (Johannes 2026-11-29)
     _husPlatser(h) {
-      const S = G.s, P = S.husPos2 || (S.husPos2 = {}); if (P[h.id]) return P[h.id]; const t = tomt[h.plats]; if (!t) return [];
+      const S = G.s, P = S.husPos3 || (S.husPos3 = {});          // husPos3 (förut husPos2): platserna räknades om 2026-11-29 så att det man bygger syns från kameran
+      if (P[h.id]) return P[h.id]; const t = tomt[h.plats]; if (!t) return [];
       const q = V.HusNiva.platser(h, t, { varvPlats: W.varvPlats }); P[h.id] = q; W._husTa(h, q); return q;
     },
     // var byggnaden står (världens mått): den bit som står närmast mitten av alla bitar, eller där den första biten kommer

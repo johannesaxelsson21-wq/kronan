@@ -246,7 +246,7 @@
     const K = B.K, b = t.b, p = t.p, hinder = [], W = (x, z) => [p.x + x * K, p.z + z * K];
     if (t._plan) for (const q of t._plan.hus) if (q.tagen) { const w = W(q.x, q.z); hinder.push({ x: w[0], z: w[1], w: 0.64 * K, d: 0.84 * K, a: q.a }); }
     // borgen och domkyrkan står där Bygge.steg ställer dem (kanda.js ritar dem större än tomtens cirkel, därför rektanglar)
-    const bx = b.stor ? 2.6 : 2.4, bz = b.stor ? -2.2 : -1.5, dx = b.stor ? -1.6 : -0.9, dz = -1.9, ds = b.stor ? 0.8 : 0.72;
+    const bx = t.borgPos ? t.borgPos[0] : b.stor ? 2.6 : 2.4, bz = t.borgPos ? t.borgPos[1] : b.stor ? -2.2 : -1.5, dx = t.domPos ? t.domPos[0] : b.stor ? -1.6 : -0.9, dz = t.domPos ? t.domPos[1] : -1.9, ds = b.stor ? 0.8 : 0.72;          // där bygge.js ställde slottet och domkyrkan
     const har = (x, z) => t.occ.some((o, i) => i >= t.vag.length && Math.abs(o[0] - x) < 1e-6 && Math.abs(o[1] - z) < 1e-6);
     if (b.borg && har(bx, bz)) { const w = W(bx, bz - 0.1); hinder.push({ x: w[0], z: w[1], w: 3.8 * K, d: 1.5 * K, a: 0 }); }
     if (b.dom && har(dx, dz)) { const w = W(dx + 0.25 * ds, dz); hinder.push({ x: w[0], z: w[1], w: 5.0 * ds * K, d: 2.2 * ds * K, a: 0 }); }

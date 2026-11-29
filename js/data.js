@@ -67,10 +67,12 @@
 
   // Byggnader (förspelet, sedan 2026-11-26): köps för mark, byggs synligt vid en plats och låser upp något man kan göra.
   // x, z = var huset står, i platsens egna mått. fran = från och med vilket steg kortet finns. las = det som låses upp. Grunden står i docs/historia.md.
+  // Rådstugan låg på Stortorgets norra sida (sv. Wikipedia, Börshuset: "Tidigare låg här den gamla Rådstugan"), alltså norr om torget mellan torget och slottet;
+  // knektarnas hus vid slottets sydvästra hörn. sikt = en fri gång söderut så att kameran ser huset (Johannes 2026-11-29: "gör att allt man bygger syns tydligt").
   const BYGGNADER = [
-    { id: 'knektar', namn: 'Hus för knektar', plats: 'stockholm', x: 0.7, z: -2.2, kostar: 1500, fran: 2, las: 'sold', ger: 'ger kortet mark för män',
+    { id: 'knektar', namn: 'Hus för knektar', plats: 'stockholm', x: -2.4, z: -3.2, sikt: [[0, 0.85, 0.45], [0, 1.6, 0.45], [0, 2.35, 0.45]], kostar: 1500, fran: 2, las: 'sold', ger: 'ger kortet mark för män',
       vad: 'Ett hus vid slottet för knektar i Sten Stures tjänst. När det står klart kan du ta knektar i tjänst för mark, och få fler män.' },
-    { id: 'radstuga', namn: 'Rådstugan', skylt: 'Rådstugan står klar', flik: 'mark', plats: 'stockholm', x: -1.55, z: -0.7, tomt: 1.6, kostar: 3500, fran: 3, ger: 'ger breven och Sigillet',
+    { id: 'radstuga', namn: 'Rådstugan', skylt: 'Rådstugan står klar', flik: 'mark', plats: 'stockholm', x: 0.1, z: -1.5, tomt: 1.5, kostar: 3500, fran: 3, ger: 'ger breven och Sigillet',
       vad: 'Stadens rådstuga vid Stortorget. Här skrivs och beseglas dina brev. Ger handlingen Skriv brev och förmågorna Sigillet och Skattelistor.',
       klart: 'Nu kan du skriva brev (knappen vid den runda).' },
     { id: 'ladugard', namn: 'Kungsladugården', stad: 'stockholm', skylt: 'Kungsladugården står klar', vid: 'vadla', x: -3.0, z: -1.0, kostar: 9000, fran: 4, tak: 1.25, ger: 'armén rymmer fler',
