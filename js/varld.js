@@ -1048,7 +1048,8 @@
       if (u.typ === 'overfall' && vis.of) return W._overfall(dt, t, a, u);
       const lu = W._lugn(dt, a);
       const Gu = V.Gustav, f = Math.min(1, a.t / a.dur), strid = !!u.strid, K0 = a.k0 || G.KAMP, gf = strid ? Math.min(1, f / K0) : f, kamp = strid && f > K0, kf = strid ? Math.max(0, (f - K0) / (1 - K0)) : 0, forlust = u.strid === 'nederlag';
-      const DR = 0.4, DK = 0.32, stopp = strid ? 0.9 : 1.8, dist = (vis.stopS !== undefined && strid ? vis.stopS : Math.max(0, vis.len - stopp)) * gf, lead = R.along(vis.pts, dist), fx = Math.sin(lead.ang), fz = Math.cos(lead.ang), sx = Math.cos(lead.ang), sz = -Math.sin(lead.ang);
+      // utan slag stannar täten en femtedel av vägen före målet, högst 1,8: på korta vägar (Stockholm–Stäket 3,6) gick den förut bara halva vägen och de bakre leden syntes knappt (2026-11-29)
+      const DR = 0.4, DK = 0.32, stopp = strid ? 0.9 : Math.min(1.8, vis.len * 0.2), dist = (vis.stopS !== undefined && strid ? vis.stopS : Math.max(0, vis.len - stopp)) * gf, lead = R.along(vis.pts, dist), fx = Math.sin(lead.ang), fz = Math.cos(lead.ang), sx = Math.cos(lead.ang), sz = -Math.sin(lead.ang);
       vis.ram = { sx, sz };          // åt vilket håll leden står (för ringen på slagfältet)
       // leden går varandra till mötes tills det är en knapp armlängd emellan (2,2 mellan dem från början, 1,85 går de)
       const typ = u.typ, fred = typ === 'samtal' || typ === 'overfall';
@@ -1056,7 +1057,7 @@
       const in0 = Math.min(1, kf / 0.3), A = in0 * ps.A + (vis.stot > 0 ? 0.12 : 0.35) * (vis.stot || 0), Bf = in0 * ps.B, ut = kamp ? Geo.smooth(0, 0.22, kf) : 0, P = u.order ? G._plan(u) : null, pt = a.t - a.dur * K0, flykt = forlust ? (P ? (a.kula ? Math.min(1, (vis.kulaT = (vis.kulaT || 0) + dt) / 7) : Math.max(0, Math.min(1, (pt - P.slut) / 5))) : Math.max(0, (kf - 0.45) / 0.55)) : 0, vinst = !forlust ? (P ? Math.max(0, Math.min(1, (pt - P.slut + 3) / 5)) : Math.max(0, (kf - 0.6) / 0.4)) : 0;
       if (kamp) { vis.kampT = (vis.kampT || 0) + dt; const st = vis.bredd > 14, d = (vinst > 0.3 || flykt > 0.3) ? (st ? 32 : 26) : vis.kampT < 4 ? (st ? 20 : 18) : (st ? 22 : 20);          // nära när leden möts, högt över fältet när det är avgjort (förut 11 och 14: för inzoomat, Johannes 2026-11-28)
         W._folj(lead.x + fx * 1.1, lead.z + fz * 1.1 + 0.4, d); if (!vis.iSlag) { vis.iSlag = true; W.foljUppdraget(); } } else W._folj(lead.x, lead.z, 30);
-      if (vis.gustav) { const hf = kamp ? A - 0.55 - (a.kula ? 3.2 * Math.max(0, flykt - 0.15) : flykt * 2) : 0; Gu.slass = kamp && !fred && ps.narkamp && !flykt && !a.kula ? 1 : 0; Gu.stupad = !!a.kula; Gu.place(lead.x + fx * hf, lead.z + fz * hf, lead.ang, gf < 1 ? 0.9 : 0, t, dt, false, !!a.kula); }
+      if (vis.gustav) { const hf = kamp ? A - 0.55 - (a.kula ? 3.2 * Math.max(0, flykt - 0.15) : flykt * 2) : 0; Gu.slass = kamp && !fred && ps.narkamp && !flykt && !a.kula ? 1 : 0; Gu.stupad = !!a.kula; Gu.place(lead.x + fx * hf, lead.z + fz * hf, lead.ang, gf < 1 ? (strid ? 0.9 : 0.35) : 0, t, dt, false, !!a.kula); }          // utan slag rider han i skritt framför männen (Johannes 2026-11-29: "gör så att han går lugnt dit, och har med sig mannar")
       if (u.rader && kamp) { const nr = Math.min(u.rader.length - 1, Math.floor(kf * u.rader.length)); if (vis.radNr !== nr) { vis.radNr = nr; if (!V.tyst) V.UI.text(u.rader[nr], 4.5); } }          // ett slag där du inte är med: raderna säger vad som händer
       const bak0 = vis.gustav ? 0.95 : 0;
       vis.kramN = (vis.kramN || 0) + 1; const MK = vis.marschK = Math.min(vis.kol || 4, 4);          // på vägen går hären fyra i bredd, led efter led (Johannes 2026-11-29: "de ska hålla sig på vägen"). I slaget ställer de upp sig på bredden
