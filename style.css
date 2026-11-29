@@ -849,3 +849,83 @@ button { font-family: inherit; cursor: pointer; }
 #ruta.sida .ruta-in p.mal { font-size: 14.5px; margin-top: 4px; }
 #ruta.sida .ruta-in button:not(.ruta-sida) { padding: 5px 10px; font-size: 14.5px; margin-top: 8px; }
 @media (max-width: 600px) { #ruta.sida { padding-top: 8px; padding-left: 8px; } #ruta.sida .ruta-in { max-height: 40vh; } }
+
+/* ---- Kampanjsidan: titelskärmen där man väljer regent (js/kampanj.js, 2026-11-29) ------------------------------------------------------
+   Fanor i gyllene stänger över Stockholm 1512, grupperade efter ätt. Loggan krymper och står överst; fanorna står längst ner. */
+#titel.kp-pa .t-logo { top: 3vh; }
+#titel.kp-pa h1 { font-size: clamp(44px, 7vw, 96px); }
+#titel.kp-pa .t-krona svg { width: clamp(46px, 5vw, 72px); }
+#titel.kp-pa .t-orn { margin-top: 6px; }
+#titel.kp-pa .t-under { margin-top: 8px; font-size: clamp(13px, 1.5vw, 19px); }
+#titel .kp-skugga { position: absolute; left: 0; right: 0; bottom: 0; height: 68%; z-index: 5; pointer-events: none; opacity: 0; transition: opacity 1.6s;
+  background: linear-gradient(0deg, rgba(10, 8, 14, 0.82) 0%, rgba(10, 8, 14, 0.55) 45%, rgba(10, 8, 14, 0) 100%); }
+#titel .kp-skugga.syns { opacity: 1; }
+#titel .kp { --h: clamp(240px, min(44vh, calc((100vw - 90px) / 3.62)), 420px); --w: calc(var(--h) * 0.5);
+  position: absolute; left: 0; right: 0; bottom: 2.5vh; z-index: 6; padding: 16px 0 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; pointer-events: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+#titel .kp::-webkit-scrollbar { display: none; }
+#titel .kp.syns { pointer-events: auto; }
+#titel .kp-rad { display: flex; align-items: flex-end; gap: calc(var(--w) * 0.42); width: max-content; margin: 0 auto; padding: 0 max(4vw, 18px); }
+#titel .kp-grupp { display: flex; flex-direction: column; align-items: stretch; }
+#titel .kp-hus { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; color: #ecc86a; font-size: clamp(12px, 1.2vw, 15px); font-weight: 600; letter-spacing: 0.34em; text-transform: uppercase; text-shadow: 0 2px 8px #000; opacity: 0; transition: opacity 1.4s 0.3s; }
+#titel .kp-hus b { font-weight: 600; padding-left: 0.34em; white-space: nowrap; }
+#titel .kp-hus i { flex: 1; min-width: 18px; height: 1.5px; background: linear-gradient(90deg, rgba(236, 200, 106, 0), #ecc86a); }
+#titel .kp-hus i:last-child { background: linear-gradient(270deg, rgba(236, 200, 106, 0), #ecc86a); }
+#titel .kp.syns .kp-hus { opacity: 1; }
+#titel .kp-fanor { display: flex; gap: calc(var(--w) * 0.14); }
+/* en fana: stången, tyget som vajar lite, medaljongen med regenten, namn och år, och knappen */
+#titel .kp-fana { position: relative; display: block; width: var(--w); padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; scroll-snap-align: center;
+  opacity: 0; transform: translateY(-22px); transition: opacity 0.9s, transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--i) * 0.13s); -webkit-tap-highlight-color: transparent; }
+#titel .kp.syns .kp-fana { opacity: 1; transform: none; }
+#titel .kp-fana:focus { outline: none; }
+#titel .kp-fana.las { cursor: default; }
+#titel .kp-lyft { display: block; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+#titel .kp-fana.kan:hover .kp-lyft, #titel .kp-fana.kan:focus-visible .kp-lyft { transform: translateY(-7px); }
+#titel .kp-stang { position: relative; z-index: 2; display: block; height: calc(var(--h) * 0.026); min-height: 7px; margin: 0 calc(var(--w) * -0.06); border-radius: 6px;
+  background: linear-gradient(180deg, #fff1b8, #e3b443 45%, #8a5a14); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6); }
+#titel .kp-stang::before, #titel .kp-stang::after { content: ''; position: absolute; top: 50%; width: calc(var(--h) * 0.042); height: calc(var(--h) * 0.042); min-width: 11px; min-height: 11px; border-radius: 50%; transform: translate(0, -50%);
+  background: radial-gradient(circle at 35% 30%, #fff6cc, #e3b443 50%, #7a4c0e); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+#titel .kp-stang::before { left: calc(var(--h) * -0.03); } #titel .kp-stang::after { right: calc(var(--h) * -0.03); }
+#titel .kp-svaj { position: relative; display: flex; flex-direction: column; align-items: center; height: var(--h); margin-top: -2px; padding-top: calc(var(--h) * 0.075); box-sizing: border-box;
+  transform-origin: 50% 0; animation: kp-vaj 7s ease-in-out infinite; animation-delay: calc(var(--i) * -1.4s); }
+@keyframes kp-vaj { 0%, 100% { transform: rotate(-0.6deg); } 50% { transform: rotate(0.6deg); } }
+#titel .kp-tyg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55)); transition: filter 0.35s; }
+#titel .kp-duk { fill: url(#kp-g-duk); stroke: #e3b443; stroke-width: 2.6; vector-effect: non-scaling-stroke; }
+#titel .kp-vav { fill: url(#kp-g-vav); }
+#titel .kp-som { fill: none; stroke: rgba(236, 200, 106, 0.5); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+#titel .kp-fana.las .kp-duk { fill: url(#kp-g-las); stroke: #8a7a5c; }
+#titel .kp-fana.las .kp-som { stroke: rgba(200, 180, 140, 0.28); }
+#titel .kp-fana.kan:hover .kp-tyg, #titel .kp-fana.kan:focus-visible .kp-tyg { filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 14px rgba(242, 207, 90, 0.5)); }
+#titel .kp-med { position: relative; display: block; width: calc(var(--w) * 0.68); height: calc(var(--w) * 0.68); border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 50% 36%, #f7ebcb 0%, #dcc189 58%, #a7844e 100%); box-shadow: 0 0 0 3px #e3b443, 0 0 0 5px #4a3008, 0 6px 14px rgba(0, 0, 0, 0.55), inset 0 -8px 18px rgba(90, 50, 10, 0.4); }
+#titel .kp-fana.las .kp-med { background: radial-gradient(circle at 50% 36%, #8f7f66 0%, #64574a 60%, #41382f 100%); box-shadow: 0 0 0 3px #8a7a5c, 0 0 0 5px #2a2018, 0 6px 14px rgba(0, 0, 0, 0.55), inset 0 -8px 18px rgba(0, 0, 0, 0.35); }
+#titel .kp-med canvas { display: block; width: 100%; height: 100%; }
+#titel .kp-namn { position: relative; display: block; margin-top: calc(var(--h) * 0.045); padding: 0 6px; text-align: center; font-size: calc(var(--h) * 0.056); font-weight: 600; line-height: 1.12; letter-spacing: 0.05em; color: #f8e9c4; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85); }
+#titel .kp-namn small { display: block; margin-top: 2px; font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif; font-style: italic; font-weight: 400; font-size: 0.78em; letter-spacing: 0.02em; color: #ecd9ac; }
+#titel .kp-orn { position: relative; display: flex; align-items: center; gap: 6px; margin: calc(var(--h) * 0.012) 0 calc(var(--h) * 0.006); color: #ecc86a; font-size: calc(var(--h) * 0.03); }
+#titel .kp-orn i { display: block; width: calc(var(--w) * 0.18); height: 1px; background: linear-gradient(90deg, rgba(236, 200, 106, 0), #ecc86a); }
+#titel .kp-orn i:last-child { background: linear-gradient(270deg, rgba(236, 200, 106, 0), #ecc86a); }
+#titel .kp-ar { position: relative; display: block; font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif; font-style: italic; font-size: calc(var(--h) * 0.047); letter-spacing: 0.04em; color: #f0dfb4; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); }
+#titel .kp-fana.las .kp-namn { color: #cbbd9f; } #titel .kp-fana.las .kp-namn small, #titel .kp-fana.las .kp-ar { color: #a99a7e; } #titel .kp-fana.las .kp-orn { color: #8a7a5c; }
+#titel .kp-fana.las .kp-orn i { background: linear-gradient(90deg, rgba(138, 122, 92, 0), #8a7a5c); } #titel .kp-fana.las .kp-orn i:last-child { background: linear-gradient(270deg, rgba(138, 122, 92, 0), #8a7a5c); }
+#titel .kp-knapp, #titel .kp-las { position: absolute; left: 50%; bottom: calc(var(--h) * 0.175); transform: translateX(-50%); white-space: nowrap; }
+#titel .kp-knapp { padding: calc(var(--h) * 0.022) calc(var(--w) * 0.16) calc(var(--h) * 0.019); font-size: calc(var(--h) * 0.045); font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #2b1c08;
+  background: linear-gradient(180deg, #fbe592, #d9a83a 55%, #b8852a); border: 1px solid #5d430f; border-radius: 6px; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  box-shadow: 0 3px 0 #5d430f, 0 0 0 1px rgba(255, 255, 255, 0.35) inset, 0 6px 16px rgba(0, 0, 0, 0.5); transition: filter 0.25s; }
+#titel .kp-fana.kan:hover .kp-knapp { filter: brightness(1.1); }
+#titel .kp-fana.kan:active .kp-knapp { transform: translate(-50%, 2px); box-shadow: 0 1px 0 #5d430f, 0 0 0 1px rgba(255, 255, 255, 0.35) inset, 0 4px 10px rgba(0, 0, 0, 0.5); }
+#titel .kp-fana:first-child.kan .kp-knapp { animation: tglod 2.6s ease-in-out infinite; }
+#titel .kp-las { display: flex; align-items: center; gap: 6px; font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif; font-style: italic; font-size: calc(var(--h) * 0.041); color: rgba(226, 210, 176, 0.75); }
+#titel .kp-las svg { width: calc(var(--h) * 0.038); min-width: 10px; flex: none; }
+#titel .kp-fana.nej .kp-lyft { animation: kp-nej 0.42s; }
+@keyframes kp-nej { 20% { transform: translateX(-5px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
+#titel .kp-fana.vald .kp-lyft { transform: translateY(-7px); }
+#titel .kp-fana.vald .kp-tyg { filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 20px rgba(242, 207, 90, 0.75)); }
+/* telefon på höjden: fanorna lite större, man drar fram dem i sidled */
+@media (max-width: 700px) and (min-height: 601px) { #titel .kp { --h: clamp(240px, 37vh, 330px); } }
+/* låga skärmar (telefon på bredden): mindre logga, fanorna tar resten */
+@media (max-height: 600px) {
+  #titel.kp-pa .t-logo { top: 1.5vh; } #titel.kp-pa h1 { font-size: clamp(30px, 9vh, 52px); } #titel.kp-pa .t-krona svg { width: clamp(30px, 7vh, 44px); }
+  #titel.kp-pa .t-orn, #titel.kp-pa .t-under { display: none; }
+  #titel .kp { --h: clamp(190px, 64vh, 300px); bottom: 1.5vh; padding-top: 10px; }
+  #titel .kp-hus { margin-bottom: 6px; }
+}

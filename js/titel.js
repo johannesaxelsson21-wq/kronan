@@ -1,4 +1,5 @@
-// Början på ett helt nytt spel: först en kort berättelse om vad som har hänt före 1512, sedan titelskärmen Kronan.
+// Början på ett helt nytt spel: titelskärmen Kronan med kampanjsidan (js/kampanj.js), och när man väljer Sturarna en kort berättelse om vad som
+// har hänt före 1512. Berättelsen slutar hos Sten Sture i Stockholm, och där börjar spelet (2026-11-29; förut kom titelskärmen efter berättelsen).
 // Johannes 2026-11-28: "kan du göra den som en intro för vad som hänt istället, så man får en liten början så man förstår lite mer
 // än det som förklaras när spelet startar?" (i stället för trailern). Tidigare: "Kronan kan vara huvudnamnet, och Sveriges regenter undernamnet."
 // Fyra lugna scener i spelets egen värld, var och en i sitt år och i presens: unionen, Engelbrekt, Brunkeberg och läget vintern 1512.
@@ -199,10 +200,10 @@
     { ort: 'Stockholm', tid: 'januari 1512', sasong: null, el: 12, varm: 0.45,
       rader: ['Efter Sten Sture den äldre har Svante Nilsson styrt riket som riksföreståndare. Nu är han död, och det är krig med Danmarks kung Hans, som en gång var Sveriges kung.', 'Svantes son Sten tar namnet Sture och vill styra efter sin far. Han är inte ens tjugo år.'],
       bygg() {
-        // Sten i snön i Stockholm, där spelet börjar
-        const st = V.Varld.tomt.stockholm, h0 = V.Varld.pos(V.DATA.VARLDAR[0].hem), q0 = torr(h0.x, h0.z + 0.5, st), s = hjalte('sten', 'Riddare');
+        // Sten i snön i Stockholm, där spelet börjar. Han står där spelets Sten står (varld.js _staPlats), så att spelet tar vid i samma bild (Johannes 2026-11-29)
+        const st = V.Varld.tomt.stockholm, h0 = V.Varld.pos(V.DATA.VARLDAR[0].hem), sp = V.Varld._staPlats ? V.Varld._staPlats() : null, q0 = sp ? [sp.x, sp.z] : torr(h0.x, h0.z + 0.5, st), s = hjalte('sten', 'Riddare');
         const a0 = -20 * RAD;          // han ser mot kameran, med solen på sig
-        return { steg(dt) { s.place(q0[0], q0[1], a0, 0, tid, dt, false, true); T._liv(dt); },
+        return { hj: s, q: q0, steg(dt) { s.place(q0[0], q0[1], a0, 0, tid, dt, false, true); T._liv(dt); },
           kam(f) { const e = mjuk(f); return { x: q0[0], z: q0[1], d: mix(28, 12, e), p: mix(38, 30, e), y: mix(12, -20, f), h: mix(0, 0.55, e) }; } };
       } }
   ];
@@ -244,7 +245,7 @@
     if (fas === 'av') return;
     const k = ev.code; if (!(k === 'Space' || k === 'Enter' || k === 'Escape' || k === 'NumpadEnter')) return;
     ev.preventDefault(); ev.stopImmediatePropagation(); if (ev.repeat) return;
-    if (fas === 'port') T._starta(); else if (fas === 'film') { if (k === 'Escape') T.hoppa(); else T.vidare(); } else if (fas === 'meny' && k !== 'Escape') T.borja();
+    if (fas === 'port') T._starta(); else if (fas === 'film') { if (k === 'Escape') T.hoppa(); else T.vidare(); } else if (fas === 'meny' && k !== 'Escape') { const f = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.kp-fana') : null; if (f) f.click(); else T.valj(0); }          // på kampanjsidan: fanan man står på, annars Sturarna
   }
 
   // ---- berättelsens gång ---------------------------------------------------------------------------------
@@ -268,7 +269,20 @@
   function nastaRad() {
     const s = SCENER[nr]; if (!s || ut) return;
     if (rad < s.rader.length - 1) { rad++; radT = 0; visa(E.rad, false); const r0 = rad; setTimeout(() => { if (SCENER[nr] === s && fas === 'film' && rad === r0) { E.rad.textContent = s.rader[r0]; visa(E.rad, true); } }, 380); return; }
-    ut = 1; visa(E.rad, false); svart(1, 0.9); setTimeout(() => { if (SCENER[nr] === s && fas === 'film') nastaScen(); }, 1000);
+    ut = 1; visa(E.rad, false); if (nr === SCENER.length - 1) { iSpelet(false); return; }          // sista scenen, inne hos Sten Sture: där börjar spelet
+    svart(1, 0.9); setTimeout(() => { if (SCENER[nr] === s && fas === 'film') nastaScen(); }, 1000);
+  }
+  // Berättelsen slutar inne hos Sten Sture, och spelet börjar där, utan titelskärmen emellan (Johannes 2026-11-29: "I introt så zoomar det ju in på
+  // sten sture, och då ska man börja där och inte komma till startskärmen"). Kameran glider sista biten till spelets egen vinkel, ränderna går undan
+  // och ljuset blir spelets. Berättelsens Sten står där spelets Sten står (varld.js _staPlats) och vänder sig mot kameran, så bytet syns inte.
+  // Hoppar man över berättelsen börjar spelet på samma plats efter en kort svart bild. main.js zoomar ut när han har sagt sina meningar.
+  const NARA = 15;
+  function vidSten() { const sp = V.Varld._staPlats ? V.Varld._staPlats() : null, p = sp || V.Varld.pos(V.DATA.VARLDAR[0].hem); return { x: p.x, z: p.z, d: NARA, p: 40 + 24 * Geo.smooth(14, 320, NARA), y: 0, h: 0, ang: sp ? sp.ang || 0 : 0 }; }          // samma vinkel som spelets kamera (scene.js pitchAt)
+  function iSpelet(svartFore) {
+    const s = SCENER[nr], mal = vidSten(); let hj = scen && scen.hj ? scen.hj : null, q0 = scen && scen.q ? scen.q : null;
+    fas = 'svep'; visa(E.hoppa, false); visa(E.kort, false); visa(E.rad, false); E.r.classList.remove('film'); Fx.sno = true; if (V.Musik) V.Musik.spar(V.Musik.grund());
+    if (svartFore) { rensa(); kam = Object.assign({}, mal); hj = hjalte('sten', 'Riddare'); q0 = [mal.x, mal.z]; hj.ang = mal.ang; svart(0, 1.2); }
+    svep = { fran: Object.assign({}, kam), mal, t: 0, dur: svartFore ? 1.3 : 2.8, s0: sasong0, el0: s ? s.el : 12, varm0: s ? s.varm : 0.45, hj, q: q0, nara: true };
   }
   // gläntor i skogen: kring dem som rör sig, och en bred gata från det kameran tittar på ända fram till kameran (krymp-kapslar, se world.js)
   function kapslar(s) {
@@ -277,15 +291,17 @@
       fl.push([kam.x, kam.z, cx, cz, -r], [mix(kam.x, cx, 0.7), mix(kam.z, cz, 0.7), cx, cz, -r * 1.6]); }
     T._kaps = fl.length ? fl : null;
   }
-  function slutFilm() { rensa(); kam = null; fas = 'paus'; svart(1, 0); setTimeout(() => menyn(false), 500); }
+  function slutFilm() { iSpelet(true); }
   // Titelskärmen: Stockholm vintern 1512, där spelet börjar. Kameran glider sakta runt staden.
   function titelKam(t) { const p = R.P.stockholm; return { x: p.x + 0.6, z: p.z - 0.4, d: 40 - Math.min(6, t * 0.12), p: 22, y: 146 - t * 0.6, h: 0 }; }
   function menyn(snabbt) {
     rensa(); fas = 'meny'; menyT = 0; nr = SCENER.length; ljus(sasong0, 12, 0.45); Fx.sno = true; kam = titelKam(0);
-    E.r.classList.remove('film'); E.r.classList.add('meny'); visa(E.kort, false); visa(E.rad, false); visa(E.hoppa, false);
+    E.r.classList.remove('film'); E.r.classList.add('meny', 'kp-pa'); visa(E.kort, false); visa(E.rad, false); visa(E.hoppa, false);
     if (V.Musik) { V.Musik.satt(musikPa()); V.Musik.spar('titel'); }
-    svart(0, snabbt ? 1.2 : 2.6); setTimeout(() => visa(E.logo, true), snabbt ? 200 : 700); setTimeout(() => { if (fas === 'meny') visa(E.borja, true); }, snabbt ? 1600 : 3000);
+    svart(0, snabbt ? 1.2 : 2.6); setTimeout(() => visa(E.logo, true), snabbt ? 200 : 700); setTimeout(() => { if (fas === 'meny') kampanj(true); }, snabbt ? 900 : 1900);
   }
+  // Titelskärmen är kampanjsidan (js/kampanj.js): fanor per regent, där man väljer vem man spelar. Utan den finns knappen Börja kvar.
+  function kampanj(on) { if (!V.Kampanj) { visa(E.borja, on); return; } if (on) V.Kampanj.visa(E.r, v => T.valj(v)); else V.Kampanj.dolj(); }
 
   const T = V.Titel = {
     aktiv() { return fas !== 'av'; },
@@ -298,10 +314,18 @@
       // webbläsaren släpper inte fram ljud förrän man har tryckt någonstans: då kommer en lugn fråga först (inte i en app där ljudet redan får spelas)
       if (ljudFritt()) T._starta(); else { E.port.classList.add('syns'); }
     },
+    // efter "Tryck för att börja": kampanjsidan. Berättelsen 1397–1512 börjar när man väljer Sturarna (T.valj).
     _starta() {
-      if (fas !== 'port') return; fas = 'film'; E.port.classList.remove('syns'); E.port.style.display = 'none';
+      if (fas !== 'port') return; fas = 'paus'; E.port.classList.remove('syns'); E.port.style.display = 'none';
       if (V.Musik) { V.Musik.satt(musikPa()); V.Musik.spar('titel'); } V.Ljud.vakna();
-      E.r.classList.add('film'); svart(1, 0); tid = 0; nr = -1; T._not();
+      svart(1, 0); menyn(false);
+    },
+    // Ett val på kampanjsidan. Sturarna: berättelsen före 1512 och sedan spelet. En annan regent: den världen från början med sin egen film
+    // (samma som Spela i Regentlängden, main.js onTestVarld).
+    valj(v) {
+      if (fas !== 'meny') return; V.Ljud.vakna(); fas = 'paus'; kampanj(false); visa(E.logo, false);
+      if (v) { svart(1, 0.8); setTimeout(() => { if (V.UI.onTestVarld) V.UI.onTestVarld(v); }, 850); return; }
+      svart(1, 1.1); setTimeout(() => { E.r.classList.remove('meny', 'kp-pa'); E.r.classList.add('film'); fas = 'film'; tid = 0; nr = -1; T._not(); }, 1200);
     },
     // Texten om vad spelet bygger på visas en gång, på svart innan den första scenen (Johannes 2026-11-29: "Disclaimarn ska vara i början av spelet så det
     // inte behövs vara med hela tiden under spelet"). Ett tryck eller Esc tar bort den efter en stund; Hoppa över syns först när den är borta.
@@ -315,10 +339,11 @@
     hoppa() {
       if (T._notUt) return T._notUt();
       if (fas !== 'film') return; fas = 'paus'; svart(1, 0.3); visa(E.kort, false); visa(E.rad, false); visa(E.hoppa, false);
-      setTimeout(() => { rensa(); kam = null; menyn(true); }, 350);
+      setTimeout(() => iSpelet(true), 350);          // rakt in i spelet, hos Sten Sture
     },
+    // Direkt till spelet utan berättelsen, kameran högt över staden (för proven i tools/prov.js)
     borja() {
-      if (fas !== 'meny') return; fas = 'svep'; visa(E.logo, false); visa(E.borja, false); E.r.classList.remove('meny'); V.Ljud.vakna();
+      if (fas !== 'meny') return; fas = 'svep'; visa(E.logo, false); visa(E.borja, false); kampanj(false); E.r.classList.remove('meny', 'kp-pa'); V.Ljud.vakna();
       if (V.Musik) V.Musik.spar(V.Musik.grund());
       // kameran sveper ner till där spelet börjar, och ljuset blir spelets eget
       const p = V.Varld.pos(V.DATA.VARLDAR[0].hem), d1 = 34, mal = { x: p.x, z: p.z + 1.5, d: d1, p: 40 + 24 * Geo.smooth(14, 320, d1), y: 0, h: 0 };
@@ -339,7 +364,8 @@
       if (fas === 'svep' && svep) {
         svep.t += dt; const e = mjuk(Math.min(1, svep.t / svep.dur)), a = svep.fran, b = svep.mal; let dy = b.y - a.y; while (dy > 180) dy -= 360; while (dy < -180) dy += 360;
         kam = { x: mix(a.x, b.x, e), z: mix(a.z, b.z, e), d: Math.exp(mix(Math.log(a.d), Math.log(b.d), e)), p: mix(a.p, b.p, e), y: a.y + dy * e, h: mix(a.h || 0, 0, e) };
-        ljus(svep.s0, mix(12, 90, e), 0.45 * (1 - e)); T._liv(dt);
+        ljus(svep.s0, mix(svep.el0 === undefined ? 12 : svep.el0, 90, e), (svep.varm0 === undefined ? 0.45 : svep.varm0) * (1 - e)); T._liv(dt);
+        if (svep.hj) svep.hj.place(svep.q[0], svep.q[1], svep.mal.ang || 0, 0, tid, dt, false, true);          // Sten står kvar och vänder sig mot kameran
         if (svep.t >= svep.dur) T._klar();
       }
     },
@@ -348,10 +374,14 @@
       if (V.Varld._folk) { try { V.Varld._folk(dt, tid); } catch (e) { /* bara utsmyckning */ } }
       T._rokT = (T._rokT || 0) + dt; if (T._rokT > 0.25) { T._rokT = 0; const c = Scene.cam; for (const s of B.smoke) { if (Math.abs(s.x - c.x) > c.d * 1.2 + 10 || Math.abs(s.z - c.z) > c.d + 10 || s.slag === 'eld' || Math.random() < 0.4) continue; Fx.rok(s.x, s.y, s.z, false); } }
     },
+    // klar(nara): nara = spelet börjar inne hos Sten Sture (efter berättelsen), annars högt över staden
     _klar() {
-      fas = 'av'; svep = null; kam = null; rensa(); himmel(false); Scene.cam.fri = spar ? spar.fri : false; V.Varld.scenDolj(false);
+      const nara = !!(svep && svep.nara);
+      fas = 'av'; svep = null; kam = null;
+      if (nara && V.Gustav && V.Gustav.g) { const m = vidSten(); V.Gustav.ang = m.ang; V.Gustav.place(m.x, m.z, m.ang, 0, tid, 0, false, true); }          // spelets Sten står där berättelsens stod, redan i första bilden
+      rensa(); himmel(false); Scene.cam.fri = spar ? spar.fri : false; V.Varld.scenDolj(false);
       window.removeEventListener('keydown', tangent, true); if (E) { E.r.remove(); E = null; }
-      const k = klarFn; klarFn = null; if (k) k();
+      const k = klarFn; klarFn = null; if (k) k(nara);
     },
     // för prov och skärmbilder: V.Titel.prov(2, 3) visar scen 2 efter 3 sekunder
     prov(i, sek) { sida(); fas = 'film'; E.port.style.display = 'none'; E.r.classList.add('film'); V.UI.visa(false); himmel(true); nr = i - 1; nastaScen(); borjaBild(); svart(0, 0); for (let s = 0; s < sek; s += 0.05) T.update(0.05); }
