@@ -791,3 +791,16 @@ button { font-family: inherit; cursor: pointer; }
 .ruta-in .fd-fraga { display: flex; align-items: center; gap: 8px; padding: 7px 14px; margin: 6px 0; color: #5a3a18; font-style: italic; font-size: 15.5px; line-height: 1.3; text-decoration: none; background: rgba(255, 250, 235, 0.55); border: 1px solid rgba(138, 106, 69, 0.45); border-radius: 18px; }
 .ruta-in .fd-fraga:hover { background: rgba(255, 250, 235, 0.92); color: #3a2410; }
 .ruta-in .fd-fraga svg { width: 18px; height: 18px; flex: none; }
+/* Testläget (js/testhopp.js, Johannes 2026-11-29): knappen Test i menyn och listorna med regenter och steg */
+#meny button#m-test { width: auto; padding: 0 9px; font-size: 13px; letter-spacing: 0.06em; color: var(--guld2); text-shadow: 0 1px 0 #000; }
+.test-lista { max-height: 58vh; overflow-y: auto; margin: 4px -6px 6px; padding: 0 6px; }
+.test-lista h3 { margin: 12px 0 2px; }
+.ruta-in button.test-rad { display: flex; align-items: center; gap: 10px; width: 100%; margin: 3px 0 0; padding: 6px 10px; text-align: left; font-size: 15px; letter-spacing: 0; color: #2b2017; text-shadow: none; background: rgba(255, 250, 235, 0.5); border: 1px solid rgba(138, 106, 69, 0.4); border-radius: 6px; box-shadow: none; }
+.ruta-in button.test-rad:hover { background: rgba(255, 250, 235, 0.95); filter: none; }
+.ruta-in button.test-rad.nu { background: rgba(242, 207, 90, 0.45); border-color: #8a6a45; }
+.ruta-in button.test-rad b { font-weight: normal; flex: 1; }
+.test-ar { min-width: 76px; color: #6a5640; font-size: 13.5px; }
+.test-nr { min-width: 20px; text-align: right; color: #8a6a45; font-size: 12.5px; }
+.test-mer, .test-rad em { color: #8a6a45; font-size: 12.5px; font-style: italic; }
+.ruta-in button.test-borjan { justify-content: center; font-style: italic; }
+@media (max-width: 720px) { .test-ar { min-width: 40px; } #meny button#m-test { position: absolute; right: 0; top: calc(100% + 5px); height: 26px; padding: 0 8px; font-size: 12px; } }          /* smal skärm: knappen under menyn, så att den inte hamnar över datumet */

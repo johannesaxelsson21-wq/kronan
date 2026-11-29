@@ -155,6 +155,9 @@
     // sparfilen läses innan världen befolkas, eftersom förspelet och Gustavs värld har olika hjältar
     const hade = !q.has('ny') && ladda();
     if (!hade) G.nyVarld(q.has('varld') ? +q.get('varld') : q.has('fusk') ? 1 : 0);
+    let hoppat = null, hoppFusk = 0;          // testläget: börja precis före ett steg (Johannes 2026-11-29). Låtsasspelaren spelar fram dit innan världen byggs (js/testhopp.js)
+    if (V.TESTLAGE && q.has('hopp')) { const m = q.get('hopp').split(':'); G.s.hopp = { v: +m[0] || 0, n: +m[1] || 0 }; const p2 = new URLSearchParams(location.search); p2.delete('hopp'); p2.delete('ny'); history.replaceState(null, '', location.pathname + (p2.toString() ? '?' + p2 : '')); }          // ?hopp=1:26 = Gustavs värld med 26 steg gjorda, alltså före steg 27 (som ?fusk=26). En omladdning fortsätter sedan där
+    if (G.s.hopp && V.TESTLAGE && V.Testhopp) { const h = G.s.hopp; delete G.s.hopp; try { hoppat = V.Testhopp.hopp(h.v, h.n); console.log('Kronan, testhopp till värld ' + h.v + ' steg ' + (h.n + 1) + ':', hoppat); } catch (e) { console.error('Kronan, testhoppet', e); const lj = G.s.ljud, mu = G.s.musik; G.ny(); G.s.ljud = lj; G.s.musik = mu; G.s.arv = (D.VARLDAR[h.v] || {}).arvTest || 0; G.nyVarld(h.v); hoppFusk = h.n; } }          // gick det fel: fram dit som med ?fusk
     V.lugn = true;          // förspelet är lugnt: färre gnistor, lägre ljud, nästan ingen skakning (Johannes 2026-11-26: "det ska vara lugnt och skönt")
     UI.init(); Varld.init(Scene.scene);
     G.ut = (typ, d) => { try { handelse(typ, d); } catch (e) { fel('händelse ' + typ, e); } };          // ett fel i det som visas får inte avbryta spelets regler mitt i
@@ -162,15 +165,18 @@
     if (G.s.aktivt && G.s.aktivt.lasa) G.s.aktivt.lasa = 0;          // rutan före striden finns inte kvar efter en omladdning: striden får inte vänta på den
     V.Ljud.init(); V.Ljud.pa(G.s.ljud); if (V.Musik) { V.Musik.satt(G.s.ljud && G.s.musik !== false); V.Musik.spar(V.Musik.grund()); }
     if (q.has('fusk')) V.fusk(+q.get('fusk'));
+    if (hoppFusk) { V.fusk(hoppFusk); delete G.s.arstid; }
     Varld.sync(true);
     arstid = hade && G.s.arstid >= 0 && !q.has('fusk') ? G.s.arstid % 1 : ((senaste().man - 1) / 12) % 1; Scene.setSeason(q.has('season') ? +q.get('season') : arstid);
     const p = q.has('lon') ? Geo.place(+q.get('lon'), +q.get('lat')) : hemma(); Scene.jump(p.x, p.z + 1.5, +q.get('d') || 30);
+    if ((hoppat || hoppFusk) && !q.has('lon')) forsok('testhoppet', () => { const w = Varld.gustavVid(); Scene.jump(w.x, w.z + 1.5, 30); });          // efter ett testhopp: där hjälten är
     UI.onTryck = tryck; UI.onSkicka = () => Varld.skicka(); UI.onSkatt = () => G.skatt();
     UI.onHitta = () => { const w = Varld.gustavVid(); Scene.cam.user = performance.now(); Varld._foljMig = Scene.cam.user; Scene.flyTo(w.x, w.z + 1.2, UTSIKT, 0.9); Varld.foljHjalten(); };          // knappen Hitta mig
     UI.onVisaBas = id => { const w = Varld.pos(id); Scene.flyTo(w.x, w.z + 1.2, Math.min(Scene.cam.d, 30), 0.9); Varld.foljPlats(id); };          // förspelet: kameran stannar vid staden
     UI.onBorjaOm = () => { byter = true; try { localStorage.removeItem(SPAR); } catch (e) { /* inget */ } laddaOm(); };
     UI.onVidare = arv => { byter = true; G.s.arv += arv; G.s.varv++; G.nyVarld(G.s.varld + 1); skriv(); laddaOm(); };          // nästa regents värld, med arvet
     UI.onTestVarld = v => { byter = true; const lj = G.s.ljud, mu = G.s.musik; G.ny(); G.s.ljud = lj; G.s.musik = mu; G.s.arv = (D.VARLDAR[v] || {}).arvTest || 0; G.nyVarld(v); skriv(); laddaOm(); };          // testläget: vilken värld som helst från början, med dess film (Eriks värld är vägd för ungefär 40 arv från Gustav)
+    UI.onTestSteg = (v, n) => { byter = true; const lj = G.s.ljud, mu = G.s.musik; G.ny(); G.s.ljud = lj; G.s.musik = mu; G.nyVarld(v); G.s.hopp = { v, n }; skriv(); laddaOm(); };          // testläget: precis före steg n i värld v. Hoppet görs när sidan har laddats om (se boot)
     UI.onIgen = arv => { byter = true; G.s.arv += arv; G.s.varv++; const s = G.ny(true); s.intro = true; skriv(); laddaOm(); };
     Scene.onClick = (e, g) => {
       if (spelar && G.skede() === 'strid' && (G.uppdrag() || {}).order) { const tr = Varld.slagKlick(e.clientX, e.clientY);          /* kameran ligger kvar där den är när man trycker på fienden (Johannes 2026-11-28) */ if (tr === 'traff') { tryck(false, 'ring'); return; } if (tr === 'ring') { tryck(false, 'ring'); return; } if (tr === 'miss') return; tryck(false, 'karta'); return; }          // slagen 2026-11-28: man trycker direkt på fienden (belägringarna har kvar sina ringar)          // ett tryck på ringen räknas, annars inte          // i ett slag i förspelet är varje tryck på kartan en order
