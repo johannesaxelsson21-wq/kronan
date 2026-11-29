@@ -102,6 +102,7 @@
       $('upp-knapp').addEventListener('click', uppGor);
       { const bx = $('uppdrag'), zon = e => { const z = uppNere(e) ? 'nere' : 'uppe'; if (bx.dataset.zon !== z) bx.dataset.zon = z; }; bx.addEventListener('pointermove', zon); bx.addEventListener('pointerdown', e => { zon(e); bx.dataset.tryck = bx.dataset.zon === 'nere' ? '1' : ''; }); ['pointerup', 'pointercancel'].forEach(n => bx.addEventListener(n, () => { bx.dataset.tryck = ''; })); bx.addEventListener('pointerleave', () => { bx.dataset.zon = ''; bx.dataset.tryck = ''; }); }          // den del man pekar på lyser, så att man ser vad trycket gör
       UI._svava($('upp-kost'), () => { if (!UI._kostKort()) return; kortNu = { row: $('upp-kost'), kort: UI._kostKort, t: performance.now() }; UI._kort(); }, () => { if (kortNu && kortNu.row === $('upp-kost')) { kortNu = null; UI._kort(); } });          // vad priset betyder: samma ruta som på korten, först efter en stund
+      UI._svava($('ak'), () => { kortNu = { row: $('ak'), kort: UI._akKort, t: performance.now() }; UI._kort(); }, () => { if (kortNu && kortNu.row === $('ak')) { kortNu = null; UI._kort(); } });          // den runda knappen förklaras när musen vilar på den (Johannes 2026-11-29)
       $('datum').addEventListener('click', () => { V.Ljud && V.Ljud.vakna(); if (flikar.kung) { flik = 'kung'; G.s.flik = 'kung'; UI.tick(); } else UI.kung(); });
       $('hitta').addEventListener('click', () => { V.Ljud && V.Ljud.vakna(); UI.onHitta && UI.onHitta(); });
       $('m-bok').addEventListener('click', UI.kronika); $('m-logg').addEventListener('click', UI.logg); $('m-krona').addEventListener('click', UI.regenter); $('m-kugg').addEventListener('click', UI.installningar); $('m-fraga').addEventListener('click', () => UI.forklara(G.s.varld, true));
@@ -562,6 +563,18 @@
     // vad ett tryck på den runda knappen ger just nu (G.tryck): mark, män eller båda, som små mynt och gubbar under ordet
     akGer() { const S = G.s, h = []; if (S.las.mark) h.push('+' + IK.mark); if (Object.keys(S.bas).some(id => G.BAS[id] && G.BAS[id].ger === 'man')) h.push('+' + IK.man); return h.join(' '); },
     // Vad den runda knappen heter medan striden pågår: [ordet på knappen, raden under]. På vägen dit heter den som vanligt.
+    // Rutan över den runda knappen: vad ett tryck ger just nu, vad ringen gör och vad namnet betyder. Bara spelets egna regler (G.tryck, G.fullX, G.lopare).
+    _akKort() {
+      const S = G.s, u = G.uppdrag(), sk = G.skede(), ord = sk && u ? UI.drivOrd(u, sk) : null, namn = (ord ? ord[0] : UI.gorOrd(u)).replace(/<br>/g, ' ').replace(/!$/, '');
+      if (ord) return '<b>' + namn + '</b><p>Medan slaget pågår är knappen din del i det.</p>' + (ord[1] ? '<p class="kort-g">' + ord[1].replace(/^./, c => c.toUpperCase()) + '.</p>' : '');
+      const x = G.fullX(), xo = { 2: 'dubbelt', 3: 'tre gånger', 4: 'fyra gånger', 5: 'fem gånger' }[x] || x + ' gånger', g = [];
+      for (const r of ['mark', 'man']) { if (r === 'mark' ? !S.las.mark : !D.BASER.some(b => S.bas[b.id] !== undefined && b.ger === r)) continue; let n = Math.max(1 + S.konst.sigill * 0.25, G.takt(r) * G.tryckSek()); if (r === 'man') n = Math.max(0, Math.min(n, G.tak() - S.res.man)); if (n >= 1) g.push(IK[r] + tal(n) + (r === 'mark' ? ' mark' : ' män')); }
+      return '<b>' + namn + '</b><p>Namnet följer det du gör i historien just nu.</p>'
+        + (g.length ? '<p class="kort-g">Ett tryck ger ' + g.join(' och ') + '.</p>' : '')
+        + '<p>Trycken fyller ringen runt knappen. När den är full får du in ' + xo + ' så mycket, det är fart ×' + x + '. Slutar du trycka sjunker ringen sakta.</p>'
+        + (G.lopare() >= 3 ? '<p class="kort-g">Dina löpare håller ringen full av sig själva.</p>' : '')
+        + '<p class="kort-x">' + (V.pek ? 'Håll fingret på knappen' : 'Håll in knappen eller mellanslag') + ', så trycker den själv i jämn takt.</p>';
+    },
     drivOrd(u, sk) {
       if (sk !== 'strid') return null;
       if (u.order) { const m = G.s.aktivt && G.s.aktivt.mom; return G.s.aktivt && G.s.aktivt.kula ? ['Träffad', ''] : m && u.order[m.i] && u.order[m.i].ord ? [u.order[m.i].ord, m.svar || m.typ === 'vanta' ? '' : !u.belagring && (u.slag === 'tag' || u.slag === 'flotta') ? 'tryck på fienden' : 'tryck på ringen i slaget'] : [u.belagring ? 'Håll<br>ut' : 'Slaget<br>börjar', 'vänta på ordern']; }
@@ -955,7 +968,16 @@
       UI._kungStopp = () => { if (!lever) return; lever = false; UI._kungStopp = null; try { ren.dispose(); ren.forceContextLoss(); } catch (e) { /* redan borta */ } };
       requestAnimationFrame(ruta);
     },
-    ruta(html, last) { const r = $('ruta'); r.innerHTML = '<div class="ruta-in">' + html + '</div>'; r.style.display = ''; UI._last = !!last; const x = r.querySelector('.stang'); if (x) x.addEventListener('click', UI.stang); return r; },
+    ruta(html, last) { const r = $('ruta'); r.classList.remove('sida'); r.innerHTML = '<div class="ruta-in">' + html + '</div>'; r.style.display = ''; UI._last = !!last; const x = r.querySelector('.stang'); if (x) x.addEventListener('click', UI.stang); if (!last && html.indexOf('<h2') >= 0) UI._sidKnapp(r); return r; },
+    // Knappen uppe till höger i läsrutan: rutan flyttas åt sidan och blir mindre, så att man ser kartan. Ett tryck till tar den tillbaka (Johannes 2026-11-29).
+    _sidKnapp(r) {
+      const IN = '<svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4.5" y="5.5" width="5" height="5" rx="1" fill="currentColor"/></svg>',
+        UT = '<svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4.5" y="5.5" width="11" height="9" rx="1" fill="currentColor" opacity="0.55"/></svg>';
+      const b = document.createElement('button'); b.className = 'ruta-sida'; b.type = 'button';
+      const satt = () => { const s = r.classList.contains('sida'); b.innerHTML = s ? UT : IN; b.title = s ? 'Visa rutan stor igen' : 'Flytta rutan åt sidan'; };
+      b.addEventListener('click', e => { e.stopPropagation(); r.classList.toggle('sida'); satt(); });
+      satt(); r.querySelector('.ruta-in').prepend(b);
+    },
     stang() { if (UI._paus && V.Musik) V.Musik.spar(V.Musik.grund()); $('ruta').style.display = 'none'; UI._last = false; UI._paus = false; },
     kronika() {
       const S = G.s; let h = '<h2>Krönikan</h2><div class="krono">', akt = -1; const alla = G.alla();

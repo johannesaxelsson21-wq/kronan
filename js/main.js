@@ -22,6 +22,7 @@
     const f = G.tryck(auto === true, mal); if (f && !f.skede) V.Ljud.spela(Varld._ryttare().sno ? 'skida' : 'hov');          // i striden låter världen själv (Varld._drag)
   }
   const UTSIKT = 32;          // en bra nivå att se sig omkring från: dit zoomar kameran ut efter ett inzoomat moment
+  const HALL_TAKT = 0.25;          // sekunder mellan trycken när knappen hålls in
   let haller = false, hallT = 0;          // mellanslag eller knappen hålls in: buden går i jämn takt utan att man behöver hamra
   // Slag där man trycker direkt på fienden (Johannes 2026-11-28): fältslag, överfall, samtal och sjöslag. Belägringarna har kvar sina ringar.
   function fritt(u) { u = u || G.uppdrag(); return !!(u && u.order); }          // alla slag och händelser med order, också belägringarna (Johannes 2026-11-28: "Inga ringar i eventen")
@@ -239,7 +240,8 @@
     requestAnimationFrame(frame);          // först, så att ett fel längre ner aldrig kan stoppa spelet
     let dt = Math.min(0.1, (now - (last || now)) / 1000); last = now; const t = (V.U.uTime.value += dt);
     if (spelar && !(V.Intro && V.Intro.aktiv)) {
-      // att hålla in knappen eller mellanslag trycker inte längre av sig själv: varje tryck räknas en gång (Johannes 2026-11-28: "Man ska inte kunna hålla in, man måste trycka")
+      // håller man in knappen eller mellanslag trycker spelet själv i jämn takt (Johannes 2026-11-29: "knappen ska hålla inne om man håller den inne"). Det man får laddas över en sekund (G.tryck), så det ger inte mer än att trycka själv. Inte i ett slag.
+      if (haller && !UI.pausar() && G.skede() !== 'strid') { hallT += dt; if (hallT >= HALL_TAKT) { hallT = 0; tryck(true); } } else hallT = 0;
       if (!UI.pausar()) {                                 // tiden står still medan rutan i början läses
         forsok('spelet', () => { for (let k = 0; k < snabb; k++) G.steg(dt); });
         // (förspelet startade förr nästa steg av sig själv. Johannes 2026-11-27: "Inget startar förrän man har alla resurser".)

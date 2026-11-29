@@ -836,3 +836,16 @@ button { font-family: inherit; cursor: pointer; }
 #kort .kr-mer { width: 26px; height: 26px; padding: 0; justify-content: center; border-radius: 50%; gap: 0; }
 #kort .kr-mer svg { width: 16px; height: 16px; }
 #kort .kr-mer.hoger { float: right; margin: -2px 0 0 8px; }          /* bokikonen i rutor med den gamla uppställningen (kungens egenskaper) */
+
+/* Läsrutan åt sidan (Johannes 2026-11-29): knappen uppe till höger flyttar rutan till vänster kant och gör den mindre, kartan syns. */
+.ruta-in { position: relative; }
+.ruta-in button.ruta-sida { position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; color: #5a4634; background: rgba(90, 70, 52, 0.1); border: 1px solid rgba(90, 70, 52, 0.35); border-radius: 50%; box-shadow: none; z-index: 2; }
+.ruta-in button.ruta-sida:hover { background: rgba(90, 70, 52, 0.2); filter: none; }
+.ruta-in button.ruta-sida svg { width: 17px; height: 17px; }
+#ruta.sida { background: transparent; pointer-events: none !important; align-items: flex-start; justify-content: flex-start; padding: 104px 0 0 12px; box-sizing: border-box; }
+#ruta.sida .ruta-in { pointer-events: auto; width: min(360px, calc(100vw - 24px)); max-height: 52vh; padding: 14px 18px 12px; box-sizing: border-box; }
+#ruta.sida .ruta-in h2 { font-size: 20px; margin: 0 26px 6px; }
+#ruta.sida .ruta-in p { font-size: 14px; line-height: 1.4; margin: 5px 0; }
+#ruta.sida .ruta-in p.mal { font-size: 14.5px; margin-top: 4px; }
+#ruta.sida .ruta-in button:not(.ruta-sida) { padding: 5px 10px; font-size: 14.5px; margin-top: 8px; }
+@media (max-width: 600px) { #ruta.sida { padding-top: 8px; padding-left: 8px; } #ruta.sida .ruta-in { max-height: 40vh; } }
