@@ -18,6 +18,7 @@
     rotZ(a) { this.m.multiply(new THREE.Matrix4().makeRotationZ(a)); return this; }
     scale(x, y, z) { this.m.multiply(new THREE.Matrix4().makeScale(x, y === undefined ? x : y, z === undefined ? x : z)); return this; }
     at(x, y, z, a, fn) { this.push().move(x, y, z); if (a) this.rotY(a); fn(this); return this.pop(); }
+    klocka() { return this; }          // en kyrkklocka: js/klockor.js hänger den (finns den inte med ritas tornet utan klockor i stället för att sidan stannar)
 
     _v(x, y, z, nx, ny, nz, c, snow) {
       const v = new THREE.Vector3(x, y, z).applyMatrix4(this.m);
