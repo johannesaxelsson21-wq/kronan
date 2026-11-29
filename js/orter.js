@@ -10,6 +10,8 @@
   // [id, longitud, latitud, faser]. Fas: [från år, storlek, namn]. Storlek 0 = ingen stad, 1 = by eller marknadsplats, 2 = stad, 3 = stor stad.
   // Namnet gäller från den fasen och framåt (utelämnat = samma som förut). Årtalen är året för stadsrättigheter enligt sv. Wikipedia.
   const ST = 1000;          // stad sedan medeltiden: finns från början
+  // Skylten står annars söder om staden. Sigtunas står norr om den: Stäkets borg ligger strax söder om Sigtuna och skylten hamnade på borgen (2026-11-29).
+  const NORR = { sigtuna: 1 };
   const STADER = [
     // Svealand
     ['sigtuna', 17.72, 59.62, [[ST, 2, 'Sigtuna']]],
@@ -329,7 +331,7 @@
         rita(); const ar = arNu(), har = ut.map(o => [o.x, o.z]), finns = {}; for (const o of ut) finns[o.plats] = 1;
         for (const k in upptagna) if (k[0] === '_') { const q = k.slice(1).split(','); har.push([q[0] * 2.2, q[1] * 2.2]); }
         for (const p of lagg()) { const l = lage(p.st, ar); if (!l.n) continue;
-          if (p.egen && (upptagna[p.st[0]] || finns[p.st[0]] || har.some(a => Math.hypot(a[0] - p.x, a[1] - p.z - 0.9) < 1.5))) continue; const z = p.z + 1.1; ut.push({ id: 't:' + p.st[0] + ':' + l.namn, plats: p.st[0], namn: l.namn, x: p.x, z, y: Math.max(0.02, V.Geo.groundAt(p.x, z)), liten: true }); }
+          if (p.egen && (upptagna[p.st[0]] || finns[p.st[0]] || har.some(a => Math.hypot(a[0] - p.x, a[1] - p.z - 0.9) < 1.5))) continue; const z = p.z + (NORR[p.st[0]] ? -1.7 : 1.1); ut.push({ id: 't:' + p.st[0] + ':' + l.namn, plats: p.st[0], namn: l.namn, x: p.x, z, y: Math.max(0.02, V.Geo.groundAt(p.x, z)), liten: true }); }
       } catch (e) { /* inget */ }
       return ut;
     };

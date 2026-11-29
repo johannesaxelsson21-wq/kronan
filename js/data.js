@@ -12,7 +12,7 @@
     alvsborg: [11.907, 57.69], helsingfors: [24.98, 60.21], salen: [13.27, 61.16], rafsnas: [17.27, 59.22], lubeck: [10.72, 53.9], kopenhamn: [12.55, 55.68], malmo: [13.03, 55.6],
     soderkoping: [16.32, 58.485], storatuna: [15.5, 60.43], kisa: [15.63, 57.99], virserum: [15.58, 57.32], smaland: [15.3, 57.1], skara: [13.44, 58.39], bornholm: [15.5, 55.45],
     kivinebb: [29.3, 60.4], halsingland: [16.6, 61.3], nykoping: [17.01, 58.76], lima: [13.36, 60.94], evertsberg: [13.96, 61.13], oxberg: [14.2, 61.12], ostersjon: [17.6, 57.6], finskaviken: [25.5, 59.85],
-    staket: [17.72, 59.5], vadla: [18.5, 59.6], brannkyrka: [17.81, 59.03], bogesund: [13.42, 57.79],          // förspelet: lagda en bit utanför Stockholm så att de syns för sig
+    staket: [17.794, 59.469], vadla: [18.5, 59.6], brannkyrka: [17.81, 59.03], bogesund: [13.42, 57.79],          // förspelet: lagda en bit utanför Stockholm så att de syns för sig; Stäket där borgen låg, 59°28′N 17°48′Ö (sv. Wikipedia, Almarestäkets borg, 2026-11-29: förut 17.72, 59.5, så nära Sigtuna att skylten Sigtuna stod på borgen)
     kronoberg: [14.81, 56.91], oland: [16.66, 56.88], reval: [24.75, 59.44], arboga: [15.84, 59.39], halmstad: [12.86, 56.67], varberg: [12.25, 57.11], axtorna: [12.64, 57.04], mared: [12.97, 56.79], visby: [18.29, 57.64], olandsudde: [17.25, 57.45], getaryggen: [14.0, 57.79],          // Erik XIV:s värld
     narva: [28.19, 59.38], wesenberg: [26.36, 59.35], wenden: [25.27, 57.31], kexholm: [30.12, 61.03], orbyhus: [17.70, 60.23], borgholm: [16.66, 56.88], drottningholm: [17.88, 59.32],          // Johan III:s värld
     danzig: [18.65, 54.35], linkoping: [15.62, 58.41], teusina: [28.45, 59.27], nokia: [23.52, 61.47],          // Sigismunds värld

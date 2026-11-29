@@ -1078,6 +1078,7 @@
       vis.enh.forEach((e, i) => {
         const mr = Math.floor(i / MK), mk = i % MK - (MK - 1) / 2, d0 = dist - mr * DR - bak0, back = W._langs(d0), kk = mk * DK * W._kram(back, mr, dt, DK); let x = back.x + Math.cos(back.ang) * kk, z = back.z - Math.sin(back.ang) * kk, ang = back.ang;
         e.vis = d0 > -0.25 || kamp;          // de kommer fram led för led, inte i en hög
+        if (!strid && vis.len < 2.5) { x = lead.x - fx * (bak0 + 0.2 + e.br * DR) + sx * e.bk * DK; z = lead.z - fz * (bak0 + 0.2 + e.br * DR) + sz * e.bk * DK; ang = lead.ang; e.vis = true; }          // kort väg (Stockholm–Stäket): männen går i led bakom honom hela vägen, annars syns de knappt (Johannes 2026-11-29: "har med sig mannar")
         if (kamp) {
           const fg = e.bk > (vis.bredd - 1) / 2 - vis.bredd / 3 ? ps.sida : 0, j = Math.sin(t * 11 + e.fas) * (e.br < 2 ? 0.05 : 0.015) * (1 - lu), fl = flykt * (2.5 + (i % 5) * 0.5 + (e.sparad ? 1.5 : 0)) + ps.flyO * (2.2 + (i % 5) * 0.3), fram = A + j - e.br * DR - fl + fg * 1.1, bx = lead.x + fx * fram + sx * (e.bk * DK + fg * 1.0), bz = lead.z + fz * fram + sz * (e.bk * DK + fg * 1.0);          // flanken: högra tredjedelen svänger runt fiendens sida
           x += (bx - x) * ut; z += (bz - z) * ut; ang = (flykt > 0.05 || ps.flyO > 0.3) && e.fall < 0.3 ? lead.ang + Math.PI : lead.ang;
