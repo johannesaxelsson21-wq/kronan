@@ -405,7 +405,7 @@
     },
     _slutVis() {
       if (!vis) return; V.Gustav.slass = 0; V.Gustav.stupad = false; W._foljVis = null;
-      V.slagZon = null; vis.enh.forEach(e => Folk.remove(e)); vis.fi.forEach(e => Folk.remove(e)); vis.skepp.forEach(s => scene.remove(s)); (vis.fiende || []).forEach(s => scene.remove(s)); (vis.lagerM || []).forEach(m => scene.remove(m));
+      V.slagZon = null; (vis.flSkepp || []).forEach(s => scene.remove(s)); vis.enh.forEach(e => Folk.remove(e)); vis.fi.forEach(e => Folk.remove(e)); vis.skepp.forEach(s => scene.remove(s)); (vis.fiende || []).forEach(s => scene.remove(s)); (vis.lagerM || []).forEach(m => scene.remove(m));
       if (vis.fana) scene.remove(vis.fana); if (vis.fana2) scene.remove(vis.fana2); if (vis.stallning) scene.remove(vis.stallning); vis = null;
     },
     vis() { return vis; },
@@ -904,6 +904,24 @@
       vis.antal = u.antal || null;          // siffror i stapeln bara där stegets källa ger antalen (u.antal). Annars bara stapelns längd: att räkna figurerna gånger fyrtio vore en gissning (NEVER GUESS, 2026-11-29)
       if (m && !u.typ && /dansk|rantzau/i.test(u.fiende || 'Danskarna')) { const ff = B.flagga('danmark'); ff.scale.setScalar(0.8); scene.add(ff); vis.fana2 = ff; }          // fiendens fana, som faller när slaget är vunnet
       if (u.typ === 'overfall' && m) W._overfallStart(u, pts);
+      if (m && u.tillSkepp) W._skeppStart();
+    },
+    // Fiendens skepp vid stranden bakom deras led (Johannes 2026-11-29: "hit sprang danskarna, till sina skepp, men jag såg inga skepp?"). Närmaste vatten bakom dem.
+    _skeppStart() {
+      const e = R.along(vis.pts, vis.stopS), L = vis.fi.length || 1; let cx = 0, cz = 0; vis.fi.forEach(m => { cx += m.bx; cz += m.bz; }); cx /= L; cz /= L;
+      const a0 = Math.atan2(cx - e.x, cz - e.z), vatten = (x, z) => Geo.sdAt(x, z) < -0.9; let bast = null;
+      for (let r = 2; r <= 16 && !bast; r += 0.5) for (let k = 0; k <= 12 && !bast; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.17, x = cx + Math.sin(a) * r, z = cz + Math.cos(a) * r; if (vatten(x, z) && vatten(x + Math.sin(a) * 1.5, z + Math.cos(a) * 1.5)) bast = { a, r }; }
+      if (!bast) return; const ux = Math.sin(bast.a), uz = Math.cos(bast.a), px = -uz, pz = ux;
+      vis.hamn = { x: cx + ux * (bast.r - 0.6), z: cz + uz * (bast.r - 0.6), ux, uz }; vis.flSkepp = [];
+      for (let k = 0; k < 3; k++) { const s = V.skepp('danmark'); s.scale.setScalar(2.1); const x = cx + ux * (bast.r + 1.3 + (k % 2) * 0.9) + px * (k - 1) * 2.0, z = cz + uz * (bast.r + 1.3 + (k % 2) * 0.9) + pz * (k - 1) * 2.0; s.position.set(x, 0.02, z); s.rotation.y = bast.a + 1.5708; s.userData.p0 = [x, z]; scene.add(s); vis.flSkepp.push(s); }
+    },
+    // Efter slaget: de som lever går ner till stranden och ombord, sedan seglar skeppen ut.
+    _tillSkepp(m, i, flyT) {
+      const h = vis.hamn, k = Math.max(0, Math.min(1, (flyT - 0.4 - (i % 9) * 0.3) / 5.5)); if (m.sx === undefined) { m.sx = m.x; m.sz = m.z; }
+      const tx = h.x + (i % 5 - 2) * 0.25 * -h.uz, tz = h.z + (i % 5 - 2) * 0.25 * h.ux; m.x = m.sx + (tx - m.sx) * k; m.z = m.sz + (tz - m.sz) * k; m.ang = Math.atan2(tx - m.sx, tz - m.sz); m.gar = k > 0 && k < 1; m.strid = false; m.vis = k < 1;
+    },
+    _skeppGa(flyT, t) {
+      const h = vis.hamn, ut = Math.max(0, flyT - 7.5); vis.flSkepp.forEach((s, k) => { const p = s.userData.p0, d = ut * ut * 0.12 + ut * 0.5; s.position.set(p[0] + h.ux * d, 0.02 + Math.sin(t * 1.3 + k) * 0.03, p[1] + h.uz * d); s.rotation.y = Math.atan2(h.ux, h.uz) + Math.PI / 2 * Math.max(0, 1 - ut * 0.6) * 1; s.rotation.z = Math.sin(t * 1.1 + k * 2) * 0.04; });
     },
     // Var husen står runt en plats: ett rutnät (0,25 i rutan) av allt i scenen som reser sig över marken (hus, kyrkor, borgar, murar), utom figurerna själva.
     _upptaget(cx, cz, R0) {
@@ -1069,8 +1087,11 @@
       const typ = u.typ, fred = typ === 'samtal' || typ === 'overfall';
       const ps = kamp && u.order ? W._pose(dt, a, u, K0) : { A: 1, B: 0.85, flyE: 0, flyO: 0, sida: 0, verb: '' };          // vad leden gör just nu, efter orderns rad (Johannes 2026-11-28: "gubbarna ska göra det som står")
       const in0 = Math.min(1, kf / 0.3), A = in0 * ps.A + (vis.stot > 0 ? 0.12 : 0.35) * (vis.stot || 0), Bf = in0 * ps.B, ut = kamp ? Geo.smooth(0, 0.22, kf) : 0, P = u.order ? G._plan(u) : null, pt = a.t - a.dur * K0, flykt = forlust ? (P ? (a.kula ? Math.min(1, (vis.kulaT = (vis.kulaT || 0) + dt) / 7) : Math.max(0, Math.min(1, (pt - P.slut) / 5))) : Math.max(0, (kf - 0.45) / 0.55)) : 0, vinst = !forlust ? (P ? Math.max(0, Math.min(1, (pt - P.slut + 3) / 5)) : Math.max(0, (kf - 0.6) / 0.4)) : 0;
+      const flyT = vis.hamn && P ? pt - P.slut + 3 : -1;          // sekunder sedan fienden började vika (Vädla: mot skeppen)
       if (kamp) { vis.kampT = (vis.kampT || 0) + dt; const st = vis.bredd > 14, d = (vinst > 0.3 || flykt > 0.3) ? (st ? 32 : 26) : vis.kampT < 4 ? (st ? 20 : 18) : (st ? 22 : 20);          // nära när leden möts, högt över fältet när det är avgjort (förut 11 och 14: för inzoomat, Johannes 2026-11-28)
         W._folj(lead.x + fx * 1.1, lead.z + fz * 1.1 + 0.4, d); if (!vis.iSlag) { vis.iSlag = true; W.foljUppdraget(); } } else W._folj(lead.x, lead.z, 30);
+      if (vis.hamn && kamp && flyT > 1) { const sk = vis.flSkepp[1] || vis.flSkepp[0], k = Math.max(0, Math.min(1, (flyT - 6) / 3)), hx = (lead.x + vis.hamn.x) / 2, hz = (lead.z + vis.hamn.z) / 2; W._folj(hx + (sk.position.x - hx) * k, hz + (sk.position.z - hz) * k + 0.4, 30); }          // kameran följer dem ner till skeppen och ut
+      if (vis.flSkepp) W._skeppGa(flyT, t);
       if (vis.gustav) { const hf = kamp ? A - 0.55 - (a.kula ? 3.2 * Math.max(0, flykt - 0.15) : flykt * 2) : 0; Gu.slass = kamp && !fred && ps.narkamp && !flykt && !a.kula ? 1 : 0; Gu.stupad = !!a.kula; Gu.place(lead.x + fx * hf, lead.z + fz * hf, lead.ang, gf < 1 ? (strid ? 0.9 : 0.35) : 0, t, dt, false, !!a.kula); }          // utan slag rider han i skritt framför männen (Johannes 2026-11-29: "gör så att han går lugnt dit, och har med sig mannar")
       if (u.rader && kamp) { const nr = Math.min(u.rader.length - 1, Math.floor(kf * u.rader.length)); if (vis.radNr !== nr) { vis.radNr = nr; if (!V.tyst) V.UI.text(u.rader[nr], 4.5); } }          // ett slag där du inte är med: raderna säger vad som händer
       const bak0 = vis.gustav ? 0.95 : 0;
@@ -1109,6 +1130,7 @@
         const j = Math.sin(t * 11 + m.fas) * (m.br < 2 ? 0.05 : 0.015) * (1 - lu), fram = Bf + j + flykt * 1.6 - vinst * (2.2 + (i % 5) * 0.5) - ps.flyE * (2.2 + (i % 5) * 0.5);          // vinner de trycker de på när dina flyr, förlorar de drar de sig undan
         m.x = m.bx - fx * fram; m.z = m.bz - fz * fram; m.gar = m.fall < 0.3 && (ps.rorlig || vinst > 0.05 || flykt > 0); m.strid = !fred && m.br < 3 && m.fall < 0.3 && !vinst && ps.narkamp; m.ang = (vinst > 0.05 || ps.flyE > 0.3) && m.fall < 0.3 ? lead.ang : lead.ang + Math.PI;
         if (lu) { m.gar = m.gar && lu < 0.5; m.strid = false; m.ang += Math.sin(t * 0.5 + m.fas) * 0.12 * lu; }
+        if (vis.hamn && kamp && flyT > 0 && !(m.fall > 0.3)) W._tillSkepp(m, i, flyT);
         W._ajSteg(m, dt, fx, fz);
         if (m.gett) m.lean += ((vinst > 0.05 ? 0 : 0.3) - m.lean) * Math.min(1, dt * 3);          // i ett samtal: de som har gett sig sänker vapnen, och går när det är avgjort
         if (!forlust && !fred && (u.order ? i % 8 === 0 && vinst > 0.2 : i % 3 === 0 && kf > 0.3 + (i % 9) * 0.05)) m.fall = Math.min(1, m.fall + dt * 3);          // med order fäller trycken dem, bara några faller av sig själva

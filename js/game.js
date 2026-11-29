@@ -269,7 +269,7 @@
       for (const o of u.order) { const typ = o.hand === 'kula' ? 'kula' : o.hugg ? 'hugg' : o.vanta ? 'vanta' : 'order', langd = typ === 'kula' ? 0 : typ === 'hugg' ? O.hugg : typ === 'vanta' ? o.vanta : O.langd; mom.push({ typ, start: t, langd }); if (typ === 'kula') { kula = true; t += O.efterKula; break; } t += langd + 2.5; }          // lugnare: tid att se vad ordern ledde till (Johannes 2026-11-29)          // belägringen i lugnare takt
       return (u._plan = { mom, slut: t, kula });
     },
-    slagTid(u) { const P = G._plan(u); return P.slut + (u.strid === 'nederlag' && !P.kula ? 6 : 3); },          // och en stund efteråt: de som vann trycker på, de som förlorade flyr
+    slagTid(u) { const P = G._plan(u); return P.slut + (u.strid === 'nederlag' && !P.kula ? 6 : 3) + (u.tillSkepp ? 11 : 0); },          // tillSkepp: fienden går ombord och seglar bort (Vädla)          // och en stund efteråt: de som vann trycker på, de som förlorade flyr
     _order(dt) {
       const a = S.aktivt; if (!a || a.val || a.kula) return; const u = D.UPPDRAG.find(q => q.id === a.id); if (!u || !u.order || G.skede() !== 'strid') return;
       const P = G._plan(u), tb = a.t - (u.belagring ? 0 : a.dur * (a.k0 || KAMP)); if (!a.borjat) { a.borjat = 1; a.lage = 0.5; if (u.mod) { a.mod = a.modMal = 1; a.modPlus = 0; } G.ut('slagStart', { u }); }
