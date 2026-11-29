@@ -343,17 +343,20 @@
     _nivaRuta(rubrik, bild, text) { return UI._lar(rubrik, bild, text); },
     _storre(fore, nu) { return nu >= fore * 1.95 ? 'dubbelt så stor' : 'större'; },
     nivaSkylt(typ, id, niva) {
+      // bara första gången för varje slags sak (stad, knektar, förmåga), så att man förstår vad den gör. Sedan bara i Meddelanden (Johannes 2026-11-29: "behöver inte en sån här ruta varje gång")
+      const sett = (() => { try { return JSON.parse(localStorage.getItem('kronan-nivaSett') || '{}'); } catch (e) { return G.s.nivaSett || {}; } })(), forsta = !sett[typ];
+      const skylt = (...a) => UI.skylt(...a), visa = o => { if (!forsta) { UI._logga(o.logg); return; } sett[typ] = 1; G.s.nivaSett = sett; try { localStorage.setItem('kronan-nivaSett', JSON.stringify(sett)); } catch (e) {} skylt('', false, true, o); };
       if (typ === 'bas') {
         const b = G.BAS[id]; if (!b || niva < 10) return; const enh = b.ger === 'man' ? 'män' : 'mark', fore = G.levStorlek(id, niva - 1), nu = G.levStorlek(id, niva), n = UI.byggNamn(id, niva);
         const tid = L => Math.max(3, 10 * Math.pow(0.9, Math.floor(L / 10)) * G.konstVarv()), oftare = tid(niva) < tid(niva - 1) - 0.01;          // som G.varvTid
         const text = (n ? n[0].toUpperCase() + n.slice(1) + ' i ' + b.namn + '. Varje leverans därifrån' : 'Varje leverans från ' + b.namn) + ' blir ' + UI._storre(fore, nu) + (oftare ? ', och de kommer lite oftare.' : '.');
-        UI.skylt('', false, true, { html: UI._nivaRuta(b.namn + ' · nivå ' + niva, [{ ik: { bygd: 'bygd', gruva: 'gruva', slott: 'slott' }[b.slag] || 'stad', stor: b.namn, liten: 'nivå ' + niva }, { pil: '' }, { ik: b.ger === 'man' ? 'man' : 'mark', stor: tal(fore) + ' → ' + tal(nu), liten: enh + ' per leverans' }], text), logg: b.namn + ' nivå ' + niva + ': ' + text + ' ' + tal(fore) + ' → ' + tal(nu) + ' ' + enh + ' per leverans.' });
+        visa({ html: UI._nivaRuta(b.namn + ' · nivå ' + niva, [{ ik: { bygd: 'bygd', gruva: 'gruva', slott: 'slott' }[b.slag] || 'stad', stor: b.namn, liten: 'nivå ' + niva }, { pil: '' }, { ik: b.ger === 'man' ? 'man' : 'mark', stor: tal(fore) + ' → ' + tal(nu), liten: enh + ' per leverans' }], text), logg: b.namn + ' nivå ' + niva + ': ' + text + ' ' + tal(fore) + ' → ' + tal(nu) + ' ' + enh + ' per leverans.' });
       } else if (typ === 'sold') {
         const namn = G.s.varld === 0 ? 'Knektarna' : 'Soldaterna', fore = G.soldProd(niva - 1) * 10, nu = G.soldProd(niva) * 10, text = 'Varje leverans av män från ' + namn.toLowerCase() + ' blir ' + UI._storre(fore, nu) + '.';
-        UI.skylt('', false, true, { html: UI._nivaRuta(namn + ' · nivå ' + niva, [{ ik: 'man', stor: namn, liten: 'nivå ' + niva }, { pil: '' }, { ik: 'man', stor: tal(fore) + ' → ' + tal(nu), liten: 'män per leverans' }], text), logg: namn + ' nivå ' + niva + ': ' + text + ' ' + tal(fore) + ' → ' + tal(nu) + ' män per leverans.' });
+        visa({ html: UI._nivaRuta(namn + ' · nivå ' + niva, [{ ik: 'man', stor: namn, liten: 'nivå ' + niva }, { pil: '' }, { ik: 'man', stor: tal(fore) + ' → ' + tal(nu), liten: 'män per leverans' }], text), logg: namn + ' nivå ' + niva + ': ' + text + ' ' + tal(fore) + ' → ' + tal(nu) + ' män per leverans.' });
       } else if (typ === 'konst' && id === 'skidor' && G.s.varld === 0) {          // bara Skidor och hästar i förspelet gör något särskilt var tionde nivå: full mätare går ännu fortare (G.fullX)
         const namn = UI.konst(id)[0], x = G.fullX(), ord = { 3: 'tre', 4: 'fyra', 5: 'fem' }[x] || String(x), text = 'När ringen runt knappen är full går alla mätare nu ' + ord + ' gånger så fort.';
-        UI.skylt('', false, true, { html: UI._nivaRuta(namn + ' · nivå ' + niva, [{ ik: 'fart', stor: namn, liten: 'nivå ' + niva }, { pil: '' }, { ik: 'upp', stor: '×' + (x - 1) + ' → ×' + x, liten: 'när ringen är full' }], text), logg: namn + ' nivå ' + niva + ': ' + text });
+        visa({ html: UI._nivaRuta(namn + ' · nivå ' + niva, [{ ik: 'fart', stor: namn, liten: 'nivå ' + niva }, { pil: '' }, { ik: 'upp', stor: '×' + (x - 1) + ' → ×' + x, liten: 'när ringen är full' }], text), logg: namn + ' nivå ' + niva + ': ' + text });
       }
     },
     // Vad som byggs när en plats når en ny tiotal: det som faktiskt reser sig på kartan.
