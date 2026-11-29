@@ -231,7 +231,167 @@
       testamentet: { fraga: 'Vad står i kungens testamente?', text: [
         'Erik ska få kronan. Johan, Magnus och Karl får egna hertigdömen, som de styr nästan som kungar.',
         'Men i saker som rikets väl hänger på får ingen av dem bestämma ensam. Det ska ske med brödernas, rådets och ständernas samtycke.',
-        'Blir bröderna osams ska några av rikets främsta män döma mellan dem, och ingen får vända sig till främmande furstar.'] }
+        'Blir bröderna osams ska några av rikets främsta män döma mellan dem, och ingen får vända sig till främmande furstar.'] },
+      // ---- Gustav Vasa, resten av stegen (tillagt 2026-11-29, Johannes: "fördjupning på alla, så att man kan lära sig mer") ----
+      // SBL Gustav I (13315): vid Sturehovet från 18 års ålder; deltog i försvaret av Sthlm 1517 och 1518; 2 okt 1518 i gisslan, danska flottan avseglade med dem;
+      // nära ett års "internering" på Kalö, avvek och kom i sept 1519 till Lybeck, i maj 1520 över till Kalmar; vägrade infinna sig till kröningen, vilket räddade honom
+      // från blodbadet "där hans fader och svåger och flera andra manliga anförvanter miste livet och där hans mor och trenne systrar fängslades"; "all släktens egendom konfiskerad".
+      gustav: { fraga: 'Vad har hänt Gustav Eriksson?', text: [
+        'Gustav Eriksson har tjänat vid Sten Stures hov och var med när Stockholm försvarades mot kung Kristian.',
+        'Han var en av gisslan som Kristian förde med sig till Danmark. Efter nästan ett år rymde han till Lübeck, och därifrån tog han sig hem till Kalmar i maj förra året.',
+        'Han kom inte till Kristians kröning, och därför klarade han sig undan blodbadet. Men hans far och hans svåger avrättades, hans mor och tre systrar sitter fångna, och släktens gods är taget.'] },
+      // sv. Wikipedia, Bergsman: bönder som vid sidan av jordbruket bedrev bergsbruk, både brytning och förädling av malm, ofta i hyttlag. SBL Gustav I: "de förmögna och
+      // inflytelserika bergsmännen i söder"; Kristian hade "vänt sig till det i gruvdrift erfarna Sachsen med bön om bergsordning, bergmästare, smältare och övrigt kunnigt
+      // gruvfolk"; "bergsbruket var för sitt kapitalbehov och sin avsättning sammanknutet med Sthlm, där nu Sturemännen fallit och ett nytt råd satt i ledningen".
+      bergsman: { fraga: 'Vilka är bergsmännen?', text: [
+        'Bergsmännen är bönder som också bryter malm och smälter den till metall. Ofta arbetar de tillsammans i lag kring en hytta.',
+        'Vid Kopparberget är de rika och har mycket att säga till om. Pengarna till gruvorna och köparna av metallen finns i Stockholm, och där har Sturarnas män just mist livet.',
+        'Kung Kristian har bett om gruvfolk och en ny ordning för bergsbruket från Sachsen i Tyskland, där man är van vid gruvor. Många bergsmän undrar vad det ska bli av dem.'] },
+      // sv. Wikipedia, Gävle: nämns som stad 1413, äldsta kända stadsprivilegier 1446, "utskeppningshamn för norra Bergslagen".
+      gavle: { fraga: 'Varför är Gävle viktigt?', text: [
+        'Gävle är en gammal stad vid kusten, med egna stadsrättigheter sedan 1446.',
+        'Hit förs järn och koppar från norra Bergslagen och skeppas ut över havet. Den som har Gävle har en väg ut till havet för Bergslagens metall.'] },
+      // sv. Wikipedia, Dalklipping: klippingar slogs i Hedemora och Söderköping 1521–1522 under befrielsekriget; åtsidan en man i rustning med svärd i höger hand, frånsidan
+      // två korslagda dalpilar, tre kronor och bokstaven G. SBL Gustav I: "De s k klippingarna, som G låtit slå i början av 1520-talet". Hur de togs emot sägs inte här (först efteråt).
+      klipping: { fraga: 'Hur ser klippingarna ut?', text: [
+        'En klipping är ett fyrkantigt mynt. Plåten klipps i bitar, och i varje bit slås bilden in.',
+        'På ena sidan står en man i rustning med ett svärd i handen. På den andra syns tre kronor, bokstaven G och två korslagda pilar.'] },
+      // sv. Wikipedia, Slaget vid Brunnbäcks färja: danskarna under Henrik Slagheck, bror till Didrik Slagheck, tågade från Västerås mot Dalälven och slog läger vid färjeläget.
+      // sv. Wikipedia, Didrik Slagheck: "en av de tre styresmän, som Kristian kvarlämnade i Sverige". Inget om utgången.
+      slagheck: { fraga: 'Vem leder danskarna?', text: [
+        'Kung Kristian har rest hem till Danmark och lämnat tre styresmän efter sig i Sverige. En av dem är Didrik Slagheck.',
+        'Hans bror Henrik Slagheck leder hären som nu tågar från Västerås mot Dalarna för att slå ner upproret.'] },
+      // sv. Wikipedia, Didrik Slagheck (efter NE och Nordisk familjebok): oäkta son till en westfalisk präst; uppskattad av Kristian II och Sigbrit; "utpekad som aktivt medverkande
+      // till Stockholms blodbad"; biskop i Skara efter den avrättade biskop Vincent; en av de tre styresmännen; "illa omtyckt i Sverige". Inget om utgången.
+      didrik: { fraga: 'Vem är Didrik Slagheck?', text: [
+        'Didrik Slagheck är präst och kommer från Westfalen i Tyskland. Han står kung Kristian nära, och många pekar ut honom som en av dem som drev fram blodbadet i Stockholm.',
+        'Efter blodbadet blev han biskop i Skara, efter biskop Vincent som halshöggs där. Nu är han en av Kristians tre styresmän i Sverige, och han är illa omtyckt.'] },
+      // sv. Wikipedia, Slaget om Uppsala: Jöns Olofsson besegrades och dödades av Bengt Bjugg; Lars Eriksson mötte Bjugg vid Enköping och tvingade honom tillbaka till Uppsala;
+      // 18 maj firades Sankt Eriksmässa i Uppsala. sv. Wikipedia, Uppsala domkyrka: Erik den heliges reliker. Inget om utgången.
+      uppsala: { fraga: 'Varför är Uppsala så viktigt?', text: [
+        'Uppsala är ärkebiskopens stad. I domkyrkan, rikets största kyrka, vilar Erik den helige, och i maj firas hans fest, Sankt Eriksmässan.',
+        'Staden hålls av hövitsmannen Bengt Bjugg. Han har just slagit en av Gustavs bondeskaror i västra Uppland, och dess ledare Jöns Olofsson har stupat. Men vid Enköping fick Lars Eriksson honom att dra sig tillbaka till Uppsala.'] },
+      // SBL Kristina Nilsdotter (13412): efter kröningen anklagades hon, hennes make, mor och anhängare 7 nov av ärkebiskop Gustav Trolle; undertecknarna förklarades skyldiga
+      // till kätteri, "vilken dom ledde till Sthlms blodbad". SBL Sten Sture d.y.: påvliga bullor gav Trolle rätt att hålla knektar och "själv anföra dem i strid".
+      // sv. Wikipedia, Slaget om Uppsala: ärkebiskopens motanfall; vid midsommar hade Gustav drivit tillbaka ärkebiskopen till Stockholm.
+      trolle: { fraga: 'Vad har hänt Gustav Trolle?', text: [
+        'Gustav Trolle är ärkebiskop igen sedan Kristian tog riket. Efter kröningen i Stockholm var det han som anklagade Sten Stures änka och Sturarnas män för det som gjordes mot honom. Domen över dem ledde till blodbadet.',
+        'Påven har gett honom rätt att hålla egna knektar och själv leda dem i strid, och i Uppsala gick han till motanfall mot Gustavs bönder.',
+        'Nu har han dragit sig tillbaka till Stockholm.'] },
+      // sv. Wikipedia, Berend von Melen: sachsisk militär i Kristian II:s tjänst, slogs till riddare vid kröningen 1520, sattes av Søren Norby som befälhavare över Stegeborg;
+      // Norby kunde från Gotland understödja slotten och städerna som Kristians män höll. sv. Wikipedia, Stegeborg: ö i ett trångt sund vid Slätbaken, vid inloppet till Söderköping.
+      // Hur det går med slottet och med von Melen sägs inte.
+      melen: { fraga: 'Vem håller Stegeborg?', text: [
+        'Berend von Melen är en krigare från Sachsen i kung Kristians tjänst. Han slogs till riddare när Kristian kröntes i Stockholm.',
+        'Søren Norby har satt honom att hålla Stegeborg. Slottet ligger på en ö i ett smalt sund vid Slätbaken, vid farleden in till Söderköping.',
+        'Från Gotland kan Norby skicka hjälp till de slott och städer som fortfarande håller för Kristian.'] },
+      // SBL Gustav I: G förfogade över Kopparberget och Sala, "vars avkastning dock minskats på grund av svåra gruvras"; från våren 1522 ärkestolens inkomster och Västerås stift
+      // "tillika med silverhjälp från kyrkan" (silverlån 1522); "utöver bondehärarna behövdes helt andra, ytterst penningkrävande militära maktmedel för att betvinga de ännu i dansk
+      // ägo varande stödjepunkterna". DJUP vasteras: bönderna har inga kanoner.
+      kriget: { fraga: 'Hur betalar Gustav kriget?', text: [
+        'Gustav har Kopparberget och silvergruvan i Sala. Men i Sala har gruvan rasat, och den ger mindre än förut.',
+        'Sedan i våras tar han också in ärkebiskopens och Västerås stifts inkomster, och kyrkan har lånat honom silver.',
+        'Det räcker till bondehärarna. Men för att ta slotten behövs knektar, kanoner och skepp, och det kostar mycket mer.'] },
+      // sv. Wikipedia, Belägringen av Stockholm: först utan flotta; efter överenskommelsen med Lübeck kom tio örlogsfartyg med tyska ryttare och knektar, "de flesta bönderna
+      // kunde återvända hem"; lägren flyttades närmare, flottbroar mellan lägren, en skans; i okt 1522 åtta lybska skepp till; Norby drevs tillbaka i november.
+      belagring: { fraga: 'Hur har Stockholm stängts in?', text: [
+        'Först kunde bönderna bara stänga vägarna på land. Sedan kom Lübecks skepp med tyska ryttare och knektar, och de flesta bönderna kunde gå hem.',
+        'Nu ligger lägren tätt runt staden, på holmarna och stränderna, med broar av flottar mellan dem. Lübecks skepp stänger vägen från havet.',
+        'I november försökte Søren Norby bryta sig igenom med sina skepp, men han drevs tillbaka.'] },
+      // sv. Wikipedia, Mariefreds kloster: det enda kartusianklostret i Norden; Sten Sture d.ä. gav 1493 gården Gripsholm till kartusianerna, med villkoret att gården skulle
+      // återgå till de rätta arvingarna om klostret eller orden inte längre hölls vid makt; Gustav gjorde i dec 1525 anspråk som arvtagare, rådet godkände i jan 1526.
+      // sv. Wikipedia, Erik Johansson (Vasa): Sten Sture d.ä. var hans morbror, alltså bror till Gustavs farmor Birgitta Gustavsdotter.
+      kartusianer: { fraga: 'Varför vill kungen ha Gripsholm tillbaka?', text: [
+        'Munkarna i Mariefred är kartusianer, en ansedd orden. Deras kloster är det enda av sitt slag i Norden.',
+        'Sten Sture den äldre, bror till Gustavs farmor, gav en gång gården Gripsholm till munkarna. Men om klostret inte längre kunde hållas vid makt skulle gården gå tillbaka till hans arvingar.',
+        'Nu säger kungen att han är arvingen, och rådet har gett honom rätt.'] },
+      // SBL Gustav I: "De första kungaåren blev för G en ständig kamp för att bevara sin ställning"; efter Västerås 1527 "Med starkare ekonomisk ryggrad och med den etablerade
+      // intressegemenskapen med adeln följde nya steg mot maktkonsolidering. Den länge uppskjutna kröningen"; "Den gamla kröningseden, som alltid innehållit ett konungens löfte
+      // att skydda biskoparnas makt och kyrkans privilegier". (Hur eden ändras sägs inte före kröningen.)
+      kroningen: { fraga: 'Varför kröns kungen först nu?', text: [
+        'Under de första åren som kung har Gustav haft fullt upp med att hålla sig kvar: skulden till Lübeck, upproren i Dalarna och de mäktiga biskoparna.',
+        'Efter riksdagen i Västerås har kronan fått mer pengar, och adeln står på hans sida. Nu är det dags.',
+        'I den gamla kröningseden lovar kungen att skydda biskoparnas makt och kyrkans rättigheter. Men efter Västerås är biskoparnas makt en annan.'] },
+      // SBL Gustav I: kyrkomötet i Örebro febr 1529, "det gamla bibehölls, blott med 'den rätta meningen' klarlagd ... Men därmed tillfredsställdes ingendera parten"; revolten
+      // med Ture Jönsson, skarabiskopen Magnus Haraldsson och jönköpingsborgmästaren Nils Arvidsson; ekonomiskt: hård politik mot Lybeck och att holländare fick befara Östersjön
+      // hotade den västsvenska handeln över Lödöse, och en konflikt med Lybeck skulle försvåra exporten "av de viktiga animalieprodukterna".
+      vastgota: { fraga: 'Varför är herrarna i Västergötland missnöjda?', text: [
+        'På kyrkomötet i Örebro i vintras fick de gamla bruken i kyrkan vara kvar, men med den rätta meningen förklarad. Ingen blev nöjd.',
+        'Lagmannen Ture Jönsson, biskop Magnus i Skara och borgmästaren Nils Arvidsson i Jönköping vill inte ha den nya läran.',
+        'Det gäller också handeln. Kungen är hård mot Lübeck och släpper in holländarna på Östersjön. Blir det strid med Lübeck kan bygderna i väster få svårt att sälja sin boskap, sina hudar och sitt smör.'] },
+      // SBL Gustav I: beroendet av Lybeck; "Den värvade här och flotta som Lybeck ställt till hans förfogande"; Kristian II landsteg i nov 1531 på Norges västkust med en flotta
+      // utrustad i Holland. sv. Wikipedia, Stora Kravelen (1532): det första skeppet på Stockholms skeppsgård nedanför Tre Kronor, tågverket beställt i Danzig (brev 7 april 1532),
+      // "Sveriges ditintills största skepp". Storleken i meter utelämnas.
+      flottan: { fraga: 'Varför behöver riket egna skepp?', text: [
+        'Flottan som vann kriget mot Kristian II kom från Lübeck. Så länge riket inte har egna stora skepp är det beroende av staden.',
+        'Hösten 1531 kom Kristian II med en flotta från Holland och gick i land i Norge för att ta tillbaka sina riken.',
+        'Det nya skeppet byggs på skeppsgården nedanför slottet Tre Kronor, och tågverket beställs i Danzig. Det ska bli det största skepp riket har haft.'] },
+      // sv. Wikipedia, Sala silvergruva: privilegiebrevet av Sten Sture d.y. 1512 föreskrev att allt silver skulle säljas till kronan; Gustav tog kontroll för att det skulle efterlevas;
+      // 1534 påbjöd han att alla gamla hyttor i byarna runt gruvan skulle läggas ner och rivas och utvinningen centreras till gruvan "för att lättare kunna kontrolleras".
+      salasilver: { fraga: 'Varför ska allt silver till Sala?', text: [
+        'Av silvret slås mynt. Redan Sten Sture bestämde att allt silver från gruvan ska säljas till kronan.',
+        'Men malmen smälts i små hyttor ute i byarna runt gruvan, och där är det svårt för kronan att hålla räkningen.',
+        'Nu ska de gamla hyttorna rivas, och allt silver ska smältas vid gruvan, där kungens folk ser vad som tas fram.'] },
+      // sv. Wikipedia, Gripsholms slott: drotsen Bo Jonsson (Grip) förvärvade gårdarna 1377–1380 och byggde en borg; namnet Gripsholm 1381, efter griphuvudet i hans vapen;
+      // Gustav lät riva borgen och började 1537 uppföra ett slott med byggmästarna Henrik von Cöllen och Fredrik Nussdorffer, i tegel, "en försvarsborg mot både utländska som inhemska hot".
+      gripsholm: { fraga: 'Varför heter slottet Gripsholm?', text: [
+        'Den första borgen här byggdes av drotsen Bo Jonsson Grip för mer än hundrafemtio år sedan. Namnet kommer från gripen i hans vapen.',
+        'Kungen har låtit riva den gamla borgen. Nu ska ett nytt slott byggas av tegel, ett fäste mot fiender både utifrån och inifrån riket.',
+        'Byggmästarna heter Henrik von Cöllen och Fredrik Nussdorffer.'] },
+      // sv. Wikipedia, Gustav Vasas bibel: utgiven av en bibelkommission med ärkebiskop Laurentius Petri i ledningen, byggde främst på Luthers tyska översättning av Gamla
+      // testamentet 1534, NT reviderat från 1526; omfattande bildmaterial i träsnitt. SBL Gustav I: "För att stoppa reformatorernas självständighet och kritik kom vid årsskiftet
+      // 1539/40 dödsdomen över Laurentius Andreæ och Olaus Petri — dock ej verkställd"; Pyhy begärde ed och kontroll av bibelöversättarna.
+      bibeln: { fraga: 'Vem har översatt Bibeln?', text: [
+        'Översättningen har gjorts av lärda män under ärkebiskop Laurentius Petri. Gamla testamentet bygger främst på Martin Luthers tyska översättning, och Nya testamentet från 1526 har setts över.',
+        'Boken får många bilder, skurna i trä.',
+        'Kungen vill inte att kyrkans män ska bli för självständiga. Vid årsskiftet för ett år sedan dömdes Olaus Petri och Laurentius Andreae till döden, men domarna har inte verkställts.'] },
+      // sv. Wikipedia, Georg Norman (efter Nordisk familjebok): tysk börd med stamgods på Rügen, studier i Wittenberg under Luther och Melanchthon, rekommendationsbrev från båda;
+      // 8 dec 1539 "ordinator och superattendent öfver biskopar, prelater och alla andeliga"; visitation i Öster- och Västergötland 1540. SBL Gustav I: Norman anställd 1539 som
+      // prins Eriks lärare; kyrkoordningen 1540 "författad av kyrkoministern Georg Norman", religionsrådet, prästvisitationer och kyrksilverinsamling.
+      norman: { fraga: 'Vem är Georg Norman?', text: [
+        'Georg Norman är en lärd tysk från Rügen. Han har studerat i Wittenberg hos Luther och Melanchthon, och han kom till Sverige med brev från dem båda för att bli lärare åt prins Erik.',
+        'Nu är han kungens man över biskoparna och prästerna. Han har skrivit en ny ordning för kyrkan, och hans folk reser runt i stiften, ser efter prästerna och samlar in kyrkornas silver.'] },
+      // SBL Nils Dacke (15765): enligt Gustav Vasa danskfödd från Blekinge; släkten "stor och ansedd och bosatt på såväl småländska som blekingska sidan av riksgränsen"; "typiska
+      // gränsbor"; hösten 1536 dödade han och Jon Andersson ridfogden Inge Arvidsson i Södra Möre, fredlösa; nåd 1538 mot böter; kronobonde på Flaka; våren 1542 åter till skogen,
+      // fogdemord, Dackefejden från juni 1542. Inget om utgången.
+      dacke: { fraga: 'Vem är Nils Dacke?', text: [
+        'Nils Dacke är en gränsbo från Möre i sydöstra Småland. Hans släkt är stor och ansedd och bor på båda sidor om gränsen mot Blekinge, som hör till Danmark.',
+        'För några år sedan dödade han och en kamrat en av kungens fogdar och blev fredlösa. Sedan fick de nåd mot böter, och Dacke blev kronobonde vid gränsen.',
+        'Förra våren gick han till skogs igen. Hans män har dödat kungens fogdar, och bönderna har slutit upp bakom honom.'] },
+      // SBL Gustav I: kanslern var under hela upproret utomlands, slöt 1542 förbund med Frankrike, våren 1543 värvade han stora ryttarskaror i Nordtyskland; "G ville emellertid inte
+      // öppet engagera sig i storkriget, och de många värvade krigarna ville han ej efter Dackefejdens slut betala"; "lät han stora knektskaror övergå i fransk tjänst"; Pyhy i
+      // livslångt fängelse; "Lokalt rekryterade sv knektar gav G stöd mot nya uppror".
+      knektar: { fraga: 'Varför vill kungen inte ha fler hyrda knektar?', text: [
+        'Medan Dacke gjorde uppror var kanslern Conrad von Pyhy utomlands. Han slöt förbund med Frankrike och värvade stora skaror ryttare i Nordtyskland i kungens namn.',
+        'Men kungen vill inte dras in i det stora kriget mot kejsaren, och han vill inte betala alla de hyrda krigarna. Många av dem får gå i fransk tjänst i stället, och Pyhy sitter i fängelse.',
+        'Nu vill kungen ha svenska knektar från rikets egna bygder i stället.'] },
+      // sv. Wikipedia, Vadstena slott: under Vadstenas äldsta tider ingen försvarsborg, en enklare stadsmur på 1400-talet; byggt 1545 som försvarsanläggning "i syfte att skydda
+      // Stockholm och riket från eventuella danska och småländska attacker"; platsen kallad Sanden; invånarna, mest hantverkare (kopparslagare, skinnare, smeder, skomakare,
+      // skräddare), fick ersättningstomter och trähusen revs.
+      vadstena: { fraga: 'Varför byggs ett slott i Vadstena?', text: [
+        'Vadstena har aldrig haft någon borg till sitt skydd, bara en enkel stadsmur.',
+        'Nu ska ett fäste byggas vid Vätterns strand, för att skydda Stockholm och riket mot anfall från Danmark och Småland.',
+        'Slottet byggs i den del av staden som kallas Sanden. Hantverkarna som bor där, smeder, skomakare och skräddare, får nya tomter på andra håll, och deras trähus rivs.'] },
+      // sv. Wikipedia, Avelsgård: stor gård där kronan eller en adelsman bedrev storskaligt jordbruk under jordägarens eller fogdens överinseende, i stället för att arrendera ut
+      // mindre gårdar till landbor. SBL Gustav I: "Själv var G landets störste godsägare, som på sina avelsgårdar prövade jordbruksdrift i större enheter"; på 1540-talet ökade
+      // statens inkomster i varor, "uppsamling i kronans varuhus och försäljning genom konungens köpmän".
+      avelsgard: { fraga: 'Vad är en avelsgård?', text: [
+        'På en avelsgård driver ägaren själv ett stort jordbruk, och en fogde leder arbetet. Annars delas jorden upp i små gårdar åt landbor, som betalar för att bruka den.',
+        'Kungen är rikets störste jordägare, och på sina avelsgårdar prövar han att bruka jorden i större enheter.',
+        'Kronan tar allt mer av sina inkomster i varor. De samlas i kronans förråd och säljs av kungens egna köpmän.'] },
+      // sv. Wikipedia, Helsingfors: grundat 12 juni 1550 som rival till hansestaden Reval, vid en fors nära Vanda ås utlopp längst in i Gammelstadsviken; borgare från Borgå,
+      // Ekenäs, Raumo och Ulvsby beordrades att flytta dit.
+      helsingfors: { fraga: 'Vem ska bo i den nya staden?', text: [
+        'Reval är en hansestad, och kungen vill att handeln går genom en stad i hans eget rike i stället.',
+        'Den nya staden läggs vid en fors nära Vanda ås mynning, längst in i en vik.',
+        'Borgare från Borgå, Ekenäs, Raumo och Ulvsby får order att flytta dit.'] },
+      // SBL Gustav I: "G begav sig själv över till Finland. En av Jakob Bagge företagen flottaktion uppför Neva mot Nöteborg kombinerad med en framstöt även till lands ledde ej till
+      // något resultat. Ryssarnas offensiv lyckades dock ej heller, och deras angrepp i jan 1556 mot Viborg och Nyslott ändades i flykt. Kriget pressade G mycket hårt. Han var
+      // förgrymmad på livländarna, på sönerna Erik och Johan"; krigsutgifterna "fasansfullt höga". Fredsvillkoren sägs inte.
+      ryskakriget: { fraga: 'Hur har kriget gått?', text: [
+        'Jakob Bagge har seglat med flottan uppför Neva mot fästningen Nöteborg, och samtidigt har en här gått fram till lands. Det gav ingenting.',
+        'Ryssarna har inte lyckats bättre. Deras anfall mot Viborg och Nyslott i januari förra året slutade med att de flydde.',
+        'Kungen har själv varit i Finland under kriget. Det kostar fruktansvärt mycket, och han är vred på livländarna och på sina söner Erik och Johan.'] }
     },
     // stegets id -> rutorna som hör till steget, i den ordning de visas
     steg: {
@@ -239,7 +399,10 @@
       sAbo: ['slotten'], sRiv: ['anklagelsen'], sBrannkyrka: ['stenshar'], sTegel: ['staketborg'], sAsunden: ['bannet'], sUppsala: ['herrarna'], sStockholm: ['kristina'],
       budRattvik: ['dalkarlar'], vadstena: ['riksforestandare'], lubeck: ['lubeck'], blockad: ['norby'], kalmar: ['kristianfall'], strangnas: ['kungaval'], finland: ['finland'], malmo: ['skane'], betala1: ['skulden'], dal1: ['dalarna'], nt: ['nyalaran'], riksdag: ['kyrkan'], tuna: ['daljunkern'], klockor: ['klockorna'],
       kopparberget2: ['dalarna2'], grevefejden: ['grevefejden'], pyhy: ['pyhy'],
-      orebro: ['arvrike'], arv: ['arvlag'], kisa: ['smaland'], viborg: ['ryssland'], hertigar: ['hertigar'], farval: ['testamentet']
+      orebro: ['arvrike'], arv: ['arvlag'], kisa: ['smaland'], viborg: ['ryssland'], hertigar: ['hertigar'], farval: ['testamentet'],
+      budLeksand: ['gustav'], kopparberget: ['bergsman'], gavle: ['gavle'], hedemora: ['klipping'], brunnback: ['slagheck'], vasteras: ['didrik'], uppsala: ['uppsala'], brunkeberg: ['trolle'],
+      stegeborg: ['melen'], slotten: ['kriget'], intag: ['belagring'], mariefred: ['kartusianer'], kroning: ['kroningen'], vastgota: ['vastgota'], kravelen: ['flottan'], sala: ['salasilver'],
+      gripsholm: ['gripsholm'], bibeln: ['bibeln'], kyrksilver: ['norman'], virserum: ['dacke'], fotfolk: ['knektar'], vadstenaslott: ['vadstena'], gardar: ['avelsgard'], helsingfors: ['helsingfors'], novgorod: ['ryskakriget']
     }
   };
 })();
