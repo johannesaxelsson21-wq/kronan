@@ -434,12 +434,6 @@
       // en.wikipedia, Sala Silver Mine: "in continuous production from the 15th century"; tre storhetstider, "the main one in the early 16th century".
       silver: { fraga: 'Vad är Sala silvergruva?', text: [
         'I Sala bryts silvermalm sedan 1400-talet. Nu, i början av 1500-talet, ger gruvan mer än den någonsin har gjort. I hyttan smälts malmen till silver.'] },
-      // Göteborgs stadsmuseum, 18 penningar: "A square silver coin, a so-called 'klipping,' from 1521", präglad på en plåt som klipps i bitar; tre kronor med Dalarnas
-      // märke och ett G för Gustav. Numismatic News: klippingar är "planchets cut with shears and usually squarish, in the name of Gustav Eriksson", på 1500-talet
-      // "usually ... emergency money of some kind". Var de slogs säger källorna inte, så det står inte här.
-      klipping: { fraga: 'Vad är en klipping?', text: [
-        'En klipping är ett fyrkantigt mynt av silver. Man präglar en plåt och klipper sedan isär den i bitar, ett mynt i varje bit.',
-        'Gustav Erikssons klippingar från 1521 har tre kronor tillsammans med Dalarnas märke och ett G för Gustav. Sådana mynt slås när det är bråttom och pengar behövs fort.'] },
       // en.wikipedia, Stortorget: rådstugan "once north of the square", påbuden lästes upp därifrån två gånger om året; "The city hall was rebuilt following a fire in 1419";
       // "Merchants, all burghers, dominated the assembly. The remaining citizens were entirely excluded from any influence"; "By 1400, the city had some 6,000 inhabitants".
       // (Wikipedia säger också att rådet hade lika många svenskar och tyskar, men inte när; det utelämnas.)
@@ -454,11 +448,6 @@
         'Västerås ligger där Svartån rinner ut i Mälaren. Staden har varit marknadsplats och biskopssäte sedan länge.',
         'Härifrån skeppas järn och koppar från Bergslagen ut. Bergslagen sträcker sig från norra Uppland över södra Dalarna, Gästrikland, Västmanland och Värmland.',
         'Järnet är rikets viktigaste vara att sälja utomlands. Malmen smälts i hyttor, och kring gruvorna har man slutit sig samman i bergslag.'] },
-      // en.wikipedia, Gävle: stad 1446 (Kristofer av Bayern), handeln växte på 1400-talet "when copper and iron began to be exported from the port";
-      // "Sten Sture forbade Gävle from pursuing international trade", staden fick bara handla med Stockholm och Åbo (hävdes först 1531, nämns inte här).
-      gavle: { fraga: 'Vad är det för hamn i Gävle?', text: [
-        'Gävle har varit stad sedan 1446. Under 1400-talet har staden vuxit tack vare hamnen och ån, och därifrån skeppas koppar och järn.',
-        'Men Gävle får inte handla med andra länder. Stadens skepp får bara segla till Stockholm och Åbo.'] },
       // en.wikipedia, Turku Castle: "a bastion and administrative center", under 1400-talet "a key fortification in the eastern regions of the Kalmar Union" (turunlinna.fi);
       // hövitsmännen "were selected from among commanders who enjoyed the ruler's confidence" och "collected taxes from the local population through their bailiffs".
       aboslott: { fraga: 'Vad är Åbo slott?', text: [
