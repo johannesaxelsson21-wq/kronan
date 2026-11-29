@@ -27,7 +27,8 @@
   const RAD = Math.PI / 180, mix = (a, b, f) => a + (b - a) * f, mjuk = t => t * t * (3 - 2 * t), q = new URLSearchParams(location.search);
   // Visas en gång när ett nytt spel börjar (se T._not). Därefter berättar spelet allt i presens, också sägnerna (Johannes 2026-11-29: "Vi får ha en
   // disclaimer att allt är baserat på det vi vet och vi inte kan veta till 100%").
-  const NOT = ['Spelet bygger på det vi vet om Sveriges historia.', 'Allt kan ingen veta säkert. Ibland berättar spelet det som sägner och gamla krönikor säger, och fyller i det som ingen skrev ner.'];
+  // Samma dag: "denna gillar jag inte, ingen bra disclaimer. Första raden räcker tycker jag". Bara den första raden står kvar.
+  const NOT = ['Spelet bygger på det vi vet om Sveriges historia.'];
   let E = null, sasong0 = 0.025, kam = null, fas = 'av', tid = 0, klarFn = null, nr = -1, scen = null, sfas = 'kort', kortT = 0, kT = 0, rad = 0, radT = 0, temp = [], tempM = [], hj = {}, spar = null, menyT = 0, svep = null, ut = 0;
 
   // ---- kameran: vridning och lutning, som en filmkamera ------------------------------------------------
@@ -304,7 +305,7 @@
     _not() {
       const t0 = Date.now(); let klart = false, tm = 0;
       const ut = () => { if (klart || Date.now() - t0 < 2500) return; klart = true; clearTimeout(tm); T._notUt = null; E.not.style.opacity = 0; setTimeout(() => { if (fas === 'film') { visa(E.hoppa, true); nastaScen(); } }, 1300); };
-      T._notUt = ut; setTimeout(() => { if (fas === 'film' && !klart) E.not.style.opacity = 1; }, 700); tm = setTimeout(ut, 9500);
+      T._notUt = ut; setTimeout(() => { if (fas === 'film' && !klart) E.not.style.opacity = 1; }, 700); tm = setTimeout(ut, 5500);
     },
     _notUt: null,
     vidare() { if (T._notUt) return T._notUt(); if (fas !== 'film' || !scen) return; if (sfas === 'kort') { if (kortT > 0.6) borjaBild(); } else if (E.rad.classList.contains('syns')) nastaRad(); },          // bara när raden syns: ingen rad hoppas över
