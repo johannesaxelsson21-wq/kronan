@@ -16,7 +16,7 @@
     const mat = mats[key] = new THREE.MeshLambertMaterial({ vertexColors: true }); mat.extensions = { derivatives: true };
     mat.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aFx; uniform float uTime, uSnow; uniform vec2 uMap; varying float vSnowB; varying vec4 vYtaB;')
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aFx; uniform float uTime, uSnow; uniform vec2 uMap; varying float vSnowB; varying vec4 vYtaB;' + (V.World.PETA_FN ? V.World.PETA_DEKL + V.World.PETA_FN : 'float petaK(vec2 pp) { return 0.0; }'))
         .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
           if (aFx.y > 3.5 && aFx.y < 4.5) { vec4 wpN = modelMatrix * vec4(position, 1.0); float fwN = aFx.x, phN = uTime * 2.6 - fwN * 5.5 + wpN.x * 0.7 + wpN.z * 0.5;
             float lutN = (cos(phN) * -5.5 * 0.07 * fwN + sin(phN) * 0.07) / 0.55; objectNormal = normalize(vec3(objectNormal.x - lutN * objectNormal.z, objectNormal.y, objectNormal.z)); }`)
@@ -26,7 +26,8 @@
           vSnowB = aFx.y < 3.5 ? sLocB * aFx.x * smoothstep(0.15, 0.5, normal.y) : 0.0;
           vYtaB = vec4(wp4.xyz, aFx.y < 2.5 ? smoothstep(0.25, 0.4, normal.y) * (1.0 - smoothstep(0.9, 0.97, normal.y)) : -1.0);
           if (aFx.y > 3.5 && aFx.y < 4.5) { float fwB = aFx.x, phB = uTime * 2.6 - fwB * 5.5 + wp4.x * 0.7 + wp4.z * 0.5;          // flaggduken böljar (Johannes 2026-11-28: "så de vajar snyggt i vinden")
-            transformed.z += (sin(phB) * 0.07 + sin(phB * 0.6 + transformed.y * 6.0) * 0.02) * fwB; transformed.x -= (1.0 - cos(phB)) * 0.012 * fwB; }`);
+            float kB = petaK(modelMatrix[3].xz);          // ett tryck vid flaggan (peta.js): den fladdrar mer en stund, samma i efterbild.js
+            transformed.z += (sin(phB) * 0.07 * (1.0 + 1.8 * kB) + sin(phB * 0.6 + transformed.y * 6.0) * 0.02 * (1.0 + 2.0 * kB) + sin(uTime * 11.0 - fwB * 8.0 + transformed.y * 9.0) * 0.045 * kB) * fwB; transformed.x -= (1.0 - cos(phB)) * 0.012 * fwB * (1.0 + kB); }`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSnowB; varying vec4 vYtaB;')
         .replace('#include <color_fragment>', `#include <color_fragment>
           ${slat ? '' : `if (vYtaB.w > -0.5) {

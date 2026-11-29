@@ -13,10 +13,28 @@
       '  else if (fd < fr) { float fk = 1.0 - fd / fr; vec2 fp = (fd > 0.001 ? fv / fd : vec2(0.7071)) * (fr - fd) * 0.85; if (dot(fp, fp) > dot(friU, friU)) friU = fp; fri = min(fri, 1.0 - 0.55 * fk); } }\n' +
       ' transformed *= fri;\n' +
       ' if (dot(friU, friU) > 0.0) { vec3 fo = vec3(friU.x, 0.0, friU.y); vec3 c0 = instanceMatrix[0].xyz, c1 = instanceMatrix[1].xyz, c2 = instanceMatrix[2].xyz; transformed += vec3(dot(c0, fo) / dot(c0, c0), dot(c1, fo) / dot(c1, c1), dot(c2, fo) / dot(c2, c2)); } }';
+  // Ett tryck på kartan (js/peta.js, Johannes 2026-11-29: "trycka på saker i kartvärlden och få en reaktion"): träden kring trycket svajar till,
+  // de närmaste först och mest, och flaggorna fladdrar. uPeta = (x, z, när, radie), upp till PETA_N tryck på en gång. Samma kod i trädens färg,
+  // skuggor och djupbilden (efterbild.js), annars hamnar kanten bredvid trädet. petaK = hur mycket ett tryck når punkten just nu (0 till 1).
+  // Trädens egen gungning i vinden (och lövträden smalare när de är kala). Också i djupbilden (efterbild.js): där den saknades låg trädets mörka
+  // kant en bit bredvid toppen och vandrade fram och tillbaka.
+  const TRAD_SVAJ = 'if (aFx.y > 1.5) { transformed.xz *= 1.0 - 0.2 * uBare; }\n' +
+    ' { vec3 sip = instanceMatrix[3].xyz; float sway = sin(uTime * 1.4 + sip.x * 0.8 + sip.z * 0.6) * 0.03 * transformed.y * transformed.y; transformed.x += sway; transformed.z += sway * 0.5; }';
+  const PETA_N = 4, PETA_DEKL = 'uniform vec4 uPeta[' + PETA_N + '];',
+    PETA_FN = 'float petaK(vec2 pp) { float pk = 0.0; for (int i = 0; i < ' + PETA_N + '; i++) { vec4 q = uPeta[i]; if (q.w <= 0.0) continue; float d = length(pp - q.xy), a = uTime - q.z - d * 0.15; if (d < q.w && a > 0.0) pk = max(pk, (1.0 - d / q.w) * smoothstep(0.0, 0.1, a) * exp(-a * 1.3)); } return pk; }',
+    // Trädet man tryckte på (trycket står precis på det, d < 0,06) gungar som en fjäder: trycks ihop, sträcker på sig och svänger tillbaka
+    // (Johannes 2026-11-29: "jag vill bara att de lätt ska göra något, och att det ska vara skönt att klicka"). Grannarna svajar bara lite.
+    PETA_TRAD = '{ vec2 pq = instanceMatrix[3].xz, pu = vec2(0.0); float pb = 0.0;\n' +
+      ' for (int i = 0; i < ' + PETA_N + '; i++) { vec4 q = uPeta[i]; if (q.w <= 0.0) continue; float d = length(pq - q.xy), a = uTime - q.z - d * 0.16; if (d >= q.w || a <= 0.0 || a > 4.0) continue;\n' +
+      '  if (d < 0.06) { pb -= sin(a * 13.0) * exp(-a * 3.6); pu.x += 1.5 * sin(a * 9.0) * exp(-a * 2.2); continue; }\n' +
+      '  vec2 dv = pq - q.xy + vec2(0.25, 0.0); float k = 1.0 - d / q.w; pu += dv / max(length(dv), 0.001) * k * k * 0.6 * sin(a * 8.5) * exp(-a * 1.8) * smoothstep(0.0, 0.05, a); }\n' +
+      ' if (pb != 0.0) { transformed.y *= 1.0 + 0.22 * pb; transformed.xz *= 1.0 - 0.11 * pb; }\n' +
+      ' if (dot(pu, pu) > 0.0) { vec3 po = vec3(pu.x, 0.0, pu.y) * 0.17 * transformed.y * transformed.y, p0 = instanceMatrix[0].xyz, p1 = instanceMatrix[1].xyz, p2 = instanceMatrix[2].xyz; transformed += vec3(dot(p0, po) / dot(p0, p0), dot(p1, po) / dot(p1, p1), dot(p2, po) / dot(p2, p2)); } }';
 
   // Gemensamma värden som alla färgprogram läser (tid, årstid, sol).
   const U = V.U = {
     uFri: { value: Array.from({ length: FRI_N }, () => new THREE.Vector4()) }, uFriR: { value: new Float32Array(FRI_N) },          // gläntor kring dem som rör sig, så att ingen går genom ett träd (se FRI_GLSL)
+    uPeta: { value: Array.from({ length: PETA_N }, () => new THREE.Vector4()) },          // tryck på kartan som får träd och flaggor att röra sig (se PETA_TRAD)
     uTime: { value: 0 }, uSnow: { value: 0 }, uGreen: { value: 1 }, uAutumn: { value: 0 }, uBare: { value: 0 }, uIce: { value: 0 }, uCloud: { value: 1 },
     uCropCol: { value: v3('#7fae3a') }, uCropAmt: { value: 1 }, uMap: { value: new THREE.Vector2(Geo.W, Geo.H) }, uParch: { value: v3('#e6d7b8') },
     uSunDir: { value: new THREE.Vector3(-0.45, 0.6, 0.55).normalize() }, uSunCol: { value: new THREE.Vector3(1, 0.95, 0.85) }, uAmb: { value: new THREE.Vector3(0.5, 0.55, 0.65) },
@@ -268,7 +286,7 @@
       Object.assign(sh.uniforms, U);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBare; varying float vSnowK;')
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.96, 1.0), smoothstep(0.38, 0.6, abs(vSnowK)) * step(0.0, vSnowK) + smoothstep(0.2, 0.9, -vSnowK) * 0.5);');
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aFx; uniform float uTime, uSnow, uAutumn, uBare; uniform vec2 uMap; ' + FRI_DEKL + ' varying float vBare; varying float vSnowK;')
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aFx; uniform float uTime, uSnow, uAutumn, uBare; uniform vec2 uMap; ' + FRI_DEKL + PETA_DEKL + ' varying float vBare; varying float vSnowK;')
         .replace('#include <color_vertex>', `#include <color_vertex>
           vec3 ipos = instanceMatrix[3].xyz;
           float rnd = fract(sin(dot(ipos.xz, vec2(12.9898, 78.233))) * 43758.5453);
@@ -280,9 +298,8 @@
           vSnowK = sLoc * aFx.x * mix(1.0, -1.0, leafy);          // barrträd får vita toppar, kala lövträd bara lite rimfrost
           vBare = leafy * uBare;`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
-          if (aFx.y > 1.5) { transformed.xz *= 1.0 - 0.2 * uBare; }
-          float sway = sin(uTime * 1.4 + ipos.x * 0.8 + ipos.z * 0.6) * 0.03 * transformed.y * transformed.y;
-          transformed.x += sway; transformed.z += sway * 0.5;
+          ${TRAD_SVAJ}
+          ${PETA_TRAD}
           ${FRI_GLSL}`);
     };
     return m;
@@ -292,7 +309,7 @@
   function treeDepth() {
     if (treeDjup) return treeDjup;
     const m = treeDjup = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-    m.onBeforeCompile = sh => { sh.uniforms.uFri = U.uFri; sh.uniforms.uFriR = U.uFriR; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + FRI_DEKL).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + FRI_GLSL); };
+    m.onBeforeCompile = sh => { sh.uniforms.uFri = U.uFri; sh.uniforms.uFriR = U.uFriR; sh.uniforms.uPeta = U.uPeta; sh.uniforms.uTime = U.uTime; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; ' + FRI_DEKL + PETA_DEKL).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + PETA_TRAD + '\n' + FRI_GLSL); };          // skuggan svajar med (trycket i peta.js)
     return m;
   }
 
@@ -335,14 +352,24 @@
       mesh.frustumCulled = true;          // three stänger av gallringen för InstancedMesh. Med den egna sfären ovan ritas bara de skogsrutor som syns, inte alla 70 000 träd
       mesh.castShadow = true; mesh.receiveShadow = false; mesh.matrixAutoUpdate = false; group.add(mesh);
     }
-    group.userData.count = count;
+    group.userData.count = count; group.userData.korgar = buckets; group.userData.CH = CH;          // korgarna: så att ett tryck kan hitta trädet det träffade (peta.js)
     return group;
   }
 
   V.World = {
     U, Paint, season, setSeason, snowAt, iceAt,
     // Säg var gläntorna ska vara den här bildrutan: [[x, z, radie], ...], högst åtta
-    FRI_N, FRI_DEKL, FRI_GLSL,
+    FRI_N, FRI_DEKL, FRI_GLSL, PETA_N, PETA_DEKL, PETA_FN, PETA_TRAD, TRAD_SVAJ,
+    // Träden inom r från (x, z): [{ x, y, z, sort, d, sk }] (sk = trädets storlek). traNara: bara det närmaste, eller null.
+    traden(x, z, r) {
+      const u = this.forest && this.forest.userData, K = u && u.korgar, ut = []; if (!K) return ut; const CH = u.CH, cx = Math.floor((x + Geo.W / 2) / CH), cz = Math.floor((z + Geo.H / 2) / CH);
+      for (const sort of ['gran', 'tall', 'bjork', 'ek']) for (let i = cx - 1; i <= cx + 1; i++) for (let j = cz - 1; j <= cz + 1; j++) {
+        const a = K[sort + ':' + i + ':' + j]; if (!a) continue;
+        for (let k = 0; k < a.length; k += 5) { const d = Math.hypot(a[k] - x, a[k + 2] - z); if (d < r) ut.push({ x: a[k], y: a[k + 1], z: a[k + 2], sort, d, sk: (sort === 'ek' ? 0.9 : 0.82) + a[k + 3] * 0.5 }); }
+      }
+      return ut;
+    },
+    traNara(x, z, r) { let b = null; for (const t of this.traden(x, z, r)) if (!b || t.d < b.d) b = t; return b; },
     fri(lista) { const v = U.uFri.value, r = U.uFriR.value; for (let k = 0; k < FRI_N; k++) { const q = lista[k]; if (q) { v[k].set(q[0], q[1], q[2], q[3]); r[k] = q[4]; } else { v[k].set(0, 0, 0, 0); r[k] = 0; } } },          // q = [x1, z1, x2, z2, radie], en punkt har x2 = x1 och z2 = z1
     build(scene, clear, roads) {
       Geo.init(); Paint.init();

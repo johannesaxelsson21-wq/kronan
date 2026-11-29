@@ -287,6 +287,7 @@
   }
   // armarnas slutliga läge sparas på gubben, så att redskapen (här och i folkliv.js) kan sitta i händerna
   function slut(u, P) {
+    P.hopp = 0; if (u.peta && V.Folk.peta) V.Folk.peta(u, P);          // ett tryck på gubben (peta.js): han vinkar, bugar eller hoppar till, ovanpå det han gör
     const a = u._aL || (u._aL = [0, 0, 1, 0]), c = u._aR || (u._aR = [0, 0, 1, 0]);
     a[0] = P.L[0]; a[1] = P.L[1]; a[2] = P.L[2]; a[3] = P.bL; c[0] = P.R[0]; c[1] = P.R[1]; c[2] = P.R[2]; c[3] = P.bR; return P;
   }
@@ -447,7 +448,7 @@ vec3 folkPose(vec3 p, inout vec3 n) {
         const P = posera(u, dt);
         const gy = Geo.groundAt(u.x, u.z) + u.y, bob = Math.abs(Math.sin(u.ph)) * 0.022 * u.amp * (u.skidar ? 0.3 : 1), sc = u.sc * SKALA * (1 - u.fall * 0.2), i = n[k]++, br = u.bred || 1;
         e3.set(u.lean + P.lean * P.bK + u.fall * 1.5 + (u.skidar ? 0.16 * u.amp : 0), u.ang + P.yaw * P.bK, 0, 'YXZ'); u._kl = P.lean * P.bK; u._ky = P.yaw * P.bK; q4.setFromEuler(e3);
-        p3.set(u.x, gy + bob + u.fall * 0.06, u.z); s3.set(sc * br, sc, sc * br); m4.compose(p3, q4, s3);
+        p3.set(u.x, gy + bob + u.fall * 0.06 + P.hopp, u.z); s3.set(sc * br, sc, sc * br); m4.compose(p3, q4, s3);
         m.setMatrixAt(i, m4); m.setColorAt(i, V.col(u.col));
         const c2 = V.col(u.col2), hc = V.col(u.har || HAR[u.typ] || '#7a5a3a'), at = m.geometry.attributes, kv = c => Math.round(Math.max(0, Math.min(1, c)) * 1023);
         at.aCol.setXYZ(i, kv(c2.r) * 1024 + kv(hc.r), kv(c2.g) * 1024 + kv(hc.g), kv(c2.b) * 1024 + kv(hc.b));
