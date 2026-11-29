@@ -72,10 +72,12 @@
   const BYGGNADER = [
     { id: 'knektar', namn: 'Hus för knektar', plats: 'stockholm', x: -2.4, z: -3.2, sikt: [[0, 0.85, 0.45], [0, 1.6, 0.45], [0, 2.35, 0.45]], kostar: 1500, fran: 2, las: 'sold', ger: 'ger kortet mark för män',
       vad: 'Ett hus vid slottet för knektar i Sten Stures tjänst. När det står klart kan du ta knektar i tjänst för mark, och få fler män.' },
-    { id: 'radstuga', namn: 'Rådstugan', skylt: 'Rådstugan står klar', flik: 'mark', plats: 'stockholm', x: 0.1, z: -1.5, tomt: 1.5, kostar: 3500, fran: 3, ger: 'ger breven och Sigillet',
+    // fanns: stod där före 1512 och står där från början (Johannes 2026-11-29, Orternas fördelar 1a). Rådstugan står norr om Stortorget i flera hundra år (en. Wikipedia, Stortorget),
+    // och kronan har haft Vädla sedan början av 1400-talet (sv. Wikipedia, Vädla). Breven kommer i stället från Sten Stures kansli när han blir riksföreståndare (KONSTER sigill, game.js brev).
+    { id: 'radstuga', fanns: 1, namn: 'Rådstugan', skylt: 'Rådstugan står klar', flik: 'mark', plats: 'stockholm', x: 0.1, z: -1.5, tomt: 1.5, kostar: 3500, fran: 3, ger: 'ger breven och Sigillet',
       vad: 'Stadens rådstuga vid Stortorget. Här skrivs och beseglas dina brev. Ger handlingen Skriv brev och förmågan Sigillet.',
       klart: 'Nu kan du skriva brev (knappen vid den runda).' },
-    { id: 'ladugard', namn: 'Kungsladugården', stad: 'stockholm', skylt: 'Kungsladugården står klar', vid: 'vadla', x: -3.0, z: -1.0, kostar: 9000, fran: 5, tak: 1.25, ger: 'armén rymmer fler',
+    { id: 'ladugard', fanns: 1, namn: 'Kungsladugården', stad: 'stockholm', skylt: 'Kungsladugården står klar', vid: 'vadla', x: -3.0, z: -1.0, kostar: 9000, fran: 5, tak: 1.25, ger: 'armén rymmer fler',
       vad: 'Kronans gård vid Vädla norr om staden. Den föder ditt folk och dina hästar: armén rymmer en fjärdedel fler, och du får förmågan Hästar.',
       klart: 'Armén rymmer en fjärdedel fler.' },
     { id: 'torn', namn: 'Torn i stadsmuren', skylt: 'Tornen står klara', plats: 'stockholm', kostar: 400000, fran: 9, x: 0, z: 0, xman: 1.2, ger: 'fler män, starkare försvar',
@@ -84,20 +86,30 @@
     // Stadens hus med nivåer (niva: 1). Köps i stadens flik, i det staden ger (mark eller män). Varje nivå ger staden ger (en andel) mer.
     // Nästa nivå kräver att staden har vuxit fem nivåer till (G.husKrav). ger 0.12 och r 3.4 håller ungefär tempot från förut (balansbot 2026-11-28).
     // modell = hur huset ser ut på kartan (varld.js), stad = vilken stads flik en byggnad utanför staden hör till. Grunden står i docs/historia.md.
-    { id: 'bryggor', niva: 1, namn: 'Bryggorna', plats: 'stockholm', modell: 'hamn', fran: 1, c0: 200, r: 3.4, ger: 0.12, vad: 'Bryggor där Hansans skepp lägger till. Handeln ger Stockholm mer mark.' },
+    // fanns + start: 1 = fanns redan när orten blir din och står på nivå 1 från början. Nivå 1 ger inget extra (den ingår i det orten ger), och första utbyggnaden
+    // kostar och kräver som förut (G.husKrav). Källor per ort i docs/historia.md (Orternas fördelar från start, 2026-11-29).
+    { id: 'bryggor', niva: 1, fanns: 1, start: 1, namn: 'Bryggorna', plats: 'stockholm', modell: 'hamn', fran: 1, c0: 200, r: 3.4, ger: 0.12, vad: 'Bryggor där Hansans skepp lägger till. Handeln ger Stockholm mer mark.' },
     { id: 'radstugaN', niva: 1, start: 1, efter: 'radstuga', namn: 'Rådstugan', plats: 'stockholm', modell: 'radstuga', fran: 3, c0: 6000, r: 3.4, ger: 0.12, vad: 'Rådstugan vid Stortorget. Här sitter borgmästare och råd och styr staden. Stockholm ger mer mark.' },          // fortsättningen på rådstugan ovan: den har nivå 1 när den står klar
-    { id: 'vhamn', niva: 1, namn: 'Hamnen', plats: 'vasteras', modell: 'bod', fran: 1, c0: 500, r: 3.4, ger: 0.12, vad: 'Hit kommer järn och koppar från Bergslagen och skeppas ut över Mälaren. Västerås ger mer mark.' },
-    { id: 'garnison', niva: 1, namn: 'Garnisonen', plats: 'abo', modell: 'garnison', fran: 2, c0: 50, r: 3.4, ger: 0.12, vad: 'Knektar i läger vid Åbo slott. Åbo ger fler män.' },
+    { id: 'vhamn', niva: 1, fanns: 1, start: 1, namn: 'Hamnen', plats: 'vasteras', modell: 'bod', fran: 1, c0: 500, r: 3.4, ger: 0.12, vad: 'Hit kommer järn och koppar från Bergslagen och skeppas ut över Mälaren. Västerås ger mer mark.' },
+    { id: 'garnison', niva: 1, fanns: 1, start: 1, namn: 'Garnisonen', plats: 'abo', modell: 'garnison', fran: 2, c0: 50, r: 3.4, ger: 0.12, vad: 'Knektar i läger vid Åbo slott. Åbo ger fler män.' },
     { id: 'gardar', niva: 1, namn: 'Gårdarna', plats: 'nykoping', modell: 'gardar', fran: 3, c0: 100, r: 3.4, ger: 0.12, vad: 'Fler gårdar i bygden kring Nyköping. Bönderna där ger fler män.' },
+    { id: 'nykHamn', niva: 1, fanns: 1, start: 1, namn: 'Hamnen', plats: 'nykoping', modell: 'hamn', fran: 4, c0: 300, r: 3.4, ger: 0.25, res: 'mark', lan: 'nykHandel', vad: 'Vid åmynningen lastas varor från Bergslagen, och skepp kommer från Lübeck. Handeln i hamnen ger mer mark.' },          // sv. Wikipedia, Nyköping: en av de viktigaste Östersjöhamnarna, importhandel med Lübeck
+    { id: 'aboHamn', niva: 1, fanns: 1, start: 1, namn: 'Hamnen', plats: 'abo', modell: 'hamn', fran: 2, c0: 60, r: 3.4, ger: 0.25, res: 'mark', lan: 'aboHandel', vad: 'Från Åbo går skutor till Stockholm och till hansestäderna Reval, Danzig och Lübeck. Handeln i hamnen ger mer mark.' },          // sv. Wikipedia, Åbo: livlig handel med Stockholm och hansestäderna
     { id: 'gardarMora', varld: 1, niva: 1, namn: 'Gårdarna', plats: 'mora', modell: 'gardar', fran: 1, cx: 30, r: 3.4, ger: 0.12, vad: 'Fler gårdar i Mora socken. Bönderna där ger fler män.' },
-    { id: 'hytta', varld: 1, niva: 1, namn: 'Hyttan', plats: 'kopparberget', modell: 'hytta', fran: 3, cx: 30, r: 3.4, ger: 0.12, vad: 'En hytta där kopparmalmen smälts till koppar. Kopparberget ger mer mark.' },
-    { id: 'gavleHamn', varld: 1, niva: 1, namn: 'Hamnen', plats: 'gavle', till: 'kopparberget', modell: 'hamn', fran: 4, cx: 30, r: 3.4, ger: 0.12, vad: 'Skutor lastar koppar från Kopparberget i Gävle och seglar ut över havet. Kopparberget ger mer mark.' },          // Johannes 2026-11-28: en hamn i Gävle
-    { id: 'myntet', varld: 1, niva: 1, namn: 'Myntverket', plats: 'hedemora', modell: 'bod', fran: 5, cx: 30, r: 3.4, ger: 0.12, vad: 'Här slås klippingar, fyrkantiga mynt, för att betala hären. Hedemora ger mer mark.' },
-    { id: 'vhamn1', varld: 1, niva: 1, namn: 'Hamnen', plats: 'vasteras', modell: 'bod', fran: 7, cx: 30, r: 3.4, ger: 0.12, vad: 'Hit kommer järn och koppar från Bergslagen och skeppas ut över Mälaren. Västerås ger mer mark.' },
-    { id: 'disting1', varld: 1, niva: 1, namn: 'Distingsmarknaden', plats: 'uppsala', modell: 'disting', fran: 8, cx: 30, r: 3.4, ger: 0.12, vad: 'Den stora marknaden i Uppsala i februari. Uppsala ger mer mark.' },
-    { id: 'tullen', varld: 1, niva: 1, namn: 'Tullen', plats: 'kalmar', modell: 'bod', fran: 15, cx: 30, r: 3.4, ger: 0.12, vad: 'Skeppen som går genom sundet vid Kalmar betalar tull. Kalmar ger mer mark.' },
-    { id: 'bryggor1', varld: 1, niva: 1, namn: 'Bryggorna', plats: 'stockholm', modell: 'hamn', fran: 17, cx: 30, r: 3.4, ger: 0.12, vad: 'Bryggor där skeppen lägger till. Handeln ger Stockholm mer mark.' },
-    { id: 'garnison1', varld: 1, niva: 1, namn: 'Garnisonen', plats: 'abo', modell: 'garnison', fran: 18, cx: 30, r: 3.4, ger: 0.12, vad: 'Knektar i läger vid Åbo slott. Åbo ger fler män.' },
+    { id: 'hytta', varld: 1, niva: 1, fanns: 1, start: 1, namn: 'Hyttan', plats: 'kopparberget', modell: 'hytta', fran: 3, cx: 30, r: 3.4, ger: 0.12, vad: 'En hytta där kopparmalmen smälts till koppar. Kopparberget ger mer mark.' },
+    { id: 'gavleHamn', varld: 1, niva: 1, fanns: 1, start: 1, namn: 'Hamnen', plats: 'gavle', till: 'kopparberget', modell: 'hamn', fran: 4, cx: 30, r: 3.4, ger: 0.12, vad: 'Skutor lastar koppar från Kopparberget i Gävle och seglar ut över havet. Kopparberget ger mer mark.' },          // Johannes 2026-11-28: en hamn i Gävle
+    // Myntverket i Hedemora är i drift 1521–1524 (sv. Wikipedia, Hedemora), och klippingarna lyses ut 1524 (SBL Gustav I). stang = från vilket steg kortet är borta: efter mötet i Malmö 1524.
+    // Det man har byggt ger som förut, så man förlorar inget. Torget med marknaden fanns före 1521 (torgmarknad sedan 1446) och står på nivå 1.
+    { id: 'myntet', varld: 1, niva: 1, stang: 19, namn: 'Myntverket', plats: 'hedemora', modell: 'bod', fran: 5, cx: 30, r: 3.4, ger: 0.12, vad: 'Här slås klippingar, fyrkantiga mynt, för att betala hären. Hedemora ger mer mark.' },
+    { id: 'hedMarknad', varld: 1, niva: 1, fanns: 1, start: 1, namn: 'Marknaden', plats: 'hedemora', modell: 'disting', fran: 5, cx: 30, r: 3.4, ger: 0.12, vad: 'Torget i Hedemora, där det är marknad varje lördag och Bergslagens varor går vidare till Mälardalen. Hedemora ger mer mark.' },
+    { id: 'vhamn1', varld: 1, niva: 1, fanns: 1, start: 1, namn: 'Hamnen', plats: 'vasteras', modell: 'bod', fran: 7, cx: 30, r: 3.4, ger: 0.12, vad: 'Hit kommer järn och koppar från Bergslagen och skeppas ut över Mälaren. Västerås ger mer mark.' },
+    { id: 'disting1', varld: 1, niva: 1, fanns: 1, start: 1, namn: 'Distingsmarknaden', plats: 'uppsala', modell: 'disting', fran: 8, cx: 30, r: 3.4, ger: 0.12, vad: 'Den stora marknaden i Uppsala i februari. Uppsala ger mer mark.' },
+    { id: 'kalmarHamn', varld: 1, niva: 1, fanns: 1, start: 1, namn: 'Hamnen', plats: 'kalmar', modell: 'hamn', fran: 15, cx: 30, r: 3.4, ger: 0.12, vad: 'Kalmar är en betydande hamn och handelsstad, och hamnen ligger vid slottet. Kalmar ger mer mark.' },          // förut Tullen (ingen källa för tull i sundet), sv. Wikipedia Kalmar och Kalmar slott
+    { id: 'bryggor1', varld: 1, niva: 1, fanns: 1, start: 1, namn: 'Bryggorna', plats: 'stockholm', modell: 'hamn', fran: 17, cx: 30, r: 3.4, ger: 0.12, vad: 'Bryggor där skeppen lägger till. Handeln ger Stockholm mer mark.' },
+    { id: 'garnison1', varld: 1, niva: 1, fanns: 1, start: 1, namn: 'Garnisonen', plats: 'abo', modell: 'garnison', fran: 18, cx: 30, r: 3.4, ger: 0.12, vad: 'Knektar i läger vid Åbo slott. Åbo ger fler män.' },
+    { id: 'aboHamn1', varld: 1, niva: 1, fanns: 1, start: 1, namn: 'Hamnen', plats: 'abo', modell: 'hamn', fran: 18, c0: 3000, r: 3.4, ger: 0.25, res: 'mark', lan: 'aboHandel1', vad: 'Från Åbo går skutor till Stockholm och till hansestäderna Reval, Danzig och Lübeck. Handeln i hamnen ger mer mark.' },
+    { id: 'vadMarknad', varld: 1, niva: 1, fanns: 1, start: 1, namn: 'Marknaden', plats: 'vadstena', modell: 'disting', fran: 10, c0: 900, r: 3.4, ger: 0.25, res: 'mark', lan: 'vadHandel', vad: 'Vadstena har marknad i januari. Marknaden ger mer mark.' },          // SBL Sten Sture d.y.: mötet i januari 1513, då det var marknad i staden
+    { id: 'viborgHamn', varld: 1, niva: 1, fanns: 1, start: 1, namn: 'Hamnen', plats: 'viborg', modell: 'hamn', fran: 45, cx: 30, r: 3.4, ger: 0.12, vad: 'Viborg handlar österut genom Hansan, mest med tjära. Viborg ger mer mark.' },          // sv. Wikipedia, Viborg: handelsort för Östeuropahandeln genom Hansan, tjära främsta exportvaran
     { id: 'silverhytta', varld: 1, niva: 1, namn: 'Silverhyttan', plats: 'sala', modell: 'hytta', fran: 31, cx: 30, r: 3.4, ger: 0.12, vad: 'Hyttan där silvermalmen från gruvan smälts. Sala ger mer mark.' },
     { id: 'gardarKron', varld: 2, niva: 1, namn: 'Gårdarna', plats: 'kronoberg', modell: 'gardar', fran: 1, cx: 30, r: 3.4, ger: 0.12, vad: 'Fler gårdar i Kronobergs län. Kronoberg ger fler män.' },
     { id: 'varvet', varld: 2, niva: 1, namn: 'Skeppsvarvet', plats: 'kalmar', modell: 'bod', fran: 6, cx: 30, r: 3.4, ger: 0.12, vad: 'Varvet vid Björkenäs norr om Kalmar, där Mars byggs. Kalmar ger mer mark.' },
@@ -126,10 +138,11 @@
   // eller gjort något av det där andra så ska den inte kunna göra det", regenterna ska ha unika förmågor). fran = först efter det steget. Grunden står i historia.md.
   // vad0 = texten i förspelet, där man rider själv (i Gustavs värld är det än så länge ett bud som far)
   const KONSTER = [
-    { id: 'sigill', bygg0: 'radstuga', flik0: 'mark', fran0: 'Rådstugan', namn: 'Sigillet', vad1: 'Varje leverans av mark blir större.',
+    // Sigillet: Sten Stures kansler Peder Jakobsson (kansler hos Svante Nilsson och sedan hos Sten, sv. Wikipedia) skriver breven, och de beseglas med hans sigill.
+    { id: 'sigill', steg0: 'sAllmoge', flik0: 'mark', fran0: 'sedan du blev riksföreståndare 1512', namn: 'Sigillet', vad1: 'Varje leverans av mark blir större.',
       per: { 1: { namn: 'Registraturen', vad: 'Kungens brev skrivs av i registraturen, så att det står kvar vad han har bestämt. Varje leverans av mark blir större.' },
         2: { namn: 'Jöran Persson', vad: 'Eriks sekreterare Jöran Persson, en prästson från Sala, sköter kungens brev och är åklagare i Höga nämnden. Varje leverans av mark blir större.' } }, vad: 'Ditt eget sigill under brevet, så att alla ser att budet kommer från dig. Varje tryck ger mer.', c0: 30, r: 2.4 },
-    { id: 'skidor', bygg0: 'ladugard', flik0: 'mark', fran0: 'Kungsladugården', namn: 'Skidor och hästar', vad1: 'Alla platser levererar oftare.',
+    { id: 'skidor', bygg0: 'ladugard', steg0: 'sStaket', flik0: 'mark', fran0: 'Kungsladugården', namn: 'Skidor och hästar', vad1: 'Alla platser levererar oftare.',
       per: { 1: { namn: 'Skidlöparna', vad: 'Två skidlöpare från Mora hann ifatt Gustav vid Sälen och bad honom vända. Alla platser levererar oftare.' } }, sture: 'Hästar', vad: 'Budet far fortare mellan platserna. Var tionde nivå ger full mätare en gång till.', vad0: 'Du rider fortare mellan platserna. Var tionde nivå ger full mätare en gång till.', c0: 40, r: 2.4 },
     { id: 'tal', steg0: 'sAllmoge', flik0: 'man', fran0: 'sedan du vann bönderna 1512', namn: 'Ordets makt', vad1: 'Varje leverans av män blir större.',
       per: { 1: { namn: 'Talet i Mora', vad: 'Gustav talade till dalkarlarna vid kyrkan i Mora. Varje leverans av män blir större.' },
@@ -620,7 +633,31 @@
   // Stäkes län (Bro, Håbo och Ärlinghundra härad, sv. Wikipedia, Stäkes län efter Almquist 1917): Sten Sture drog in länet kring Stäket 1515 (sv. Wikipedia, Stäkets rivning;
   // SBL Sten Sture d.y. 34642: kvarstad). Striden började om länet, men 1516 gäller den också lydnaden och anklagelserna om förräderi efter Sten Kristiernssons
   // bekännelse (sNykoping). Avsättningen beslutas först vid riksmötet 1517 (sRiv); att den var målet redan 1516 står inte i SBL (Johannes 2026-11-29: "vill de inte ta han och avsätta honom?"). Det kommer med steget sStaket hösten 1516. Hur mycket länet gav står inte i källorna: p är spelets.
+  // Särskilda nivåer (10, 20, 30, 40) i orterna som ger män (Johannes 2026-11-29: "10 och 20 gjorde inget speciellt i de städerna som ger män"). bygg = vad bygge.js
+  // ställer ut, namn = vad guldrutan säger. Åbo, Nyköping, Gävle och Vadstena är städer på riktigt och bygger som städer; Dalabyarna får det som var typiskt för Dalarna.
+  // Källor: sv. Wikipedia Nyköping (köping, Östersjöhamn, handel med Lübeck), Åbo (Turku = torg eller marknad, handel med Stockholm, Reval, Danzig och Lübeck),
+  // Gävle och Gävle hamn (fiske längs Norrlandskusten, stapelrätt 1491: skepp från utlandet klarerar sin last), Vadstena (Udd Jönssons handelshus i tegel),
+  // SBL Sten Sture d.y. (marknad i Vadstena januari 1513), Fäbod (fäbodar i Dalarna, nämnda i bibeln 1541), Slaget vid Brunnbäcks färja (dalkarlarnas pilar 1521),
+  // Mora kyrka och Mora socken (en mycket stor socken, odlingsbygd vid sjöarna och älven). Kyrkbåtarna är inte med: de är belagda först långt senare (Kyrkbåt: äldsta från 1716).
+  const DALA = [{ bygg: 'fabod', namn: 'fäbodar i skogen' }, { bygg: 'bagskyttar', namn: 'skottavlor där bågskyttarna övar' }, { bygg: 'gardar', namn: 'nya gårdar och åkrar vid sjöarna' }, { bygg: 'utfabod', namn: 'utfäbodar längre upp i skogen' }];
+  const TIOTAL = {
+    nykoping: [{ bygg: 'torg', namn: 'torget med marknadsstånd' }, { bygg: 'sjobodar', namn: 'sjöbodar och en skuta vid åmynningen' }, { bygg: 'borgarhus', namn: 'borgarhus kring torget' }, { bygg: 'borgarhus', namn: 'fler borgarhus' }],
+    abo: [{ bygg: 'torg', namn: 'torget med köpmännens stånd' }, { bygg: 'sjobodar', namn: 'sjöbodar och en skuta vid Aura å' }, { bygg: 'borgarhus', namn: 'borgarhus i staden' }, { bygg: 'torg', namn: 'fler borgarhus och torgstånd' }],
+    gavle: [{ bygg: 'fiske', namn: 'fiskebåtar och bodar vid stranden' }, { bygg: 'tullbod', namn: 'tullboden vid hamnen' }, { bygg: 'borgarhus', namn: 'borgarhus' }, { bygg: 'borgarhus', namn: 'fler borgarhus' }],
+    vadstena: [{ bygg: 'torg', namn: 'marknadsstånd' }, { bygg: 'tegelhus', namn: 'handelshus av tegel' }, { bygg: 'borgarhus', namn: 'borgarhus' }, { bygg: 'borgarhus', namn: 'fler borgarhus' }],
+    mora: DALA, rattvik: DALA, leksand: DALA
+  };
   const LAN = {
+    // Orternas egna inkomster i mark (Johannes 2026-11-29, frågorna 2a och 4b). ort = orten de hör till: de växer med ortens nivå (
+    // mer var tionde nivå; p = andel av rikets inkomst av mark, game.js ortLan) och med byggnaden som bygger ut dem (BYGGNADER lan). fran10: först när orten når nivå 10. Källor som för TIOTAL ovan.
+    nykHandel: { namn: 'Hamnen i Nyköping', ort: 'nykoping', plats: 'nykoping', p: 0.015, kort: 'handeln i hamnen', fran: 'från handeln i hamnen', rad: 'Vid åmynningen lastas varor från Bergslagen, och skepp kommer från Lübeck. Handeln där ger mark' },
+    aboHandel: { namn: 'Hamnen i Åbo', ort: 'abo', plats: 'abo', p: 0.015, kort: 'handeln i hamnen', fran: 'från handeln i hamnen', rad: 'Från Åbo går skutor till Stockholm och till hansestäderna Reval, Danzig och Lübeck. Handeln där ger mark' },
+    aboHandel1: { varld: 1, namn: 'Hamnen i Åbo', ort: 'abo', plats: 'abo', p: 0.005, kort: 'handeln i hamnen', fran: 'från handeln i hamnen', rad: 'Från Åbo går skutor till Stockholm och till hansestäderna Reval, Danzig och Lübeck. Handeln där ger mark' },
+    vadHandel: { varld: 1, namn: 'Marknaden i Vadstena', ort: 'vadstena', plats: 'vadstena', p: 0.005, kort: 'marknaden', fran: 'från marknaden', rad: 'Vadstena har marknad i januari. Marknaden ger mark' },
+    gavleFiske: { varld: 1, fran10: 1, namn: 'Fisket i Gävle', ort: 'gavle', plats: 'gavle', p: 0.004, kort: 'fisket', fran: 'från fisket', rad: 'Gävles fiskare fiskar längs Norrlandskusten. Fisket ger mark' },
+    moraFabod: { varld: 1, fran10: 1, namn: 'Fäbodarna i Mora', ort: 'mora', plats: 'mora', p: 0.003, kort: 'fäbodarna', fran: 'från fäbodarna', rad: 'Om sommaren betar boskapen vid fäbodarna i skogen. Det bönderna får av boskapen ger mark' },
+    rattvikFabod: { varld: 1, fran10: 1, namn: 'Fäbodarna i Rättvik', ort: 'rattvik', plats: 'rattvik', p: 0.003, kort: 'fäbodarna', fran: 'från fäbodarna', rad: 'Om sommaren betar boskapen vid fäbodarna i skogen. Det bönderna får av boskapen ger mark' },
+    leksandFabod: { varld: 1, fran10: 1, namn: 'Fäbodarna i Leksand', ort: 'leksand', plats: 'leksand', p: 0.003, kort: 'fäbodarna', fran: 'från fäbodarna', rad: 'Om sommaren betar boskapen vid fäbodarna i skogen. Det bönderna får av boskapen ger mark' },
     stakeslan: { namn: 'Stäkes län', plats: 'staket', p: 40, rad: 'Bro, Håbo och Ärlinghundra härad kring Stäket. Sten Sture har dragit in länet från ärkebiskopen, och skatten därifrån går till dig. Ett län byggs inte ut: det är skatten som bönderna i häraderna redan betalar' }
   };
 
@@ -652,6 +689,6 @@
   }
 
   // UPPDRAG pekar på den värld som spelas just nu (game.js byter): VASA eller STURE.
-  V.DATA = { PLATSER, LAN, BASER, BYGGNADER, KONSTER, EGENSKAPER, KUNGINFO, HANDLINGAR, GOR, UPPDRAG, VASA: UPPDRAG, STURE, STURE_BAS, VASA_BAS, ERIK, ERIK_BAS, JOHAN, JOHAN_BAS, SIGISMUND, SIGISMUND_BAS, KARL, KARL_BAS, VARLDAR, UPPROR, AKTER, REGENTER };
+  V.DATA = { PLATSER, LAN, TIOTAL, BASER, BYGGNADER, KONSTER, EGENSKAPER, KUNGINFO, HANDLINGAR, GOR, UPPDRAG, VASA: UPPDRAG, STURE, STURE_BAS, VASA_BAS, ERIK, ERIK_BAS, JOHAN, JOHAN_BAS, SIGISMUND, SIGISMUND_BAS, KARL, KARL_BAS, VARLDAR, UPPROR, AKTER, REGENTER };
   if (typeof module !== 'undefined' && module.exports) module.exports = V.DATA;
 })(typeof window !== 'undefined' ? window : globalThis);

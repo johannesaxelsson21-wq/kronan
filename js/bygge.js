@@ -188,6 +188,18 @@
   // Skrov på stapelbädden (Stora Kravelen byggs i Stockholm 1532).
   function stapel(mb) { mb.box(0, 0.08, 0, 1.5, 0.22, 0.4, '#7b6650', { low: '#4f3f31' }); mb.box(0.62, 0.3, 0, 0.3, 0.18, 0.36, '#735e49'); mb.box(-0.6, 0.3, 0, 0.36, 0.26, 0.38, '#735e49'); for (let k = -0.6; k <= 0.6; k += 0.3) mb.box(k, 0, 0.3, 0.04, 0.36, 0.04, '#b9935f'), mb.box(k, 0, -0.3, 0.04, 0.36, 0.04, '#b9935f'); }
 
+  // ---- små saker till de särskilda nivåerna (D.TIOTAL, 2026-11-29) ----
+  // En eka: en liten roddbåt, uppdragen på stranden.
+  function eka(mb) { mb.box(0, 0.0, 0, 0.17, 0.07, 0.44, '#6f5540', { low: '#4a3628', top: '#5a4534' }); mb.tri([-0.085, 0.0, 0.22], [0.085, 0.0, 0.22], [0, 0.0, 0.34], '#4a3628', 0); mb.tri([0.085, 0.07, 0.22], [-0.085, 0.07, 0.22], [0, 0.08, 0.34], '#5a4534', 0); mb.box(0, 0.05, 0.02, 0.15, 0.012, 0.05, '#8a7256'); }
+  // En hässja där fisken torkar: två stolpar och tre stänger.
+  function hassja(mb) { for (const x of [-0.26, 0.26]) mb.box(x, 0, 0, 0.035, 0.4, 0.035, '#6b5743'); for (const y of [0.17, 0.27, 0.37]) mb.box(0, y, 0, 0.58, 0.018, 0.018, '#8f8475'); for (let k = -0.2; k <= 0.2; k += 0.08) mb.box(k, 0.31, 0, 0.025, 0.06, 0.012, '#9aa3a8'); }
+  // En skottavla av halm på en bock, för bågskyttarna. Tavlan vänder sig mot +z.
+  function skottavla(mb) { for (const x of [-0.1, 0.1]) mb.box(x, 0, -0.05, 0.03, 0.3, 0.03, '#6b5743'); mb.push().move(0, 0.27, 0).rotX(Math.PI / 2); mb.cyl(0, -0.04, 0, 0.15, 0.15, 0.07, 12, '#c9a85c', { cap: '#d8bd73' }); mb.cyl(0, 0.031, 0, 0.09, 0.09, 0.006, 12, '#b8482f', { cap: '#b8482f' }); mb.cyl(0, 0.037, 0, 0.04, 0.04, 0.006, 10, '#e8e0cc', { cap: '#e8e0cc' }); mb.pop(); }
+  // En skuta vid bryggan: ett litet handelsfartyg med en mast och seglet beslaget (som i husniva.js).
+  function skutaB(mb) { mb.box(0, -0.07, 0, 0.32, 0.17, 0.78, '#6f5540', { low: '#4a3628', top: '#8a7256' }); mb.tri([-0.16, -0.07, 0.39], [0.16, -0.07, 0.39], [0, -0.07, 0.66], '#4a3628', 0); mb.tri([0.16, 0.1, 0.39], [-0.16, 0.1, 0.39], [0, 0.13, 0.66], '#8a7256', 0);
+    mb.quad([-0.16, -0.07, 0.39], [0, -0.07, 0.66], [0, 0.13, 0.66], [-0.16, 0.1, 0.39], '#5a4534', '#6f5540', 0); mb.quad([0, -0.07, 0.66], [0.16, -0.07, 0.39], [0.16, 0.1, 0.39], [0, 0.13, 0.66], '#5a4534', '#6f5540', 0);
+    mb.box(0, 0.1, -0.3, 0.33, 0.1, 0.2, '#7b6048', { low: '#5a4534', top: '#8a7256' }); mb.box(0, 0.1, 0.06, 0.03, 0.72, 0.03, '#5a4838'); mb.box(0, 0.66, 0.06, 0.4, 0.025, 0.025, '#5a4838'); mb.box(0, 0.62, 0.06, 0.36, 0.045, 0.05, '#d8ccb0', { low: '#bfb39a' }); }
+
   // ---- en tomt håller reda på var det redan står något ----------------------------------------
   class Tomt {
     constructor(base, p) { this.b = base; this.p = p; this.K = K; this.occ = []; this.vag = [];
@@ -286,6 +298,41 @@
   const fire = [], smoke = [];        // lägereldar och skorstenar (världskoordinater), läses av Folk
   function addSmoke(t, x, y, z, slag) { smoke.push({ x: t.p.x + x * K, y: t.p.y + y * K, z: t.p.z + z * K, slag: slag || 'rok', bas: t.b.id }); }
 
+  // En punkt vid stranden åt havet: off åt sidan från hamnens linje, inland så långt upp på land (tomtens mått). b = där bryggan börjar, a = vinkeln ut mot vattnet.
+  function strandVid(t, off, inland) {
+    if (!t.p.hav) return null; const dx = t.p.hav.x - t.p.x, dz = t.p.hav.z - t.p.z, d = Math.hypot(dx, dz) || 1; let s = 0.5;
+    for (; s < d + 2; s += 0.15) if (Geo.sdAt(t.p.x + dx / d * s - dz / d * off, t.p.z + dz / d * s + dx / d * off) < 0.1) break;
+    if (s >= d + 2) return null; const r = s - (inland || 0.6);
+    return { x: (dx / d * r - dz / d * off) / K, z: (dz / d * r + dx / d * off) / K, a: Math.atan2(dx, dz), bx: (dx / d * (s - 0.3) - dz / d * off) / K, bz: (dz / d * (s - 0.3) + dx / d * off) / K };
+  }
+  // Särskilda nivåer i orterna som ger män (D.TIOTAL, Johannes 2026-11-29: "10 och 20 gjorde inget speciellt i de städerna som ger män"): det orten bygger på nivå 10, 20, 30 och 40.
+  // Åbo, Nyköping, Gävle och Vadstena bygger som städer (torg, sjöbodar, tullbod, borgarhus), byarna i Dalarna fäbodar, skottavlor och gårdar. Källorna står i data.js vid TIOTAL.
+  function tioSteg(t, ti, s, mb, put, hus, tak) {
+    const b = t.b, rnd = t.rnd, g = ti.bygg, dala = /^(mora|rattvik|leksand)$/.test(b.id);
+    const borgarhus = n => hus(1.5, 3.0, n, m => stadshus(m, 0.46 + rnd() * 0.12, 0.62, 0.5 + rnd() * 0.3, PUTS[Math.floor(rnd() * PUTS.length)], rnd() < 0.6 ? 'tegel' : 'span'), 0.6);
+    if (s === 1 && b.kyrka && !b.kloster && !(V.Kanda && V.Kanda.torn && V.Kanda.torn(b.id))) { const k = t.find(1.4, 2.6, 0.42); if (k) put(k[0], k[1], 0, klockstapel); }          // klockstapeln som förut (inte där kyrkan har eget torn)
+    if (g === 'torg') { hus(0.9, 1.8, 4, stand, 0.4); borgarhus(1); }
+    else if (g === 'borgarhus') borgarhus(3);
+    else if (g === 'tegelhus') hus(1.3, 2.6, 2, m => stadshus(m, 0.56, 0.7, 0.62, '#a14a36', 'tegel'), 0.66);          // handelshus av tegel, som Udd Jönssons hus i Vadstena
+    else if (g === 'sjobodar' || g === 'fiske' || g === 'tullbod') {
+      const sidor = g === 'fiske' ? [1.7, -1.7] : g === 'tullbod' ? [-0.9, 0.9] : [1.05, -1.05];
+      let n = 0; for (const off of sidor) { if (g === 'tullbod' && n) break; const q = strandVid(t, off, g === 'fiske' ? 0.35 : 0.6); if (!q || !t.ok(q.x, q.z, 0.34)) continue; t.take(q.x, q.z, 0.34); n++;
+        if (g === 'fiske') { put(q.x, q.z, q.a + 1.3, eka); const r = strandVid(t, off + (off > 0 ? 0.55 : -0.55), 1.0); if (r && t.ok(r.x, r.z, 0.32)) { t.take(r.x, r.z, 0.32); put(r.x, r.z, q.a + Math.PI / 2, hassja); } }
+        else if (g === 'tullbod') put(q.x, q.z, q.a, m => stuga(m, 0.62, 0.5, 0.4, 'span', { skorsten: 1, ljus: 1 }));          // tullboden med dörren mot vattnet, där skepparna betalar
+        else put(q.x, q.z, q.a, m => stuga(m, 0.7, 0.48, 0.34, 'span', {}));          // sjöboden med dörren mot vattnet
+      }
+      if (g === 'sjobodar') { const q = strandVid(t, 0, 0); if (q) { const c = Math.cos(q.a), sn = Math.sin(q.a); mb.push().move(q.bx + 0.36 * c + 1.0 * sn, -t.p.y / K, q.bz - 0.36 * sn + 1.0 * c).rotY(q.a); skutaB(mb); mb.pop(); } }          // en skuta vid ortens egen brygga
+      else if (g === 'fiske') hus(1.2, 2.2, 1, m => stuga(m, 0.62, 0.46, 0.32, 'span', {}), 0.5);          // en bod för redskapen
+    }
+    else if (g === 'fabod' || g === 'utfabod') {          // fäboden: en stuga och ett fähus inom en gärdsgård, en bit ut från byn
+      const r0 = g === 'fabod' ? 2.6 : 3.4, q = t.find(r0, r0 + 1.0, 0.8);
+      if (q) put(q[0], q[1], rnd() * 6.283, m => { m.push().move(-0.25, 0, 0); stuga(m, 0.58, 0.44, 0.3, 'torv', { skorsten: 1 }); m.pop(); m.push().move(0.35, 0, 0.05); stuga(m, 0.5, 0.42, 0.26, 'torv', {}); m.pop(); gardsgard(m, -0.7, 0.5, 0.7, 0.5); gardsgard(m, -0.7, -0.45, 0.7, -0.45); gardsgard(m, -0.7, -0.45, -0.7, 0.5); });
+    }
+    else if (g === 'bagskyttar') { for (let k = 0; k < 2; k++) { const q = t.find(1.8, 2.9, 0.3); if (q) put(q[0], q[1], Math.atan2(-q[0], -q[1]), skottavla); } }          // tavlorna vänder sig mot byn, där skyttarna står
+    else if (g === 'gardar') { hus(1.8, 3.4, 2, m => stuga(m, 1.25, 0.7, 0.62, 'span', { skorsten: 1, ljus: 1 }), 0.8); hus(2.0, 3.6, 2, lada, 0.75); }
+    if (dala && g !== 'gardar') hus(1.4, 3.0, 2, m => stuga(m, 0.9, 0.6, 0.33, tak(), { skorsten: 1, ljus: 1 }));          // och byn växer som förut
+    if (/^(sjobodar|fiske|tullbod)$/.test(g)) borgarhus(1);
+  }
   // Bygg ett steg av en bas. Ger ett nät i tomtens egna koordinater.
   function steg(t, s, paint) {
     const mb = new MB(), b = t.b, rnd = t.rnd, put = (x, z, a, fn) => { mb.push().move(x, t.y(x, z), z); if (a) mb.rotY(a); fn(mb); mb.pop(); };
@@ -304,14 +351,15 @@
         if (b.kloster) { t.take(-0.3, -2.4, 1.3); put(-0.3, -2.4, 0, m => { kyrka(m); m.box(1.3, 0, 0.8, 1.2, 0.5, 0.5, '#e2dbc9', { low: '#bfb7a5', noTop: true }); m.gable(1.3, 0.5, 0.8, 1.2, 0.36, 0.5, TAK.span.c, { gable: '#e2dbc9' }); }); }
         if (b.borg) { put(bp[0], bp[1], 0, m => borg(m, b.borg, 0)); t.flag = [bp[0] - 0.1, 1.9, bp[1] - 0.2]; }
         if (b.kyrka && !b.kloster) { t.take(-0.4, -2.0, 1.15); if (!(V.Kanda && V.Kanda.egenKyrka && V.Kanda.egenKyrka(t, -0.4, -2.0))) put(-0.4, -2.0, 0, kyrka); }          // sockenkyrkan står där från början (Moras torn 1581: kanda.js ritar den för sig)
+        if (b.dom) { const q = t.domPos || t.find(1.8, 2.8, 1.3) || [0, -2.5]; put(q[0], q[1], 0, m => domkyrka(m, 1, 0.7)); }          // domkyrkan fanns och står från början (Åbo domkyrka invigd 1300, sv. Wikipedia); förut kom den på nivå 10
+      } else if (V.DATA.TIOTAL && V.DATA.TIOTAL[b.id] && V.DATA.TIOTAL[b.id][s - 1]) { tioSteg(t, V.DATA.TIOTAL[b.id][s - 1], s, mb, put, hus, tak);          // särskilda nivåer (D.TIOTAL)
       } else if (s === 1) {
         if (b.kyrka && !b.kloster && !(V.Kanda && V.Kanda.torn && V.Kanda.torn(b.id))) { const k = t.find(1.4, 2.6, 0.42); if (k) put(k[0], k[1], 0, klockstapel); }          // en kyrka med eget klocktorn (Leksand, Nyköping …) har ingen klockstapel bredvid
-        if (b.dom) { const q = t.domPos || t.find(1.8, 2.8, 1.3) || [0, -2.5]; put(q[0], q[1], 0, m => domkyrka(m, 1, 0.7)); }
         hus(1.3, 2.4, 2, m => stuga(m, 0.9, 0.6, 0.32, tak(), { skorsten: 1 })); hus(1.4, 2.6, 1, lada, 0.75);
       } else if (s === 2) { hus(1.6, 3.0, 3, m => stuga(m, 0.9 + rnd() * 0.2, 0.6, 0.33, tak(), { skorsten: 1, ljus: 1 })); hus(1.4, 2.8, 2, harbre, 0.45); hus(0.9, 1.6, 1, stand, 0.4); }
       else if (s === 3) { hus(1.8, 3.4, 2, m => { stuga(m, 1.25, 0.7, 0.62, 'span', { skorsten: 1, ljus: 1 }); }, 0.8); hus(2.0, 3.6, 2, lada, 0.75); hus(1.0, 2.0, 2, stand, 0.4); }
       else { hus(2.2, 3.9, 4, m => stuga(m, 0.9 + rnd() * 0.3, 0.62, 0.33 + (rnd() < 0.3 ? 0.28 : 0), tak(), { skorsten: 1, ljus: rnd() < 0.5 }), 0.66); hus(2.2, 3.8, 1, harbre, 0.45); }
-      if (b.hamn && s === 1 && t.p.hav) hamn(t, mb, 1);
+      if (b.hamn && s === 0 && t.p.hav) hamn(t, mb, 1);          // hamnen fanns och står från början (2026-11-29); förut kom den på nivå 10
       // åkertegar runt byn, fler för varje steg
       if (paint) for (let k = 0; k < 2 + s; k++) { const a = rnd() * 6.283, d = t.R + 0.8 + rnd() * (1.5 + s * 0.6), x = t.p.x + Math.cos(a) * d, z = t.p.z + Math.sin(a) * d; if (Geo.sdAt(x, z) > 0.8 && Geo.heightAt(x, z) < 1.6) paint.field(x, z, 1.2 + rnd() * 1.4, 0.7 + rnd() * 0.8, rnd() * 3.14); }
     } else if (b.slag === 'gruva') {

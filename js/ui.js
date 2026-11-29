@@ -189,7 +189,7 @@
           k: mk || max || stopp ? '' : IK[res] + tal(pris) + (dv ? ' ' + IK.man + tal(dv) : ''), ok: mk || (S.res[res] >= pris && S.res.man >= dv && !max && !stopp), snart: dub && !max && !stopp && !mk, bar: stopp ? 0 : G.levFas(id) * 100, mot: (L % 10) / 10 });
         r.row.classList.toggle('dags', dv > 0 && !mk && !stopp); r.row.classList.toggle('stopp', !!stopp); r.row.classList.toggle('vald', valdBas === id); r.row.classList.toggle('marknad', mk); r.row.classList.toggle('fogde', !!S.fogde[id]); r.row.classList.toggle('last', max && !mk);
       }
-      for (const id in (UI._lrows || {})) { const fxl = S.full ? G.fullX() : 1; uppd(UI._lrows[id], { namn: D.LAN[id].namn, v: '<b class="k-ps">+' + tal(G.lanProd(id) * fxl * G.varvTid(id)) + ' mark</b> <small class="k-mer">skatt från länet</small>', k: '', ok: true, bar: G.levFas(id) * 100 }); }          // länen
+      for (const id in (UI._lrows || {})) { const fxl = S.full ? G.fullX() : 1; uppd(UI._lrows[id], { namn: D.LAN[id].namn, v: '<b class="k-ps">+' + tal(G.lanProd(id) * fxl * G.varvTid(id)) + ' mark</b> <small class="k-mer">' + (D.LAN[id].kort || 'skatt från länet') + '</small>', k: '', ok: true, bar: G.levFas(id) * 100 }); }          // länen
       for (const id in (UI._arows || {})) { const n = G.arb(id), full = G.arbMax(id); uppd(UI._arows[id], { namn: 'Gruvarbetare', niva: n, v: full ? 'armén är för liten än' : '+10 % i ' + (G.BAS[id].kort || G.BAS[id].namn), k: full ? '' : IK.man + tal(G.arbPris(id)), ok: G.kanArb(id), bar: 0 }); }
       byggRader.forEach(r => uppd(r, { namn: 'Bygg: ' + r.b.namn, v: r.b.ger, k: IK.mark + tal(r.b.kostar), ok: G.kanBygga(r.b.id), snart: true }));
       husRader.forEach(r => { const h = r.h, L = G.husNiva(h.id), res = G.husRes(h), i = UI.husInfo(h); uppd(r, { namn: h.namn, niva: L || undefined, v: '<b class="k-ps">+' + tal(i.mer) + ' ' + i.enh + '</b> <small class="k-mer">per leverans</small>', k: i.vantar ? '<small class="k-krav">' + (G.BAS[h.plats].kort || G.BAS[h.plats].namn) + ' nivå ' + i.krav + '</small>' : IK[res] + tal(G.husPris(h.id)), ok: G.kanHus(h.id), snart: !L }); r.row.classList.toggle('last', i.vantar); });          // byggnaden: vad nästa nivå lägger till i varje leverans, och vilken nivå staden måste ha
@@ -276,7 +276,7 @@
         const fdId = V.FORDJUP && V.FORDJUP.hus && V.FORDJUP.hus[h.id];          // Läs mer om byggnaden (js/fordjup.js), Johannes 2026-11-29: om handeln vid bryggorna
         return '<div class="kr-topp"><b>' + h.namn + '</b><span class="kr-niva">nivå ' + L + '</span>' + (fdId && V.FORDJUP.amnen[fdId] ? '<span class="kr-mer" title="Läs mer" data-fd="' + fdId + '">' + IK.bok + '</span>' : '') + '</div>' +          // Johannes 2026-11-29: vad nästa nivå ger överst, nu och nästa bredvid varandra, berättelsen sist. Priset står på kortet.
           '<div class="kr-stor">+' + tal(i.mer) + ' ' + i.enh + '<small>per leverans från ' + ort + '</small></div>' +
-          '<div class="kr-nn"><span><small>Nu</small>' + (n ? '+' + tal(i.nu) : '0') + '</span><i>\u279c</i><span class="kr-sen"><small>Nivå ' + (L + 1) + '</small>+' + tal(i.nu + i.mer) + '</span></div>' +
+          '<div class="kr-nn"><span><small>Nu</small>' + (n ? '+' + tal(i.nu) : h.fanns ? 'finns' : '0') + '</span><i>\u279c</i><span class="kr-sen"><small>Nivå ' + (L + 1) + '</small>+' + tal(i.nu + i.mer) + '</span></div>' +
           (i.vantar ? '<p class="kort-f">Kräver att ' + plats + ' har nivå ' + i.krav + '. Nu har ' + plats + ' nivå ' + (G.s.bas[h.plats] || 0) + '.</p>' : '') + '<p class="kr-ber">' + h.vad + '</p>'; }, row => { if (G.kopHus(h.id)) V.Ljud && V.Ljud.spela(G.hus(h.id) === 1 ? 'hammare' : 'kop'); else UI._nej(row); }); r.h = h; r.row.id = 'hus-' + h.id; husRader.push(r); };
       const man = () => {
         const m = ids.filter(id => G.BAS[id].ger === 'man'); if (!m.length) return;
@@ -301,7 +301,7 @@
             row => { if (G.kopArb(id)) V.Ljud && V.Ljud.spela('hammare'); else UI._nej(row); });
         });
         UI._lrows = {}; for (const id in (S.lan || {})) { const L = D.LAN[id]; if (!L) continue;          // ett län utan stad (D.LAN): en egen rad under marken, inget att köpa
-          UI._lrows[id] = kort(s, 'lan', IK.mark, () => '<div class="kr-topp"><b>' + L.namn + '</b></div><div class="kr-stor">+' + tal(G.lanProd(id) * (S.full ? G.fullX() : 1)) + ' mark<small>i sekunden från länet</small></div><p class="kr-ber">' + L.rad + '.</p>', () => {}, () => { UI.onVisaBas && UI.onVisaBas(L.plats); }); }
+          UI._lrows[id] = kort(s, 'lan', IK.mark, () => '<div class="kr-topp"><b>' + L.namn + '</b></div><div class="kr-stor">+' + tal(G.lanProd(id) * (S.full ? G.fullX() : 1)) + ' mark<small>i sekunden ' + (L.fran || 'från länet') + '</small></div><p class="kr-ber">' + L.rad + '.</p>', () => {}, () => { UI.onVisaBas && UI.onVisaBas(L.plats); }); }
         fogde(s, () => m);
       };
       man(); mark();          // alltid samma ordning: män, mark, förmågor (Johannes 2026-11-26, sista beskedet)
@@ -352,6 +352,11 @@
     // Den säger vad som når nivån, och visar leveransen före och efter med samma siffror som korten.
     _nivaRuta(rubrik, bild, text) { return UI._lar(rubrik, bild, text); },
     _storre(fore, nu) { return nu >= fore * 1.95 ? 'dubbelt så stor' : 'större'; },
+    // Orterna som ger män (Johannes 2026-11-29, 4a och 4b): guldrutan säger också vad ortens egen inkomst blir (D.LAN med ort) och vad bönderna betalar i skatt när hären är full.
+    _manExtra(id, niva, fore, nu) { const b = G.BAS[id]; if (!b || b.ger !== 'man') return ''; let t = ''; const lid = G.ortLanFor(id);
+      if (lid) { const v = G.varvTid(lid), lf = G.ortLan(lid, niva - 1) * v, ln = G.ortLan(lid, niva) * v; if (ln > 0) t += ' ' + D.LAN[lid].namn + (lf > 0 ? ' ger ' + tal(lf) + ' → ' + tal(ln) : ' ger nu ' + tal(ln)) + ' mark per leverans.'; }
+      const sk = (nu - fore) * G.bondeKurs(); if (sk >= 1) t += ' Ryms männen inte i hären stannar bönderna hemma och betalar skatt, ' + tal(sk) + ' mark mer per leverans.';
+      return t; },
     nivaSkylt(typ, id, niva) {
       // bara första gången för varje slags sak (stad, knektar, förmåga), så att man förstår vad den gör. Sedan bara i Meddelanden (Johannes 2026-11-29: "behöver inte en sån här ruta varje gång")
       const sett = (() => { try { return JSON.parse(localStorage.getItem('kronan-nivaSett') || '{}'); } catch (e) { return G.s.nivaSett || {}; } })(), forsta = !sett[typ];
@@ -359,7 +364,7 @@
       if (typ === 'bas') {
         const b = G.BAS[id]; if (!b || niva < 10) return; const enh = b.ger === 'man' ? 'män' : 'mark', fore = G.levStorlek(id, niva - 1), nu = G.levStorlek(id, niva), n = UI.byggNamn(id, niva);
         const tid = L => Math.max(3, 10 * Math.pow(0.9, Math.floor(L / 10)) * G.konstVarv()), oftare = tid(niva) < tid(niva - 1) - 0.01;          // som G.varvTid
-        const text = (n ? n[0].toUpperCase() + n.slice(1) + ' i ' + b.namn + '. Varje leverans därifrån' : 'Varje leverans från ' + b.namn) + ' blir ' + UI._storre(fore, nu) + (oftare ? ', och de kommer lite oftare.' : '.');
+        const text = (n ? n[0].toUpperCase() + n.slice(1) + ' i ' + b.namn + '. Varje leverans därifrån' : 'Varje leverans från ' + b.namn) + ' blir ' + UI._storre(fore, nu) + (oftare ? ', och de kommer lite oftare.' : '.') + UI._manExtra(id, niva, fore, nu);
         visa({ html: UI._nivaRuta(b.namn + ' · nivå ' + niva, [{ ik: { bygd: 'bygd', gruva: 'gruva', slott: 'slott' }[b.slag] || 'stad', stor: b.namn, liten: 'nivå ' + niva }, { pil: '' }, { ik: b.ger === 'man' ? 'man' : 'mark', stor: tal(fore) + ' → ' + tal(nu), liten: enh + ' per leverans' }], text), logg: b.namn + ' nivå ' + niva + ': ' + text + ' ' + tal(fore) + ' → ' + tal(nu) + ' ' + enh + ' per leverans.' });
       } else if (typ === 'sold') {
         const namn = G.s.varld === 0 ? 'Knektarna' : 'Soldaterna', fore = G.soldProd(niva - 1) * 10, nu = G.soldProd(niva) * 10, text = 'Varje leverans av män från ' + namn.toLowerCase() + ' blir ' + UI._storre(fore, nu) + '.';
@@ -374,7 +379,8 @@
     byggNamn(id, niva) {
       const b = G.BAS[id], s = Math.floor(niva / 10); let n = '';
       if (s <= 7) {
-        if (b.slag === 'bygd') n = s === 1 ? (b.kyrka && !b.kloster ? 'klocktorn av trä, gårdar och lada' : 'nya gårdar och lada') : s === 2 ? 'gårdar, förrådsbodar och marknadsstånd' : s === 3 ? 'stora gårdar och lador' : 'nya gårdar';
+        const tio = D.TIOTAL && D.TIOTAL[id] && D.TIOTAL[id][s - 1]; if (tio) n = tio.namn;          // orterna som ger män har egna särskilda nivåer (D.TIOTAL, 2026-11-29)
+        else if (b.slag === 'bygd') n = s === 1 ? (b.kyrka && !b.kloster ? 'klocktorn av trä, gårdar och lada' : 'nya gårdar och lada') : s === 2 ? 'gårdar, förrådsbodar och marknadsstånd' : s === 3 ? 'stora gårdar och lador' : 'nya gårdar';
         else if (b.slag === 'gruva') n = s === 1 ? 'ny smälthytta och kolmilor' : 'ny smälthytta, stugor och kolmilor';
         else if (b.slag === 'stad') n = s === 2 && b.mur ? 'stadsmur och nya hus' : s === 1 || s === 3 ? 'nya hus och torgstånd' : 'nya hus';
         else n = s <= 3 ? 'slottet byggs ut' : 'nya gårdar vid slottet';
@@ -430,7 +436,8 @@
     // Som med städerna: första trycket väljer huset, dess kort lyser i sin flik och kameran går dit. Nästa tryck bygger ut det, precis som ett tryck på kortet.
     // Stadens hus bygger ut sig själva, huset för knektar knektarna i tjänst, rådstugan Sigillet (där breven beseglas), Kungsladugården Hästar och skeppet på stapeln varvet.
     // Vad en byggnad ger: nu (det den lägger till i varje leverans), nästa nivå, och vilken nivå staden måste ha för nästa nivå
-    husInfo(h) { const n = G.hus(h.id), ort = h.till || h.plats, lev = G.s.bas[ort] ? G.levStorlek(ort) : 0, x = 1 + h.ger * n; return { nu: lev * (1 - 1 / x), mer: lev * h.ger / x, enh: G.BAS[ort].ger === 'man' ? 'män' : 'mark', krav: G.husKrav(h.id), vantar: G.husVantar(h.id) }; },
+    husInfo(h) { if (h.lan) { const n = G.hus(h.id), x = 1 + h.ger * n, lev = G.lanProd(h.lan) * G.varvTid(h.lan); return { nu: lev * (1 - 1 / x), mer: lev * h.ger / x, enh: 'mark', krav: G.husKrav(h.id), vantar: G.husVantar(h.id) }; }          // hamnen i Nyköping och Åbo, marknaden i Vadstena: ortens egen inkomst i mark (D.LAN)
+      const n = G.hus(h.id), ort = h.till || h.plats, lev = G.s.bas[ort] ? G.levStorlek(ort) : 0, x = 1 + h.ger * n; return { nu: lev * (1 - 1 / x), mer: lev * h.ger / x, enh: G.BAS[ort].ger === 'man' ? 'män' : 'mark', krav: G.husKrav(h.id), vantar: G.husVantar(h.id) }; },
     husMal(id) {
       { const f = D.BYGGNADER.find(q => q.efter === id && G.husFinns(q.id)); if (f) return UI.husMal(f.id); }          // rådstugan: dess nivåer
       const S = G.s, h = D.BYGGNADER.find(q => q.id === id), fattas = (pris, res) => { const f = pris - S.res[res]; return f > 0 ? 'Fattas ' + tal(Math.ceil(f)) + (res === 'man' ? ' män' : ' mark') : null; };

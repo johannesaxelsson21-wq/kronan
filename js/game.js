@@ -11,9 +11,11 @@
   // varld 0 = förspelet (Sten Sture den yngre 1512–1520), varld 1 = Gustav Vasa.
   function nytt(varld) {
     const v = D.VARLDAR[varld] ? varld : 1, Vd = D.VARLDAR[v];          // varje värld: sin start, sin hjälte, sin titel (D.VARLDAR)
-    return { v: 1, varld: v, t: 0, sparad: Date.now(), res: { man: 0, mark: 0 }, tot: { man: 0, mark: 0 }, skuld: 0, skuldMax: 0, bas: Object.assign({}, Vd.start), konst: { skidor: 0, tal: 0, bud: 0, sigill: 0, langd: 0 }, sold: 0, handl: {},
+    const s = { v: 1, varld: v, t: 0, sparad: Date.now(), res: { man: 0, mark: 0 }, tot: { man: 0, mark: 0 }, skuld: 0, skuldMax: 0, bas: Object.assign({}, Vd.start), konst: { skidor: 0, tal: 0, bud: 0, sigill: 0, langd: 0 }, sold: 0, handl: {},
       nasta: 0, aktivt: null, nyk0: 1, x: { man: 1, mark: 1 }, las: Object.assign({}, Vd.las), uppror: {}, fart: 0, full: false, sistaTryck: 99, tryck: 0, fartX: 1, fogde: {}, lan: {}, titel: Vd.titel, hjalte: Vd.hjalte,
       kronika: [], datum: 0, intro: false, arv: 0, varv: 0, slut: false, borg: {}, ljud: true, tips: {}, forspel: {}, husPlan: 1, erikAlv: 1, erikGrav: 1 };          // erikAlv: Eriks värld utan steget eAlvsborg (2026-11-29)
+    if (v === 0) { s.bygg = {}; for (const b of D.BYGGNADER) if (b.fanns && !b.niva) s.bygg[b.id] = 1; }          // förspelet: rådstugan och Kungsladugården står där från början (D.BYGGNADER fanns, 2026-11-29)
+    return s;
   }
   let S = nytt(1);
   const par = {};          // basens siffror i den värld som spelas
@@ -35,11 +37,14 @@
       { id: 'knektar', nar: () => G.byggnader0().some(b => b.id === 'knektar'), text: 'Vid slottet kan du bygga ett hus för knektar. Sedan kan mark bli män.' },
       { id: 'vhamn', nar: () => G.husFinns0('vhamn'), text: 'I Västerås hamn skeppas järn och koppar från Bergslagen ut. Under Västerås flik kan den byggas ut.' },
       { id: 'garnison', nar: () => G.husFinns0('garnison'), text: 'Vid Åbo slott ligger en garnison. Under Åbos flik kan den växa, så ger Åbo fler män.' },
+      { id: 'aboHamn', nar: () => G.husFinns0('aboHamn'), text: 'Åbo har en hamn, och handeln där ger dig mark. Under Åbos flik kan hamnen byggas ut.' },
       { id: 'h:tal', nar: () => G.harHandling0('tal'), text: 'Sten Sture kan tala till folket. Knappen Tala ger män, och sedan behöver han vila en stund.' },
-      { id: 'radstuga', nar: () => G.byggnader0().some(b => b.id === 'radstuga'), text: 'I Stockholm kan du bygga rådstugan. Där skrivs och beseglas breven.' },
+      { id: 'h:brev', nar: () => G.harHandling0('brev'), text: 'Som riksföreståndare har Sten Sture ett kansli. Kanslern Peder Jakobsson skriver hans brev, och de beseglas med hans sigill. Knappen Skriv brev ger mer mark en stund.' },
+      { id: 'radstugaN', nar: () => G.husFinns0('radstugaN'), text: 'Stockholms rådstuga står vid Stortorget. Där sitter borgmästare och råd. Under Stockholms flik kan den byggas ut, så ger staden mer mark.' },
       { id: 'gardar', nar: () => G.husFinns0('gardar'), text: 'Kring Nyköping kan det bli fler gårdar. Då ger bönderna där fler män.' },
+      { id: 'nykHamn', nar: () => G.husFinns0('nykHamn'), text: 'Nyköping har en hamn vid åmynningen, och handeln där ger dig mark. Under Nyköpings flik kan hamnen byggas ut.' },
       { id: 'marknad', nar: () => S.t > 60 && S.nasta >= 2, text: 'Ibland är det marknadsdag i en stad. Då står en gyllene knapp över staden: tryck på den.' },
-      { id: 'ladugard', nar: () => G.byggnader0().some(b => b.id === 'ladugard'), text: 'Kronans gård vid Vädla kan byggas ut. Då rymmer armén fler.' },
+      { id: 'ladugard', nar: () => S.nasta >= 5, text: 'Kronan har en gård vid Vädla norr om staden, Kungsladugården. Den föder ditt folk och dina hästar, så armén rymmer en fjärdedel fler.' },
       { id: 'disting', nar: () => G.husFinns0('disting'), text: 'Uppsala har en stor marknad i februari, Distingen. Under Uppsalas flik kan den byggas ut.' },
       { id: 'torn', nar: () => G.byggnader0().some(b => b.id === 'torn'), text: 'Stockholms mur kan få nya torn. De ger fler män och skjuter när staden belägras.' },
     ],
@@ -49,14 +54,16 @@
       for (const q of G.INFOR) { if (inf[q.id] || !q.nar()) continue; inf[q.id] = S.t; S.infordT = S.t; G.ut('infor', { id: q.id, text: q.text }); return; }
     },
     inforAlla() { const inf = S.inford || (S.inford = {}); for (const q of G.INFOR) if (!inf[q.id]) inf[q.id] = S.t || 1; },          // för provet
-    ladda(o) { S = Object.assign(nytt(D.VARLDAR[o.varld] ? o.varld : 1), o); S.res = Object.assign({ man: 0, mark: 0 }, o.res); S.x = Object.assign({ man: 1, mark: 1 }, o.x); S.konst = Object.assign({ skidor: 0, tal: 0, bud: 0, sigill: 0, langd: 0 }, o.konst); if (S.varld === 1 && S.nasta > D.VASA.findIndex(u => u.id === 'hedemora')) S.las.sold = true; if (S.varld === 0 && !o.nyk0) { S.nyk0 = 1; const i = S.aktivt ? D.STURE.findIndex(u => u.id === S.aktivt.id) : -1; if (i >= 0) S.nasta = i; else if (S.nasta > D.STURE.findIndex(u => u.id === 'sNykoping')) S.nasta++; }          /* Nyköping blev eget steg före Stäket 2026-11-29: äldre sparfiler efter Stäket flyttas ett fram */ if (S.varld === 2 && !o.erikAlv) { S.erikAlv = 1; const i = S.aktivt ? D.ERIK.findIndex(u => u.id === S.aktivt.id) : -1; if (i >= 0) S.nasta = i; else if (S.nasta > 0) S.nasta--; } if (S.varld === 2 && !o.erikGrav) { S.erikGrav = 1; const i = S.aktivt ? D.ERIK.findIndex(u => u.id === S.aktivt.id) : -1; if (i >= 0) S.nasta = i; else if (S.nasta >= 2) S.nasta++; }          /* begravningen (eGraven) är nytt andra steg: äldre sparfiler efter det flyttas ett fram */          /* en äldre sparfil i Eriks värld: första steget (eAlvsborg) finns inte längre, så stegnumret flyttas ett bakåt */ if (!S.husPlan) { S.husPos = {}; S.husPlan = 1; } if (!S.skattLag) S.skattLag = S.skatt ? [Object.assign({ nr: 1 }, S.skatt)] : []; if (S.varld === 0 && !S.inford && S.t > 0) { S.inford = {}; for (const q of G.INFOR) if (q.nar()) S.inford[q.id] = 1; } return S; },
+    ladda(o) { S = Object.assign(nytt(D.VARLDAR[o.varld] ? o.varld : 1), o); S.res = Object.assign({ man: 0, mark: 0 }, o.res); S.x = Object.assign({ man: 1, mark: 1 }, o.x); S.konst = Object.assign({ skidor: 0, tal: 0, bud: 0, sigill: 0, langd: 0 }, o.konst); if (S.varld === 1 && S.nasta > D.VASA.findIndex(u => u.id === 'hedemora')) S.las.sold = true; if (S.varld === 0 && !o.nyk0) { S.nyk0 = 1; const i = S.aktivt ? D.STURE.findIndex(u => u.id === S.aktivt.id) : -1; if (i >= 0) S.nasta = i; else if (S.nasta > D.STURE.findIndex(u => u.id === 'sNykoping')) S.nasta++; }          /* Nyköping blev eget steg före Stäket 2026-11-29: äldre sparfiler efter Stäket flyttas ett fram */ if (S.varld === 2 && !o.erikAlv) { S.erikAlv = 1; const i = S.aktivt ? D.ERIK.findIndex(u => u.id === S.aktivt.id) : -1; if (i >= 0) S.nasta = i; else if (S.nasta > 0) S.nasta--; } if (S.varld === 2 && !o.erikGrav) { S.erikGrav = 1; const i = S.aktivt ? D.ERIK.findIndex(u => u.id === S.aktivt.id) : -1; if (i >= 0) S.nasta = i; else if (S.nasta >= 2) S.nasta++; }          /* begravningen (eGraven) är nytt andra steg: äldre sparfiler efter det flyttas ett fram */          /* en äldre sparfil i Eriks värld: första steget (eAlvsborg) finns inte längre, så stegnumret flyttas ett bakåt */ if (!S.husPlan) { S.husPos = {}; S.husPlan = 1; } if (!S.skattLag) S.skattLag = S.skatt ? [Object.assign({ nr: 1 }, S.skatt)] : []; if (S.varld === 0 && !S.inford && S.t > 0) { S.inford = {}; for (const q of G.INFOR) if (q.nar()) S.inford[q.id] = 1; } G._fanns(); return S; },
+    // Äldre sparfiler (2026-11-29): rådstugan och Kungsladugården står i förspelet från början, och Tullen i Kalmar heter nu Hamnen (samma nivåer).
+    _fanns() { if (S.varld === 0) { const bg = S.bygg || (S.bygg = {}); for (const b of D.BYGGNADER) if (b.fanns && !b.niva) bg[b.id] = 1; } if (S.hus && S.hus.tullen) { S.hus.kalmarHamn = (S.hus.kalmarHamn || 0) + S.hus.tullen; delete S.hus.tullen; if (S.husPos3) delete S.husPos3.tullen; } },
     alla() { return D.STURE.concat(D.VASA); },
 
     // Hären kan inte bli hur stor som helst: taket följer vad nästa fälttåg kräver (uppdragens manskap är historiens siffror).
     // Män är alltså en mätare som fylls på, inte en hög som växer: de används till fälttåg, till att bygga ut bygderna och till att driva in skatt.
     tak() {
       let n = 0; for (let k = S.nasta; k < D.UPPDRAG.length && !n; k++) n = D.UPPDRAG[k].kostar.man || 0;
-      const lg = S.varld === 0 && S.bygg && S.bygg.ladugard ? 1.25 : 1, tk = S.titel === 'Kung' && (D.VARLDAR[S.varld] || {}).takKung || 0, t = Math.max(30, tk, Math.ceil(n * 1.25 * lg / 10) * 10); if (!(S.tak >= t)) S.tak = t; return S.tak;          // kungsladugården föder fler; takKung: som kung har man rikets stående armé (Eriks värld, Johannes 2026-11-28)
+      const lg = S.varld === 0 && S.nasta > D.STURE.findIndex(u => u.id === 'sStaket') ? 1.25 : 1,          /* Kungsladugården fanns hela tiden (2026-11-29), men hären växer med den från Stäket 1516, när Hästar kommer, som när den köptes förut */ tk = S.titel === 'Kung' && (D.VARLDAR[S.varld] || {}).takKung || 0, t = Math.max(30, tk, Math.ceil(n * 1.25 * lg / 10) * 10); if (!(S.tak >= t)) S.tak = t; return S.tak;          // kungsladugården föder fler; takKung: som kung har man rikets stående armé (Eriks värld, Johannes 2026-11-28)
     },
     // En bygd kan inte bli större än hären tillåter: kostar nästa nivå fler män än hären rymmer får den vänta tills hären har vuxit.
     maxad(id) { return G.prisRes(id) === 'man' && !!S.bas[id] && (G.pris(id) > G.tak() || G.manFull()); },
@@ -97,7 +104,13 @@
       return p;
     },
     // Län utan stad på kartan (D.LAN, Stäkes län 1516): en fast inkomst av mark, levereras var tionde sekund som platserna.
-    lanProd(id) { if (!S.lan) return 0; if (id) return S.lan[id] && D.LAN[id] ? D.LAN[id].p : 0; let s = 0; for (const k in S.lan) s += G.lanProd(k); return s; },
+    lanProd(id) { if (!S.lan) return 0; if (id) return S.lan[id] && D.LAN[id] ? (D.LAN[id].ort ? G.ortLan(id) : D.LAN[id].p) : 0; let s = 0; for (const k in S.lan) s += G.lanProd(k); return s; },
+    // Orternas egna inkomster (D.LAN med ort, 2026-11-29): en liten andel (p) av rikets inkomst av mark (G._mT, mätt förra varvet, utan orternas egna). Den växer med ortens
+    // nivå, mer var tionde nivå (de särskilda nivåerna) och med byggnaden som bygger ut den. Så följer den med när riket växer och blir bara några procent. L = ortens nivå (annars nu).
+    ortLan(id, L) { const q = D.LAN[id], n = L === undefined ? (S.bas[q.ort] || 0) : L; if (!n || (q.fran10 && n < 10) || (L === undefined && G.stoppad(q.ort))) return 0; let x = 1; for (const h of D.BYGGNADER) if (h.lan === id && S.hus && S.hus[h.id]) x *= 1 + h.ger * S.hus[h.id];
+      return q.p * (G._mT || 0) * n / (n + 20) * (1 + 0.25 * Math.floor(n / 10)) * x; },
+    ortLanFor(ort) { for (const id in D.LAN) { const q = D.LAN[id]; if (q.ort === ort && G.iVarld(q)) return id; } return null; },          // ortens egen inkomst i den värld som spelas
+    _ortLan() { if (S.slut) return; for (const id in D.LAN) { const q = D.LAN[id]; if (!q.ort || (S.lan && S.lan[id]) || !G.iVarld(q) || !S.bas[q.ort]) continue; const h = D.BYGGNADER.find(b => b.lan === id && G.iVarld(b)); if (h ? !G.husFinns(h.id) : (S.bas[q.ort] || 0) < 10) continue; (S.lan || (S.lan = {}))[id] = 1; } },          // inkomsten börjar när hamnens kort kommer, eller på nivå 10
     fullX() { return 2 + (S.varld === 0 ? Math.floor(S.konst.skidor / 10) : 0); },                       // så mycket ger full fart
     takt(res) { let s = res === 'man' ? G.soldProd() : G.lanProd(); for (const id in S.bas) if (BAS[id].ger === res) s += G.prod(id); if (res === 'man') s *= G.manF(); return s * (S.full ? G.fullX() : 1); },
     // ---- sold: knektar som får betalt. Köps för mark och ger män, och var tionde nivå dubblar som allt annat. ----
@@ -118,19 +131,19 @@
     hus(id) { return (S.hus && S.hus[id]) || 0; },
     iVarld(h) { const v = h.varld || 0; return Array.isArray(v) ? v.indexOf(S.varld) >= 0 : v === S.varld; },          // hör huset till världen som spelas?
     husFinns(id) { return G.husFinns0(id) && G.inford(id); },
-    husFinns0(id) { const h = D.BYGGNADER.find(q => q.id === id); return !!h && G.iVarld(h) && !S.slut && !!h.niva && S.nasta >= h.fran && !!S.bas[h.plats] && (!h.efter || !!(S.bygg && S.bygg[h.efter])); },          // efter: en fortsättning på en byggnad som först byggs en gång (rådstugan)
+    husFinns0(id) { const h = D.BYGGNADER.find(q => q.id === id); return !!h && G.iVarld(h) && !S.slut && !!h.niva && S.nasta >= h.fran && !!S.bas[h.plats] && (!h.efter || !!(S.bygg && S.bygg[h.efter])) && !(h.stang && S.nasta >= h.stang); },          // stang: byggnaden är borta från det steget (myntverket i Hedemora efter 1524)          // efter: en fortsättning på en byggnad som först byggs en gång (rådstugan)
     // Byggnaderna är stadens stora utbyggnader (Johannes 2026-11-28): nästa nivå kräver att staden har vuxit HUS_STEG nivåer till, ett nytt kvarter (stegAv i varld.js).
     // start: nivåer som byggnaden redan har när kortet kommer (rådstugan står där från början av sin fortsättning).
     HUS_STEG: 5,
     husNiva(id) { const h = D.BYGGNADER.find(q => q.id === id); return G.hus(id) + ((h && h.start) || 0); },
-    husKrav(id) { return G.HUS_STEG * G.husNiva(id); },          // stadens nivå som nästa nivå kräver: nivå 2 kräver 5, nivå 3 kräver 10
+    husKrav(id) { const h = D.BYGGNADER.find(q => q.id === id); return G.HUS_STEG * (h && h.fanns ? G.hus(id) : G.husNiva(id)); },          // fanns: nivå 1 fanns redan, så första utbyggnaden kräver inget, som när den byggdes förut (2026-11-29)          // stadens nivå som nästa nivå kräver: nivå 2 kräver 5, nivå 3 kräver 10
     husVantar(id) { const h = D.BYGGNADER.find(q => q.id === id); return !!h && (S.bas[h.plats] || 0) < G.husKrav(id); },
     husLista() { return D.BYGGNADER.filter(h => h.niva && G.husFinns(h.id)).map(h => h.id); },
-    husRes(h) { return BAS[h.plats].ger; },
+    husRes(h) { return h.res || BAS[h.plats].ger; },          // res: hamnen i Nyköping och Åbo kostar mark fast orten ger män
     husPris(id) { const h = D.BYGGNADER.find(q => q.id === id), p = (h.c0 || P(h.plats).c0 * h.cx) * Math.pow(h.r, G.hus(id)); return p < 1000 ? Math.ceil(p) : p; },          // Gustavs hus: cx gånger platsens första pris
     kanHus(id) { const h = D.BYGGNADER.find(q => q.id === id); return G.husFinns(id) && !G.husVantar(id) && S.res[G.husRes(h)] >= G.husPris(id); },
     kopHus(id) { if (!G.kanHus(id)) return false; const h = D.BYGGNADER.find(q => q.id === id), res = G.husRes(h); S.res[res] -= G.husPris(id); (S.hus || (S.hus = {}))[id] = G.hus(id) + 1; G.ut('hus', { id, h, niva: S.hus[id] }); return true; },
-    husX(plats) { if (!S.hus) return 1; let x = 1; for (const h of D.BYGGNADER) if (h.niva && G.iVarld(h) && (h.till || h.plats) === plats && S.hus[h.id]) x *= 1 + h.ger * S.hus[h.id]; return x; },          // till: huset ger mer åt en annan ort (hamnen i Gävle åt Kopparberget)
+    husX(plats) { if (!S.hus) return 1; let x = 1; for (const h of D.BYGGNADER) if (h.niva && !h.lan && G.iVarld(h) && (h.till || h.plats) === plats && S.hus[h.id]) x *= 1 + h.ger * S.hus[h.id]; return x; },          // till: huset ger mer åt en annan ort (hamnen i Gävle åt Kopparberget)
     kanSold() { return !!S.las.sold && !G.manFull() && S.res.mark >= G.soldPris() && (S.varld >= 2 || S.res.man + G.soldGer() <= G.tak()); },
     kopSold() { if (!G.kanSold()) return false; S.res.mark -= G.soldPris(); S.sold = (S.sold || 0) + 1; if (S.varld < 2) { const n = G.soldGer(); S.res.man += n; S.tot.man += n; G.ut('sold', { niva: S.sold, dubbel: false, man: n }); G.ut('leverans', { bas: 'sold', n, res: 'man', krit: false }); return true; } G.ut('sold', { niva: S.sold, dubbel: S.sold % 10 === 0 }); return true; },
     pris(id, L) { const b = P(id), p = b.c0 * Math.pow(b.r, L === undefined ? (S.bas[id] || 0) : L); return p < 1000 ? Math.ceil(p) : p; },
@@ -200,7 +213,7 @@
     harKonst0(id) {
       if (id === 'langd' && (S.varld === 0 || !G.harSkatt())) return false;          // jordeböckerna först när det finns skatt att driva in, och aldrig hos Sten Sture (de kom under Gustav Vasa)
       const k = KONST[id]; if (S.varld !== 0) { const p = k.per && k.per[S.varld]; return !!S.las.konster && !!p && G.egOpen(p); }          // bara regentens egna förmågor (data.js, per)
-      return k.bygg0 ? !!(S.bygg && S.bygg[k.bygg0]) : S.nasta > D.STURE.findIndex(u => u.id === k.steg0);
+      return k.steg0 ? S.nasta > D.STURE.findIndex(u => u.id === k.steg0) : !!(S.bygg && S.bygg[k.bygg0]);          // steg0 först: Hästar har sin gård (bygg0) men kommer med ett steg, för gården fanns redan (2026-11-29)
     },
     kanKonst(id) { return G.harKonst(id) && S.konst[id] < G.konstMax(id) && S.res.mark >= G.konstPris(id); },
     tryckSek() { return 0.3 * (1 + 0.05 * G.kf('sigill')); },                 // så många sekunders inkomst ger ett tryck
@@ -219,12 +232,12 @@
 
     // ---- farten: mätaren fylls av tryck, sjunker sakta och ger dubbel produktion när den är full ----
     // ---- egna handlingar: sådant hjälten gör själv, med vila emellan ------------------------------
-    harHandling(id) { return G.harHandling0(id) && (id !== 'tal' || G.inford('h:tal')); },
+    harHandling(id) { return G.harHandling0(id) && (id !== 'tal' || G.inford('h:tal')) && (id !== 'brev' || G.inford('h:brev')); },
     harHandling0(id) {
       if (S.slut) return false; const harMan = Object.keys(S.bas).some(b => BAS[b].ger === 'man');
       // i förspelet kommer en ny sak i taget: breven när man blivit riksföreståndare (steg 3), talet steget efter
       if (id === 'tal') return S.nasta >= (S.varld === 0 ? 5 : 1) && harMan;          // förspelet: efter Stäket (5 sedan sNykoping kom in 2026-11-29)
-      if (id === 'brev') return (S.varld === 0 ? !!(S.bygg && S.bygg.radstuga) : S.nasta >= 1) && !!S.las.mark && G.takt('mark') > 0;          // i förspelet skrivs breven i rådstugan
+      if (id === 'brev') return (S.varld === 0 ? S.nasta > D.STURE.findIndex(u => u.id === 'sAllmoge') : S.nasta >= 1) && !!S.las.mark && G.takt('mark') > 0;          // i förspelet skriver kansliet breven när Sten är riksföreståndare (kanslern Peder Jakobsson, sv. Wikipedia; 2026-11-29)
       return S.varld >= 1 && !!S.las.sold;                              // mönstra: först när armén har övats i Hedemora (finns inte i förspelet)
     },
     handlingar() { return D.HANDLINGAR.filter(h => G.harHandling(h.id)); },
@@ -430,7 +443,7 @@
       for (const id in S.bas) { const r = BAS[id].ger, p = G.prod(id) * fx * dt * (r === 'man' ? mf : 1); if (!p) continue; const q = lv[id] || (lv[id] = { t: 0, n: 0 }); q.n += p; q.t += dt * fx;          // full mätare: varvet går fx gånger fortare, klumpen blir lika stor som vanligt
         const v = G.varvTid(id); if (q.t >= v) { const kc = G.kritChans(id), krit = Math.random() < kc, n = q.n * (krit ? 2 : 1) / (1 + kc); S.res[r] += n; S.tot[r] += n; q.t = q.t - v > v ? 0 : q.t - v; q.n = 0; G.ut('leverans', { bas: id, n, res: r, krit }); } }
       if (S.sold) { const p = G.soldProd() * fx * dt * mf, q = lv.sold || (lv.sold = { t: 0, n: 0 }); q.n += p; q.t += dt * fx; if (q.t >= 10) { S.res.man += q.n; S.tot.man += q.n; G.ut('leverans', { bas: 'sold', n: q.n, res: 'man', krit: false }); q.t = q.t - 10 > 10 ? 0 : q.t - 10; q.n = 0; } }          // soldaterna kommer också i klumpar, var tionde sekund
-      if (S.lan) for (const id in S.lan) { const p = G.lanProd(id) * fx * dt; if (!p) continue; const q = lv[id] || (lv[id] = { t: 0, n: 0 }), v = G.varvTid(id); q.n += p; q.t += dt * fx; if (q.t >= v) { S.res.mark += q.n; S.tot.mark += q.n; G.ut('leverans', { bas: id, lan: 1, n: q.n, res: 'mark', krit: false }); q.t = q.t - v > v ? 0 : q.t - v; q.n = 0; } }          // länen
+      G._ortLan(); G._mT = Math.max(0, (G.takt('mark') + G.bondeTakt()) / (S.full ? G.fullX() : 1) - G.lanProd());          /* rikets inkomst av mark utan orternas egna (G.ortLan) */ if (S.lan) for (const id in S.lan) { const p = G.lanProd(id) * fx * dt; if (!p) continue; const q = lv[id] || (lv[id] = { t: 0, n: 0 }), v = G.varvTid(id); q.n += p; q.t += dt * fx; if (q.t >= v) { S.res.mark += q.n; S.tot.mark += q.n; G.ut('leverans', { bas: id, lan: 1, n: q.n, res: 'mark', krit: false }); q.t = q.t - v > v ? 0 : q.t - v; q.n = 0; } }          // länen
       const tak = G.tak(); if (S.varld < 2) G._bonder(G.manRa() * fx * dt * (1 - mf) + Math.max(0, S.res.man - tak)); if (S.res.man > tak) S.res.man = tak;
       if (S.aktivt && S.aktivt.val && S.varld === 0) { S.aktivt.valT = (S.aktivt.valT || 0) + dt; if (S.aktivt.valT > 30) G.valj(); }      // i förspelet väntar historien inte
       if (S.aktivt && !S.aktivt.val) {
