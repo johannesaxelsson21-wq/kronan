@@ -134,21 +134,22 @@
   // Vad den runda knappen heter inför varje steg: det man gör just då för att komma dit (docs/historia.md).
   // Trycket ger samma sak hela tiden (mark och män). Det är namnet som följer historien. Steg som inte står här: se UI.gorOrd.
   // Knappen lånar aldrig stegets eget ord: heter steget Skicka bud skickar knappen inget bud (Johannes 2026-11-29). Under ordet står vad trycket ger (UI.akGer).
+  // Orden ska vara roliga och passa både steget och det man får (mark eller män): tull, järn, koppar, silver, mynt, skatt (Johannes 2026-11-29).
   const GOR = {
-    sVasteras: 'Samla<br>mark', sAbo: 'Samla<br>mark', sAllmoge: 'Vinn<br>bönderna', sStaket: 'Kalla<br>män', sVadla: 'Kalla<br>män', sRiv: 'Samla<br>mark',
+    sVasteras: 'Ta upp<br>tull', sAbo: 'Skeppa<br>järn', sAllmoge: 'Vinn<br>bönderna', sStaket: 'Kalla<br>män', sVadla: 'Kalla<br>män', sRiv: 'Ta upp<br>tull',
     sBrannkyrka: 'Kalla<br>män', sTegel: 'Kalla<br>män', sAsunden: 'Kalla<br>män', sUppsala: 'Skriv till<br>bönderna', sStockholm: 'Mana<br>försvaret',
-    budRattvik: 'Samla<br>män', budLeksand: 'Samla<br>män', kopparberget: 'Samla<br>dalkarlar', gavle: 'Samla<br>män', hedemora: 'Slå<br>mynt',
+    budRattvik: 'Tala till<br>folket', budLeksand: 'Kalla<br>bönder', kopparberget: 'Samla<br>dalkarlar', gavle: 'Bryt<br>koppar', hedemora: 'Slå<br>mynt',
     brunnback: 'Kalla<br>män', vasteras: 'Kalla<br>män', uppsala: 'Kalla<br>män', brunkeberg: 'Kalla<br>män', vadstena: 'Skriv<br>brev', stegeborg: 'Kalla<br>män', slotten: 'Kalla<br>män',
-    lubeck: 'Skriv till<br>Lübeck', blockad: 'Håll<br>belägringen', kalmar: 'Kalla<br>män', strangnas: 'Kalla till<br>riksdag', intag: 'Kalla<br>män', finland: 'Rusta<br>skepp',
-    nt: 'Tryck<br>böcker', riksdag: 'Kalla till<br>riksdag', tuna: 'Kalla<br>soldater', kravelen: 'Bygg<br>skepp', kopparberget2: 'Kalla<br>soldater', sala: 'Bryt<br>silver',
-    grevefejden: 'Rusta<br>flottan', gripsholm: 'Bygg<br>slott', bibeln: 'Tryck<br>Bibeln', kisa: 'Kalla<br>soldater', virserum: 'Kalla<br>soldater', arv: 'Kalla till<br>riksdag',
-    fotfolk: 'Värva<br>soldater', vadstenaslott: 'Bygg<br>slott', helsingfors: 'Bygg<br>stad', viborg: 'Kalla<br>män',
-    eResan: 'Skriv<br>brev', eArboga: 'Kalla till<br>riksdag', eReval: 'Rusta<br>skepp', eKroning: 'Förbered<br>kröningen', eHoga: 'Skriv<br>lagar', eMars: 'Bygg<br>skepp',
+    lubeck: 'Skriv till<br>Lübeck', blockad: 'Håll<br>belägringen', kalmar: 'Kalla<br>män', strangnas: 'Slå<br>mynt', intag: 'Kalla<br>män', finland: 'Rusta<br>skepp',
+    nt: 'Ta upp<br>tull', riksdag: 'Ta upp<br>skatt', tuna: 'Kalla<br>soldater', kravelen: 'Sälj<br>koppar', kopparberget2: 'Kalla<br>soldater', sala: 'Bryt<br>silver',
+    grevefejden: 'Rusta<br>flottan', gripsholm: 'Bryt<br>silver', bibeln: 'Ta upp<br>tull', kisa: 'Kalla<br>soldater', virserum: 'Kalla<br>soldater', arv: 'Ta upp<br>skatt',
+    fotfolk: 'Värva<br>soldater', vadstenaslott: 'Sälj<br>järn', helsingfors: 'Ta upp<br>tull', viborg: 'Kalla<br>män',
+    eResan: 'Skriv<br>brev', eArboga: 'Ta upp<br>skatt', eReval: 'Rusta<br>skepp', eKroning: 'Förbered<br>kröningen', eHoga: 'Skriv<br>lagar', eMars: 'Sälj<br>järn',
     eFrieri: 'Skriv<br>brev', eBornholm: 'Rusta<br>flottan', eDom: 'Skriv<br>brev', eAbo: 'Rusta<br>flottan', eGripsholm: 'Rusta<br>skepp', eKagge: 'Kalla<br>män', eHalmstad: 'Kalla<br>män', eMared: 'Kalla<br>män',
     eOland: 'Rusta<br>flottan', eHorn: 'Rusta<br>flottan', eRugen: 'Rusta<br>flottan', eVarberg: 'Kalla<br>män', eAxtorna: 'Kalla<br>män', eBrobacka: 'Kalla<br>män', eVisby: 'Rusta<br>flottan',
-    eSkamritt: 'Skriv<br>brev', eSture: 'Kalla till<br>riksdag', eRadet: 'Be om<br>förlåtelse', eGetaryggen: 'Kalla<br>män', eBrollop: 'Förbered<br>bröllopet', eUpproret: 'Mana<br>försvaret',
-    jRiksdag: 'Kalla till<br>riksdag', jKroning: 'Förbered<br>kröningen', jStettin: 'Skriv<br>brev', jReval1: 'Mana<br>försvaret', jSilver: 'Samla<br>silver', jAlvsborg: 'Samla<br>silver', jBorgholm: 'Bygg<br>slott',
-    jErik: 'Skriv<br>order', jKalmar: 'Bygg<br>slott', jRodaBoken: 'Skriv', jReval2: 'Mana<br>försvaret', jKlosterlasse: 'Kalla till<br>riksdag', jWenden: 'Kalla<br>män', jDrottningholm: 'Bygg<br>slott',
+    eSkamritt: 'Skriv<br>brev', eSture: 'Ta upp<br>skatt', eRadet: 'Be om<br>förlåtelse', eGetaryggen: 'Kalla<br>män', eBrollop: 'Förbered<br>bröllopet', eUpproret: 'Mana<br>försvaret',
+    jRiksdag: 'Ta upp<br>skatt', jKroning: 'Förbered<br>kröningen', jStettin: 'Skriv<br>brev', jReval1: 'Mana<br>försvaret', jSilver: 'Samla<br>silver', jAlvsborg: 'Samla<br>silver', jBorgholm: 'Sälj<br>järn',
+    jErik: 'Skriv<br>order', jKalmar: 'Ta upp<br>tull', jRodaBoken: 'Skriv', jReval2: 'Mana<br>försvaret', jKlosterlasse: 'Kalla till<br>riksdag', jWenden: 'Kalla<br>män', jDrottningholm: 'Sälj<br>koppar',
     jPontus: 'Skriv<br>order', jKexholm: 'Kalla<br>män', jWesenberg: 'Kalla<br>män', jNarva: 'Kalla<br>män', jPlussa: 'Skriv<br>brev', jKatarina: 'Förbered<br>begravningen', jGunilla: 'Förbered<br>bröllopet',
     jStadgar: 'Skriv<br>stadgar', jRevalmote: 'Rusta<br>skepp', jNarva2: 'Kalla<br>män', jSlut: 'Bygg',
     siSejm: 'Skriv<br>brev', siUppsala: 'Skriv<br>brev', siSegla: 'Rusta<br>skepp', siForsakran: 'Förbered<br>kröningen', siAnna: 'Skriv<br>brev', siFullmakt: 'Skriv', siHem: 'Rusta<br>skepp', siTeusina: 'Skriv<br>brev', siSoderkoping: 'Skriv<br>brev', siFleming: 'Skriv<br>brev', siBeskickning: 'Rusta<br>skepp', siKlubbor: 'Skriv<br>order', siRadet: 'Skriv', siFlykt: 'Skriv<br>brev', siLaski: 'Skriv<br>brev', siFlottan: 'Rusta<br>skepp', siKorv: 'Skriv<br>order', siKalmar: 'Rusta<br>skepp', siStegeborg: 'Kalla<br>män', siStangebro: 'Kalla<br>män', siLinkoping: 'Skriv', siAvfard: 'Rusta<br>skepp', siKalmarSlott: 'Mana<br>försvaret', siSlut: 'Skriv<br>brev',
