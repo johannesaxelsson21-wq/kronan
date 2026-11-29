@@ -4,17 +4,23 @@
 // Fyra lugna scener i spelets egen värld, var och en i sitt år och i presens: unionen, Engelbrekt, Brunkeberg och läget vintern 1512.
 // Inget om det som händer i spelet (Sten Sture säger själv "Min far är död" när spelet börjar). Ett tryck visar nästa rad, och berättelsen
 // går att hoppa över (knappen eller Esc). Raderna bygger på (källorna syns inte i spelet):
-//  Kalmar 1397: Erik av Pommern kröns 17 juni 1397 i Kalmar till kung över Danmark, Norge och Sverige; unionen kommer till genom drottning
-//    Margareta (en.wikipedia Kalmar Union och Eric of Pomerania).
-//  Dalarna 1434: upproret har sin mitt i Dalarna och Bergslagen och leds av Engelbrekt Engelbrektsson; dalkarlarna reser sig 1434; orsaken är de danska fogdarnas
-//    övergrepp och de tunga skatterna; sommaren 1434 bränns Borganäs (en.wikipedia Engelbrekt rebellion och Engelbrekt Engelbrektsson;
-//    sv.wikipedia Jösse Eriksson: fogden i Västerås är dansk till börden). Unionens huvudstad är i praktiken Köpenhamn (en.wikipedia Kalmar Union).
-//  Brunkeberg 1471: Sten Sture den äldre är riksföreståndare från 1470; Kristian I av Danmark kommer för att störta honom och förlorar
-//    10 oktober 1471 vid Brunkebergsåsen, en ås strax norr om Stockholm; handbössor nämns (en.wikipedia Battle of Brunkeberg, Sten Sture the Elder).
-//    Kristian har sitt läger på åsen; Sten anfaller västerifrån (Nils Sture österifrån, Knut Posse från staden), och Kristian drar sig undan mot ön
-//    Käpplingen (Blasieholmen) vid vattnet öster om åsen, där bron brister (en.wikipedia Battle of Brunkeberg). Scenen visar bara Stens anfall.
-//  Stockholm 1512: Svante Nilsson är riksföreståndare 1504 till 2 januari 1512, då han dör; i början av 1512 är det krig med kung Hans av Danmark,
-//    som var Sveriges kung 1497–1501 (en.wikipedia Svante Nilsson, John King of Denmark, Dano-Swedish War 1512–1520). Sten "inte ens tjugo år" som i data.js.
+//  Kalmar 1397: Erik av Pommern kröns på trefaldighetssöndagen 17 juni 1397 i Kalmar till kung i de tre rikena; unionen är drottning
+//    Margaretas verk (SBL 15392 Erik av Pommern; en.wikipedia Kalmar Union och Eric of Pomerania).
+//  Dalarna 1434: från andra hälften av 1420-talet har kung Erik gett nästan alla svenska län åt tyskar eller danskar (SBL 15392). Engelbrekt,
+//    bergsman i Norberg, leder dalahären vid upproren hösten 1432, våren 1433 och juni 1434; menigheterna är skattetyngda (SBL 16127). Rättat
+//    2026-11-29: förut stod "danska fogdar", men fogdarna var i regel utländska, tyskar och danskar (SBL). Unionens huvudstad är i praktiken
+//    Köpenhamn (en.wikipedia Kalmar Union).
+//  Brunkeberg 1471 (stämt 2026-11-29 mot SBL, Olaus Petri och Den Store Danske, se docs/historia.md): Sten Sture den äldre kallar sig
+//    "rikets föreståndare" från juni 1470 och bekräftas som riksföreståndare i Arboga i maj 1471 (SBL 34628). Kung Kristian I kommer med sin
+//    krigsflotta för att bli tagen tillbaka som Sveriges kung (SBL 34628: "Kristians återtagande"; Den Store Danske, Christian 1.: "tilbageerobre
+//    Sverige"). Han befäster Brunkebergsåsen på Norrmalm, strax norr om staden, och har med sig många bönder (Olaus Petri; SBL: "svenska herrar
+//    och uppländska bönder på kung Kristians sida"). 10 oktober anfaller Sten med huvudstyrkan västerifrån, Nils Stures dalkarlar faller dem i
+//    ryggen och Knut Posse kommer från staden (SBL 34628 och 34640, Olaus Petri). Kristian flyr till sina skepp, och hans folk flyr mot bron
+//    mellan Käpplingen och malmen, som brister (Olaus Petri; sv. och en. Wikipedia: skeppen låg vid Käpplingen, i dag Blasieholmen, sydost om
+//    åsen). Scenen visar Stens anfall och flykten mot skeppen; bron och Nils Stures anfall visas inte.
+//  Stockholm 1512: Svante Nilsson är riksföreståndare från 28 januari 1504 och dör sannolikt 31 december 1511 på Västerås slott (SBL 34641);
+//    kriget med kung Hans av Danmark, som var Sveriges kung 1497–1501, slutar först med freden i Malmö 23 april 1512 (sv.wikipedia Hans (kung);
+//    SBL 34641 och 34642). Sten är född 1492 eller 1493 (SBL 34642), alltså "inte ens tjugo år" som i data.js.
 (function () {
   'use strict';
   const V = window.VASA, Scene = V.Scene, Geo = V.Geo, R = V.Rike, B = V.Bygge, Folk = V.Folk, Fx = V.Fx, U = V.U, World = V.World, lin = V.hexToLin;
@@ -107,7 +113,7 @@
         return { kam(f) { return { x: mix(gx, mal[0], 0.2), z: mix(gz, mal[1], 0.2), d: mix(22, 17, mjuk(f)), p: mix(34, 28, f), y: mix(168, 138, f), h: 0.3 }; } };
       } },
     { ort: 'Dalarna', tid: 'sommaren 1434', sasong: 0.53, el: 22, varm: 0.3, utanFlagg: true, glanta: 1,
-      rader: ['Unionens kung styr från Danmark. Hans danska fogdar är hårda mot folket, och skatterna är tunga.', 'I Dalarna och Bergslagen reser sig folket, med Engelbrekt Engelbrektsson i spetsen.'],
+      rader: ['Unionens kung styr från Danmark. Nästan alla län i Sverige har han gett åt tyskar och danskar.', 'Skatterna är tunga. I Dalarna och Bergslagen reser sig folket, med Engelbrekt Engelbrektsson i spetsen.'],
       bygg() {
         // folket tågar längs vägen från Kopparberget
         const l = R.path('kopparberget', 'hedemora'), L0 = R.length(l), n = 10, tag = [];
@@ -121,17 +127,22 @@
           kam(f) { const a = R.along(l, Math.max(0, d - 1.6)); if (ky === null) kvinkel(0); return { x: a.x, z: a.z, d: mix(15, 13, f), p: mix(30, 26, f), y: grader(ky) + mix(-62, -78, f), h: 0.3 }; } };
       } },
     { ort: 'Brunkeberg', tid: 'oktober 1471', sasong: 0.76, el: 14, varm: 0.45, utanFlagg: true, glanta: 1,
-      rader: ['Riksföreståndaren Sten Sture den äldre styr Sverige. Danmarks kung Kristian I kommer med en här för att störta honom.', 'Vid Brunkeberg, strax norr om Stockholm, vinner Sten Sture.'],
+      rader: ['Riksföreståndaren Sten Sture den äldre styr Sverige. Danmarks kung Kristian I har kommit med sin flotta och en här. Han vill bli Sveriges kung igen.', 'Vid Brunkeberg, strax norr om Stockholm, vinner Sten Sture.'],
       bygg() {
         // Kristians här står på åsen, Sten Stures här kommer västerifrån. Linjerna möts och slåss man mot man; några faller (bakåt, mot sin
-        // egen sida, så att ingen sedan står i en kropp), och när raden säger att Sten Sture vinner drar sig danskarna undan österut, mot
-        // vattnet där Käpplingen ligger, medan svenskarna står kvar. Få och tydliga figurer, ingen går igenom någon (Johannes 2026-11-28:
-        // "här springer de igenom varandra utan att slåss, de ska slåss"). Ingen krutrök: på avstånd blev den en vit klump.
-        const p = R.P.stockholm, st = V.Varld.tomt.stockholm, mx = p.x + 2.8, mz = p.z - 11.4, N = 5, D = [], Sv = [], LED = 1.0, OST = Math.PI / 2;          // LED: plats mellan leden för en som faller bakåt
+        // egen sida, så att ingen sedan står i en kropp), och när raden säger att Sten Sture vinner flyr Kristians folk mot skeppen i viken
+        // sydost om åsen (Käpplingen), medan svenskarna står kvar. I Kristians främsta led står också bönder (Olaus Petri, SBL). Få och tydliga
+        // figurer, ingen går igenom någon (Johannes 2026-11-28: "här springer de igenom varandra utan att slåss, de ska slåss"). Ingen krutrök:
+        // på avstånd blev den en vit klump. Platsen ligger nordost om staden, där viken är nära (2026-11-29: förut syntes inget vatten och inga skepp).
+        const p = R.P.stockholm, st = V.Varld.tomt.stockholm, mx = p.x + 9, mz = p.z - 8, N = 5, D = [], Sv = [], LED = 1.0, OST = Math.PI / 2;          // LED: plats mellan leden för en som faller bakåt
         const fri = (x, z) => !(st && V.Filmstad.iHus(st, x, z, 0.12)) && Geo.sdAt(x, z) > 0.4;
+        // viken med Kristians skepp: närmaste djupa vatten sydost om åsen
+        let vik = null; for (let deg = 20; deg <= 70; deg += 5) { const a = deg * RAD; for (let d = 0.5; d < 12; d += 0.25) { const x = mx + 1.4 + Math.cos(a) * d, z = mz + Math.sin(a) * d; if (Geo.sdAt(x, z) < -0.35) { if (!vik || d < vik.d) vik = { d, a, x, z }; break; } } }
+        const flyX = vik ? Math.cos(vik.a) : 1, flyZ = vik ? Math.sin(vik.a) : 0, FLY = Math.atan2(flyX, flyZ);
+        if (vik) [[1.3, 0], [2.3, 1.1]].forEach(([fram, sid], k) => { const s = V.skepp('danmark'); s.scale.setScalar(1.5); s.position.set(vik.x + flyX * fram - flyZ * sid, 0.02, vik.z + flyZ * fram + flyX * sid); s.rotation.y = FLY + (k ? 0.5 : -0.3); Scene.scene.add(s); tempM.push(s); });
         for (let r = 0; r < 2; r++) for (let i = 0; i < N; i++) {
           const z = mz + (i - (N - 1) / 2) * 0.6, a = torr(mx + 0.35 + r * LED, z, st), b = torr(mx - 2.6 - r * LED, z + 0.1, st);
-          D.push(Object.assign(folk(a[0], a[1], 'dansk', { pike: r === 1, ang: -OST, gar: false }), { bx: a[0], bz: a[1], rad: r, kol: i, fal: -1 }));
+          D.push(Object.assign(folk(a[0], a[1], r === 0 && i % 2 ? 'bonde' : 'dansk', { pike: r === 1, ang: -OST, gar: false }), { bx: a[0], bz: a[1], rad: r, kol: i, fal: -1 }));
           Sv.push(Object.assign(folk(b[0], b[1], r === 0 && i % 2 ? 'bonde' : 'knekt', { pike: r === 1, ang: OST, gar: false }), { bx: b[0], bz: b[1], rad: r, kol: i, fal: -1 }));
         }
         // vem i främsta ledet som faller och när (sekunder efter att linjerna har mötts)
@@ -139,7 +150,7 @@
         const fram = (L, k) => L.find(u => u.kol === k && u.rad === 0 && u.fal < 0);
         const MAL_S = 2.25;          // svenskarna går fram tills främsta leden står 0,7 från danskarnas
         let t = 0, offS = 0, tm = -1, gT = 0, bryt = -1;
-        T._fri = [[mx - 4.5, mz, mx + 6.5, mz, -4.8]];
+        T._fri = [[mx - 4.5, mz, mx + 6.5, mz, -4.8]].concat(vik ? [[mx + 1, mz, vik.x, vik.z, -2.6]] : []);          // inga träd på fältet och på vägen ner mot viken
         return { steg(dt) {
             t += dt;
             const gang = t > 0.7 && tm < 0;
@@ -152,11 +163,15 @@
             const steg1 = (u, sid) => {          // sid 1: danskarna (vända mot väster), -1: svenskarna (vända mot öster)
               const x0 = u.bx + (sid > 0 ? 0 : offS);
               if (u.fal >= 0) { u.fal = Math.min(1, u.fal + dt * 2.6); const e = mjuk(u.fal); u.lean = -1.5 * e; u.y = 0.05 * e; u.gar = false; return; }          // faller bakåt
-              if (sid > 0 && bryt >= 0) {          // danskarna vänder och drar sig österut mot vattnet, de bakre först
+              if (sid > 0 && bryt >= 0) {          // Kristians folk vänder och flyr mot skeppen i viken, de bakre först, runt dammar och hus (js/hinder.js)
+                if (!u._vag) {
+                  const tx = vik ? vik.x - flyX * 0.5 - flyZ * (u.kol - 2) * 0.4 - flyX * u.rad * 0.5 : x0 + 6, tz = vik ? vik.z - flyZ * 0.5 + flyX * (u.kol - 2) * 0.4 - flyZ * u.rad * 0.5 : u.bz;          // vid stranden, bredvid varandra
+                  u._vag = (V.Hinder && V.Hinder.vag([x0, u.bz], [tx, tz], 0.15, true)) || [[x0, u.bz], [tx, tz]]; u._L = R.length(u._vag); u._fly = 0;
+                }
                 const b = bryt - (1 - u.rad) * 0.5 - u.kol * 0.15;
-                if (b > 0) { u.ang = OST + Math.sin(u.fas) * 0.15; const ny = (u._fly || 0) + dt * 0.8, kan = ny < 6 && fri(x0 + ny + 0.2, u.bz); if (kan) u._fly = ny; u.gar = kan; u.lean = kan ? 0.18 : 0; }          // når han hus eller vatten står han still i stället för att trampa på stället
-                else { u.lean = 0; u.gar = false; }
-                u.x = x0 + (u._fly || 0); u.z = u.bz; return;
+                if (b > 0 && u._fly < u._L) { u._fly = Math.min(u._L, u._fly + dt * 1.4); u.gar = true; u.lean = 0.18; }
+                else { u.lean = 0; u.gar = false; }          // framme vid stranden: står still, vänd mot skeppen
+                const a = R.along(u._vag, u._fly); u.x = a.x; u.z = a.z; u.ang = (u._fly > 0 ? a.ang : FLY) + Math.sin(u.fas) * 0.1; return;
               }
               let lunge = 0;
               if (tm >= 0 && bryt < 0 && u.rad === 0) {          // man mot man: stöt, tillbaka, stöt
@@ -170,7 +185,9 @@
             // gnistor där vapnen möts
             if (tm >= 0 && bryt < 0) { gT -= dt; if (gT <= 0) { gT = 0.25 + Math.random() * 0.4; const k = Math.floor(Math.random() * N), a = fram(D, k), b = fram(Sv, k); if (a && b) { const x = (a.x + b.x) / 2, z = (a.z + b.z) / 2; Fx.gnista(x, Geo.groundAt(x, z) + 0.42, z); Fx.gnista(x, Geo.groundAt(x, z) + 0.46, z); } } }
           },
-          kam(f) { return { x: mx + 0.2, z: mz, d: mix(15, 13.5, mjuk(f)), p: mix(44, 40, f), y: mix(-7, 4, f), h: 0.4 }; } };          // söderifrån: svenskarna till vänster, danskarna till höger och vattnet bortom dem
+          kam(f) {          // söderifrån: svenskarna till vänster, Kristians folk till höger; när de flyr glider kameran mot viken och skeppen
+            const e = bryt > 0 && vik ? mjuk(Math.min(1, bryt / 3.2)) : 0, vx = vik ? mx + (vik.x - mx) * 0.6 : mx, vz = vik ? mz + (vik.z - mz) * 0.75 : mz;
+            return { x: mix(mx + 0.2, vx, e), z: mix(mz, vz, e), d: mix(mix(15, 13.5, mjuk(f)), 17, e), p: mix(44, 40, f), y: mix(-7, 4, f), h: 0.4 }; } };
       } },
     { ort: 'Stockholm', tid: 'januari 1512', sasong: null, el: 12, varm: 0.45,
       rader: ['Sverige har ingen kung. Riksföreståndaren Svante Nilsson har styrt riket sedan 1504, och nu är han död.', 'Det är krig med kung Hans av Danmark, som en gång var Sveriges kung. Svantes son Sten är inte ens tjugo år.'],
