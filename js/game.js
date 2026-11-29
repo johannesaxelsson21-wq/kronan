@@ -313,10 +313,12 @@
     skattGer() { return Math.max(10, G.takt('mark') * G.skattSek() * G.egX('skatt')); },
     SKATT_X: 2, SKATT_X0: 3.5,          // förspelet och Gustavs värld: varje lag ger dubbelt, eftersom hären fylls långsammare (Johannes 2026-11-29)
     skattMax() { return 3; },
-    // En order om skatten (Johannes 2026-11-29: "någon som ger order så att skatten drivs in automatiskt, dyrt ska det vara"): ett dyrt köp, sedan går ett lag ut av sig själv
-    // när hären är minst SKATT_AUTO full och det ändå finns män kvar till nästa steg. Kan slås av och på. Bara i förspelet och Gustavs värld (Eriks värld har sin egen).
+    // Fogdarna driver in skatten (Johannes 2026-11-29: "någon som ger order så att skatten drivs in automatiskt, dyrt ska det vara", en motsvarighet till fogdarna som kommer sent):
+    // ett dyrt köp när fogdarna finns (Pyhys förvaltning 1538), sedan går ett lag ut av sig själv när hären är minst SKATT_AUTO full och det ändå finns män kvar till nästa steg.
+    // Kan slås av och på. Fogden drev in skatterna från bönderna under Gustav Vasa (Skatteverket, De svenska skatternas historia: "Där fanns en fogde med uppgift att driva in skatterna från bönderna").
+    // Bara i Gustavs värld (Eriks värld har sin egen).
     ORDER_SEK: 300, SKATT_AUTO: 0.85,
-    harSkattOrder() { return S.varld < 2 && G.harSkatt(); },
+    harSkattOrder() { return S.varld === 1 && !!S.las.fogdar && G.harSkatt(); },
     skattOrderPris() { const p = Math.max(500, G.takt('mark') / (S.full ? G.fullX() : 1) * G.ORDER_SEK); return p < 1000 ? Math.ceil(p) : Math.ceil(p / 100) * 100; },          // fem minuters inkomst av mark när den köps
     kanSkattOrder() { return G.harSkattOrder() && !S.skattOrder && S.res.mark >= G.skattOrderPris(); },
     kopSkattOrder() { if (!G.kanSkattOrder()) return false; S.res.mark -= G.skattOrderPris(); S.skattOrder = 1; S.skattOrderAv = false; G.ut('skattOrder', {}); return true; },
