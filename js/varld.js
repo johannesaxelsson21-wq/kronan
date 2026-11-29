@@ -886,7 +886,7 @@
       if (m) { const e = R.along(vis.pts, vis.stopS), fx = Math.sin(e.ang), fz = Math.cos(e.ang), sx = Math.cos(e.ang), sz = -Math.sin(e.ang), g0 = 2.2 + (u.strid === 'pilar' ? 0.6 : 0);          // mitt emot där de egna stannar och åt samma håll, så att leden står rakt mot varandra (2026-11-28: förut kunde de hamna snett i varandra där vägen svänger). Vid Brunnbäck står de på andra stranden
         for (let k = 0; k < m; k++) { const r = Math.floor(k / vis.bredd), c = k % vis.bredd - (vis.bredd - 1) / 2, x = e.x + fx * (g0 + r * 0.4) + sx * c * 0.32, z = e.z + fz * (g0 + r * 0.4) + sz * c * 0.32, q = Folk.add(x, z, u.fiendeSlag || 'dansk', { pike: k % 2 === 0, ang: e.ang + Math.PI }); q.bx = x; q.bz = z; q.br = r; vis.fi.push(q); } }
       // Slagen 2026-11-28 (Johannes: "varje klick är att man dödar en motståndare"): de riktiga antalen, en figur för ungefär fyrtio man där inget annat står (u.antal)
-      vis.antal = [(u.antal && u.antal[0]) || ((u.folk && u.folk[0]) || n) * 40, (u.antal && u.antal[1]) || ((u.folk && u.folk[1]) || m) * 40];
+      vis.antal = u.antal || null;          // siffror i stapeln bara där stegets källa ger antalen (u.antal). Annars bara stapelns längd: att räkna figurerna gånger fyrtio vore en gissning (NEVER GUESS, 2026-11-29)
       if (m && !u.typ && /dansk|rantzau/i.test(u.fiende || 'Danskarna')) { const ff = B.flagga('danmark'); ff.scale.setScalar(0.8); scene.add(ff); vis.fana2 = ff; }          // fiendens fana, som faller när slaget är vunnet
       if (u.typ === 'overfall' && m) W._overfallStart(u, pts);
     },
