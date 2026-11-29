@@ -177,7 +177,7 @@
     UI.onVidare = arv => { byter = true; G.s.arv += arv; G.s.varv++; G.nyVarld(G.s.varld + 1); skriv(); laddaOm(); };          // nästa regents värld, med arvet
     UI.onTestVarld = v => { byter = true; const lj = G.s.ljud, mu = G.s.musik; G.ny(); G.s.ljud = lj; G.s.musik = mu; G.s.arv = (D.VARLDAR[v] || {}).arvTest || 0; G.nyVarld(v); skriv(); laddaOm(); };          // testläget: vilken värld som helst från början, med dess film (Eriks värld är vägd för ungefär 40 arv från Gustav)
     UI.onTestSteg = (v, n) => { byter = true; const lj = G.s.ljud, mu = G.s.musik; G.ny(); G.s.ljud = lj; G.s.musik = mu; G.nyVarld(v); G.s.hopp = { v, n }; skriv(); laddaOm(); };          // testläget: precis före steg n i värld v. Hoppet görs när sidan har laddats om (se boot)
-    UI.onIgen = arv => { byter = true; G.s.arv += arv; G.s.varv++; const s = G.ny(true); s.intro = true; skriv(); laddaOm(); };
+    UI.onIgen = arv => { byter = true; G.s.arv += arv; G.s.varv++; const s = G.ny(true); s.intro = true; s.introV = 2; skriv(); laddaOm(); };
     Scene.onClick = (e, g) => {
       if (spelar && G.skede() === 'strid' && (G.uppdrag() || {}).order) { const tr = Varld.slagKlick(e.clientX, e.clientY);          /* kameran ligger kvar där den är när man trycker på fienden (Johannes 2026-11-28) */ if (tr === 'traff') { tryck(false, 'ring'); return; } if (tr === 'ring') { tryck(false, 'ring'); return; } if (tr === 'miss') return; tryck(false, 'karta'); return; }          // slagen 2026-11-28: man trycker direkt på fienden (belägringarna har kvar sina ringar)          // ett tryck på ringen räknas, annars inte          // i ett slag i förspelet är varje tryck på kartan en order
       if (spelar && !G.skede() && Varld.hjalteVid && Varld.hjalteVid(e.clientX, e.clientY) && UI.kung()) { V.Ljud.vakna(); return; }          // kungen går före staden han står i
@@ -202,7 +202,9 @@
     window.addEventListener('beforeunload', spara); document.addEventListener('visibilitychange', () => { if (document.hidden) spara(); });
     const S = G.s, film = q.get('intro') !== '0' && V.Intro;
     if (film && S.varld === 0 && S.t === 0) V.Intro.titel(() => { start(true); if (V.Startprat) V.Startprat.kor(0); else UI.forklara(0); });          // Sten Sture säger sina meningar i pratbubblor (startprat.js)                                      // helt nytt spel: titeln, sedan Sten Stures tid
-    else if (film && S.varld === 1 && !S.intro) V.Intro.kor(() => { G.s.intro = true; arstid = 0.04; start(true); spara(); UI.forklara(1); });      // Gustavs värld börjar med blodbadet
+    // Gustavs värld börjar med blodbadet. introV 2 = filmen med blodbadet (2026-11-29): en sparning från en äldre version, som står vid Gustavs första steg
+    // och redan har "sett" filmen, får se den nu (Johannes bror fick ingen film vid blodbadet). Inte efter ett testhopp, där hoppar man förbi filmen med flit.
+    else if (film && S.varld === 1 && (!S.intro || (S.nasta === 0 && !S.aktivt && !S.testhopp && (S.introV || 0) < 2))) V.Intro.kor(() => { G.s.intro = true; G.s.introV = 2; arstid = 0.04; start(true); spara(); UI.forklara(1); });
     else if (film && S.varld >= 2 && !S.intro) { G.s.intro = true; start(true); spara(); UI.forklara(S.varld); }          // Eriks värld börjar med rutan om vem man är
     else {
       if (S.varld >= 1) S.intro = true; start(false);

@@ -176,6 +176,17 @@
   // Spelaren kan trycka, men det som sker går inte att stoppa: ett tryck ger bara ett dovt slag.
   let KR = null, TR = null;
   function figur(sort) { const e = Object.create(V.Gustav); e.init(Scene.scene, sort); e.utanRing = true; return e; }
+  // Blodbadet utan bilder: samma rader och samma räkning på svart. Används bara om blodbad() går sönder (se I.film). Raderna ska vara desamma som i blodbad().
+  async function blodbadText() {
+    hooks = []; waits = []; rensa(); I.tar = null; UI.film.svart(1, 0.4); text(''); plats(''); await vanta(0.8);
+    const R2 = [['Stockholm, 4 november 1520', 'Kristian II kröns till Sveriges kung i Storkyrkan. Ärkebiskop Gustav Trolle kröner honom.'], [null, 'Kungen har lovat nåd för allt som har skett mot honom. Festen på slottet pågår i tre dagar.'],
+      ['Slottet, 7 november', 'Mitt på dagen stängs slottets portar.'], [null, 'Gustav Trolle anklagar arton namngivna personer och Stockholms borgmästare och råd för kätteri.'],
+      [null, 'Kungens löfte om nåd gäller inte kättare. Nästa dag förklarar fjorton kyrkomän och rättslärda att det är kätteri.'], ['Stortorget, 8 november', 'Avrättningarna börjar mitt på dagen. De pågår i två dagar.'], [null, 'Bödeln räknar de döda.']];
+    for (const [p, r] of R2) { if (I.hoppar) return; if (p) plats(p); text(r); await vanta(7.5); }
+    for (let n = 1; n <= 82 && !I.hoppar; n++) { UI.film.tal(n); if (n <= 12 || n % 4 === 0) L.spela('klocka'); await vanta(n <= 2 ? 3.2 : n <= 12 ? 1.0 : n <= 40 ? 0.5 : 0.32); }
+    text(''); await vanta(6.5); UI.film.tal(null); if (I.hoppar) return;
+    plats('Södermalm, 10 november'); text('Kropparna bränns på Södermalm. Också Sten Stures kropp grävs upp och kastas på bålet.'); await vanta(8.5); text(''); plats(''); await vanta(1.5);
+  }
   async function blodbad() {
     const p = R.P.stockholm, K = B.K, st = V.Varld.tomt && V.Varld.tomt.stockholm, T = st && st.plan ? st.plan().torg : { x: 0, z: 0.2 }, tx = p.x + T.x * K, tz = p.z + T.z * K;
     const fri = (x, z) => (!V.Hinder || V.Hinder.bra(x, z, 0.15)) && Geo.sdAt(x, z) > 0.3 && Geo.riverAt(x, z) > 0.4, stall = (x, z, slag, o) => { if (!fri(x, z)) return null; const u = Folk.add(x, z, slag, o); temp.push(u); return u; };
@@ -282,7 +293,10 @@
       const K = B.K;
       // Johannes 2026-11-28 (04:31) tog bort blodbadet, och samma kväll ville han ha det tillbaka som en kort film (blodbad() ovan).
       UI.film.pa(true); if (V.Musik) V.Musik.spar('blodbadet');
-      await blodbad(); if (I.hoppar) { I.hoppar = false; I._slapp(); text(''); plats(''); }          // Hoppa över gällde blodbadet: flykten från Räfsnäs kommer ändå
+      // Går något fel i blodbadets bilder (en enhet som inte orkar, en stad som saknas) berättas det ändå, på svart, och flykten kommer efteråt.
+      // Förut började hela filmen om, och vid ett andra fel blev det ingen film alls (2026-11-29).
+      try { await blodbad(); } catch (e) { console.error('Kronan, blodbadet', e); if (!I.hoppar) await blodbadText(); }
+      if (I.hoppar) { I.hoppar = false; I._slapp(); text(''); plats(''); }          // Hoppa över gällde blodbadet: flykten från Räfsnäs kommer ändå
       // ---- Räfsnäs ----
       hooks = []; rensa(); regn = false; const raf = R.P.rafsnas; Scene.setSeason(0.87); Scene.jump(raf.x, raf.z + 1.5, filmD(20));
       V.Gustav.place(raf.x, raf.z, 2.2, 0, 0, 1, false); V.Gustav.g.visible = true; Scene.flyTo(raf.x, raf.z + 1, filmD(16), 14);
