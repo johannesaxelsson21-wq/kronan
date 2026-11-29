@@ -12,6 +12,7 @@
   const K = B.K, SKALA = 1.4, ri = (a, b) => a + Math.random() * (b - a), valj = l => l[Math.floor(Math.random() * l.length)];
   const mot = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);
   const vatten = (x, z) => Geo.sdAt(x, z) < 0.2 || (Geo.riverAt && Geo.riverAt(x, z) < 0.3);
+  const torr = (x, z) => Geo.sdAt(x, z) > 0.5 && !(Geo.riverAt && Geo.riverAt(x, z) < 0.5);          // en bit upp från strandkanten (Varld._iHus räknar allt närmare vattnet än 0,4 som i vattnet)
   // Syns den som står i (x, z) från kameran? Kameran står söderut, men inte alltid rakt söderut (den tittar på något annat en bit bort),
   // så strålen prövas rakt söderut och snett åt båda håll, i en lägre vinkel (36 grader) än kamerans lägsta (40). Den får inte gå under något tak.
   const TL = Math.tan(36 * Math.PI / 180);
@@ -115,7 +116,7 @@
       o.strand = []; const R = tm.R * 1.1;
       for (let k = 0; k < 28; k++) {
         const a = k / 28 * 6.2832, ux = Math.sin(a), uz = Math.cos(a); let sista = null;
-        for (let r = 0.6; r < R; r += 0.15) { const x = o.p.x + ux * r, z = o.p.z + uz * r; if (vatten(x, z)) { if (sista) o.strand.push({ p: sista, ang: a, r }); break; } if (r > 0.9) sista = [x - ux * 0.2, z - uz * 0.2]; }
+        for (let r = 0.6; r < R; r += 0.15) { const x = o.p.x + ux * r, z = o.p.z + uz * r; if (vatten(x, z)) { if (sista) o.strand.push({ p: sista, ang: a, r }); break; } if (r > 0.9 && torr(x, z)) sista = [x, z]; }
       }
       // inte på en borggård, och dit man går utan stora omvägar (inte runt en mur)
       const bp = tm.borgPos ? W2(o, tm.borgPos[0], tm.borgPos[1]) : null, br = (b.borg === 'stockholm' ? 2.2 : 1.6) * K + 0.6, fran = o.torg ? W2(o, o.torg.x, o.torg.z) : [o.p.x, o.p.z + 0.5 * K];
@@ -139,7 +140,7 @@
     // gruvan: gruvhålet, malmhögarna, hyttan (där röken stiger högt) och milorna (B.smoke, Bygge: gruvans steg)
     if (b.slag === 'gruva') {
       const hal = W2(o, 0, -0.2), halR = 1.25 * K + 0.5, hog = [], hyttor = [], fore = o.gruva ? o.gruva.hog : [];
-      for (let i = tm.vag.length; i < tm.occ.length; i++) { const q = tm.occ[i]; if (Math.abs(q[2] - 0.3) < 1e-6) { const c = W2(o, q[0], q[1]); for (const [sx, sz] of [[1, 0.1], [-1, 0.1], [0, 1], [0.7, 0.7], [-0.7, 0.7]]) { const pl = [c[0] + sx * 0.34, c[1] + sz * 0.34]; if (H.fri(pl[0], pl[1], 0.18) && !vatten(pl[0], pl[1]) && ses(pl[0], pl[1], 1)) { const g0 = fore.find(q => Math.hypot(q.c[0] - c[0], q.c[1] - c[1]) < 0.01); hog.push(g0 || { c, plats: pl, ang: mot(pl, c), vem: null }); break; } } } }
+      for (let i = tm.vag.length; i < tm.occ.length; i++) { const q = tm.occ[i]; if (Math.abs(q[2] - 0.3) < 1e-6) { const c = W2(o, q[0], q[1]); for (const [sx, sz] of [[1, 0.1], [-1, 0.1], [0, 1], [0.7, 0.7], [-0.7, 0.7]]) { const pl = [c[0] + sx * 0.34, c[1] + sz * 0.34]; if (H.fri(pl[0], pl[1], 0.18) && !vatten(pl[0], pl[1]) && ses(pl[0], pl[1], 1)) { const g0 = fore.find(q => Math.hypot(q.c[0] - c[0], q.c[1] - c[1]) < 0.01 && Math.hypot(q.plats[0] - pl[0], q.plats[1] - pl[1]) < 0.01); hog.push(g0 || { c, plats: pl, ang: mot(pl, c), vem: null }); break; } } } }
       for (const s of (B.smoke || [])) if (s.bas === o.id && s.y - o.p.y > 0.9 * K * 0.9) { const c = [s.x - 0.2 * K, s.z], d = H.plats(c[0], c[1] + 0.95, 0.18); if (ses(d[0], d[1])) hyttor.push({ c, d, ang: mot(d, c) }); }
       o.gruva = { hal, halR, hog, hyttor };
     }
@@ -349,6 +350,11 @@
   // ---- att utföra stegen ----
   function avbryt(v) { const u = v.u, L = v.liv; if (L.steg && L.steg.sate && L.steg.sate.vem === v) L.steg.sate.vem = null; for (const s of L.ko) if (s.sate && s.sate.vem === v) s.sate.vem = null; L.steg = null; L.vag = null; vila(u); }
   function vila(u) { u.strid = false; u.takt = 0; u.kraft = 0; u.sitter = false; u.lean = 0; u.halla = false; u.slag = null; }
+  function slapp(s, v) {          // lämna platsen i gruppen, vid ståndet eller på bänken
+    if (s.t === 'grupp' && s.g.vem[s.k] === v) s.g.vem[s.k] = null;
+    if (s.t === 'handla' && s.stand) s.stand.kunder = s.stand.kunder.filter(w => w !== v);
+    if (s.sate && s.sate.vem === v) s.sate.vem = null;
+  }
   function klar(v) { const L = v.liv; if (L.steg && L.steg.lagg) v.u.redskap = null; if (L.steg && L.steg.sate && L.steg.t === 'sitt' && L.steg.sate.vem === v) L.steg.sate.vem = null; L.steg = null; L.vag = null; vila(v.u); }
   function vrid(u, a, dt) { if (a === undefined) return; let d = a - u.ang; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; u.ang += d * Math.min(1, dt * 6); }
   function star(u, p) { if (p && Math.hypot(p[0] - u.x, p[1] - u.z) < 0.35) { u.x = p[0]; u.z = p[1]; } }          // den som står på sin plats står kvar där (de som går förbi kliver undan)
@@ -359,7 +365,7 @@
     const x = u._fot ? u._fot.rx : u.x, z = u._fot ? u._fot.rz : u.z;
     s.dold = H.iBild(x, z) && !H.synlig(x, z) ? (s.dold || 0) + 0.5 : 0; return s.dold > 0.8;
   }
-  function pa(s, u, t) { if (!s.plats) return true; if (!s.pa) { if (Math.hypot(s.plats[0] - u.x, s.plats[1] - u.z) > 0.5) return false; s.pa = 1; } u.x = s.plats[0]; u.z = s.plats[1]; return true; }          // på sin arbetsplats, eller inte alls
+  function pa(s, u, t) { if (!s.plats) return true; if (!H.fri(s.plats[0], s.plats[1], 0.14)) return false; if (!s.pa) { if (Math.hypot(s.plats[0] - u.x, s.plats[1] - u.z) > 0.5) return false; s.pa = 1; } u.x = s.plats[0]; u.z = s.plats[1]; return true; }          // på sin arbetsplats, eller inte alls
   function ga(v, s, dt, t) {
     const L = v.liv, u = v.u;
     if (!L.vag) {
@@ -370,7 +376,10 @@
     let kvar = (s.fart || L.fart) * dt; const vg = L.vag;
     while (kvar > 0 && L.vi < vg.length) {
       const m = vg[L.vi], dx = m[0] - u.x, dz = m[1] - u.z, d = Math.hypot(dx, dz);
-      if (d <= kvar) { u.x = m[0]; u.z = m[1]; kvar -= d; L.vi++; } else { u.x += dx / d * kvar; u.z += dz / d * kvar; vrid(u, Math.atan2(dx, dz), dt * 1.5); kvar = 0; }
+      const st = Math.min(d, kvar), nx = u.x + dx / (d || 1) * st, nz = u.z + dz / (d || 1) * st;
+      if (!H.fri(nx, nz, 0.14) && H.fri(u.x, u.z, 0.14)) { L.vag = null; u.gar = false; return false; }          // ett nytt hus står i vägen: en ny väg runt det
+      if (Geo.sdAt(nx, nz) <= 0.45 && Geo.sdAt(u.x, u.z) > 0.45) return true;          // vid strandkanten: framme så nära vattnet man kommer
+      if (d <= kvar) { u.x = m[0]; u.z = m[1]; kvar -= d; L.vi++; } else { u.x = nx; u.z = nz; vrid(u, Math.atan2(dx, dz), dt * 1.5); kvar = 0; }
     }
     u.gar = true;
     const mal = vg[vg.length - 1], kvarL = Math.hypot(mal[0] - u.x, mal[1] - u.z);
@@ -381,15 +390,17 @@
   function langs(u, s, dt, t) {
     if (s.d === undefined && Math.hypot(s.fran[0] - u.x, s.fran[1] - u.z) > 0.6) return false;          // han kom aldrig fram till raden
     const dx = s.till[0] - s.fran[0], dz = s.till[1] - s.fran[1], L0 = Math.hypot(dx, dz) || 1; s.d = Math.min(L0, (s.d || 0) + s.fart * dt);
-    const x = s.fran[0] + dx / L0 * s.d, z = s.fran[1] + dz / L0 * s.d; if (!H.fri(x, z, 0.15) || vatten(x, z)) return false;
+    const x = s.fran[0] + dx / L0 * s.d, z = s.fran[1] + dz / L0 * s.d; if (!H.fri(x, z, 0.15) || !torr(x, z)) return false;
     u.x = x; u.z = z; s.ang = Math.atan2(dx, dz); return s.d < L0 && t - s.t0 < s.tid;
   }
   function kor(o, v, dt, t) {
     const L = v.liv, u = v.u;
+    if (!H.fri(u.x, u.z, 0.14)) { const q = u._fot && H.fri(u._fot.rx, u._fot.rz, 0.14) ? [u._fot.rx, u._fot.rz] : H.plats(u.x, u.z, 0.16); u.x = q[0]; u.z = q[1]; L.vag = null; }          // står i ett hus (det byggdes där han stod): ut där gångbarheten redan ritar honom
     if (!L.steg) { if (!L.ko.length) planera(o, v, t); L.steg = L.ko.shift() || null; if (!L.steg) return; L.steg.t0 = t; L.vag = null; }
     const s = L.steg;
     if (s.red) u.redskap = s.red; else if (s.t === 'ga' && !s.lyft && (u.redskap === 'ambar' || u.redskap === 'karra' || u.redskap === 'karraS')) u.redskap = null;
     u.halla = !!s.halla;
+    if (s.t !== 'ga' && !(s.t === 'grupp' && !s.framme) && !H.fri(u.x, u.z, 0.14)) { slapp(s, v); klar(v); return; }          // ett hus har byggts där: gå därifrån
     switch (s.t) {
       case 'ga': if (ga(v, s, dt, t)) klar(v); return;
       case 'sta':
@@ -421,12 +432,12 @@
         if (t - s.t0 > s.tid) { s.stand.kunder = s.stand.kunder.filter(w => w !== v); klar(v); } return;
       }
       case 'sitt': {
-        const st = s.sate; if (!o.sate.includes(st) || (st.vem && st.vem !== v) || (!s.satt && Math.hypot(st.p[0] - u.x, st.p[1] - u.z) > 0.5)) { if (st.vem === v) st.vem = null; klar(v); return; } st.vem = v; s.satt = 1;
+        const st = s.sate; if (!o.sate.includes(st) || !H.fri(st.p[0], st.p[1], 0.14) || (st.vem && st.vem !== v) || (!s.satt && Math.hypot(st.p[0] - u.x, st.p[1] - u.z) > 0.5)) { if (st.vem === v) st.vem = null; klar(v); return; } st.vem = v; s.satt = 1;
         u.gar = false; u.x = st.p[0]; u.z = st.p[1]; vrid(u, st.ang, dt * 2); u.sitter = true; u.y = (u.y || 0) - SITT_NED * SKALA * u.sc;
         if (t - s.t0 > s.tid || skyms(s, u, dt)) { st.vem = null; klar(v); } return;
       }
       case 'grupp': {
-        const g = s.g, k = s.k, plats = g.platser[k]; if (g.slut || g.vem[k] !== v || !plats) { if (g.vem[k] === v) g.vem[k] = null; klar(v); return; }
+        const g = s.g, k = s.k, plats = g.platser[k]; if (g.slut || g.vem[k] !== v || !plats || !H.fri(plats[0], plats[1], 0.14)) { if (g.vem[k] === v) g.vem[k] = null; klar(v); return; }
         if (!s.framme) { const gs = s.ga || (s.ga = { mal: plats, t0: t }); if (ga(v, gs, dt, t)) { L.vag = null; if (Math.hypot(plats[0] - u.x, plats[1] - u.z) > 0.5) { g.vem[k] = null; klar(v); return; } s.framme = true; } return; }
         u.gar = false; u.x = plats[0]; u.z = plats[1]; vrid(u, mot(plats, g.P), dt); if (skyms(s, u, dt)) { g.vem[k] = null; klar(v); return; }
         const tal = g.start && g.talare === v; u.strid = !!tal; u.takt = 3.1; u.kraft = 0.45; return;
