@@ -37,6 +37,56 @@
         'Kristian II är kung i Danmark och Norge sedan hans far kung Hans dog 1513. Han vill att Sverige ska tillbaka i unionen, med honom som kung.',
         'I fredsavtalet i Malmö 1513 kallades Kristian Sveriges utvalde kung. Men sedan förra året kallar rådet honom inte längre så.',
         'Ärkebiskopen och hans far Erik Trolle har förhandlat med honom i hemlighet.'] },
+      // Tillagt 2026-11-29 (Johannes: "fördjupning på alla, så att man kan lära sig mer"): resten av förspelets steg.
+      // SBL Sten Sture d.y. (34642): slottsloven på alla slott i riket utom ett var ställd på S, "ett verk av Svante Nilsson"; slottshövitsmännen hans främsta
+      // stödgrupp; fatabursorganisationen med häradshövdingar och fogdar; rådet förbjöd bönderna att leverera skatt till slotten. sv. Wikipedia, Slottslän.
+      slotten: { fraga: 'Varför är slotten så viktiga?', text: [
+        'Ett slott är mer än en borg. Till varje slott hör ett län, bygden runt omkring. Därifrån tar slottets fogdar upp skatten, och på slottet finns knektar.',
+        'Den som är hövitsman på ett slott har lovat att hålla det åt en viss herre. Det kallas slottslov. Svante Nilsson har sett till att nästan alla slott i riket är lovade åt hans son Sten.',
+        'Så länge slottsherrarna håller fast vid sina löften är det svårt för rådet att gå förbi honom.'] },
+      // SBL Sten Sture d.y. (34642): ärkebiskopens vägran att svära S trohet "betraktades som ett brott mot rikets skrivna lag"; Sten Cristiernssons bekännelse;
+      // Erik Trolle fängslades; anklagelsen att Gustav Trolle "ville nu dra in kung Kristian i riket"; rådet ville inte döma honom utan krävde att han lovade stå till
+      // rätta och gav en trohetsförsäkran; "Kyrkan hade enigt demonstrerat mot belägringen av Stäkets slott"; efter att danskarna slagits tillbaka "ville [han]
+      // kapitulera men S vägrade förhandla med honom"; riksmöte till Stockholm i nov 1517.
+      anklagelsen: { fraga: 'Vad anklagas ärkebiskopen för?', text: [
+        'Sten Sture säger att ärkebiskopen bryter mot rikets lag när han vägrar att svära honom trohet. Fången Sten Kristiernsson har bekänt att han har förhandlat med kung Kristian, och att Gustav och Erik Trolle var med. Erik Trolle sitter nu fängslad.',
+        'Sten säger också att ärkebiskopen vill dra in Kristian i riket. Men rådet har inte velat döma honom, och hela kyrkan har protesterat mot belägringen av Stäket.',
+        'Nu, när danskarna har slagits tillbaka, vill ärkebiskopen ge upp. Sten vill inte förhandla med honom. Han vill att rikets ledare ska samlas och avgöra saken.'] },
+      // SBL Sten Sture d.y. (34642): S hade inga militära resurser; förläningspolitiken "hade gynnat läntagarna men missgynnat honom själv"; han efterskänkte skatt
+      // till "strategiskt viktiga landskapsmenigheter, som Dalarna"; "inga möjligheter att värva utländska knektar"; "smärre förband av tränade knektar samverka med
+      // spontant uppbådad allmoge. Det fungerade vid försvaret av Sthlm 1517". Inget om hur det går 1518.
+      stenshar: { fraga: 'Vem slåss för Sten Sture?', text: [
+        'Sten Sture har inte pengar att hyra utländska knektar. Herrarna som har slotten och länen får behålla mycket av inkomsterna, och bygder som är viktiga för honom, som Dalarna, har fått skatten efterskänkt.',
+        'I stället gör han som Sturarna före honom: en mindre skara tränade knektar slåss tillsammans med bönder som kallas samman när fienden kommer.',
+        'Så försvarades Stockholm mot danskarna förra året.'] },
+      // sv. Wikipedia, Almarestäkets borg: vid vattenleden mellan Stockholm och Uppsala; "ständig dragkamp mellan kungen och kyrkan om vem som fick styra över borgen";
+      // nedbränd natten till 11 nov 1434 på order av Erik av Pommern och Hans Kröpelin för att Engelbrekts trupper inte skulle erövra den (Karlskrönikan); 1440 fick
+      // ärkebiskop Nils Ragvaldsson bygga en ny borg, färdig omkring tio år senare; teglet fraktat till Stockholm 1519. Borgens ålder (källan säger både 1100- och 1300-tal) utelämnas.
+      staketborg: { fraga: 'Varför är Stäket så viktigt?', text: [
+        'Stäket ligger vid ett smalt sund i Mälaren, där vattenvägen mellan Stockholm och Uppsala går fram. Den som har borgen kan stänga leden.',
+        'Länge har kungar och kyrka dragits om vem som ska ha den. När Engelbrekts här drog fram brände kungens män den gamla borgen, så att Engelbrekt inte skulle få den.',
+        'Sedan fick ärkebiskop Nils Ragvaldsson lov att bygga en ny. Det är den borgens tegel som nu förs till Stockholm.'] },
+      // SBL Sten Sture d.y. (34642): inför 1517 hade Kristian fått ärkebiskop Birger i Lund att bannlysa S, "något S satt sig över"; Gustav Trolles klagoskrift till påven;
+      // ärkebiskop Birger och biskop Lage Urne "lyste bann över S och en skara av hans anhängare samt belade Sverige med interdikt. Det gav Kristian ett starkt moraliskt
+      // stöd"; Kristian "hade värvat vältränade knektar i Nordtyskland och skapat en imponerande invasionsarmé". sv. Wikipedia, Bannlysning och Interdikt.
+      bannet: { fraga: 'Vad betyder det att vara bannlyst?', text: [
+        'Den som är bannlyst är utesluten ur kyrkans gemenskap. Ett interdikt är ännu mer: kyrkan förbjuder gudstjänster och sakrament i ett helt land.',
+        'Gustav Trolle har klagat hos påven. På påvens uppdrag har ärkebiskopen i Lund och en dansk biskop lyst bann över Sten Sture och många av hans män, och hela Sverige har lagts under interdikt.',
+        'Nu kan Kristian säga att han har kyrkan på sin sida. Han har hyrt vältränade knektar i Nordtyskland till sin här.'] },
+      // SBL Kristina Nilsdotter (13412): "ett antal sv riksråd 6 mars 1520 i Uppsala erkänt Kristian som kung"; hon fortsatte försvaret av Stockholm och "uppmuntrade
+      // motståndet i landsorten". SBL Sten Sture d.y. (34642): "Kristina Nilsdotter sökte få någon av rådet att överta riksföreståndarskapet, men förgäves. Riksrådet var nu
+      // helt inriktat på att äntligen kunna genomföra sin fredspolitik."
+      herrarna: { fraga: 'Varför går herrarna över till Kristian?', text: [
+        'Rådets herrar har länge velat ha fred med Danmark. Nu, när Sten Sture är död, finns ingen som håller emot.',
+        'Kristina Gyllenstierna har försökt få någon av dem att bli riksföreståndare, men ingen vill. I mars har flera av rådets herrar mötts i Uppsala och erkänt Kristian som kung.',
+        'Men Kristina ger inte upp, och hon uppmuntrar dem som fortsätter att göra motstånd ute i landet.'] },
+      // SBL Kristina Nilsdotter (13412): dotter till riksrådet Nils Eriksson (Gyllenstierna); gift 16 nov 1511 i Stockholm med Sten Sture; fem barn, Nils född 21 nov 1512;
+      // Stockholms tänkebok 1519 kallar henne "vår kära furstinna"; "synes det naturligt, att K N efter makens död å sina barns vägnar övertog ledningen";
+      // i slutet av maj kom Kristian med en flotta och belägrade Stockholm. (Hennes födelseår är bara "enl uppg" och utelämnas.)
+      kristina: { fraga: 'Vem är Kristina Gyllenstierna?', text: [
+        'Kristina Gyllenstierna är Sten Stures änka. Hennes far Nils Eriksson satt i rådet. Hon gifte sig med Sten i Stockholm 1511, och de har fem barn. Den äldste, Nils, är sju år.',
+        'I Stockholm kallas hon "vår kära furstinna".',
+        'Nu leder hon försvaret för sina barns skull, fast flera av rådets herrar redan har erkänt Kristian som kung.'] },
       // ---- Gustav Vasa ----
       // Tillagt 2026-11-29 (Johannes: "när spelet har väckt dina lustar att lära sig, så ska man kunna lära sig"): rutor där storyn annars saknar sitt varför.
       // SBL Gustav I (13315): Dalarna korade honom till hövitsman i jan 1521; de förmögna bergsmännen i söder gick med av skäl som är "i mycket oviss[a]":
@@ -186,6 +236,7 @@
     // stegets id -> rutorna som hör till steget, i den ordning de visas
     steg: {
       sVasteras: ['unionen'], sAllmoge: ['radet'], sStaket: ['staket'], sVadla: ['kristian'],
+      sAbo: ['slotten'], sRiv: ['anklagelsen'], sBrannkyrka: ['stenshar'], sTegel: ['staketborg'], sAsunden: ['bannet'], sUppsala: ['herrarna'], sStockholm: ['kristina'],
       budRattvik: ['dalkarlar'], vadstena: ['riksforestandare'], lubeck: ['lubeck'], blockad: ['norby'], kalmar: ['kristianfall'], strangnas: ['kungaval'], finland: ['finland'], malmo: ['skane'], betala1: ['skulden'], dal1: ['dalarna'], nt: ['nyalaran'], riksdag: ['kyrkan'], tuna: ['daljunkern'], klockor: ['klockorna'],
       kopparberget2: ['dalarna2'], grevefejden: ['grevefejden'], pyhy: ['pyhy'],
       orebro: ['arvrike'], arv: ['arvlag'], kisa: ['smaland'], viborg: ['ryssland'], hertigar: ['hertigar'], farval: ['testamentet']
