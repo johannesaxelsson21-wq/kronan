@@ -31,11 +31,18 @@
         'Den gamle ärkebiskopen Jakob Ulvsson har lämnat sitt ämbete till Gustav Trolle. Ärkebiskoparna har haft borgen Stäket och länet runt den. Men är länet kyrkans, eller är det rikets?',
         'Gustav Trolle har varit i Rom och blivit vigd där. Påven har gett honom brev på att Stäket är kyrkans, och rätt att hålla egna knektar.',
         'Sten Sture har lagt beslag på länet tills saken är avgjord. Ärkebiskopen kallar det ett rov från kyrkan, och han vill inte svära Sten trohet förrän Stäket erkänns som kyrkans.'] },
+      // Tillagt 2026-11-29 (Johannes: "kan man läsa nånstans att han dör och att Kristian blir kung?"). SBL Sten Sture d.y. (34642): kung Hans död 20 febr 1513;
+      // delegaterna i Malmö 1513 "utverkade stillestånd på två år"; i Khvn sommaren 1515 tvingades Kristian "gå med på ytterligare stillestånd på två år";
+      // efter mötena i Södertälje 1514 och Vadstena 1515 var S:s "ställning som rikets styresman ... nu erkänd av alla". Första steget efter 1513 är sStaket (1516).
+      hansdod: { fraga: 'Vad har hänt sedan Sten blev riksföreståndare?', text: [
+        'Kung Hans av Danmark dog i februari 1513. Hans son Kristian II är nu kung i Danmark och Norge.',
+        'Vid ett möte i Malmö samma år kom Sverige och Danmark överens om stillestånd i två år, och sedan om två år till. Men Kristian vill fortfarande bli kung i Sverige också.',
+        'Här hemma har rådet till slut godtagit att Sten Sture styr riket.'] },
       // SBL Sten Sture d.y. (34642): kung Hans dog 20 febr 1513; i recessen i Malmö 1513 kallas Kristian "utvald konung till Sverige"; vid rådsmötet i Södertälje 1516
       // kallades han inte längre utvald kung till Sverige. data.js: Kristian vill ha riket tillbaka i unionen med sig själv som kung; danskarna undsätter ärkebiskopen.
       kristian: { fraga: 'Varför lägger sig Kristian II i?', text: [
         'Kristian II är kung i Danmark och Norge sedan hans far kung Hans dog 1513. Han vill att Sverige ska tillbaka i unionen, med honom som kung.',
-        'I fredsavtalet i Malmö 1513 kallades Kristian Sveriges utvalde kung. Men sedan förra året kallar rådet honom inte längre så.',
+        'I fredsavtalet från Malmö 1513 står Kristian som Sveriges utvalde kung. Men sedan förra året kallar rådet honom inte längre så.',
         'Ärkebiskopen och hans far Erik Trolle har förhandlat med honom i hemlighet.'] },
       // Tillagt 2026-11-29 (Johannes: "fördjupning på alla, så att man kan lära sig mer"): resten av förspelets steg.
       // SBL Sten Sture d.y. (34642): slottsloven på alla slott i riket utom ett var ställd på S, "ett verk av Svante Nilsson"; slottshövitsmännen hans främsta
@@ -395,7 +402,7 @@
     },
     // stegets id -> rutorna som hör till steget, i den ordning de visas
     steg: {
-      sVasteras: ['unionen'], sAllmoge: ['radet'], sStaket: ['staket'], sVadla: ['kristian'],
+      sVasteras: ['unionen'], sAllmoge: ['radet'], sStaket: ['hansdod', 'staket'], sVadla: ['kristian'],
       sAbo: ['slotten'], sRiv: ['anklagelsen'], sBrannkyrka: ['stenshar'], sTegel: ['staketborg'], sAsunden: ['bannet'], sUppsala: ['herrarna'], sStockholm: ['kristina'],
       budRattvik: ['dalkarlar'], vadstena: ['riksforestandare'], lubeck: ['lubeck'], blockad: ['norby'], kalmar: ['kristianfall'], strangnas: ['kungaval'], finland: ['finland'], malmo: ['skane'], betala1: ['skulden'], dal1: ['dalarna'], nt: ['nyalaran'], riksdag: ['kyrkan'], tuna: ['daljunkern'], klockor: ['klockorna'],
       kopparberget2: ['dalarna2'], grevefejden: ['grevefejden'], pyhy: ['pyhy'],
