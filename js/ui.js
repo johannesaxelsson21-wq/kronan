@@ -404,7 +404,7 @@
       document.querySelectorAll('#ruta .fd-fraga').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); UI.fordjup(a.dataset.fd, tillbaka); }));
     },
     // Läs mer om en ort (rutan över ortens kort): ett eget ämne i js/fordjup.js (FORDJUP.ort) om det finns, annars ortens fakta för året (js/ortfakta.js, med källor i docs/ortfakta.md)
-    _ortLas(id) { const F = V.FORDJUP, b = G.BAS[id]; if (F && F.ort && F.amnen[F.ort[id]]) return { id: F.ort[id] }; const t = b && V.OrtFakta && V.OrtFakta.text(b.namn); return t ? { namn: b.namn, t } : null; },
+    _ortLas(id) { const F = V.FORDJUP, b = G.BAS[id], o = F && F.ort && F.ort[id], a = o && (typeof o === 'string' ? o : o[G.s.varld]); if (a && F.amnen[a]) return { id: a }; const t = b && V.OrtFakta && V.OrtFakta.text(b.namn); return t ? { namn: b.namn, t } : null; },          // F.ort: vad orten ger härskaren, per värld (Johannes 2026-11-29: inte samma text som staden)
     ortLas(id) { const l = UI._ortLas(id); if (!l) return; if (l.id) { UI.fordjup(l.id); return; }
       const r = UI.ruta('<div class="fd-lin">Fördjupning</div><h2>' + l.namn + '</h2><p>' + l.t + '</p><button id="fd-tillbaka">Stäng</button>', false); UI._paus = true;
       try { if (V.Levande && V.Levande.lanka) V.Levande.lanka(r.querySelector('.ruta-in')); } catch (e) { /* utan länkar */ }

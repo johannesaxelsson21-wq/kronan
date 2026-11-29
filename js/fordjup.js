@@ -453,6 +453,12 @@
       aboslott: { fraga: 'Vad är Åbo slott?', text: [
         'Åbo slott är Finlands stora fäste och platsen varifrån landet styrs.',
         'Slottets hövitsman är en man som härskaren litar på. Genom sina fogdar tar han upp skatten i landet runt omkring.'] },
+      // Vad Åbo ger Sten Sture (förspelet, 1512). en.wiki Turku Castle: "the administrative center of all of Finland". en.wiki Sten Sture the Younger: "utilized the castles and troops fiefed to him by his late father".
+      // Län, fogdar, skatt, knektar och slottslov: ämnet slotten. Svante Nilssons män på Åbo och Finland bakom Sten: stegets text (sAbo).
+      abostod: { fraga: 'Vad ger Åbo Sten Sture?', text: [
+        'Åbo slott är Finlands stora fäste. Därifrån styrs hela Finland.',
+        'Till slottet hör ett län. Slottets fogdar tar upp skatten där, och på slottet finns knektar.',
+        'Svante Nilsson har satt sina egna män på slottet. Sten Sture tar makten med de slott och knektar som hans far har lämnat honom, och när männen på Åbo lovar honom trohet har han Finland bakom sig.'] },
     },
     // Nyheter mellan stegen: visas som en egen berättelseruta efter stegets ruta (UI.klart). Nyckel = steget de kommer efter.
     // SBL Sten Sture d.y. (34642): kung Hans död 20 febr 1513, "S fick tidigt underrättelse om kungens död". SBL Kristian II (11768): hyllad som tronföljare i Danmark 1487
@@ -462,6 +468,7 @@
         text: 'Ett bud kommer från Danmark: kung Hans är död. Hans son Kristian har länge varit hyllad som tronföljare, och nu ska han bli kung i Danmark och Norge. Enligt freden 1509 ska Sverige ta Kristian till kung, eller betala skatt till Danmark varje år.' }
     },
     // stegets id -> rutorna som hör till steget, i den ordning de visas
+    ort: { abo: { 0: 'abostod', 1: 'finland' }, nykoping: { 0: 'stenshar' }, mora: { 1: 'dalkarlar' }, rattvik: { 1: 'dalkarlar' }, leksand: { 1: 'dalkarlar' } },          // orter som ger män: Läs mer om vad de ger härskaren, per värld (ui.js _ortLas). Övriga visar ortens fakta.
     eg: { bonder: 'radet', slotten: 'slotten', krigsfolk: 'knektar', forvaltning: 'pyhy', bergsbruk: 'salasilver' },          // kungens egenskaper med Läs mer: ämnet från steget där egenskapen kommer (ui.js)
     hus: { bryggor: 'handeln', bryggor1: 'handeln', disting: 'disting', disting1: 'disting', hytta: 'hytta', silverhytta: 'silver', myntet: 'klipping', radstugaN: 'radstugan', vhamn: 'bergslagen', vhamn1: 'bergslagen', gavleHamn: 'gavle', garnison: 'aboslott', garnison1: 'aboslott' },          // byggnader med Läs mer i rutan över kortet (ui.js husKort)
     steg: {
