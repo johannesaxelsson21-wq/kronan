@@ -197,7 +197,7 @@
       G.ut('infor', { id: 'k:' + k.id, text: 'Ny förmåga under fliken ' + vem + ': ' + (S.varld === 0 && k.sture ? k.sture : k.namn) + '. ' + (S.varld === 0 ? k.vad0 || k.vad : k.vad1 || k.vad) });
     },
     harKonst0(id) {
-      if (id === 'langd' && !G.harSkatt()) return false;          // skattelistor först när det finns skatt att driva in
+      if (id === 'langd' && (S.varld === 0 || !G.harSkatt())) return false;          // jordeböckerna först när det finns skatt att driva in, och aldrig hos Sten Sture (de kom under Gustav Vasa)
       if (S.varld !== 0) return !!S.las.konster; const k = KONST[id];
       return k.bygg0 ? !!(S.bygg && S.bygg[k.bygg0]) : S.nasta > D.STURE.findIndex(u => u.id === k.steg0);
     },

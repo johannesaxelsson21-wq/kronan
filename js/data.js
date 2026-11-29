@@ -73,7 +73,7 @@
     { id: 'knektar', namn: 'Hus för knektar', plats: 'stockholm', x: -2.4, z: -3.2, sikt: [[0, 0.85, 0.45], [0, 1.6, 0.45], [0, 2.35, 0.45]], kostar: 1500, fran: 2, las: 'sold', ger: 'ger kortet mark för män',
       vad: 'Ett hus vid slottet för knektar i Sten Stures tjänst. När det står klart kan du ta knektar i tjänst för mark, och få fler män.' },
     { id: 'radstuga', namn: 'Rådstugan', skylt: 'Rådstugan står klar', flik: 'mark', plats: 'stockholm', x: 0.1, z: -1.5, tomt: 1.5, kostar: 3500, fran: 3, ger: 'ger breven och Sigillet',
-      vad: 'Stadens rådstuga vid Stortorget. Här skrivs och beseglas dina brev. Ger handlingen Skriv brev och förmågorna Sigillet och Skattelistor.',
+      vad: 'Stadens rådstuga vid Stortorget. Här skrivs och beseglas dina brev. Ger handlingen Skriv brev och förmågan Sigillet.',
       klart: 'Nu kan du skriva brev (knappen vid den runda).' },
     { id: 'ladugard', namn: 'Kungsladugården', stad: 'stockholm', skylt: 'Kungsladugården står klar', vid: 'vadla', x: -3.0, z: -1.0, kostar: 9000, fran: 5, tak: 1.25, ger: 'armén rymmer fler',
       vad: 'Kronans gård vid Vädla norr om staden. Den föder ditt folk och dina hästar: armén rymmer en fjärdedel fler, och du får förmågan Hästar.',
@@ -128,7 +128,7 @@
     { id: 'skidor', bygg0: 'ladugard', flik0: 'mark', fran0: 'Kungsladugården', namn: 'Skidor och hästar', vad1: 'Alla platser levererar oftare.', sture: 'Hästar', vad: 'Budet far fortare mellan platserna. Var tionde nivå ger full mätare en gång till.', vad0: 'Du rider fortare mellan platserna. Var tionde nivå ger full mätare en gång till.', c0: 40, r: 2.4 },
     { id: 'tal', steg0: 'sAllmoge', flik0: 'man', fran0: 'sedan du vann bönderna 1512', namn: 'Ordets makt', vad1: 'Varje leverans av män blir större.', vad: 'Fler lyssnar när budet kommer fram: varje besök ger mer.', vad0: 'Fler lyssnar när du kommer fram: varje besök ger mer.', c0: 60, r: 2.4 },
     { id: 'bud', steg0: 'sStaket', flik0: 'mark', fran0: 'sedan hösten 1516', namn: 'Fler bud', vad1: 'Fler leveranser blir dubbla.', vad: 'Löpare som far runt åt dig, också när du inte trycker. Med tre löpare står mätaren full av sig själv.', c0: 250, r: 2.4 },
-    { id: 'langd', bygg0: 'radstuga', flik0: 'man', fran0: 'Rådstugan', namn: 'Skattelistor', vad: 'Listor över vem som ska betala skatt. Driv in skatt ger mer.', c0: 150, r: 2.4 }
+    { id: 'langd', flik0: 'man', namn: 'Jordeböckerna', vad: 'Kronans jordeböcker: varje gård skrivs upp med vad den ska betala i skatt. Driv in skatt ger mer.', c0: 150, r: 2.4 }          // inte hos Sten Sture: jordeböckerna kom under Gustav Vasa, 1538 och framåt (Johannes 2026-11-29: "skattelistor känns inte sten sture")
   ];
 
   // Egna handlingar: sådant hjälten gör själv. tid = hur länge verkan varar, vila = hur länge han måste vänta sedan (sekunder).
