@@ -82,7 +82,7 @@
     sVasteras: 'Budet är tillbaka från Västerås. "Slottet står på er sida."',
     sAbo: 'Budet är tillbaka från Åbo. Nu har nästan alla rikets slottsherrar lovat Sten Sture sin trohet.',
     sAllmoge: 'Bönderna står bakom Sten Sture, och rådet ger med sig. Han är riksföreståndare.',
-    sStaket: 'Ärkebiskop Gustav Trolle håller på Danmark. Sten Stures män står runt hans borg Stäket.',
+    sStaket: 'Sten Stures män har tagit Nyköpings slott. Nu står de runt ärkebiskop Gustav Trolles borg Stäket.',
     sVadla: 'Kristian II:s soldater viker vid Vädla. Segern är Sten Stures.',
     sRiv: 'Gustav Trolle avsätts och Stäket ska rivas. Biskop Brask gömmer en lapp under sitt sigill: "Härtill är jag nödd och tvungen."',
     sBrannkyrka: 'Kristian II är slagen vid Brännkyrka. Han seglar hem med gisslan, bland dem unge Gustav Eriksson.',

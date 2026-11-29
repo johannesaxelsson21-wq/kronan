@@ -12,7 +12,7 @@
   function nytt(varld) {
     const v = D.VARLDAR[varld] ? varld : 1, Vd = D.VARLDAR[v];          // varje värld: sin start, sin hjälte, sin titel (D.VARLDAR)
     return { v: 1, varld: v, t: 0, sparad: Date.now(), res: { man: 0, mark: 0 }, tot: { man: 0, mark: 0 }, skuld: 0, skuldMax: 0, bas: Object.assign({}, Vd.start), konst: { skidor: 0, tal: 0, bud: 0, sigill: 0, langd: 0 }, sold: 0, handl: {},
-      nasta: 0, aktivt: null, x: { man: 1, mark: 1 }, las: Object.assign({}, Vd.las), uppror: {}, fart: 0, full: false, sistaTryck: 99, tryck: 0, fartX: 1, fogde: {}, titel: Vd.titel, hjalte: Vd.hjalte,
+      nasta: 0, aktivt: null, x: { man: 1, mark: 1 }, las: Object.assign({}, Vd.las), uppror: {}, fart: 0, full: false, sistaTryck: 99, tryck: 0, fartX: 1, fogde: {}, lan: {}, titel: Vd.titel, hjalte: Vd.hjalte,
       kronika: [], datum: 0, intro: false, arv: 0, varv: 0, slut: false, borg: {}, ljud: true, tips: {}, forspel: {}, husPlan: 1, erikAlv: 1, erikGrav: 1 };          // erikAlv: Eriks värld utan steget eAlvsborg (2026-11-29)
   }
   let S = nytt(1);
@@ -96,8 +96,10 @@
       p *= G.konstLev(b.ger); p *= b.ger === 'mark' ? G.tullX() * G.egX('mark') * (b.slag === 'gruva' ? G.egX('gruva') : 1) : G.egX('man');          // kungens egenskaper: män, all mark, gruvorna                              // skeppens tull och kungens krigskonst (Eriks värld)
       return p;
     },
+    // Län utan stad på kartan (D.LAN, Stäkes län 1516): en fast inkomst av mark, levereras var tionde sekund som platserna.
+    lanProd(id) { if (!S.lan) return 0; if (id) return S.lan[id] && D.LAN[id] ? D.LAN[id].p : 0; let s = 0; for (const k in S.lan) s += G.lanProd(k); return s; },
     fullX() { return 2 + (S.varld === 0 ? Math.floor(S.konst.skidor / 10) : 0); },                       // så mycket ger full fart
-    takt(res) { let s = res === 'man' ? G.soldProd() : 0; for (const id in S.bas) if (BAS[id].ger === res) s += G.prod(id); if (res === 'man') s *= G.manF(); return s * (S.full ? G.fullX() : 1); },
+    takt(res) { let s = res === 'man' ? G.soldProd() : G.lanProd(); for (const id in S.bas) if (BAS[id].ger === res) s += G.prod(id); if (res === 'man') s *= G.manF(); return s * (S.full ? G.fullX() : 1); },
     // ---- sold: knektar som får betalt. Köps för mark och ger män, och var tionde nivå dubblar som allt annat. ----
     // Mynten i Hedemora 1521 slogs för att betala hären, och 1522 kom de första tyska legoknektarna.
     // I förspelet (SOLD0) är det knektar i Sten Stures tjänst, med förspelets små siffror. De låses upp av huset för knektar (D.BYGGNADER).
@@ -376,6 +378,7 @@
       S.fick = { mark: 0, man: g.man || 0 };          // det som kom in på en gång, för medaljongerna i rutan
       S.hem = null; if (u.order && akt.man && !u.belagring) { const n = u.order.filter(o => o.ord && !o.alltid && !o.vanta).length || 1, p = Math.min(1, (akt.poang || 0) / n), hem = Math.round(akt.man * (0.2 + 0.45 * p)); S.res.man = Math.min(G.tak(), S.res.man + hem); S.hem = { id: u.id, hem, av: akt.man, p }; }
       if (g.bas) g.bas.forEach(id => { if (!S.bas[id]) S.bas[id] = 1; });
+      if (g.lan) g.lan.forEach(id => { (S.lan || (S.lan = {}))[id] = 1; });          // ett län utan stad (D.LAN)
       if (g.x) for (const r in g.x) S.x[r] *= r === 'mark' ? Math.pow(g.x[r], (D.VARLDAR[S.varld] || {}).xExp || 1) : g.x[r];          // xExp < 1: stegens lyft blir mindre (historiska belopp, Johannes 2026-11-28)
       if (g.las) g.las.forEach(l => S.las[l] = true);
       if (g.mark) { const m = g.mark * S.x.mark; S.res.mark += m; S.tot.mark += m; S.fick.mark += m; }
@@ -425,6 +428,7 @@
       for (const id in S.bas) { const r = BAS[id].ger, p = G.prod(id) * fx * dt * (r === 'man' ? mf : 1); if (!p) continue; const q = lv[id] || (lv[id] = { t: 0, n: 0 }); q.n += p; q.t += dt * fx;          // full mätare: varvet går fx gånger fortare, klumpen blir lika stor som vanligt
         const v = G.varvTid(id); if (q.t >= v) { const kc = G.kritChans(id), krit = Math.random() < kc, n = q.n * (krit ? 2 : 1) / (1 + kc); S.res[r] += n; S.tot[r] += n; q.t = q.t - v > v ? 0 : q.t - v; q.n = 0; G.ut('leverans', { bas: id, n, res: r, krit }); } }
       if (S.sold) { const p = G.soldProd() * fx * dt * mf, q = lv.sold || (lv.sold = { t: 0, n: 0 }); q.n += p; q.t += dt * fx; if (q.t >= 10) { S.res.man += q.n; S.tot.man += q.n; G.ut('leverans', { bas: 'sold', n: q.n, res: 'man', krit: false }); q.t = q.t - 10 > 10 ? 0 : q.t - 10; q.n = 0; } }          // soldaterna kommer också i klumpar, var tionde sekund
+      if (S.lan) for (const id in S.lan) { const p = G.lanProd(id) * fx * dt; if (!p) continue; const q = lv[id] || (lv[id] = { t: 0, n: 0 }), v = G.varvTid(id); q.n += p; q.t += dt * fx; if (q.t >= v) { S.res.mark += q.n; S.tot.mark += q.n; G.ut('leverans', { bas: id, lan: 1, n: q.n, res: 'mark', krit: false }); q.t = q.t - v > v ? 0 : q.t - v; q.n = 0; } }          // länen
       const tak = G.tak(); if (S.varld < 2) G._bonder(G.manRa() * fx * dt * (1 - mf) + Math.max(0, S.res.man - tak)); if (S.res.man > tak) S.res.man = tak;
       if (S.aktivt && S.aktivt.val && S.varld === 0) { S.aktivt.valT = (S.aktivt.valT || 0) + dt; if (S.aktivt.valT > 30) G.valj(); }      // i förspelet väntar historien inte
       if (S.aktivt && !S.aktivt.val) {
@@ -466,6 +470,7 @@
       const f = { man: 0, mark: 0 }, var_full = S.full; S.full = false; S.fart = 0;
       const mf = G.manF(); if (S.varld < 2) f.mark += G._bonder(G.manRa() * sek * (1 - mf)); for (const id in S.bas) { const r = BAS[id].ger, p = G.prod(id) * sek * (r === 'man' ? mf : 1); S.res[r] += p; S.tot[r] += p; f[r] += p; }
       if (S.sold) { const p = G.soldProd() * sek * mf; S.res.man += p; S.tot.man += p; f.man += p; }
+      { const p = G.lanProd() * sek; S.res.mark += p; S.tot.mark += p; f.mark += p; }          // länen
       if (S.aktivt && !S.aktivt.val) S.aktivt.t += sek;
       G._varv(sek);
       if (S.varld < 2) f.mark += G._bonder(Math.max(0, S.res.man - G.tak()));
