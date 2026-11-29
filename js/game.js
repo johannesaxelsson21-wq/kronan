@@ -313,7 +313,7 @@
     harSkatt0() { return !!S.las.mark && G.takt('mark') > 0 && Object.keys(S.bas).some(id => BAS[id].ger === 'man'); },
     skattPris() { return Math.max(10, Math.ceil(G.tak() * 0.4 / 5) * 5); },
     skattGer() { return Math.max(10, G.takt('mark') * G.skattSek() * G.egX('skatt')); },
-    SKATT_X: 2, SKATT_X0: 3.5,          // förspelet och Gustavs värld: varje lag ger dubbelt, eftersom hären fylls långsammare (Johannes 2026-11-29)
+    SKATT_X: 2, SKATT_X0: 4,          // förspelet och Gustavs värld: varje lag ger dubbelt, eftersom hären fylls långsammare (Johannes 2026-11-29)
     skattMax() { return 3; },
     // Fogdarna driver in skatten (Johannes 2026-11-29: "någon som ger order så att skatten drivs in automatiskt, dyrt ska det vara", en motsvarighet till fogdarna som kommer sent):
     // ett dyrt köp när fogdarna finns (Pyhys förvaltning 1538), sedan går ett lag ut av sig själv när hären är minst SKATT_AUTO full och det ändå finns män kvar till nästa steg.
@@ -370,7 +370,7 @@
       const k = G.kostnad(u); for (const r in k) if (S.res[r] < k[r]) S.res[r] = k[r]; return true;
     },
     // Riksdagen 1527: uppdraget blir inte klart förrän spelaren själv har hotat att avgå.
-    valj() { if (S.aktivt && S.aktivt.val) { S.aktivt.val = false; S.aktivt.valt = true; G._klar(); } },
+    valj() { const a = S.aktivt; if (a && a.val) { const u = D.UPPDRAG.find(q => q.id === a.id), f = u && u.fore, i = a.foreI || 0; if (f && i < f.length) { a.foreI = i + 1; a.valT = 0; G.ut('valFore', { u, f: f[i] }); return; } a.val = false; a.valt = true; G._klar(); } },          // fore: det som sägs innan man väljer (sRiv: talet till riksmötet)
     _klar() {
       const u = D.UPPDRAG.find(q => q.id === S.aktivt.id), g = u.ger || {}, akt = S.aktivt;
       S.aktivt = null; S.nasta++; S.datum = 0;
