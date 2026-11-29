@@ -58,7 +58,12 @@
         [1520, 12, 'stockholm', { mer: 'Kristian II är krönt till kung av Sverige. Nu gör han sig redo att lämna Stockholm och resa hem till Danmark.' }],
         [1521, 1.6, 'jonkoping', { via: ['nykoping', 'soderkoping'], mer: 'Kristian II reser söderut genom Sverige, mot Danmark.' }],
         [1521, 2.05, 'nydala', { mer: 'Vid Nydala kloster i Småland låter Kristian avrätta abboten och flera munkar.' }],
-        [1521, 2.4, 'kopenhamn', { mer: 'Kristian II är tillbaka i Köpenhamn.' }],
+        // Från Nydala till Köpenhamn: förut en rak linje, så han red över Öresund (Johannes 2026-11-29: "om han åkte båt så ska han åka båt i spelet också").
+        // Dagen efter Nydala är han i Danmark (en. Wikipedia, Nydala Abbey Bloodbath, efter Palle Lauring), alltså i de danska landskapen. Var och hur han kom
+        // över sundet säger källorna inte, och inte heller att det låg is, så texterna säger inget om det. Över vatten kommer man med skepp: på kartan rider han
+        // till Malmö och seglar över till Köpenhamn.
+        [1521, 2.25, 'malmo', { mer: 'Kristian II är tillbaka på danskt land, på väg hem till Köpenhamn.' }],
+        [1521, 2.4, 'kopenhamn', { sjo: 'danmark', mer: 'Kristian II är tillbaka i Köpenhamn.' }],
         [1523, 4.3, 'kattegatt', { sjo: 'danmark', mer: 'De danska stormännen har avsatt Kristian. I april 1523 lämnar han Danmark med sina skepp för att söka hjälp utomlands.' }],
         [1523, 4.7, null, {}]] },
       { id: 'trolle', namn: 'Gustav Trolle', sort: 'trolle', sok: 'Trolle', kalla: 'sv. Wikipedia, Gustav Trolle', stopp: [
