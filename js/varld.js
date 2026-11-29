@@ -405,7 +405,7 @@
     },
     _slutVis() {
       if (!vis) return; V.Gustav.slass = 0; V.Gustav.stupad = false; W._foljVis = null;
-      vis.enh.forEach(e => Folk.remove(e)); vis.fi.forEach(e => Folk.remove(e)); vis.skepp.forEach(s => scene.remove(s)); (vis.fiende || []).forEach(s => scene.remove(s)); (vis.lagerM || []).forEach(m => scene.remove(m));
+      V.slagZon = null; vis.enh.forEach(e => Folk.remove(e)); vis.fi.forEach(e => Folk.remove(e)); vis.skepp.forEach(s => scene.remove(s)); (vis.fiende || []).forEach(s => scene.remove(s)); (vis.lagerM || []).forEach(m => scene.remove(m));
       if (vis.fana) scene.remove(vis.fana); if (vis.fana2) scene.remove(vis.fana2); if (vis.stallning) scene.remove(vis.stallning); vis = null;
     },
     vis() { return vis; },
@@ -1090,6 +1090,7 @@
         e.x = x; e.z = z; e.ang = ang; e.gar = e.fall < 0.3 && (gf < 1 || (kamp && (ut < 1 || flykt > 0 || ps.rorlig))); e.strid = kamp && !fred && ut > 0.8 && e.br < 3 && e.fall < 0.3 && !flykt && ps.narkamp;
         if (lu) { e.gar = e.gar && lu < 0.5; e.strid = false; e.ang += Math.sin(t * 0.5 + e.fas) * 0.12 * lu; }          // i inledningen: still, ser sig lite omkring
       });
+      if (strid && gf > 0.6) { const r = (vis.bredd || 8) * 0.32 * 0.5 + 3.2; V.slagZon = { x: lead.x + fx * 1.1, z: lead.z + fz * 1.1, r2: r * r }; vis.enh.forEach(e => { e.iSlag = 1; }); vis.fi.forEach(m => { m.iSlag = 1; }); } else V.slagZon = null;          // slagfältet: här syns bara de som slåss
       if (vis.fana) { const e0 = vis.enh[0]; vis.fana.position.set(e0.x, Geo.groundAt(e0.x, e0.z) + 0.1, e0.z); }
       if (vis.fana2) { const m0 = vis.fi.find(q => !q.dod) || vis.fi[0]; if (!(vinst > 0.05)) vis.fana2.position.set(m0.x, Geo.groundAt(m0.x, m0.z) + 0.1, m0.z); vis.fana2.rotation.z = -Math.min(1.45, vinst * 2.5); }          // fiendens fana faller när slaget är vunnet
       if (!kamp) return;

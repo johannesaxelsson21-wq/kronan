@@ -441,6 +441,7 @@ vec3 folkPose(vec3 p, inout vec3 n) {
       for (const u of units) {
         let k = u.typ; if (u.barhuvad && mesh[k + '_b'] && n[k + '_b'] < MAX[k + '_b']) k += '_b';
         const m = mesh[k]; if (!u.vis || !m || n[k] >= MAX[k]) continue;
+        const Z = V.slagZon; if (Z && !u.iSlag && (u.x - Z.x) * (u.x - Z.x) + (u.z - Z.z) * (u.z - Z.z) < Z.r2) continue;          // ingen springer genom slagfältet (Johannes 2026-11-29)
         const ror = u.gar || u.strid; if (ror) u.ph += dt * (u.takt || (u.skidar ? 7 : u.strid ? 13 : 10.5));          // takt och kraft: lugnare arbete och gester (folkliv.js)
         u.amp += ((u.gar ? 1 : 0) - u.amp) * Math.min(1, dt * 8); u.akt += ((u.strid ? (u.kraft || 1) : 0) - u.akt) * Math.min(1, dt * 6);
         const P = posera(u, dt);
