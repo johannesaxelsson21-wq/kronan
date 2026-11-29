@@ -5,7 +5,10 @@
 // Inget om det som händer i spelet (Sten Sture säger själv "Min far är död" när spelet börjar). Ett tryck visar nästa rad, och berättelsen
 // går att hoppa över (knappen eller Esc). Raderna bygger på (källorna syns inte i spelet):
 //  Kalmar 1397: Erik av Pommern kröns på trefaldighetssöndagen 17 juni 1397 i Kalmar till kung i de tre rikena; unionen är drottning
-//    Margaretas verk (SBL 15392 Erik av Pommern; en.wikipedia Kalmar Union och Eric of Pomerania).
+//    Margaretas verk (SBL 15392 Erik av Pommern; en.wikipedia Kalmar Union och Eric of Pomerania). Margareta regent i Danmark och Norge 1387 och i
+//    förbindelse med stormännen i Sverige som reste sig mot kung Albrekt; Erik hennes äldre systers dotterson, hon hans "fostermor" (SBL 15392).
+//  Den röda tråden (Johannes 2026-11-29: "det ska inte vara lösa namn som inte förklaras"): Kung Erik 1434 är samme Erik; Svante Nilsson utsågs till
+//    riksföreståndare efter Sten Sture den äldres död 1503 (SBL 34641); sonen kallas Sture från 1512, före mars, tidigare Svantesson (SBL 34642).
 //  Dalarna 1434: från andra hälften av 1420-talet har kung Erik gett nästan alla svenska län åt tyskar eller danskar (SBL 15392). Engelbrekt,
 //    bergsman i Norberg, leder dalahären vid upproren hösten 1432, våren 1433 och juni 1434; menigheterna är skattetyngda (SBL 16127). Rättat
 //    2026-11-29: förut stod "danska fogdar", men fogdarna var i regel utländska, tyskar och danskar (SBL). Unionens huvudstad är i praktiken
@@ -91,7 +94,7 @@
   // rader visas en i taget; var och en står kvar tills man trycker, eller så länge det tar att läsa den.
   const SCENER = [
     { ort: 'Kalmar', tid: 'juni 1397', sasong: 0.47, el: 24, varm: 0.3, utanFlagg: true,
-      rader: ['I Kalmar kröns Erik av Pommern till kung över tre riken: Danmark, Norge och Sverige.', 'Drottning Margareta har fört samman dem i en union.'],
+      rader: ['Drottning Margareta styr Danmark och Norge. Med de svenska herrarnas stöd har hon också fått makten i Sverige.', 'Nu för hon samman de tre rikena. I Kalmar kröns hennes fosterson Erik av Pommern till kung över Danmark, Norge och Sverige.'],
       bygg() {
         // folket i Kalmar samlas utanför kyrkan, där kröningen är
         const p = R.P.kalmar, K = B.K, st = V.Varld.tomt.kalmar, S = V.Filmstad.stad('kalmar'), T0 = st && st.plan ? st.plan().torg : { x: 0, z: 0.2 }, cx = p.x + T0.x * K, cz = p.z + T0.z * K;
@@ -117,7 +120,7 @@
         return { kam(f) { return { x: mix(gx, mal[0], 0.2), z: mix(gz, mal[1], 0.2), d: mix(22, 17, mjuk(f)), p: mix(34, 28, f), y: mix(168, 138, f), h: 0.3 }; } };
       } },
     { ort: 'Dalarna', tid: 'sommaren 1434', sasong: 0.53, el: 22, varm: 0.3, utanFlagg: true, glanta: 1,
-      rader: ['Unionens kung styr från Danmark. Nästan alla län i Sverige har han gett åt tyskar och danskar.', 'Skatterna är tunga. I Dalarna och Bergslagen reser sig folket, med Engelbrekt Engelbrektsson i spetsen.'],
+      rader: ['Kung Erik styr unionen från Danmark. Nästan alla län i Sverige har han gett åt tyskar och danskar.', 'Skatterna är tunga. I Dalarna och Bergslagen reser sig folket, med Engelbrekt Engelbrektsson i spetsen.'],
       bygg() {
         // folket tågar längs vägen från Kopparberget
         const l = R.path('kopparberget', 'hedemora'), L0 = R.length(l), n = 10, tag = [];
@@ -131,7 +134,7 @@
           kam(f) { const a = R.along(l, Math.max(0, d - 1.6)); if (ky === null) kvinkel(0); return { x: a.x, z: a.z, d: mix(15, 13, f), p: mix(30, 26, f), y: grader(ky) + mix(-62, -78, f), h: 0.3 }; } };
       } },
     { ort: 'Brunkeberg', tid: 'oktober 1471', sasong: 0.76, el: 14, varm: 0.45, utanFlagg: true, glanta: 1,
-      rader: ['Riksföreståndaren Sten Sture den äldre styr Sverige. Danmarks kung Kristian I har kommit med sin flotta och en här. Han vill bli Sveriges kung igen.', 'Vid Brunkeberg, strax norr om Stockholm, vinner Sten Sture.'],
+      rader: ['Sverige har ingen egen kung. Riket styrs av en riksföreståndare, Sten Sture den äldre. Danmarks kung Kristian I kommer med sin flotta och en här för att bli Sveriges kung igen.', 'Vid Brunkeberg, strax norr om Stockholm, vinner Sten Sture.'],
       bygg() {
         // Kristians här står på åsen, Sten Stures här kommer västerifrån. Linjerna möts och slåss man mot man; några faller (bakåt, mot sin
         // egen sida, så att ingen sedan står i en kropp), och när raden säger att Sten Sture vinner flyr Kristians folk mot skeppen i viken
@@ -194,7 +197,7 @@
             return { x: mix(mx + 0.2, vx, e), z: mix(mz, vz, e), d: mix(mix(15, 13.5, mjuk(f)), 17, e), p: mix(44, 40, f), y: mix(-7, 4, f), h: 0.4 }; } };
       } },
     { ort: 'Stockholm', tid: 'januari 1512', sasong: null, el: 12, varm: 0.45,
-      rader: ['Sverige har ingen kung. Riksföreståndaren Svante Nilsson har styrt riket sedan 1504, och nu är han död.', 'Det är krig med kung Hans av Danmark, som en gång var Sveriges kung. Svantes son Sten är inte ens tjugo år.'],
+      rader: ['Efter Sten Sture den äldre har Svante Nilsson styrt riket som riksföreståndare. Nu är han död, och det är krig med Danmarks kung Hans, som en gång var Sveriges kung.', 'Svantes son Sten tar namnet Sture och vill styra efter sin far. Han är inte ens tjugo år.'],
       bygg() {
         // Sten i snön i Stockholm, där spelet börjar
         const st = V.Varld.tomt.stockholm, h0 = V.Varld.pos(V.DATA.VARLDAR[0].hem), q0 = torr(h0.x, h0.z + 0.5, st), s = hjalte('sten', 'Riddare');
