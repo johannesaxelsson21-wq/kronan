@@ -30,6 +30,7 @@
     INFOR_MELLAN: 55,
     INFOR: [
       { id: 'bryggor', nar: () => G.husFinns0('bryggor'), text: 'Stockholm har bryggor där Hansans skepp lägger till. Under Stockholms flik kan du bygga ut dem, så ger staden mer mark.' },
+      { id: 'bonder', nar: () => S.las.mark && S.res.man >= G.tak() * 0.8 && G.manRa() > 0, text: 'Hären kan inte ta emot alla på en gång. Bönderna som inte behövs stannar hemma och betalar skatt. Det blir mark.' },
       { id: 'skatt', nar: () => G.harSkatt0(), text: 'Nu kan du driva in skatt: skicka ut män, så kommer de hem med mark. Kortet ligger under Män.' },
       { id: 'knektar', nar: () => G.byggnader0().some(b => b.id === 'knektar'), text: 'Vid slottet kan du bygga ett hus för knektar. Sedan kan mark bli män.' },
       { id: 'vhamn', nar: () => G.husFinns0('vhamn'), text: 'I Västerås hamn skeppas järn och koppar från Bergslagen ut. Under Västerås flik kan den byggas ut.' },
@@ -64,7 +65,15 @@
     MAN_FYLL: 40,
     manRa() { let s = G.soldProd(); for (const id in S.bas) if (BAS[id].ger === 'man') s += G.prod(id); return s; },
     manTak() { return S.varld >= 2 ? G.tak() / G.MAN_FYLL : Infinity; },
-    manF() { const ra = G.manRa(), t = G.manTak(); return ra > t ? t / ra : 1; },
+    manF() { const ra = G.manRa(), t = G.manTak(); if (S.varld >= 2) return ra > t ? t / ra : 1; if (!ra) return 1; const T = G.tak(), B = T / (S.varld === 0 ? G.MAN_IN0 : G.MAN_IN), f = Math.min(1, S.res.man / T); return B / (ra + B) * (f <= G.MAN_FRI ? 1 : 1 - (1 - G.MAN_GOLV) * (f - G.MAN_FRI) / (1 - G.MAN_FRI)); },
+    // Förspelet och Gustavs värld (Johannes 2026-11-29: "man får så man har cap hela tiden"): hären tar emot högst taket delat med MAN_IN i sekunden, och över MAN_FRI av taket färre ju fullare den är
+    // (vid full bara MAN_GOLV av det). Taket är 1,25 gånger nästa steg, så det steget kräver når man i full fart. Bygderna ger lika mycket som förut: de som inte ryms i hären stannar hemma och betalar skatt, och det blir mark (bonder), till skattens kurs gånger BONDE.
+    // Så lönar sig varje utbyggnad, och hären blir inte större än historiens siffror (taket följer stegen som förut).
+    MAN_IN: 60, MAN_IN0: 30, MAN_GOLV: 0.15, MAN_FRI: 0.8, BONDE: 1.8, BONDE0: 1,          // ...0 = förspelet (balansboten 2026-11-29)
+    bondeKurs() { if (S.varld >= 2 || !S.las.mark) return 0; return G.takt('mark') / (S.full ? G.fullX() : 1) * 12 * (S.varld === 0 ? G.BONDE0 : G.BONDE) / Math.max(10, G.tak() * 0.4); },          // mark per man som inte ryms
+    _bonder(n) { if (!(n > 0)) return 0; const m = n * G.bondeKurs(); if (!m) return 0; S.res.mark += m; S.tot.mark += m; S.bondeM = (S.bondeM || 0) + m; if (!S.bonderSett && S.las.mark && S.varld === 1 && S.t > 30) { S.bonderSett = 1; G.ut('infor', { id: 'bonder', text: G.BONDER_TEXT }); } return m; },
+    bondeTakt() { return S.varld >= 2 ? 0 : G.manRa() * (S.full ? G.fullX() : 1) * (1 - G.manF()) * G.bondeKurs(); },          // mark i sekunden från bönderna hemma, för siffrorna
+    BONDER_TEXT: 'Hären kan inte ta emot alla på en gång. Bönderna som inte behövs stannar hemma och betalar skatt. Det blir mark.',
     manFull() { return S.varld >= 2 && G.manRa() >= G.manTak(); },
     // ---- baser ------------------------------------------------------------------------------
     niva(id) { return S.bas[id] || 0; },
@@ -92,8 +101,12 @@
     // ---- sold: knektar som får betalt. Köps för mark och ger män, och var tionde nivå dubblar som allt annat. ----
     // Mynten i Hedemora 1521 slogs för att betala hären, och 1522 kom de första tyska legoknektarna.
     // I förspelet (SOLD0) är det knektar i Sten Stures tjänst, med förspelets små siffror. De låses upp av huset för knektar (D.BYGGNADER).
-    soldProd(L) { const So = S.varld === 0 ? SOLD0 : SOLD; L = L === undefined ? (S.sold || 0) : L; return L ? So.p0 * L * Math.pow(G.dub(), Math.floor(L / 10)) * S.x.man * G.arvX() * G.gang('man') * G.egX('man') * G.konstLev('man') : 0; },
-    soldPris() { const So = S.varld === 0 ? SOLD0 : SOLD, p = So.c0 * Math.pow(So.r, S.sold || 0); return p < 1000 ? Math.ceil(p) : p; },
+    soldProd(L) { if (S.varld < 2) return 0; const So = S.varld === 0 ? SOLD0 : SOLD; L = L === undefined ? (S.sold || 0) : L; return L ? So.p0 * L * Math.pow(G.dub(), Math.floor(L / 10)) * S.x.man * G.arvX() * G.gang('man') * G.egX('man') * G.konstLev('man') : 0; },
+    soldPris() { const So = S.varld === 0 ? SOLD0 : SOLD; if (S.varld < 2) { const p = Math.max(So.c0, G.takt('mark') / (S.full ? G.fullX() : 1) * G.SOLD_SEK); return p < 1000 ? Math.ceil(p) : Math.ceil(p / 10) * 10; } const p = So.c0 * Math.pow(So.r, S.sold || 0); return p < 1000 ? Math.ceil(p) : p; },
+    // Förspelet och Gustavs värld (Johannes 2026-11-29): soldaterna är ett dyrt köp när man behöver män fort, inte en nivå som ger män hela tiden.
+    // Ett köp ger genast en fjärdedel av hären och kostar SOLD_SEK sekunders inkomst av mark. Sparfiler med gamla nivåer: de ger inga män längre.
+    SOLD_SEK: 90,
+    soldGer() { return Math.max(5, Math.ceil(G.tak() * 0.25 / 5) * 5); },
     // ---- byggnader (förspelet): köps för mark, byggs vid platsen och låser upp något ----
     byggnader() { return G.byggnader0().filter(b => G.inford(b.id)); },
     byggnader0() { return S.varld === 0 && !S.slut ? D.BYGGNADER.filter(b => !b.niva && S.nasta >= b.fran && (!b.plats || S.bas[b.plats]) && !(S.bygg && S.bygg[b.id])) : []; },
@@ -116,8 +129,8 @@
     kanHus(id) { const h = D.BYGGNADER.find(q => q.id === id); return G.husFinns(id) && !G.husVantar(id) && S.res[G.husRes(h)] >= G.husPris(id); },
     kopHus(id) { if (!G.kanHus(id)) return false; const h = D.BYGGNADER.find(q => q.id === id), res = G.husRes(h); S.res[res] -= G.husPris(id); (S.hus || (S.hus = {}))[id] = G.hus(id) + 1; G.ut('hus', { id, h, niva: S.hus[id] }); return true; },
     husX(plats) { if (!S.hus) return 1; let x = 1; for (const h of D.BYGGNADER) if (h.niva && G.iVarld(h) && (h.till || h.plats) === plats && S.hus[h.id]) x *= 1 + h.ger * S.hus[h.id]; return x; },          // till: huset ger mer åt en annan ort (hamnen i Gävle åt Kopparberget)
-    kanSold() { return !!S.las.sold && !G.manFull() && S.res.mark >= G.soldPris(); },
-    kopSold() { if (!G.kanSold()) return false; S.res.mark -= G.soldPris(); S.sold = (S.sold || 0) + 1; G.ut('sold', { niva: S.sold, dubbel: S.sold % 10 === 0 }); return true; },
+    kanSold() { return !!S.las.sold && !G.manFull() && S.res.mark >= G.soldPris() && (S.varld >= 2 || S.res.man + G.soldGer() <= G.tak()); },
+    kopSold() { if (!G.kanSold()) return false; S.res.mark -= G.soldPris(); S.sold = (S.sold || 0) + 1; if (S.varld < 2) { const n = G.soldGer(); S.res.man += n; S.tot.man += n; G.ut('sold', { niva: S.sold, dubbel: false, man: n }); G.ut('leverans', { bas: 'sold', n, res: 'man', krit: false }); return true; } G.ut('sold', { niva: S.sold, dubbel: S.sold % 10 === 0 }); return true; },
     pris(id, L) { const b = P(id), p = b.c0 * Math.pow(b.r, L === undefined ? (S.bas[id] || 0) : L); return p < 1000 ? Math.ceil(p) : p; },
     // Vad en utbyggnad betalas med: män bygger män, allt annat kostar mark. (Johannes prövade tanken att allt skulle kosta mark
     // natten mot 2026-11-26 och ångrade sig: "Män ska bygga män, det är bättre så".) De män man har får fler att sluta upp.
@@ -188,7 +201,7 @@
     },
     kanKonst(id) { return G.harKonst(id) && S.konst[id] < KONST_MAX && S.res.mark >= G.konstPris(id); },
     tryckSek() { return 0.3 * (1 + 0.05 * G.kf('sigill')); },                 // så många sekunders inkomst ger ett tryck
-    skattSek() { return 12 * (1 + 0.05 * S.konst.langd); },                    // och så många ger en skatteindrivning
+    skattSek() { return 12 * (S.varld === 0 ? G.SKATT_X0 : S.varld === 1 ? G.SKATT_X : 1) * (1 + 0.05 * S.konst.langd); },                    // och så många ger en skatteindrivning
     kopKonst(id) { if (!G.kanKonst(id)) return false; S.res.mark -= G.konstPris(id); S.konst[id]++; G.ut('konst', { id, niva: S.konst[id], dubbel: S.konst[id] % 10 === 0 }); return true; },
     hastighet() { return 2.3 * (1 + Math.min(40, G.kf('skidor')) * 0.045); },                                    // Gustavs toppfart i världsenheter per sekund
     samling() { return (6 + G.kf('tal') * 0.8) * Math.pow(G.dub(), Math.floor(G.kf('tal') / 10)); },     // sekunders produktion per besök
@@ -297,7 +310,20 @@
     harSkatt0() { return !!S.las.mark && G.takt('mark') > 0 && Object.keys(S.bas).some(id => BAS[id].ger === 'man'); },
     skattPris() { return Math.max(10, Math.ceil(G.tak() * 0.4 / 5) * 5); },
     skattGer() { return Math.max(10, G.takt('mark') * G.skattSek() * G.egX('skatt')); },
-    skattMax() { return 3; },                                              // så många skattelag kan vara ute på en gång
+    SKATT_X: 2, SKATT_X0: 3.5,          // förspelet och Gustavs värld: varje lag ger dubbelt, eftersom hären fylls långsammare (Johannes 2026-11-29)
+    skattMax() { return 3; },
+    // En order om skatten (Johannes 2026-11-29: "någon som ger order så att skatten drivs in automatiskt, dyrt ska det vara"): ett dyrt köp, sedan går ett lag ut av sig själv
+    // när hären är minst SKATT_AUTO full och det ändå finns män kvar till nästa steg. Kan slås av och på. Bara i förspelet och Gustavs värld (Eriks värld har sin egen).
+    ORDER_SEK: 300, SKATT_AUTO: 0.85,
+    harSkattOrder() { return S.varld < 2 && G.harSkatt(); },
+    skattOrderPris() { const p = Math.max(500, G.takt('mark') / (S.full ? G.fullX() : 1) * G.ORDER_SEK); return p < 1000 ? Math.ceil(p) : Math.ceil(p / 100) * 100; },          // fem minuters inkomst av mark när den köps
+    kanSkattOrder() { return G.harSkattOrder() && !S.skattOrder && S.res.mark >= G.skattOrderPris(); },
+    kopSkattOrder() { if (!G.kanSkattOrder()) return false; S.res.mark -= G.skattOrderPris(); S.skattOrder = 1; S.skattOrderAv = false; G.ut('skattOrder', {}); return true; },
+    skattOrderVaxla() { if (!S.skattOrder) return false; S.skattOrderAv = !S.skattOrderAv; return !S.skattOrderAv; },
+    _skattOrder() {
+      if (!S.skattOrder || S.skattOrderAv || S.varld >= 2 || G.kanSkicka() || !G.kanSkatt() || S.res.man < G.tak() * G.SKATT_AUTO) return;
+      const u = D.UPPDRAG[S.nasta], behov = u && !S.aktivt ? (G.kostnad(u).man || 0) : 0; if (S.res.man - G.skattPris() >= behov) G.skatt(0, true);
+    },                                              // så många skattelag kan vara ute på en gång
     skattUte() { return S.skattLag ? S.skattLag.length : 0; },
     kanSkatt() { return G.harSkatt() && G.skattUte() < G.skattMax() && !S.slut && S.res.man >= G.skattPris(); },
     skatt(dur, auto) {
@@ -309,8 +335,8 @@
     // Gustav eller en löpare kom fram till en bas: folk sluter upp (eller pengar samlas in).
     besok(id, lopare) {
       const p = G.prod(id); if (!p) return 0;
-      const n = p * (lopare ? G.lopSamling() : G.samling()), r = BAS[id].ger;
-      S.res[r] += n; S.tot[r] += n; if (r === 'man') S.res.man = Math.min(S.res.man, G.tak()); G.ut('samling', { bas: id, antal: n, res: r, lopare: !!lopare });
+      const r = BAS[id].ger, n0 = p * (lopare ? G.lopSamling() : G.samling()), n = r === 'man' && S.varld < 2 ? n0 * G.manF() : n0;
+      S.res[r] += n; S.tot[r] += n; if (r === 'man') { if (S.varld < 2) G._bonder(n0 - n + Math.max(0, S.res.man - G.tak())); S.res.man = Math.min(S.res.man, G.tak()); } G.ut('samling', { bas: id, antal: n, res: r, lopare: !!lopare });
       return n;
     },
 
@@ -371,6 +397,7 @@
 
     // ---- fogdar: sköter en bas åt kungen ----------------------------------------------------
     fogdePris(id) { const p = G.pris(id) * 25; return S.varld === 1 ? Math.min(p, 2e6) : p; },          // i Gustavs värld högst två miljoner mark (2026-11-29, historiska belopp)
+    fogdeVaxla() { S.fogdeAv = !S.fogdeAv; G.ut('fogdeAv', { av: !!S.fogdeAv }); return !S.fogdeAv; },          // Johannes 2026-11-29: lätt att slå av och på, så att man kan spara mark
     kopFogde(id) { if (!S.las.fogdar || S.fogde[id] || S.res.mark < G.fogdePris(id)) return false; S.res.mark -= G.fogdePris(id); S.fogde[id] = true; G.ut('fogde', { bas: id }); return true; },
 
     // ---- tidens gång --------------------------------------------------------------------------
@@ -395,21 +422,22 @@
       for (const id in S.bas) { const r = BAS[id].ger, p = G.prod(id) * fx * dt * (r === 'man' ? mf : 1); if (!p) continue; const q = lv[id] || (lv[id] = { t: 0, n: 0 }); q.n += p; q.t += dt * fx;          // full mätare: varvet går fx gånger fortare, klumpen blir lika stor som vanligt
         const v = G.varvTid(id); if (q.t >= v) { const kc = G.kritChans(id), krit = Math.random() < kc, n = q.n * (krit ? 2 : 1) / (1 + kc); S.res[r] += n; S.tot[r] += n; q.t = q.t - v > v ? 0 : q.t - v; q.n = 0; G.ut('leverans', { bas: id, n, res: r, krit }); } }
       if (S.sold) { const p = G.soldProd() * fx * dt * mf, q = lv.sold || (lv.sold = { t: 0, n: 0 }); q.n += p; q.t += dt * fx; if (q.t >= 10) { S.res.man += q.n; S.tot.man += q.n; G.ut('leverans', { bas: 'sold', n: q.n, res: 'man', krit: false }); q.t = q.t - 10 > 10 ? 0 : q.t - 10; q.n = 0; } }          // soldaterna kommer också i klumpar, var tionde sekund
-      const tak = G.tak(); if (S.res.man > tak) S.res.man = tak;
+      const tak = G.tak(); if (S.varld < 2) G._bonder(G.manRa() * fx * dt * (1 - mf) + Math.max(0, S.res.man - tak)); if (S.res.man > tak) S.res.man = tak;
       if (S.aktivt && S.aktivt.val && S.varld === 0) { S.aktivt.valT = (S.aktivt.valT || 0) + dt; if (S.aktivt.valT > 30) G.valj(); }      // i förspelet väntar historien inte
       if (S.aktivt && !S.aktivt.val) {
         if (!S.aktivt.lasa) S.aktivt.t += dt; G._order(dt);          // slaget väntar medan rutan före striden läses (main.js slagStart)
         if (S.aktivt.t >= S.aktivt.dur) { const u = D.UPPDRAG.find(q => q.id === S.aktivt.id); if (u.val && !S.aktivt.valt) { S.aktivt.val = true; G.ut('val', { u }); } else G._klar(); }
       }
-      if (S.las.fogdar) for (const id in S.fogde) { let n = 0; while (S.fogde[id] && G.kanKopa(id) && G.pris(id) <= S.res[G.prisRes(id)] * 0.12 && n++ < 5) G.kop(id); }
+      if (S.las.fogdar && !S.fogdeAv) for (const id in S.fogde) { let n = 0; while (S.fogde[id] && G.kanKopa(id) && G.pris(id) <= S.res[G.prisRes(id)] * 0.12 && n++ < 5) G.kop(id); }
       if (S.skattLag && S.skattLag.length) {
         for (let k = S.skattLag.length - 1; k >= 0; k--) { const l = S.skattLag[k]; l.t += dt; if (l.t >= l.dur) { S.skattLag.splice(k, 1); const m = G.skattGer(); S.res.mark += m; S.tot.mark += m; S.skattN = (S.skattN || 0) + 1; G.ut('skatt', { mark: m, auto: l.auto, nr: l.nr }); } }
       }
       S.skatt = S.skattLag && S.skattLag[0] || null;
       {          // står hären full i tjugo sekunder ger den sig ut och driver in skatt av sig själv (med fogdar i riket genast). Inte om nästa steg i historien går att ta.
         S.fullT = S.res.man >= G.tak() * 0.999 ? (S.fullT || 0) + dt : 0;
-        if ((S.las.fogdar ? S.fullT > 0 : S.fullT > 4) && !G.kanSkicka() && G.kanSkatt()) G.skatt(0, true);
+        if (S.varld >= 2 && (S.las.fogdar ? S.fullT > 0 : S.fullT > 4) && !G.kanSkicka() && G.kanSkatt()) G.skatt(0, true);          // förspelet och Gustavs värld: de som inte ryms blir mark ändå (_bonder)
       }
+      G._skattOrder();          // ordern om skatten, om den är köpt och påslagen
       G._varv(dt);          // skeppet på stapeln
       G._konstInfor();          // en förmåga i taget
       G._infor();          // förspelet: en ny sak i taget
@@ -433,10 +461,11 @@
     borta(sek) {
       sek = Math.min(8 * 3600, sek); if (sek < 20) return null; S.handl = {};
       const f = { man: 0, mark: 0 }, var_full = S.full; S.full = false; S.fart = 0;
-      const mf = G.manF(); for (const id in S.bas) { const r = BAS[id].ger, p = G.prod(id) * sek * (r === 'man' ? mf : 1); S.res[r] += p; S.tot[r] += p; f[r] += p; }
+      const mf = G.manF(); if (S.varld < 2) f.mark += G._bonder(G.manRa() * sek * (1 - mf)); for (const id in S.bas) { const r = BAS[id].ger, p = G.prod(id) * sek * (r === 'man' ? mf : 1); S.res[r] += p; S.tot[r] += p; f[r] += p; }
       if (S.sold) { const p = G.soldProd() * sek * mf; S.res.man += p; S.tot.man += p; f.man += p; }
       if (S.aktivt && !S.aktivt.val) S.aktivt.t += sek;
       G._varv(sek);
+      if (S.varld < 2) f.mark += G._bonder(Math.max(0, S.res.man - G.tak()));
       S.res.man = Math.min(S.res.man, G.tak());
       return { sek, fick: f, var_full };
     }
