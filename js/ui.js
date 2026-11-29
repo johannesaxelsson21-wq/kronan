@@ -40,7 +40,7 @@
   // Testläge (Johannes 2026-11-27): i Regentlängden (kronan uppe till höger) kan man börja vilken byggd värld som helst direkt.
   // Sätt till false inför Steam-släppet, så försvinner knapparna.
   V.TESTLAGE = true;
-  const HALL = V.pek ? '' : 'eller mellanslag', KLICKA = V.pek ? 'tryck' : 'klicka';
+  const HALL = V.pek ? '' : 'eller mellanslag', KLICKA = 'tryck';          // samma ord som Tryck här överallt, också med mus (2026-11-29)
   // Skriv bara i sidan när något har ändrats. Ett kort är namn och nivå överst, och under det vad nästa köp ger och vad det kostar.
   function uppd(r, o) {
     if (r._n !== o.namn) { r._n = o.namn; r.n.textContent = o.namn; } const nv = o.niva === undefined ? '' : String(o.niva); if (r._l !== nv) { r._l = nv; r.l.textContent = nv; r.l.style.display = nv === '' ? 'none' : ''; }
@@ -448,7 +448,7 @@
         const o = e._r[id]; if (!o) continue;
         const L = S.bas[id], res = G.prisRes(id), max = G.maxad(id), stopp = G.stoppad(id), mk = !!S.marknad && S.marknad.bas === id, dv = G.dagsverke(id), ok = !max && !stopp && !mk && G.kanKopa(id), dub = G.rad(id) && !max && !stopp;
         if (ok) kan++;
-        const nv = String(L), gv = stopp ? D.UPPROR[stopp].namn : tal(G.prod(id) * fx) + ' ' + (G.BAS[id].ger === 'man' ? 'män' : 'mark') + '/s';
+        const nv = String(L), gv = stopp ? D.UPPROR[stopp].namn : tal(G.prod(id) * fx * 60) + ' ' + (G.BAS[id].ger === 'man' ? 'män' : 'mark') + ' /min';          // per minut, som flikarna och korten (2026-11-29)
         if (o._n !== nv) { o._n = nv; o.niva.textContent = nv; }
         if (o._g !== gv) { o._g = gv; o.ger.textContent = gv; }
         o.r.classList.toggle('kan', ok || mk); o.r.classList.toggle('dubbel', dub); o.r.classList.toggle('stopp', !!stopp); o.r.classList.toggle('full', !!max && !mk); o.r.classList.toggle('vald', UI.stadVald(id) || (flik !== 'stad' && valdBas === id));
@@ -487,7 +487,7 @@
       }
       // ortnamnen vid varje ort (förspelet, Johannes 2026-11-26: "deras namn ska synas på nåt sätt så man ser vid orten vilken det är")
       { const lista = spel ? V.Varld.ortnamn() : [], sett = {}; if (spel && V.Levande) { const upp = {}; for (const o of lista) { upp[o.id] = 1; upp['_' + Math.round(o.x / 2.2) + ',' + Math.round(o.z / 2.2)] = 1; } lista.push(...V.Levande.orter(upp)); } const rekt = [];          // och de orter som texterna nämner (levande.js)          // i ett slag: vem som är vem
-        for (const o of lista) { let e = ortEl[o.id]; if (!e) { e = ortEl[o.id] = el('div', o.liten ? 'ortnamn liten' : 'ortnamn', o.namn); $('ortnamn').appendChild(e); const oid = o.id; e.addEventListener('click', ev => { ev.stopPropagation(); if (G.s.bas[oid]) { V.Ljud && V.Ljud.vakna(); UI.visaStad(oid); if (UI.onVisaBas) UI.onVisaBas(oid); } }); } sett[o.id] = 1;          // ett tryck på namnet öppnar stadens flik
+        for (const o of lista) { let e = ortEl[o.id]; if (!e) { e = ortEl[o.id] = el('div', o.liten ? 'ortnamn liten' : 'ortnamn', o.namn); $('ortnamn').appendChild(e); const oid = o.id; e.addEventListener('click', ev => { ev.stopPropagation(); if (G.s.bas[oid]) { V.Ljud && V.Ljud.vakna(); UI.visaStad(oid); if (UI.onVisaBas) UI.onVisaBas(oid); } }); } if (e._namn !== o.namn) { e.innerHTML = o.namn; e._namn = o.namn; } sett[o.id] = 1;          // ett tryck på namnet öppnar stadens flik. Namnet skrivs om när det byts: i striderna är det samma skylt (slag-egen, slag-fiende) från slag till slag (Johannes 2026-11-29: fienderna hette Dalkarlar överallt)
           const sp = V.Scene.screenPoint(o.x, o.y, o.z), bw = o.namn.length * 7.4 + 16; let dold = sp.behind || sp.x < 12 || sp.x > innerWidth - 12 || sp.y < 56 || sp.y > golv + 10 || UI._skymd(sp);
           if (!dold && o.liten && rekt.some(r => Math.abs(r.x - sp.x) < (r.w + bw) / 2 && Math.abs(r.y - sp.y) < 20)) dold = true; else if (!dold) rekt.push({ x: sp.x, y: sp.y, w: bw });          // de små skyltarna står aldrig över ett annat namn
           e.style.display = dold ? 'none' : ''; if (!dold) e.style.transform = 'translate(' + Math.round(sp.x) + 'px,' + Math.round(sp.y) + 'px) translate(-50%, 0)'; }
@@ -701,7 +701,7 @@
       const text = varld >= 2
         ? D.VARLDAR[varld].startText
         : varld === 0
-        ? '<h2>Sverige 1512</h2><p>Du är <b>Sten Sture</b>, nitton år. Din far styrde riket i kungens ställe, och nu är han död. Rådet vill ge hans plats åt en vän till Danmark.</p><p class="mal">Bygg upp dina städer, vinn folket och håll riket.</p>'
+        ? '<h2>Sverige 1512</h2><p>Du är <b>Sten Sture</b>, inte ens tjugo år. Din far styrde riket i kungens ställe, och nu är han död. Rådet vill ge hans plats åt en vän till Danmark.</p><p class="mal">Bygg upp dina städer, vinn folket och håll riket.</p>'
         : '<h2>Dalarna 1521</h2><p>Du är <b>Gustav Eriksson</b>, 24 år. Kristian II av Danmark lät halshugga din far i Stockholm. Nu har dalkarlarna valt dig till ledare.</p><p class="mal">Samla folk, ta Kopparberget och driv ut danskarna.</p>';
       UI.ruta(text + '<div class="ber-lin">✦</div><div class="ber-med start">' + hur.map(h => '<div class="ber-mk"><div class="ber-rund">' + h[0] + '</div><div class="ber-stor">' + h[1] + '</div><div class="ber-liten">' + h[2] + '</div></div>').join('') + '</div><button class="stang" id="forklara-knapp">' + (igen ? 'Stäng' : 'Börja') + '</button>', !igen);
       UI._paus = !igen; if (!igen && V.Musik) V.Musik.spar('titel');
@@ -861,7 +861,7 @@
     kung() {
       const S = G.s, ki = D.KUNGINFO && D.KUNGINFO[S.varld], eg = G.egLista(); if (!ki && !eg.length) return false;
       const ar = G.datum().ar, alder = ki ? ar - ki.fodd - (ki.sent ? 1 : 0) : 0;
-      let h = '<div class="kung-topp"><div class="kung-fig"><canvas width="260" height="330"></canvas><i class="kung-vrid">dra för att vrida</i></div><div class="kung-om"><div class="kung-krona">' + IK.krona + '</div><h2>' + $('dat-titel').textContent + '</h2>' + (ki ? '<p class="kung-ar">' + ar + ' · ' + alder + ' år</p><ul>' + ki.rader.map(r => '<li>' + r + '</li>').join('') + '</ul>' : '') + '</div></div>';
+      let h = '<div class="kung-topp"><div class="kung-fig"><canvas width="260" height="330"></canvas><i class="kung-vrid">dra för att vrida</i></div><div class="kung-om"><div class="kung-krona">' + IK.krona + '</div><h2>' + $('dat-titel').textContent + '</h2>' + (ki ? '<p class="kung-ar">' + ar + (ki.osakert ? '' : ' · ' + alder + ' år') + '</p><ul>' + ki.rader.map(r => '<li>' + r + '</li>').join('') + '</ul>' : '') + '</div></div>';
       if (false) h += '<div class="kung-eg-rubrik">Egenskaper</div><div class="kung-eg">' + eg.map(e => '<div class="bas eg-kort" data-eg="' + e.id + '"><div class="k-topp"><i class="k-ikon">' + (IK[e.ikon] || IK.krona) + '</i><span class="k-namn">' + e.namn + '</span><b class="k-niva"></b></div><p class="eg-vad">' + e.vad + '</p><div class="k-rad"><span class="k-ger"></span><span class="k-pris"></span></div><i class="bas-bar"><i></i></i></div>').join('') + '</div>';
       { const ko = []; if (ko.length) h += '<div class="kung-eg-rubrik">Förmågor</div><div class="kung-eg">' + ko.map(k => '<div class="bas eg-kort konst-kort" data-k="' + k.id + '"><div class="k-topp"><i class="k-ikon">' + IK.krona + '</i><span class="k-namn">' + UI.konst(k.id)[0] + '</span><b class="k-niva"></b></div><p class="eg-vad">' + UI.konst(k.id)[1] + '</p><div class="k-rad"><span class="k-ger"></span><span class="k-pris"></span></div><i class="bas-bar"><i></i></i></div>').join('') + '</div>'; }          // förmågorna: små uppgraderingar som förut låg bland korten
       if (eg.length || D.KONSTER.some(k => G.harKonst(k.id))) h += '<p class="kung-tips">Egenskaper och förmågor finns under fliken ' + (ki ? ki.namn : 'regenten') + ' där nere.</p>';
@@ -910,13 +910,13 @@
     kronika() {
       const S = G.s; let h = '<h2>Krönikan</h2><div class="krono">', akt = -1; const alla = G.alla();
       for (const k of S.kronika) { const u = alla.find(q => q.id === k.id); if (!u) continue; if (u.akt !== akt) { akt = u.akt; h += '<h3>' + D.AKTER[akt] + '</h3>'; } h += '<p>' + u.kronika + '</p>'; }
-      if (!S.kronika.length && S.varld === 0) h += '<p class="svag">Sten Sture är nitton år. Hans far riksföreståndaren har just dött, och rådet vill ha en annan man i hans ställe.</p>';
-      else if (!S.kronika.length) h += '<p class="svag">Det är nyår 1521. Vid jul talade Gustav Eriksson till männen i Mora, men de sade nej, och han for mot Norge. Nu har två skidlöpare hunnit upp honom i Sälen: Mora har ändrat sig.</p>';
+      if (!S.kronika.length && S.varld === 0) h += '<p class="svag">Sten Sture är inte ens tjugo år. Hans far riksföreståndaren har just dött, och rådet vill ha en annan man i hans ställe.</p>';
+      else if (!S.kronika.length) h += '<p class="svag">Det är nyår 1521. Vid jul talade Gustav Eriksson till männen i Mora, men de sade nej, och han for mot Norge. Det berättas att två skidlöpare från Mora har hunnit upp honom i Sälen. Mora har ändrat sig.</p>';
       UI.ruta(h + '</div><button class="stang">Stäng</button>');
     },
     // Regentlängden: en rak tidslinje uppifrån och ner, grupperad efter kungahus (Johannes 2026-11-28: "en lista, en följd, tydligt och pedagogiskt").
     regenter() {
-      const S = G.s, T = V.TESTLAGE, nu = S.varld;
+      const S = G.s, T = V.TESTLAGE, nu = S.varld, granskning = /[?&]granskning(&|=|$)/.test(location.search);          // länken till granskarna (?granskning): Spela bara för de granskade världarna, förspelet och Gustav (2026-11-29)
       const HUS = [[0, 'Sturarna', 'riksföreståndare, som styr i kungens ställe'], [1, 'Vasaätten', ''], [8, 'Pfalziska huset', ''], [12, 'Hessiska huset', ''], [13, 'Holstein-Gottorpska huset', ''], [17, 'Bernadotte', '']];
       const rad = [['Sten Sture den yngre', 1512, 1520]].concat(D.REGENTER);
       let h = '<h2>Regentlängden</h2><p class="svag reg-in">Sveriges regenter, en efter en. Varje regent är en egen värld, och det du bygger går i arv till nästa.</p><div class="tidslinje">';
@@ -925,9 +925,10 @@
         const byggd = !!D.VARLDAR[v], ar = r[1] + '–' + (r[2] || '');
         const status = v === nu ? (S.slut ? 'klar' : 'du spelar nu') : v === nu + 1 && byggd ? 'nästa värld' : '';          // de som inte är byggda än är bara ljusare
         h += '<div class="tl-rad' + (v === nu ? ' nu' : '') + (byggd ? ' byggd' : '') + '"><span class="tl-ar">' + ar + '</span><i class="tl-prick">' + (v === nu ? IK.krona : '') + '</i><b class="tl-namn">' + r[0] + '</b>' +
-          (status ? '<em class="tl-st">' + status + '</em>' : '') + (T && byggd ? '<button class="reg-spela" data-v="' + v + '">Spela</button>' : '') + '</div>';
+          (status ? '<em class="tl-st">' + status + '</em>' : '') + (T && byggd && !(granskning && v >= 2) ? '<button class="reg-spela" data-v="' + v + '">Spela</button>' : '') + '</div>';
+        if (v === 0) h += '<div class="tl-hus"><b>Unionskungen</b><span>kung av Danmark, Norge och Sverige</span></div><div class="tl-rad"><span class="tl-ar">1520–1521</span><i class="tl-prick"></i><b class="tl-namn">Kristian II</b></div>';          // Kristian II var Sveriges kung mellan Sten Sture och Gustav (krönt 4 november 1520), men är ingen egen värld (2026-11-29)
       });
-      UI.ruta(h + '</div>' + (T ? '<p class="svag">Testläge: Spela börjar den världen från början.</p>' : '') + '<button class="stang">Stäng</button>');
+      UI.ruta(h + '</div>' + (T && !granskning ? '<p class="svag">Testläge: Spela börjar den världen från början.</p>' : '') + '<button class="stang">Stäng</button>');
       const nuRad = document.querySelector('.tl-rad.nu'); if (nuRad) nuRad.scrollIntoView({ block: 'center' });
       document.querySelectorAll('.reg-spela').forEach(b => b.addEventListener('click', () => { if (confirm('Börja ' + (b.dataset.v === '0' ? 'förspelet' : D.REGENTER[b.dataset.v - 1][0]) + ' från början? Det du har nu försvinner.')) UI.onTestVarld && UI.onTestVarld(+b.dataset.v); }));
     },

@@ -37,7 +37,7 @@
       { id: 'h:tal', nar: () => G.harHandling0('tal'), text: 'Sten Sture kan tala till folket. Knappen Tala ger män, och sedan behöver han vila en stund.' },
       { id: 'radstuga', nar: () => G.byggnader0().some(b => b.id === 'radstuga'), text: 'I Stockholm kan du bygga rådstugan. Där skrivs och beseglas breven.' },
       { id: 'gardar', nar: () => G.husFinns0('gardar'), text: 'Kring Nyköping kan det bli fler gårdar. Då ger bönderna där fler män.' },
-      { id: 'marknad', nar: () => S.t > 60, text: 'Ibland är det marknadsdag i en stad. Då står en gyllene knapp över staden: tryck på den.' },
+      { id: 'marknad', nar: () => S.t > 60 && S.nasta >= 2, text: 'Ibland är det marknadsdag i en stad. Då står en gyllene knapp över staden: tryck på den.' },
       { id: 'ladugard', nar: () => G.byggnader0().some(b => b.id === 'ladugard'), text: 'Kronans gård vid Vädla kan byggas ut. Då rymmer armén fler.' },
       { id: 'disting', nar: () => G.husFinns0('disting'), text: 'Uppsala har en stor marknad i februari, Distingen. Under Uppsalas flik kan den byggas ut.' },
       { id: 'torn', nar: () => G.byggnader0().some(b => b.id === 'torn'), text: 'Stockholms mur kan få nya torn. De ger fler män och skjuter när staden belägras.' },

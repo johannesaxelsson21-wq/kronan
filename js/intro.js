@@ -242,7 +242,7 @@
     kor(klar) {
       UI = V.UI; L = V.Ljud; Scene.cam.locked = true; UI.visa(false); UI.film.svart(1, 0);
       const sth = R.P.stockholm; Scene.setSeason(0.835); Scene.jump(sth.x - 8, sth.z + 9, 120); Fx.sno = false;
-      UI.film.text('<span class="under">November 1520</span>'); document.getElementById('film-text').classList.add('mitt');
+      UI.film.text('<span class="under">Stockholm, november 1520</span>'); document.getElementById('film-text').classList.add('mitt');
       UI.film.knapp('Fortsätt', () => { UI.film.knapp(null); document.getElementById('film-text').classList.remove('mitt'); text(''); I.film(klar).catch(e => { console.error(e); if (I._filmIgen) { I.slut(klar); return; } I._filmIgen = true; I._slapp(); I.hoppar = false; hooks = []; waits = []; rensa(); aka = null; I.tar = null; I.film(klar).catch(e2 => { console.error(e2); I.slut(klar); }); }); });          // ett fel i filmen: den börjar om, en gång
     },
     async film(klar) {
@@ -275,13 +275,13 @@
       const stanna = (ben) => { const a = R.along(ben, R.length(ben)); hooks.push(dt => V.Gustav.place(a.x, a.z, a.ang, 0, tid, dt, false)); return a; };
       const a0 = R.along(ben1, 0); V.Gustav.place(a0.x, a0.z, a0.ang, 0, 0, 1, false); Scene.jump(a0.x, a0.z + 1.5, filmD(19)); UI.film.svart(0, 1.6);
       // första benet: till Rankhyttan, där han tar tjänst som dräng
-      await akFard(ben1, 0, R.length(ben1), 1.05, 'Åk', 'Tryck för att åka', { rader: [[0.3, 'Dalarna, november 1520', 'På vägen måste han gömma sig och byta kläder.']] });
+      await akFard(ben1, 0, R.length(ben1), 1.05, 'Åk', 'Tryck för att åka', { rader: [[0.3, 'Dalarna, november 1520', 'Det berättas att han på vägen måste gömma sig och byta kläder.']] });
       UI.film.knapp(null); I.tar = null; let st = stanna(ben1); plats('Rankhyttan'); text('Han tar tjänst som dräng på en gård och tröskar säd.');
       await tryckN('Tröska', 4, () => { L.spela('trumma'); Fx.damm(rank.x + 1.1, Geo.groundAt(rank.x + 1.1, rank.z) + 0.1, rank.z - 0.2, 4); }, 12);
       text('Någon känner igen honom. Han måste vidare.'); await vanta(4.5); hooks = [];
       // andra benet: till Isala, där en bonde gömmer honom när kungens män kommer
       await akFard(ben2, 0, R.length(ben2), 1.05, 'Åk', 'Tryck för att åka');
-      UI.film.knapp(null); I.tar = null; st = stanna(ben2); plats('Isala'); text('Kungens män kommer. En bonde gömmer honom i sin lada.');
+      UI.film.knapp(null); I.tar = null; st = stanna(ben2); plats('Isala'); text('Kungens män kommer. Det berättas att en bonde gömmer honom i sin lada.');
       await tryckN('Göm dig', 1, () => { L.spela('port'); }, 10); hooks = []; V.Gustav.g.visible = false;
       { const ryttare = [0, 1, 2].map(k => { const u = Folk.add(st.x - 4.5 - k * 0.6, st.z + 1.6 + (k % 2) * 0.3, 'dansk', { pike: true, gar: true, ang: 1.571 }); temp.push(u); return u; });
         hooks.push(dt => ryttare.forEach(u => { u.x += dt * 1.5; })); text(''); await vanta(5.5); text('De går förbi.'); await vanta(2.5); hooks = []; ryttare.forEach(u => Folk.remove(u)); temp = temp.filter(u => ryttare.indexOf(u) < 0); }
@@ -303,7 +303,7 @@
       await new Promise(res => hooks.push(dt => { let klara = 0; jag.forEach((j, k) => { const mal = L4 - 2.4 - k * 0.7; if (j.d < 0) j.d = L4 - 12 - k * 1.2; j.d = Math.min(mal, j.d + 6 * dt); const a = R.along(ben4, j.d); j.u.x = a.x + k * 0.3; j.u.z = a.z; j.u.ang = a.ang; if (j.d >= mal) { klara++; j.u.gar = false; j.u.lean = 0; } }); if (klara === 2) { hooks = []; res(); } }));
       { const ga = R.along(ben4, L4 - 1.5); hooks.push(dt => V.Gustav.place(ga.x, ga.z, ga.ang + Math.PI, 0, tid, dt, false)); Scene.flyTo(ga.x, ga.z + 1, filmD(15), 2); }          // han vänder sig om mot dem
       skylt('Lars från Kättilbo', () => jag[0].u, 1.2); skylt('Engelbrekt från Morkarlby', () => jag[1].u, 1.75);          // namnen på olika höjd så att de inte ligger på varandra
-      plats('Sälen, nyåret 1521'); text('I Sälen hinner skidlöpare från Mora upp honom. Det berättas att två av dem heter Lars och Engelbrekt.'); L.spela('klart'); await vanta(6.5);
+      plats('Sälen, nyåret 1521'); text('Det berättas att två skidlöpare från Mora, Lars och Engelbrekt, hinner upp honom här i Sälen.'); L.spela('klart'); await vanta(6.5);
       text('Budet om blodbadet har nått Dalarna. Mora har ändrat sig.'); await vanta(6.5);
       // färden tillbaka mot Mora: man åker själv, skidlöparna efter
       hooks = []; const tillbaka = ben4.slice().reverse(), LT = R.length(tillbaka);
@@ -513,7 +513,7 @@
         const hog = new V.MB(); hog.snow = 0; hog.box(0, 0, 0, 0.3, 0.012, 0.42, '#f2ecd8', { low: '#d8d0b8' }); const ark = [];
         const tr = []; for (let i = 0; i < 2; i++) { const u = Folk.add(cx - 0.5 + i * 1.0, cz - 0.1, 'borgare', { ang: i ? -1.2 : 1.2 }); tr.push(u); temp.push(u); }
         Scene.cam.lut = 64; Scene.jump(cx, cz + 0.3, filmD(8)); plats('Stockholm, 1526');
-        await vanta(2); text('Olaus Petri och Laurentius Andreae har översatt Nya testamentet till svenska.'); await vanta(7);
+        await vanta(2); text('Nya testamentet är översatt till svenska, troligen av Laurentius Andreae och Olaus Petri.'); await vanta(7);
         text('Tryck för att dra pressen');
         const dra = k => { const m = B.mesh(hog), x = cx + 0.55 * B.K * 0.8, z = cz - 0.4 + 0.1; m.position.set(x, Geo.groundAt(x, z) + 0.02 + k * 0.018, z); m.rotation.y = (k % 3 - 1) * 0.08; m.scale.setScalar(B.K * 0.8); Scene.scene.add(m); tempM.push(m); ark.push(m); press.position.y = Geo.groundAt(cx, cz - 0.4) - 0.03; setTimeout(() => { press.position.y = Geo.groundAt(cx, cz - 0.4); }, 160); tr.forEach(u => { u.y = 0.06; setTimeout(() => { u.y = 0; }, 160); }); L.spela('trumma'); if (k === 2) text(''); };
         const n = await tryckN('Tryck', 6, dra, 20); for (let k = n + 1; k <= 6; k++) dra(k);
