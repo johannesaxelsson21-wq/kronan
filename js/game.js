@@ -12,7 +12,7 @@
   function nytt(varld) {
     const v = D.VARLDAR[varld] ? varld : 1, Vd = D.VARLDAR[v];          // varje värld: sin start, sin hjälte, sin titel (D.VARLDAR)
     return { v: 1, varld: v, t: 0, sparad: Date.now(), res: { man: 0, mark: 0 }, tot: { man: 0, mark: 0 }, skuld: 0, skuldMax: 0, bas: Object.assign({}, Vd.start), konst: { skidor: 0, tal: 0, bud: 0, sigill: 0, langd: 0 }, sold: 0, handl: {},
-      nasta: 0, aktivt: null, x: { man: 1, mark: 1 }, las: Object.assign({}, Vd.las), uppror: {}, fart: 0, full: false, sistaTryck: 99, tryck: 0, fartX: 1, fogde: {}, lan: {}, titel: Vd.titel, hjalte: Vd.hjalte,
+      nasta: 0, aktivt: null, nyk0: 1, x: { man: 1, mark: 1 }, las: Object.assign({}, Vd.las), uppror: {}, fart: 0, full: false, sistaTryck: 99, tryck: 0, fartX: 1, fogde: {}, lan: {}, titel: Vd.titel, hjalte: Vd.hjalte,
       kronika: [], datum: 0, intro: false, arv: 0, varv: 0, slut: false, borg: {}, ljud: true, tips: {}, forspel: {}, husPlan: 1, erikAlv: 1, erikGrav: 1 };          // erikAlv: Eriks värld utan steget eAlvsborg (2026-11-29)
   }
   let S = nytt(1);
@@ -49,7 +49,7 @@
       for (const q of G.INFOR) { if (inf[q.id] || !q.nar()) continue; inf[q.id] = S.t; S.infordT = S.t; G.ut('infor', { id: q.id, text: q.text }); return; }
     },
     inforAlla() { const inf = S.inford || (S.inford = {}); for (const q of G.INFOR) if (!inf[q.id]) inf[q.id] = S.t || 1; },          // för provet
-    ladda(o) { S = Object.assign(nytt(D.VARLDAR[o.varld] ? o.varld : 1), o); S.res = Object.assign({ man: 0, mark: 0 }, o.res); S.x = Object.assign({ man: 1, mark: 1 }, o.x); S.konst = Object.assign({ skidor: 0, tal: 0, bud: 0, sigill: 0, langd: 0 }, o.konst); if (S.varld === 1 && S.nasta > D.VASA.findIndex(u => u.id === 'hedemora')) S.las.sold = true; if (S.varld === 2 && !o.erikAlv) { S.erikAlv = 1; const i = S.aktivt ? D.ERIK.findIndex(u => u.id === S.aktivt.id) : -1; if (i >= 0) S.nasta = i; else if (S.nasta > 0) S.nasta--; } if (S.varld === 2 && !o.erikGrav) { S.erikGrav = 1; const i = S.aktivt ? D.ERIK.findIndex(u => u.id === S.aktivt.id) : -1; if (i >= 0) S.nasta = i; else if (S.nasta >= 2) S.nasta++; }          /* begravningen (eGraven) är nytt andra steg: äldre sparfiler efter det flyttas ett fram */          /* en äldre sparfil i Eriks värld: första steget (eAlvsborg) finns inte längre, så stegnumret flyttas ett bakåt */ if (!S.husPlan) { S.husPos = {}; S.husPlan = 1; } if (!S.skattLag) S.skattLag = S.skatt ? [Object.assign({ nr: 1 }, S.skatt)] : []; if (S.varld === 0 && !S.inford && S.t > 0) { S.inford = {}; for (const q of G.INFOR) if (q.nar()) S.inford[q.id] = 1; } return S; },
+    ladda(o) { S = Object.assign(nytt(D.VARLDAR[o.varld] ? o.varld : 1), o); S.res = Object.assign({ man: 0, mark: 0 }, o.res); S.x = Object.assign({ man: 1, mark: 1 }, o.x); S.konst = Object.assign({ skidor: 0, tal: 0, bud: 0, sigill: 0, langd: 0 }, o.konst); if (S.varld === 1 && S.nasta > D.VASA.findIndex(u => u.id === 'hedemora')) S.las.sold = true; if (S.varld === 0 && !o.nyk0) { S.nyk0 = 1; const i = S.aktivt ? D.STURE.findIndex(u => u.id === S.aktivt.id) : -1; if (i >= 0) S.nasta = i; else if (S.nasta > D.STURE.findIndex(u => u.id === 'sNykoping')) S.nasta++; }          /* Nyköping blev eget steg före Stäket 2026-11-29: äldre sparfiler efter Stäket flyttas ett fram */ if (S.varld === 2 && !o.erikAlv) { S.erikAlv = 1; const i = S.aktivt ? D.ERIK.findIndex(u => u.id === S.aktivt.id) : -1; if (i >= 0) S.nasta = i; else if (S.nasta > 0) S.nasta--; } if (S.varld === 2 && !o.erikGrav) { S.erikGrav = 1; const i = S.aktivt ? D.ERIK.findIndex(u => u.id === S.aktivt.id) : -1; if (i >= 0) S.nasta = i; else if (S.nasta >= 2) S.nasta++; }          /* begravningen (eGraven) är nytt andra steg: äldre sparfiler efter det flyttas ett fram */          /* en äldre sparfil i Eriks värld: första steget (eAlvsborg) finns inte längre, så stegnumret flyttas ett bakåt */ if (!S.husPlan) { S.husPos = {}; S.husPlan = 1; } if (!S.skattLag) S.skattLag = S.skatt ? [Object.assign({ nr: 1 }, S.skatt)] : []; if (S.varld === 0 && !S.inford && S.t > 0) { S.inford = {}; for (const q of G.INFOR) if (q.nar()) S.inford[q.id] = 1; } return S; },
     alla() { return D.STURE.concat(D.VASA); },
 
     // Hären kan inte bli hur stor som helst: taket följer vad nästa fälttåg kräver (uppdragens manskap är historiens siffror).
@@ -222,7 +222,7 @@
     harHandling0(id) {
       if (S.slut) return false; const harMan = Object.keys(S.bas).some(b => BAS[b].ger === 'man');
       // i förspelet kommer en ny sak i taget: breven när man blivit riksföreståndare (steg 3), talet steget efter
-      if (id === 'tal') return S.nasta >= (S.varld === 0 ? 4 : 1) && harMan;
+      if (id === 'tal') return S.nasta >= (S.varld === 0 ? 5 : 1) && harMan;          // förspelet: efter Stäket (5 sedan sNykoping kom in 2026-11-29)
       if (id === 'brev') return (S.varld === 0 ? !!(S.bygg && S.bygg.radstuga) : S.nasta >= 1) && !!S.las.mark && G.takt('mark') > 0;          // i förspelet skrivs breven i rådstugan
       return S.varld >= 1 && !!S.las.sold;                              // mönstra: först när armén har övats i Hedemora (finns inte i förspelet)
     },

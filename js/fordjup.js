@@ -40,7 +40,7 @@
         'Svenskarna känner honom redan. För två år sedan ledde han ett härtåg i västra Sverige, och Skara och Jönköping plundrades.'] },
       // Tillagt 2026-11-29 (Johannes: "kan man läsa nånstans att han dör och att Kristian blir kung?"). SBL Sten Sture d.y. (34642): kung Hans död 20 febr 1513;
       // delegaterna i Malmö 1513 "utverkade stillestånd på två år"; i Khvn sommaren 1515 tvingades Kristian "gå med på ytterligare stillestånd på två år";
-      // efter mötena i Södertälje 1514 och Vadstena 1515 var S:s "ställning som rikets styresman ... nu erkänd av alla". Första steget efter 1513 är sStaket (1516).
+      // efter mötena i Södertälje 1514 och Vadstena 1515 var S:s "ställning som rikets styresman ... nu erkänd av alla". Första steget efter 1513 är sNykoping (1516).
       hansdod: { fraga: 'Vad har hänt sedan Sten blev riksföreståndare?', text: [
         'Kung Hans av Danmark dog i februari 1513. Hans son Kristian II är nu kung i Danmark och Norge.',
         'Samma år kom Sverige och Danmark överens om stillestånd, och det har sedan förlängts. Men Kristian vill fortfarande bli kung i Sverige också.',
@@ -472,7 +472,7 @@
     eg: { bonder: 'radet', slotten: 'slotten', krigsfolk: 'knektar', forvaltning: 'pyhy', bergsbruk: 'salasilver' },          // kungens egenskaper med Läs mer: ämnet från steget där egenskapen kommer (ui.js)
     hus: { bryggor: 'handeln', bryggor1: 'handeln', disting: 'disting', disting1: 'disting', hytta: 'hytta', silverhytta: 'silver', myntet: 'klipping', radstugaN: 'radstugan', vhamn: 'bergslagen', vhamn1: 'bergslagen', gavleHamn: 'gavle', garnison: 'aboslott', garnison1: 'aboslott' },          // byggnader med Läs mer i rutan över kortet (ui.js husKort)
     steg: {
-      sVasteras: ['unionen'], sAllmoge: ['radet'], sStaket: ['hansdod', 'staket'], sVadla: ['kristian'],
+      sVasteras: ['unionen'], sAllmoge: ['radet'], sNykoping: ['hansdod'], sStaket: ['staket'], sVadla: ['kristian'],
       sAbo: ['slotten'], sRiv: ['anklagelsen'], sBrannkyrka: ['stenshar'], sTegel: ['staketborg'], sAsunden: ['bannet'], sUppsala: ['herrarna'], sStockholm: ['kristina'],
       budRattvik: ['dalkarlar'], vadstena: ['riksforestandare'], lubeck: ['lubeck'], blockad: ['norby'], kalmar: ['kristianfall'], strangnas: ['kungaval'], finland: ['finland'], malmo: ['skane'], betala1: ['skulden'], dal1: ['dalarna'], nt: ['nyalaran'], riksdag: ['kyrkan'], tuna: ['daljunkern'], klockor: ['klockorna'],
       kopparberget2: ['dalarna2'], grevefejden: ['grevefejden'], pyhy: ['pyhy'],

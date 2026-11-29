@@ -711,11 +711,11 @@
       if (u.vet && sagt.indexOf('vet') < 0) text += ' ' + u.vet; if (u.vet2 && sagt.indexOf('vet2') < 0) text += ' ' + u.vet2;
       if (V.KORT && V.KORT[u.id]) text = V.KORT[u.id];          // den korta raden; hela texten finns i Krönikan
       const m = (ik, stor, liten, nytt) => med.push({ ik, stor, liten, ny: !!nytt });
-      (g.bas || []).forEach(id => { const b = G.BAS[id]; m(b.borg && b.slag === 'bygd' ? 'slott' : b.slag, b.kort || b.namn, 'ger ' + ger(id), 1); });
+      (g.bas || []).forEach(id => { const b = G.BAS[id]; m(b.borg && b.slag === 'bygd' ? 'slott' : b.slag, b.kort || b.namn, (g.text || {})[id] || 'ger ' + ger(id), 1); });
       if (g.hjalte) m('kvinna', 'Kristina', 'du spelar nu', 1);
       if (S.hem && S.hem.id === u.id) m('man', tal(S.hem.hem) + '<small> / ' + tal(S.hem.av) + '</small>', 'kom hem');
       const gt = g.text || {};          // vad belöningen är (Johannes 2026-11-29: alla belöningar ska vara begripliga och ha hänt)
-      (g.lan || []).forEach(id => m('bygd', D.LAN[id].namn, 'ger mark', 1));
+      (g.lan || []).forEach(id => m('bygd', D.LAN[id].namn, gt[id] || 'ger mark', 1));
       if (fick.mark >= 1) m('mark', '+' + tal(fick.mark), gt.mark || 'mark');
       if (fick.man >= 1) m('man', '+' + tal(fick.man), gt.man || 'män');
       (g.visa || []).forEach(v => m(v[0], v[1], v[2]));          // det som följde, utan siffra
