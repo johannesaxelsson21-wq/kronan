@@ -393,8 +393,8 @@
     valj(id) { valdBas = id; valtHus = null; },
     // Läs mer om ett steg: varför det händer. Spelet står still medan rutan är uppe.
     // händelserutans Läs mer: vad som hände, varför och vad det betydde (js/djup.js)
-    djupInfo(u) { UI.ruta('<h2>' + u.titel + '</h2><p class="mal">' + (UI.vagText(u) || UI.platsnamn(u.plats)) + ', ' + u.ar + '</p><p>' + V.DJUP[u.id] + '</p>' + '<button class="stang">Stäng</button>', false); UI._paus = true; UI._fdIn(u, () => UI.djupInfo(u)); },
-    merInfo(u) { UI.ruta('<h2>' + u.titel + '</h2><p class="mal">' + (UI.vagText(u) || UI.platsnamn(u.plats)) + ', ' + u.ar + '</p><p>' + u.mer + '</p>' + '<button class="stang">Stäng</button>', false); UI._paus = true; UI._fdIn(u, () => UI.merInfo(u)); },
+    djupInfo(u) { UI.ruta('<h2>' + u.titel + '</h2><p class="mal">' + (UI.vagText(u) || UI.platsnamn(u.plats)) + ', ' + u.ar + '</p><p>' + V.DJUP[u.id] + '</p>' + '<button class="stang">Stäng</button>', false); UI._paus = true; UI._fdIn(u, () => UI.djupInfo(u)); UI._sidKnapp($('ruta')); },
+    merInfo(u) { UI.ruta('<h2>' + u.titel + '</h2><p class="mal">' + (UI.vagText(u) || UI.platsnamn(u.plats)) + ', ' + u.ar + '</p><p>' + u.mer + '</p>' + '<button class="stang">Stäng</button>', false); UI._paus = true; UI._fdIn(u, () => UI.merInfo(u)); UI._sidKnapp($('ruta')); },
     // Fördjupningen, stegens tredje nivå (Johannes 2026-11-28): under Läs mer står frågor som förklarar varför läget är som det är (js/fordjup.js).
     // Ett tryck på en fråga öppnar en ruta i samma stil, och Tillbaka går till Läs mer igen. Frågorna sätts in efter att namnen i rutan har länkats
     // (levande.js lanka), så att ett namn i en fråga inte blir en länk till kartan.
@@ -968,7 +968,7 @@
       UI._kungStopp = () => { if (!lever) return; lever = false; UI._kungStopp = null; try { ren.dispose(); ren.forceContextLoss(); } catch (e) { /* redan borta */ } };
       requestAnimationFrame(ruta);
     },
-    ruta(html, last) { const r = $('ruta'); r.classList.remove('sida'); r.innerHTML = '<div class="ruta-in">' + html + '</div>'; r.style.display = ''; UI._last = !!last; const x = r.querySelector('.stang'); if (x) x.addEventListener('click', UI.stang); if (!last && html.indexOf('<h2') >= 0) UI._sidKnapp(r); return r; },
+    ruta(html, last) { const r = $('ruta'); r.classList.remove('sida'); r.innerHTML = '<div class="ruta-in">' + html + '</div>'; r.style.display = ''; UI._last = !!last; const x = r.querySelector('.stang'); if (x) x.addEventListener('click', UI.stang); return r; },
     // Knappen uppe till höger i läsrutan: rutan flyttas åt sidan och blir mindre, så att man ser kartan. Ett tryck till tar den tillbaka (Johannes 2026-11-29).
     _sidKnapp(r) {
       const IN = '<svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4.5" y="5.5" width="5" height="5" rx="1" fill="currentColor"/></svg>',
