@@ -128,7 +128,9 @@
     'Brätte': [[1585, A, 'En stad vid Vänerns sydligaste vik.']],
     'Vänersborg': [[1644, A, 'En ny stad vid Vänern.']],
     'Göteborg': [[1603, 1611, 'En ny stad vid Göta älvs mynning.'], [1621, A, 'En ny stad vid Göta älvs mynning, med kanaler och vallar efter holländsk förebild.']],
-    'Kungsbacka': [[1582, 1645.61, 'En stad i Halland, som har fått tillbaka sina stadsprivilegier. Halland tillhör Danmark.'], [1645.62, A, 'En stad i Halland.']],
+    // Kungsbacka (sv. Wikipedia, Kungsbacka): under medeltiden en dansk gränshandelsplats; "I början av 1500-talet drogs stadsprivilegierna in av kung Hans i syfte att
+    // samla handeln till Halmstad. Kungsbacka fick dock tillbaka sina stadsprivilegier redan 1582." Hans dog i februari 1513, så först därefter är det säkert att de är indragna.
+    'Kungsbacka': [[0, 1513.1, 'En liten handelsplats vid gränsen i Halland. Halland tillhör Danmark.'], [1513.2, 1581.99, 'En liten handelsplats vid gränsen i Halland. Kung Hans drog in dess stadsprivilegier för att samla handeln i Halmstad. Halland tillhör Danmark.'], [1582, 1645.61, 'En stad i Halland, som har fått tillbaka sina stadsprivilegier. Halland tillhör Danmark.'], [1645.62, A, 'En stad i Halland.']],
     'Laholm': [[0, A, 'En liten stad i Halland vid Lagans utlopp, med borgen Lagaholm.']],
     'Uddevalla': [[0, A, 'En stad i Bohuslän vid Byfjorden och Bäveåns mynning.']],
     'Marstrand': [[0, 1657, 'En stad på Marstrandsön i Bohuslän, där sillfisket styr stadens liv. Ön hör till Danmark-Norge.']],

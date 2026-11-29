@@ -633,7 +633,7 @@
   }
   K.stall = function () {
     const W = V.Varld, G = V.Game, D = V.DATA, R = V.Rike; if (!W || !G || !G.s || !R || !R.P) return;
-    const S = G.s, Y = ar(), ort = {}; (W._ortLista || []).forEach(o => { ort[o.id] = 1; });
+    const S = G.s, Y = ar(), ort = {}; (W._ortLista || []).forEach(o => { ort[o.id] = 1; }); K._namnBorg = {};
     const ids = {}; [BORG, DOM, KYRKA, ORT].forEach(t => Object.keys(t).forEach(id => { ids[id] = 1; }));
     for (const id in ids) {
       if (INTE[id] || !finns(id, Y)) continue; const p = plats(id); if (!p || V.Geo.sdAt(p.x, p.z) < 0.3) continue;
@@ -641,8 +641,13 @@
       const pa = !egen && !ort['ort' + id];
       if (pa && K._stallAr[id] !== undefined && K._stallAr[id] !== Y) W._dekor('kanda' + id, false);          // ett annat år: rita om
       W._dekor('kanda' + id, pa, () => { K._stallAr[id] = Y; const mb = stallning(id, Y), m = B.mesh(mb); m.position.set(p.x, V.Geo.groundAt(p.x, p.z), p.z); m.scale.setScalar(B.K * (p.stad ? 0.62 : 0.8)); return m; });
+      if (NAMNGE[id] && pa) K._namnBorg[id] = p;
     }
   };
+  // Borgar som står på kartan men som ingen text ännu har nämnt fick inget namn (Johannes 2026-11-29: "Älvsborg finns med som plats men inte med namn?").
+  // Namnet står så länge borgen står (TID). En borg som är en egen bas, eller redan har en skylt från texterna eller orter.js, behåller den.
+  const NAMNGE = { alvsborg: 'Älvsborg', stegeborg: 'Stegeborg', borgholm: 'Borgholm', kronoberg: 'Kronoberg', orbyhus: 'Örbyhus', drottningholm: 'Drottningholm', tavastehus: 'Tavastehus' };
+  K._namnBorg = {};
   // Egna orter som inte finns i spelets platser (Visingsö, Brahehus): ritas och får ett namn på kartan.
   K._egnaNamn = [];
   K.egna = function () {
@@ -662,6 +667,8 @@
   }
   if (V.Varld && V.Varld.ortnamn) {
     const namnFore = V.Varld.ortnamn;
-    V.Varld.ortnamn = function () { const ut = namnFore.apply(this, arguments); try { if (V.Game.skede() !== 'strid') for (const o of K._egnaNamn) ut.push(o); } catch (e) { /* inget */ } return ut; };
+    V.Varld.ortnamn = function () { const ut = namnFore.apply(this, arguments); try { if (V.Game.skede() !== 'strid') for (const o of K._egnaNamn) ut.push(o);
+      if (V.Game.skede() !== 'strid' && !(V.Intro && (V.Intro.aktiv || V.Intro.ifilm))) for (const id in K._namnBorg) { const p = K._namnBorg[id]; if (!p || V.Game.s.bas[id] || ut.some(o => o.id === id || o.plats === id || Math.hypot(o.x - p.x, o.z - p.z - 0.9) < 1.5)) continue; const z = p.z + 0.9; ut.push({ id: 'borg:' + id, plats: id, namn: NAMNGE[id], x: p.x, z, y: Math.max(0.02, V.Geo.groundAt(p.x, z)), liten: true }); }          // borgarnas namn
+    } catch (e) { /* inget */ } return ut; };
   }
 })();

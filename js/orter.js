@@ -54,7 +54,7 @@
     ['bratte', 12.33, 58.36, [[1585, 2, 'Brätte'], [1644, 0]]],
     ['vanersborg', 12.32, 58.38, [[1644, 2, 'Vänersborg']]],
     // Halland, Bohuslän, Skåne och Blekinge (danska och norska till 1645 och 1658)
-    ['kungsbacka', 12.08, 57.49, [[ST, 2, 'Kungsbacka']]],
+    ['kungsbacka', 12.08, 57.49, [[ST, 2, 'Kungsbacka'], [1513, 1], [1582, 2]]],          // stadsprivilegierna indragna av kung Hans (d. 1513), tillbaka 1582 (sv. Wikipedia)
     ['laholm', 13.04, 56.51, [[ST, 2, 'Laholm']]],
     ['uddevalla', 11.94, 58.35, [[ST, 2, 'Uddevalla']]],
     ['marstrand', 11.58, 57.89, [[ST, 2, 'Marstrand']]],
