@@ -385,7 +385,7 @@
     handlNamn(h) { const S = G.s; return S.hjalte === 'kristina' && h.kristina ? h.kristina : S.varld === 0 && h.sture ? h.sture : h.namn; },
     handla(n) { const h = G.handlingar()[n]; if (h && G.handla(h.id)) UI.tick(); },
     // Förmågornas namn och vad de gör, i den värld som spelas.
-    konst(id) { const k = G.KONST[id], f = G.s.varld === 0; return [f && k.sture ? k.sture : k.namn, f ? k.vad0 || k.vad : k.vad1 || k.vad]; },          // hjälten rider själv i båda världarna
+    konst(id) { const k = G.KONST[id], f = G.s.varld === 0, p = !f && k.per && k.per[G.s.varld] || {}; return [f && k.sture ? k.sture : p.namn || k.namn, f ? k.vad0 || k.vad : p.vad || k.vad1 || k.vad]; },          // regentens eget namn (data.js, per)          // hjälten rider själv i båda världarna
     _nej(e) { e.classList.remove('skaka'); void e.offsetWidth; e.classList.add('skaka'); V.Ljud && V.Ljud.spela('trumma'); },
     _uppKost(h) { const e = $('upp-kost'); if (e._h !== h) { e._h = h; e.innerHTML = h; } },
     _kostKort() { const S = G.s, u = G.uppdrag(); if (!u || S.aktivt || S.slut || u.lan) return ''; const k = G.kostnad(u), a = [], b = [];          // det som förr stod i webbläsarens lilla ruta över priset

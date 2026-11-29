@@ -195,11 +195,11 @@
       { const en = S.egNy || (S.egNy = {}), e = G.egAlla().find(q => G.egOpen(q) && !en[q.id]); if (e) { en[e.id] = 1; S.konstNyT = S.infordT = S.t; G.ut('infor', { id: 'e:' + e.id, text: 'Ny egenskap under fliken ' + vem + ': ' + e.namn + '. ' + e.vad }); return; } }          // egenskaperna kommer också en i taget
       const ny = S.konstNy || (S.konstNy = {}); const k = D.KONSTER.find(q => G.harKonst0(q.id) && !ny[q.id] && !(S.konst[q.id] > 0)); if (!k) return;
       ny[k.id] = 1; S.konstNyT = S.infordT = S.t;
-      G.ut('infor', { id: 'k:' + k.id, text: 'Ny förmåga under fliken ' + vem + ': ' + (S.varld === 0 && k.sture ? k.sture : k.namn) + '. ' + (S.varld === 0 ? k.vad0 || k.vad : k.vad1 || k.vad) });
+      G.ut('infor', { id: 'k:' + k.id, text: 'Ny förmåga under fliken ' + vem + ': ' + (S.varld === 0 && k.sture ? k.sture : (k.per && k.per[S.varld] || {}).namn || k.namn) + '. ' + (S.varld === 0 ? k.vad0 || k.vad : (k.per && k.per[S.varld] || {}).vad || k.vad1 || k.vad) });
     },
     harKonst0(id) {
       if (id === 'langd' && (S.varld === 0 || !G.harSkatt())) return false;          // jordeböckerna först när det finns skatt att driva in, och aldrig hos Sten Sture (de kom under Gustav Vasa)
-      if (S.varld !== 0) return !!S.las.konster; const k = KONST[id];
+      const k = KONST[id]; if (S.varld !== 0) { const p = k.per && k.per[S.varld]; return !!S.las.konster && !!p && G.egOpen(p); }          // bara regentens egna förmågor (data.js, per)
       return k.bygg0 ? !!(S.bygg && S.bygg[k.bygg0]) : S.nasta > D.STURE.findIndex(u => u.id === k.steg0);
     },
     kanKonst(id) { return G.harKonst(id) && S.konst[id] < G.konstMax(id) && S.res.mark >= G.konstPris(id); },

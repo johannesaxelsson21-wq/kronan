@@ -122,13 +122,22 @@
   ];
 
   // Kungens egna förmågor. Var tionde nivå dubblar.
+  // per = vad förmågan heter hos varje regent efter förspelet. En regent som inte står i per har inte förmågan (Johannes 2026-11-29: "Om en regent inte har drivit in skatt
+  // eller gjort något av det där andra så ska den inte kunna göra det", regenterna ska ha unika förmågor). fran = först efter det steget. Grunden står i historia.md.
   // vad0 = texten i förspelet, där man rider själv (i Gustavs värld är det än så länge ett bud som far)
   const KONSTER = [
-    { id: 'sigill', bygg0: 'radstuga', flik0: 'mark', fran0: 'Rådstugan', namn: 'Sigillet', vad1: 'Varje leverans av mark blir större.', vad: 'Ditt eget sigill under brevet, så att alla ser att budet kommer från dig. Varje tryck ger mer.', c0: 30, r: 2.4 },
-    { id: 'skidor', bygg0: 'ladugard', flik0: 'mark', fran0: 'Kungsladugården', namn: 'Skidor och hästar', vad1: 'Alla platser levererar oftare.', sture: 'Hästar', vad: 'Budet far fortare mellan platserna. Var tionde nivå ger full mätare en gång till.', vad0: 'Du rider fortare mellan platserna. Var tionde nivå ger full mätare en gång till.', c0: 40, r: 2.4 },
-    { id: 'tal', steg0: 'sAllmoge', flik0: 'man', fran0: 'sedan du vann bönderna 1512', namn: 'Ordets makt', vad1: 'Varje leverans av män blir större.', vad: 'Fler lyssnar när budet kommer fram: varje besök ger mer.', vad0: 'Fler lyssnar när du kommer fram: varje besök ger mer.', c0: 60, r: 2.4 },
-    { id: 'bud', steg0: 'sStaket', flik0: 'mark', fran0: 'sedan hösten 1516', namn: 'Fler bud', vad1: 'Fler leveranser blir dubbla.', vad: 'Löpare går vägen mellan dina orter åt dig, också när du inte trycker. Varje gång en löpare kommer fram till en ort får du lite av det som orten ger.', c0: 250, r: 2.4, r0: 60, max0: 6 },
-    { id: 'langd', flik0: 'man', namn: 'Jordeböckerna', vad: 'Kronans jordeböcker: varje gård skrivs upp med vad den ska betala i skatt. Driv in skatt ger mer.', c0: 150, r: 2.4 }          // inte hos Sten Sture: jordeböckerna kom under Gustav Vasa, 1538 och framåt (Johannes 2026-11-29: "skattelistor känns inte sten sture")
+    { id: 'sigill', bygg0: 'radstuga', flik0: 'mark', fran0: 'Rådstugan', namn: 'Sigillet', vad1: 'Varje leverans av mark blir större.',
+      per: { 1: { namn: 'Registraturen', vad: 'Kungens brev skrivs av i registraturen, så att det står kvar vad han har bestämt. Varje leverans av mark blir större.' },
+        2: { namn: 'Jöran Persson', vad: 'Eriks sekreterare Jöran Persson, en prästson från Sala, sköter kungens brev och är åklagare i Höga nämnden. Varje leverans av mark blir större.' } }, vad: 'Ditt eget sigill under brevet, så att alla ser att budet kommer från dig. Varje tryck ger mer.', c0: 30, r: 2.4 },
+    { id: 'skidor', bygg0: 'ladugard', flik0: 'mark', fran0: 'Kungsladugården', namn: 'Skidor och hästar', vad1: 'Alla platser levererar oftare.',
+      per: { 1: { namn: 'Skidlöparna', vad: 'Två skidlöpare från Mora hann ifatt Gustav vid Sälen och bad honom vända. Alla platser levererar oftare.' } }, sture: 'Hästar', vad: 'Budet far fortare mellan platserna. Var tionde nivå ger full mätare en gång till.', vad0: 'Du rider fortare mellan platserna. Var tionde nivå ger full mätare en gång till.', c0: 40, r: 2.4 },
+    { id: 'tal', steg0: 'sAllmoge', flik0: 'man', fran0: 'sedan du vann bönderna 1512', namn: 'Ordets makt', vad1: 'Varje leverans av män blir större.',
+      per: { 1: { namn: 'Talet i Mora', vad: 'Gustav talade till dalkarlarna vid kyrkan i Mora. Varje leverans av män blir större.' },
+        2: { namn: 'Grevar och friherrar', fran: 'eKroning', vad: 'Vid kröningen 1561 gjorde Erik de första grevarna och friherrarna i Sverige. Varje leverans av män blir större.' } }, vad: 'Fler lyssnar när budet kommer fram: varje besök ger mer.', vad0: 'Fler lyssnar när du kommer fram: varje besök ger mer.', c0: 60, r: 2.4 },
+    { id: 'bud', steg0: 'sStaket', flik0: 'mark', fran0: 'sedan hösten 1516', namn: 'Fler bud', vad1: 'Fler leveranser blir dubbla.',
+      per: { 1: { namn: 'Fler bud', vad: 'Gustav skickar bud och brev åt alla håll. Fler leveranser blir dubbla.' } }, vad: 'Löpare går vägen mellan dina orter åt dig, också när du inte trycker. Varje gång en löpare kommer fram till en ort får du lite av det som orten ger.', c0: 250, r: 2.4, r0: 60, max0: 6 },
+    { id: 'langd', flik0: 'man', per: { 1: { namn: 'Jordeböckerna', fran: 'pyhy' }, 2: { namn: 'Jordeböckerna' },
+        3: { namn: 'Silverskatten', fran: 'jSilver', vad: 'För att lösa ut Älvsborg betalar alla i riket en skatt på det de äger. Driv in skatt ger mer.' } }, namn: 'Jordeböckerna', vad: 'Kronans jordeböcker: varje gård skrivs upp med vad den ska betala i skatt. Driv in skatt ger mer.', c0: 150, r: 2.4 }          // inte hos Sten Sture: jordeböckerna kom under Gustav Vasa, 1538 och framåt (Johannes 2026-11-29: "skattelistor känns inte sten sture")
   ];
 
   // Egna handlingar: sådant hjälten gör själv. tid = hur länge verkan varar, vila = hur länge han måste vänta sedan (sekunder).
