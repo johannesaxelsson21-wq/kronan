@@ -4,7 +4,9 @@
   const V = window.VASA;
   let ac = null, master = null, pa = true, vind = null, brus = null;
   const L = V.Ljud = {
-    init() { /* ljudet vaknar vid första trycket, det kräver webbläsaren */ },
+    // Ljudet vaknar vid första trycket, det kräver webbläsaren. Med finger räknas först pointerup/touchend som ett tryck, så ett ljud som startades
+    // vid pointerdown stod tyst (2026-11-29: ingen musik under blodbadet på pekskärm). Därför väcker varje släppt tryck och tangent ljudet igen om det sover.
+    init() { if (L._lyss) return; L._lyss = true; ['pointerup', 'touchend', 'click', 'keydown'].forEach(n => document.addEventListener(n, () => L.vakna(), true)); },
     get ac() { return ac; },
     vakna() {
       if (ac) { if (ac.state === 'suspended') ac.resume(); if (V.Musik) V.Musik.vakna(); return; }

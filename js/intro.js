@@ -207,23 +207,43 @@
       UI.film.svart(1, 0.8); await vanta(0.9); hooks = []; rensa();
       const rad = []; for (let i = 0; i < 8; i++) { const u = stall(tx + (i - 3.5) * 0.42, tz - 0.25, 'borgare', i < 2 ? { col: '#6a2a7a', col2: '#f2eee2', ang: Math.PI, lean: 0.3 } : i < 5 ? { col: '#2f4f8a', ang: Math.PI, lean: 0.3 } : { ang: Math.PI, lean: 0.3 }); if (u) rad.push(u); }
       const b0 = rad[0], b1 = rad[1] || rad[0], far = rad[4], tagg = [];          // namnen: biskoparna under ett namn (de står tätt), och Gustavs far
-      if (b0) tagg[0] = skylt('Biskoparna Mattias och Vincent', () => ({ x: (b0.x + b1.x) / 2, z: b0.z }), 1.2); if (far) tagg[1] = skylt('Erik Johansson', () => far, 1.2);
+      if (b0) tagg[0] = skylt('Biskoparna Mattias och Vincent', () => ({ x: (b0.x + b1.x) / 2, z: b0.z }), 1.2);          // Erik Johansson och de andra står i namnrullen (2026-11-29)
       for (let i = 0; i < 10; i++) { const a = Math.PI * (1.12 + i / 9 * 0.76); stall(tx + Math.cos(a) * 1.9, tz - 0.25 + Math.sin(a) * 1.25, 'dansk', { pike: true, ang: Math.atan2(-Math.cos(a), -Math.sin(a)) }); }
       for (let i = 0; i < 12; i++) stall(tx + (i % 6 - 2.5) * 0.4, tz + 1.55 + Math.floor(i / 6) * 0.4, i % 3 ? 'borgare' : 'bonde', { ang: Math.PI });
       Scene.cam.lut = 56; Scene.jump(tx, tz + 1.4, filmD(15)); plats('Stortorget, 8 november');
       UI.film.svart(0.25, 1.6); await vanta(1.8);
       I.tar = () => L.spela('trumma');
-      text('Avrättningarna börjar mitt på dagen. Först de två biskoparna.');
-      const bort = u => { if (!u) return; L.spela('klocka'); UI.film.svart(0.55, 0.25); setTimeout(() => UI.film.svart(0.25, 1.2), 300); u.vis = false; if (u === b1 && tagg[0]) tagg[0].bort(); if (u === far && tagg[1]) tagg[1].bort(); };
-      await vanta(3); bort(rad[0]); await vanta(2.4); bort(rad[1]); await vanta(3);
-      text('Sedan adelsmän, bland dem Gustav Erikssons far Erik Johansson. Borgmästare och rådmän hängs.');
-      for (let i = 2; i < rad.length; i++) { await vanta(1.6); bort(rad[i]); }
-      await vanta(2.5); text('Nästa dag fortsätter det.'); await vanta(5);
-      // Räkningen (Johannes 2026-11-29: "den dramatiska räkningen ... lägg tillbaka den"): bödelns egen räkning till 82, när de döda redan har fallit.
-      // Inget tal knyts till ett namn eller en dag, för det är inte belagt i vilken ordning de dog eller hur många som dog varje dag. Ett tryck ger ett dovt slag.
+      // Räkningen och namnen (Johannes 2026-11-29: "siffran ska gå upp och namnen ska rullas som förut", "skrev namnen på de som dog som man vet dog"):
+      // bödeln räknar till 82, och under talet rullar namnen på dem som man vet dog, grupp för grupp i den ordning som är belagd: biskoparna först, sedan
+      // rådsherrar, adelsmän, slottsfogdar, borgmästare, rådmän och borgare (8 november), tjänarna nästa dag (9 november). Namnen efter sv. Wikipedia,
+      // Stockholms blodbad (efter Lars Ericson Wolke m.fl.); Sven Joensson står där utan uppgift om vem han var och är inte med. Namnen rullar förbi flera åt
+      // gången, så inget namn knyts till ett bestämt tal och ingen dag till ett tal: bara biskoparna, som dog först.
+      const GRUPP = [
+        ['Biskoparna', ['Mattias, biskop i Strängnäs', 'Vincent, biskop i Skara']],
+        ['Rikets råd', ['Erik Johansson, Gustav Erikssons far', 'Joakim Brahe, hans svåger', 'Erik Abrahamsson', 'Måns Gren', 'Erik Ryning', 'Kristiern Bengtsson', 'Bengt Gylta']],
+        ['Adelsmän', ['Erik Nilsson', 'Eskil Nilsson', 'Erik Knutsson', 'Olof Walram', 'Erland Esbjörnsson']],
+        ['Slottsfogdarna', ['Erik Kuse', 'Olof Björnsson', 'Måns Jonsson']],
+        ['Stockholms borgmästare', ['Jöns Gudmundsson', 'Anders Olofsson', 'Anders Henriksson']],
+        ['Rådmännen', ['Olof Hansson', 'Måns Budde', 'Baggans Björn', 'Anders Ruth', 'Anders Karlsson', 'Mickel Nilsson', 'Knut Öning', 'Erik Helsing', 'Peder Eriksson', 'Asmund', 'Mats Crona', 'Jakob Pedersson', 'Nils Bergsson', 'Heming Grönskalle']],
+        ['Borgare', ['Henrik Strobock', 'Lambrekt Båding', 'Hans Weser', 'Hans Vävare', 'Simon Skräddare', 'Långe Nils', 'Peder Staffansson', 'Påvel Skinnare', 'Gudmund Skinnare', 'Erik Smältare', 'Peder Budde', 'Anders Köttmånglare', 'Mats Tunnbindare', 'Nils Matsson', 'Lambrekt Bardaskär', 'Jorvald Bomunk', 'Lasse Hass']],
+        ['Nästa dag', ['Kettil Skrivare', 'och fler än trettio av herrarnas tjänare']]
+      ];
+      const RULL = 44;          // sekunder: lika länge som bödeln räknar
+      let lista = document.getElementById('film-namn');
+      if (!lista) { lista = document.createElement('div'); lista.id = 'film-namn'; document.getElementById('film').appendChild(lista); }
+      lista.style.cssText = 'position:absolute;left:15%;right:15%;top:calc(30vh + 140px);height:34vh;overflow:hidden;z-index:2;pointer-events:none;opacity:0;transition:opacity 1s;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)';
+      lista.innerHTML = '<div class="rulle" style="text-align:center;color:#efe2c4;font:19px/1.5 Georgia,\'Times New Roman\',serif;text-shadow:0 2px 12px #000,0 0 3px #000;will-change:transform">' +
+        GRUPP.map(([r, n]) => '<div style="font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#e8c76a;margin:18px 0 4px">' + r + '</div>' + n.map(x => '<div>' + x + '</div>').join('')).join('') + '</div>';
+      const rulle = lista.firstChild;
+      const fall = u => { if (!u) return; UI.film.svart(0.5, 0.25); setTimeout(() => UI.film.svart(0.25, 1.2), 300); u.vis = false; if (u === b1 && tagg[0]) tagg[0].bort(); };
+      text('Avrättningarna börjar mitt på dagen. De pågår i två dagar.'); await vanta(7);
       text('Bödeln räknar de döda.');
-      for (let n = 1; n <= 82; n++) { UI.film.tal(n); if (n <= 12 || n % 4 === 0) L.spela('klocka'); await vanta(n <= 3 ? 1.1 : n <= 12 ? 0.5 : n <= 40 ? 0.18 : 0.11); }
-      await vanta(0.8); text('Åttiotvå, räknar bödeln.'); await vanta(5); UI.film.tal(null);
+      if (!I.hoppar) { const h = lista.clientHeight; rulle.style.transform = 'translateY(' + Math.round(h * 0.55) + 'px)'; void rulle.offsetHeight; lista.style.opacity = 1; rulle.style.transition = 'transform ' + (RULL / (I.fart || 1)) + 's linear'; rulle.style.transform = 'translateY(' + -Math.round(rulle.scrollHeight - h * 0.35) + 'px)'; }
+      const raknar = (async () => { for (let n = 1; n <= 82; n++) { if (I.hoppar) lista.style.opacity = 0; UI.film.tal(n); if (n <= 12 || n % 4 === 0) L.spela('klocka'); await vanta(n <= 2 ? 3.2 : n <= 12 ? 1.0 : n <= 40 ? 0.5 : 0.32); } })();
+      await vanta(0.3); fall(rad[0]); await vanta(3.2); fall(rad[1]);          // biskoparna dog först
+      for (let i = 2; i < rad.length; i++) { await vanta(2.6); fall(rad[i]); }
+      await raknar; lista.style.opacity = 0;
+      await vanta(0.8); text('Åttiotvå, räknar bödeln.'); await vanta(6); UI.film.tal(null);
       I.tar = null;
       // ---- Södermalm, 10 november ----
       UI.film.svart(1, 0.8); await vanta(0.9); hooks = []; rensa();
@@ -235,7 +255,7 @@
       UI.film.svart(0.2, 1.6); await vanta(1.8);
       text('Kropparna bränns på Södermalm. Också Sten Stures kropp grävs upp och kastas på bålet.'); await vanta(8.5);
       UI.film.svart(1, 1.6); text(''); plats(''); await vanta(2);
-    } finally { hooks = []; rensa(); ta(); I.tar = null; Scene.cam.lut = 0; if (UI.film.tal) UI.film.tal(null); }
+    } finally { hooks = []; rensa(); ta(); I.tar = null; Scene.cam.lut = 0; if (UI.film.tal) UI.film.tal(null); { const n = document.getElementById('film-namn'); if (n) n.remove(); } }
   }
   const I = V.Intro = {
     ifilm: false, hoppar: false,
