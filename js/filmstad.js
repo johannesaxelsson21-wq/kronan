@@ -269,5 +269,5 @@
     for (let i = t.vag.length; i < t.occ.length; i++) { const o = t.occ[i]; if (o[2] >= 0.6 && Math.hypot(ux - o[0], uz - o[1]) < o[2] * 0.9 + m) return true; }
     return false;
   }
-  V.Filmstad = { sok: { vag, narmast, ledig, avstand, C }, stad, iHus, visa, bygg, marienkirche, radhus, stadsport, murbit };
+  V.Filmstad = { sok: { vag, narmast, ledig, avstand, C }, stad, iHus, visa, bygg, marienkirche, radhus, stadsport, murbit, sparaMark, aterMark };
 })();

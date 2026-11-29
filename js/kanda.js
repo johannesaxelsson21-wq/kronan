@@ -66,7 +66,8 @@
     // yttre muren, med öppning för porten framtill
     mur(mb, -1.75, -1.25, 1.75, -1.25, 0.62, mc, ml); mur(mb, -1.75, -1.25, -1.75, 1.25, 0.62, mc, ml); mur(mb, 1.75, -1.25, 1.75, 1.25, 0.62, mc, ml);
     mur(mb, -1.75, 1.25, -0.98, 1.25, 0.62, mc, ml); mur(mb, -0.42, 1.25, 1.75, 1.25, 0.62, mc, ml);
-    if (tegel) { for (const [x, z] of [[-1.75, -1.25], [1.75, -1.25], [-1.75, 1.25], [1.75, 1.25]]) runt(mb, x, z, 0.3, 0.78, TEGEL, TEGELL, 'kon'); fyr(mb, -0.7, 1.25, 0.56, 1.05, TEGEL, TEGELL); port(mb, -0.7, 1.534, 0.26, 0.38); }          // porthuset
+    // Muren och rundlarna från 1536; vallgraven och porthuset med vindbrygga först 1541–1547 (sv. Wikipedia, Tre Kronor, läst 2026-11-29)
+    if (tegel) { for (const [x, z] of [[-1.75, -1.25], [1.75, -1.25], [-1.75, 1.25], [1.75, 1.25]]) runt(mb, x, z, 0.3, 0.78, TEGEL, TEGELL, 'kon'); if (Y >= 1541) { fyr(mb, -0.7, 1.25, 0.56, 1.05, TEGEL, TEGELL); port(mb, -0.7, 1.534, 0.26, 0.38); } else port(mb, -0.7, 1.26, 0.3, 0.4); }          // porthuset
     else { for (const [x, z] of [[-1.75, -1.25], [1.75, -1.25], [-1.75, 1.25], [1.75, 1.25]]) fyr(mb, x, z, 0.42, 0.9, STEN, STENL); port(mb, -0.7, 1.26, 0.3, 0.4); }
     // högborgens längor kring en trång gård
     const j3 = Y >= 1575;          // Johan III:s renässansgavlar
@@ -97,11 +98,12 @@
   }
 
   // =====================================================================================
-  // Kalmar slott. En medeltida borg med längor kring en gård och ett kärntorn i mitten.
-  // Från 1535 byggdes runda hörntorn (rondeller) på udden; kärntornet revs 1555–1559 när Erik och Johan gjorde om borgen
-  // till renässansslott, och tornen fick huvar med lanterniner.
+  // Kalmar slott. En medeltida borg med längor kring en gård och ett kärntorn i mitten: kastalen från Knut Erikssons tid, "ett runt
+  // befästningstorn", som blev kärntorn när Magnus Ladulås byggde borgen runt den på 1280-talet. Från 1535 byggdes runda hörntorn
+  // (rondeller) på udden. Kärntornet revs när Johan III byggde nya längor, och de andra tornen fick då renässanshuvar (sv. Wikipedia,
+  // Kalmar slott, läst 2026-11-29). Året står inte; 1575 är när Dominicus Pahr tar över bygget efter sin bror.
   function kalmar(mb, Y) {
-    const ren = Y >= 1558, c = KALK, lo = KALKL;
+    const ren = Y >= 1575, c = KALK, lo = KALKL;
     // längorna kring borggården
     langa(mb, 0, -0.82, 2.0, 1.0, 0.5, c, lo, TAK, { trapp: ren });
     langa(mb, -0.84, 0.02, 1.2, 0.9, 0.46, c, lo, TAK, { rot: 1 });
@@ -113,8 +115,8 @@
     const H = [[-1.12, 1.12], [1.12, 1.12], [1.12, -1.12], [-1.12, -1.12]], runda = Y < 1535 ? 0 : Y < 1545 ? 2 : Y < 1555 ? 3 : 4;
     H.forEach(([x, z], k) => { if (k < runda) runt(mb, x, z, 0.46, 1.0, c, lo, ren ? 'huv' : 'kon'); else fyr(mb, x, z, 0.46, 1.2, c, lo); });
     mur(mb, -1.12, 1.12, 1.12, 1.12, 0.55, c, lo); mur(mb, -1.12, -1.12, 1.12, -1.12, 0.55, c, lo); mur(mb, -1.12, -1.12, -1.12, 1.12, 0.55, c, lo); mur(mb, 1.12, -1.12, 1.12, 1.12, 0.55, c, lo);
-    // kärntornet i mitten, rivet 1555–1559
-    if (!ren) fyr(mb, 0.05, 0.0, 0.55, 1.95, c, lo);
+    // kärntornet i mitten, runt, rivet under Johan III
+    if (!ren) runt(mb, 0.05, 0.0, 0.36, 1.95, c, lo, 'kon');
     K._flagga = ren ? [1.12, 1.6, 1.12] : [0.05, 2.35, 0.0];
     return ren ? 1.7 : 2.4;
   }
@@ -173,32 +175,42 @@
   // Västerås domkyrka: bred hallkyrka (fem skepp från 1517), halvrund absid och ett västtorn från omkring 1420 med hög medeltida spira.
   const vasterasDom = medSkala((mb, Y) => tornkyrka(mb, { L: 2.3, H: 1.0, D: 1.35, tH: 0.95, apsis: 1, tw: 0.7, th: 2.15, sp: 1.9 }));
   // Storkyrkan (S:t Nikolai) i Stockholm: stadens kyrka i tegel med hög spira, så som den syns på Vädersolstavlan 1535.
-  const storkyrkan = medSkala((mb, Y) => tornkyrka(mb, { L: 2.0, H: 1.0, D: 1.05, tw: 0.6, th: 1.85, sp: 1.6 }));
+  // Kungen lät riva det polygonala koret av försvarsskäl (sv. Wikipedia, Storkyrkan), när slottets nya mur byggdes från 1536
+  // ("ett av Storkyrkans kor", sv. Wikipedia, Tre Kronor). Före det ett mångkantigt kor i öster, efter det en rak östvägg.
+  const storkyrkan = medSkala((mb, Y) => tornkyrka(mb, Object.assign({ L: 2.0, H: 1.0, D: 1.05, tw: 0.6, th: 1.85, sp: 1.6 }, Y < 1536 ? { apsis: 1 } : { kor: false })));
   // Åbo domkyrka: tegelkyrka med ett västtorn, en hög spira och fyra små hörntorn kring den (troligen den senmedeltida formen).
   const aboDom = medSkala((mb, Y) => tornkyrka(mb, { L: 2.2, H: 1.1, D: 1.0, tw: 0.7, th: 2.0, sp: 1.45, horn: 1, ryttare: 1 }));
-  // Strängnäs domkyrka: västtornet murat 1424–1444, ett av rikets högsta, och ett gemensamt tak över hela kyrkan från omkring 1500.
-  const strangnasDom = medSkala((mb, Y) => tornkyrka(mb, { L: 2.1, H: 1.05, D: 1.1, tw: 0.72, th: 2.4, sp: 1.5, ryttare: 1 }));
-  // Linköpings domkyrka: lång katedral i kalksten med västtorn.
-  const linkopingDom = medSkala((mb, Y) => tornkyrka(mb, { L: 2.4, H: 1.1, D: 1.0, c: '#c9c2b0', lo: KALKL, tw: 0.66, th: 1.9, sp: 1.2, kor: true }));
+  // Strängnäs domkyrka: västtornet murat 1424–1444 och höjt efter branden 1473, ett av rikets högsta, och ett gemensamt tak över hela
+  // kyrkan. Hur tornet slutade före huven 1739–1745 står inte (sv. Wikipedia), så det får ett lågt tälttak i stället för en gissad spira.
+  const strangnasDom = medSkala((mb, Y) => tornkyrka(mb, { L: 2.1, H: 1.05, D: 1.1, tw: 0.72, th: 2.4, ryttare: 1 }));
+  // Linköpings domkyrka: lång katedral i kalksten, färdig i början av 1500-talet. Dagens västtorn är från 1747–1758 och det
+  // medeltida tornets form står inte (sv. Wikipedia), så ett lågt tälttak i stället för en spira.
+  const linkopingDom = medSkala((mb, Y) => tornkyrka(mb, { L: 2.4, H: 1.1, D: 1.0, c: '#c9c2b0', lo: KALKL, tw: 0.66, th: 1.9, kor: true }));
   // Mariakyrkan i Danzig: världens största tegelkyrka, en jättelik hallkyrka med ett tungt torn som slutar platt.
   const danzigDom = medSkala((mb, Y) => tornkyrka(mb, { L: 2.6, H: 1.35, D: 1.4, tH: 1.0, tw: 0.95, th: 2.5, platt: 1, kor: true, tak: '#a04a30' }));
 
-  // Mora kyrka: vitkalkad stenkyrka. Tornet med sin höga spira byggdes 1581; före det en enkel västgavel.
+  // Mora kyrka: stenkyrka med sin huvudform från 1480-talet. Tornet med sin höga spira byggdes 1581 och täckte då den ornamenterade
+  // västfasaden i tegel (sv. Wikipedia, Mora kyrka); före det syns tegelgaveln i väster. Att väggarna var vita är en gissning (dagens puts är från 1895).
   function moraKyrka(mb, Y) {
     if (Y >= 1581) return tornkyrka(mb, { L: 1.4, H: 0.78, D: 0.85, c: VIT, lo: VITL, tak: TAK, tw: 0.46, th: 1.35, sp: 1.25, strav: false });
     langa(mb, 0, 0, 1.5, 0.78, 0.85, VIT, VITL, TAK, { th: 0.75, fon: false }); langa(mb, 0.98, 0, 0.56, 0.6, 0.58, VIT, VITL, TAK, { th: 0.5, fon: false });
+    mb.box(-0.765, 0, 0, 0.03, 0.78, 0.86, TEGEL, { low: TEGELL }); mb.tri([-0.782, 0.78, -0.43], [-0.782, 0.78, 0.43], [-0.782, 1.53, 0], TEGEL, 0); mb.tri([-0.782, 0.78, 0.43], [-0.782, 0.78, -0.43], [-0.782, 1.53, 0], TEGEL, 0);          // västgaveln i tegel
     port(mb, -0.3, 0.43, 0.16, 0.34); fon(mb, 0.2, 0.32, 0.43, 0.06, 0.2); return 1.6;
   }
-  // Vadstena klosterkyrka (Blåkyrkan): lång hallkyrka av blågrå kalksten utan torn, med väldigt högt tak och en takryttare.
-  // Klockorna hänger i Rödtornet, ett fristående tegeltorn bredvid.
+  // Vadstena klosterkyrka (Blåkyrkan): lång hallkyrka av kalksten från trakten, utan torn, med ett ursprungligen mycket högrest tak
+  // (sänkt 1781–1786; takryttaren kom först 1892–1898, så den är inte med). Rödtornet, tegeltornet med trappgavlar från 1400-talet,
+  // var stadskyrkan S:t Pers torn; kyrkan revs 1829 och tornet blev kvar (sv. Wikipedia, Vadstena klosterkyrka, läst 2026-11-29).
+  // S:t Pers kyrkas utseende står inte, så den är ett enkelt långhus öster om tornet.
   function blakyrkan(mb, Y) {
     const c = '#a3abb0', lo = '#6e767c';
-    langa(mb, -0.25, 0, 2.5, 0.95, 1.0, c, lo, TAK, { th: 1.15, fon: false });
+    langa(mb, -0.25, 0, 2.5, 0.95, 1.0, c, lo, TAK, { th: 1.25, fon: false });
     for (let k = 0; k < 5; k++) { const x = -1.3 + 0.25 + k * 0.48; fon(mb, x + 0.1, 0.22, 0.505, 0.08, 0.5); mb.box(x - 0.13, 0, 0.53, 0.09, 0.8, 0.07, c, { low: lo }); }
-    mb.cyl(-0.25, 2.08, 0, 0.08, 0.07, 0.2, 6, c); mb.cone(-0.25, 2.26, 0, 0.12, 0.6, 6, TAK, { low: TAKL });
     port(mb, -1.0, 0.505, 0.18, 0.4);
-    fyr(mb, -1.75, 0.85, 0.42, 1.55, TEGEL, TEGELL);          // Rödtornet
-    return 2.8;
+    // S:t Pers kyrka med Rödtornet i väster, söder om klosterkyrkan
+    mb.push().move(-1.2, 0, 1.3); mb.box(0, 0, 0, 0.42, 1.55, 0.42, TEGEL, { low: TEGELL, noTop: true }); fon(mb, 0, 0.95, 0.215, 0.05); fon(mb, 0, 1.25, 0.215, 0.045);
+    mb.gable(0, 1.55, 0, 0.42, 0.32, 0.42, TAK, { gable: TEGEL }); for (const s of [-1, 1]) trapp(mb, s * 0.21, 1.55, 0.42, 0.32, TEGEL); mb.pop();          // Rödtornet med trappgavlar
+    langa(mb, -0.45, 1.3, 1.1, 0.62, 0.55, '#b4ad9e', STENL, TAK, { th: 0.5, fon: false }); port(mb, -0.6, 1.58, 0.14, 0.3);
+    return 2.4;
   }
 
   // ---- slott och borgar ----
@@ -221,10 +233,10 @@
     fyr(mb, 0.72, -0.68, 0.66, 2.0, '#b0a899', STENL);          // kärntornet i nordöstra hörnet
     K._flagga = [0.72, 2.55, -0.68]; return 2.6;
   }
-  // Uppsala: ärkebiskopens gård i tegel fram till 1540-talet. Gustav Vasa började bygga slottet på åsen 1549 som en fästning med runda torn;
-  // Johan III byggde om det till palats efter branden 1572.
+  // Uppsala: före slottet den gamla "Uppsala gård", som stod kvar till 1567; hur den såg ut står inte (sv. Wikipedia, Uppsala slott),
+  // så en låg gård utan torn. Gustav Vasa började bygga slottet på åsen 1549 som en befästning; Johan III byggde om det till palats efter branden 1572.
   function uppsalaSlott(mb, Y) {
-    if (Y < 1549) { langa(mb, 0, -0.1, 1.7, 0.9, 0.6, TEGEL, TEGELL, TAK, { trapp: 1 }); fyr(mb, -0.95, 0.1, 0.5, 1.4, TEGEL, TEGELL); K._flagga = [-0.95, 1.8, 0.1]; return 1.9; }
+    if (Y < 1549) { langa(mb, 0, -0.1, 1.7, 0.75, 0.6, STEN, STENL, TAK, {}); langa(mb, -0.75, 0.45, 0.8, 0.6, 0.45, STEN, STENL, TAK, { rot: 1 }); K._flagga = [0.6, 1.25, -0.1]; return 1.2; }
     const pal = Y >= 1572;
     langa(mb, 0, -0.15, 2.3, pal ? 1.25 : 1.05, 0.7, TEGEL, TEGELL, TAK, { trapp: pal });
     runt(mb, -1.25, 0, 0.55, 1.15, TEGEL, TEGELL, pal ? 'huv' : 'kon'); runt(mb, 1.25, 0, 0.55, 1.15, TEGEL, TEGELL, pal ? 'huv' : 'kon');
@@ -239,14 +251,16 @@
     mur(mb, -1.2, 0.85, 1.2, 0.85, 0.45, c, STENL); mur(mb, -1.2, 0.85, -1.2, 0.15, 0.45, c, STENL); mur(mb, 1.2, 0.85, 1.2, 0.15, 0.45, c, STENL); port(mb, 0.4, 0.935, 0.24, 0.32);
     K._flagga = [-1.15, 2.35, -0.2]; return 2.4;
   }
-  // Nyköpingshus: rektangulär borg med förborgar, Gustav Vasas runda kanontorn och Kungstornet. Hertig Karl gjorde om det till renässanspalats från 1580-talet.
+  // Nyköpingshus: rektangulär borg med förborgar och Kungstornet. Sten Sture förstörde utanverken 1516. Efter ett danskt krigshot 1544
+  // lät Gustav Vasa förstärka borgen; arbetet började omkring 1547 med Kanonrondellen i nordöstra hörnet. Hertig Karl började bygga om
+  // den till renässanspalats 1574 (Riksantikvarieämbetet, arkeologisk rapport om Gustav Vasas kanonrondell, efter Bergman 1992).
   function nykopingshus(mb, Y) {
-    const ren = Y >= 1585;
+    const ren = Y >= 1574;
     langa(mb, 0, -0.55, 2.0, ren ? 1.15 : 0.9, 0.55, ren ? VIT : STEN, ren ? VITL : STENL, TAK, { trapp: ren });
     langa(mb, -0.8, 0.15, 1.0, 0.8, 0.45, STEN, STENL, TAK, { rot: 1 });
     fyr(mb, 0.75, 0.2, 0.62, 1.7, STEN, STENL, TAK, ren ? 0.5 : 0);          // Kungstornet
-    runt(mb, -0.95, 0.85, 0.5, 0.85, STEN, STENL, 'platt');          // kanontornet
-    mur(mb, -0.45, 0.85, 1.1, 0.85, 0.45, STEN, STENL); port(mb, 0.2, 0.935, 0.24, 0.32);
+    if (Y >= 1547) runt(mb, 1.2, -0.75, 0.5, 0.85, STEN, STENL, 'platt');          // Kanonrondellen i nordöstra hörnet
+    mur(mb, -1.05, 0.85, 1.1, 0.85, 0.45, STEN, STENL); port(mb, 0.2, 0.935, 0.24, 0.32);
     K._flagga = [0.75, 2.15, 0.2]; return 2.2;
   }
   // Stegeborg: borg på en ö vid Slätbaken. Ett fyrkantigt tegeltorn från 1200-talet och ett runt torn från slutet av 1400-talet,
@@ -258,11 +272,14 @@
     runt(mb, -1.0, 0, 0.45, j3 ? 1.6 : 1.15, STEN, STENL, j3 ? 'huv' : 'kon');
     K._flagga = [0.85, 1.95, 0.5]; return 2.1;
   }
-  // Borgholm på Öland: en kastal (runt torn) i en ringmur, illa skadad i krigen i början av 1500-talet.
-  // Från 1572 byggdes den om till en av rikets första bastionsfästningar: ett fyrkantigt slott med spetsiga bastioner i hörnen.
+  // Borgholm på Öland: en kastal i en ringmur (kastalens form står inte; här rund). "Under krigen mellan Sverige och Danmark förstördes
+  // slottet i början av 1500-talet och upprustades inte förrän under Johan III:s regeringstid" (sv. Wikipedia, belägrat 18 veckor 1510):
+  // från 1510 en skadad borg med rasad mur och tak som har brunnit. Från 1572 en av rikets första bastionsfästningar.
   function borgholm(mb, Y) {
     if (Y < 1572) {
-      for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, b = (k + 1) / 10 * 6.283; if (k === 3) continue; mur(mb, Math.cos(a) * 1.0, Math.sin(a) * 0.85, Math.cos(b) * 1.0, Math.sin(b) * 0.85, k % 3 ? 0.5 : 0.35, STEN, STENL); }
+      const skadad = Y >= 1510;
+      for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, b = (k + 1) / 10 * 6.283; if (k === 3 || (skadad && (k === 6 || k === 8))) continue; mur(mb, Math.cos(a) * 1.0, Math.sin(a) * 0.85, Math.cos(b) * 1.0, Math.sin(b) * 0.85, skadad ? (k % 3 ? 0.36 : 0.22) : (k % 3 ? 0.5 : 0.35), STEN, STENL); }
+      if (skadad) { mb.cyl(-0.15, 0, -0.1, 0.45, 0.43, 0.95, 12, STEN, { low: STENL, cap: '#6a655d' }); mb.box(0.45, 0, -0.35, 0.42, 0.42, 0.7, STEN, { low: STENL, top: '#5a554d' }); for (let k = 0; k < 5; k++) mb.blob(0.9 + (k % 2) * 0.2, 0.03, -0.6 + k * 0.28, 0.12, 0.07, 0.1, STEN, { low: STENL }); K._flagga = null; return 1.1; }
       runt(mb, -0.15, -0.1, 0.45, 1.25, STEN, STENL, 'platt'); langa(mb, 0.45, -0.35, 0.7, 0.55, 0.42, STEN, STENL, TAK, { rot: 1 });
       K._flagga = [-0.15, 1.6, -0.1]; return 1.5;
     }
@@ -273,14 +290,15 @@
     for (const [x, z] of [[-1.0, -0.88], [1.0, -0.88], [-1.0, 0.88], [1.0, 0.88]]) { mb.push().move(x, 0, z).rotY(Math.PI / 4); mb.box(0, 0, 0, 0.62, 0.7, 0.62, c, { low: STENL }); mb.pop(); }          // bastionerna
     K._flagga = [0, 1.75, -0.65]; return 1.8;
   }
-  // Örebro slott: på medeltiden en borg med längor kring en gård och ett kärntorn i sydväst, inom en sju meter hög ringmur.
+  // Örebro slott: på medeltiden en U-formad borg, "tre trevåningars byggnadslängor åt söder, väster och åt norr", med kärntornet i det
+  // sydvästra hörnet, inom en sju meter hög ringmur av gråsten (sv. Wikipedia, Örebro slott). Gården öppen mot öster, där muren går.
   // Hertig Karl byggde om det från 1573: fyra längor i fyrkant, vitkalkade, med låga runda hörntorn.
   function orebro(mb, Y) {
     if (Y < 1573) {
-      langa(mb, 0, -0.7, 1.8, 0.95, 0.48, STEN, STENL, TAK, {}); langa(mb, -0.75, 0.05, 1.1, 0.9, 0.45, STEN, STENL, TAK, { rot: 1 }); langa(mb, 0.75, 0.05, 1.1, 0.9, 0.45, STEN, STENL, TAK, { rot: 1 });
-      fyr(mb, -0.75, 0.75, 0.6, 1.8, STEN, STENL);
-      mur(mb, -0.45, 0.85, 1.1, 0.85, 0.55, STEN, STENL); port(mb, 0.3, 0.935, 0.24, 0.36);
-      K._flagga = [-0.75, 2.2, 0.75]; return 2.3;
+      langa(mb, 0, -0.7, 1.8, 0.95, 0.48, STEN, STENL, TAK, {}); langa(mb, -0.75, -0.05, 0.85, 0.9, 0.45, STEN, STENL, TAK, { rot: 1 }); langa(mb, 0.3, 0.7, 1.2, 0.9, 0.45, STEN, STENL, TAK, {});
+      fyr(mb, -0.75, 0.72, 0.6, 1.8, STEN, STENL);
+      mur(mb, 1.05, -0.95, 1.05, 0.95, 0.55, STEN, STENL); mb.push().move(1.05, 0, 0).rotY(Math.PI / 2); port(mb, 0, 0.085, 0.24, 0.36); mb.pop();
+      K._flagga = [-0.75, 2.2, 0.72]; return 2.3;
     }
     langa(mb, 0, -0.72, 1.9, 1.3, 0.48, VIT, VITL, TAK, { trapp: 1 }); langa(mb, 0, 0.72, 1.9, 1.2, 0.46, VIT, VITL, TAK, { trapp: 1 });
     langa(mb, -0.75, 0, 1.0, 1.2, 0.44, VIT, VITL, TAK, { rot: 1 }); langa(mb, 0.75, 0, 1.0, 1.2, 0.44, VIT, VITL, TAK, { rot: 1 });
@@ -307,14 +325,18 @@
     fyr(mb, 0.65, 0.5, 0.6, hojd, c, STENL);
     K._flagga = [0.65, hojd + 0.4, 0.5]; return hojd + 0.5;
   }
-  // Vadstena slott: Gustav Vasas fästning från 1545, som hertig Magnus gjorde till palats 1555–1563: två våningar höga paviljonger
-  // förenade av lägre längor, med runda kanontorn i hörnen och vallgrav.
+  // Vadstena slott: "byggdes som försvarsanläggning av kung Gustav Vasa år 1545", med vallar, vallgravar och fyra kanontorn (postejer).
+  // Under utbyggnaden 1555–omkring 1563 blev det hertig Magnus palats: två våningar höga paviljonger förenade av lägre längor. Takformerna
+  // på rekonstruktionsritningen "måste betraktas som fria rekonstruktioner", taket står inte, och den andra praktgaveln sattes upp 1620
+  // (sv. Wikipedia, Vadstena slott): därför vanliga mörka tak, inget mittorn med spira och trappgavlar först från 1620.
   function vadstenaSlott(mb, Y) {
     const c = '#bdb4a4';
-    langa(mb, 0, 0, 2.6, 1.0, 0.75, c, STENL, KOPPAR, { th: 0.5, ridge: KOPPARR, trapp: Y >= 1555 });
-    for (const x of [-0.9, 0.9]) { mb.box(x, 0, 0, 0.7, 1.4, 0.85, c, { low: STENL, noTop: true }); mb.hip(x, 1.4, 0, 0.72, 0.55, 0.87, KOPPAR, 0.04); fon(mb, x, 0.8, 0.43, 0.06); fon(mb, x, 0.3, 0.43, 0.06); }
-    fyr(mb, 0, 0.02, 0.6, 1.75, c, STENL, KOPPAR, 0.6); port(mb, 0, 0.33, 0.2, 0.36);
-    for (const [x, z] of [[-1.7, -0.9], [1.7, -0.9], [-1.7, 0.9], [1.7, 0.9]]) runt(mb, x, z, 0.46, 0.55, '#a8a093', STENL, 'kon', KOPPAR);
+    if (Y >= 1555) {
+      langa(mb, 0, 0, 2.6, 1.0, 0.75, c, STENL, TAK, { th: 0.5, trapp: Y >= 1620 });
+      for (const x of [-0.9, 0.9]) { mb.box(x, 0, 0, 0.7, 1.4, 0.85, c, { low: STENL, noTop: true }); mb.hip(x, 1.4, 0, 0.72, 0.55, 0.87, TAK, 0.04); fon(mb, x, 0.8, 0.43, 0.06); fon(mb, x, 0.3, 0.43, 0.06); }
+      port(mb, 0, 0.38, 0.2, 0.36);
+    } else port(mb, 0, 0.99, 0.22, 0.34);          // fästningen 1545–1554: bara murarna och kanontornen (vad som stod innanför står inte)
+    for (const [x, z] of [[-1.7, -0.9], [1.7, -0.9], [-1.7, 0.9], [1.7, 0.9]]) runt(mb, x, z, 0.46, 0.55, '#a8a093', STENL, 'kon');
     mur(mb, -1.7, 0.9, 1.7, 0.9, 0.42, '#a8a093', STENL); mur(mb, -1.7, -0.9, 1.7, -0.9, 0.42, '#a8a093', STENL); mur(mb, -1.7, -0.9, -1.7, 0.9, 0.42, '#a8a093', STENL); mur(mb, 1.7, -0.9, 1.7, 0.9, 0.42, '#a8a093', STENL);
     return 2.4;
   }
@@ -330,9 +352,16 @@
     mb.cyl(0, (o.H || 0.85) + (o.th || 0.85) - 0.1, 0, 0.07, 0.06, 0.2, 6, c); mb.cone(0, (o.H || 0.85) + (o.th || 0.85) + 0.08, 0, 0.1, 0.5, 6, tak, { low: TAKL });
     port(mb, -L / 2 + 0.3, (o.D || 0.85) / 2 + 0.005, 0.16, 0.36); return 2.2;
   }
-  // Helsingborg: Kärnan, det höga fyrkantiga tegeltornet på åsen ovanför sundet, inom borgens ringmur.
+  // Helsingborg: Kärnan, det höga fyrkantiga tegeltornet från 1310-talet på åsen ovanför sundet. Borgen "omgavs av en rund tegelmur på
+  // ca 500 meters omkrets med 14 halvrunda försvarstorn", och i söder låg ett porttorn med vindbrygga (sv. Wikipedia, Kärnan).
   function karnan(mb, Y) {
-    mur(mb, -1.1, 0.8, 1.1, 0.8, 0.5, TEGEL, TEGELL); mur(mb, -1.1, -0.8, 1.1, -0.8, 0.5, TEGEL, TEGELL); mur(mb, -1.1, -0.8, -1.1, 0.8, 0.5, TEGEL, TEGELL); mur(mb, 1.1, -0.8, 1.1, 0.8, 0.5, TEGEL, TEGELL);
+    const N = 14, R = 1.25;
+    for (let k = 0; k < N; k++) {
+      const a = k / N * 6.283, b = (k + 1) / N * 6.283;
+      if (k !== 3) mur(mb, Math.cos(a) * R, Math.sin(a) * R, Math.cos(b) * R, Math.sin(b) * R, 0.5, TEGEL, TEGELL);          // bit 3 (77–103°) är öppningen för porten i söder
+      mb.cyl(Math.cos(a) * (R + 0.06), 0, Math.sin(a) * (R + 0.06), 0.13, 0.13, 0.62, 8, TEGEL, { low: TEGELL });
+    }
+    fyr(mb, 0, R * 0.97, 0.42, 0.85, TEGEL, TEGELL); port(mb, 0, R * 0.97 + 0.215, 0.18, 0.32);          // porttornet i söder
     mb.box(0, 0, -0.1, 0.85, 2.7, 0.85, '#a95740', { low: TEGELL, noTop: true }); for (const y of [0.9, 1.5, 2.1]) fon(mb, 0, y, 0.33, 0.07, 0.16);
     for (let k = 0; k < 4; k++) for (const s of [-1, 1]) { mb.box(-0.3 + k * 0.2, 2.7, -0.1 + s * 0.4, 0.1, 0.12, 0.08, '#a95740', { low: '#a95740' }); mb.box(s * 0.4, 2.7, -0.4 + k * 0.2, 0.08, 0.12, 0.1, '#a95740', { low: '#a95740' }); }
     mb.hip(0, 2.7, -0.1, 0.6, 0.35, 0.6, TAK, 0.02);
@@ -346,11 +375,24 @@
     for (const [x, z] of [[-0.75, -0.75], [0.75, -0.75], [-0.75, 0.75], [0.75, 0.75]]) runt(mb, x, z, 0.32, 1.25, TEGEL, TEGELL, 'kon');
     port(mb, 0, 0.815, 0.2, 0.36); return 1.8;
   }
-  // Malmöhus: Kristian III:s borg från 1530-talet, en lång tegellänga med två runda kanontorn.
+  // Malmöhus. Föregångaren började byggas 1434 av Erik av Pommern: "en rektangulär anläggning omgiven av höga murar med ett porttorn".
+  // Det nya slottet byggdes 1526–1539 (Fredrik I gav order 1525), och 1537–1540 fick det vallgrav och vallar med fyra stora hörntorn av
+  // tegel (sv. Wikipedia, Malmöhus). Materialet i den gamla borgen står inte, så den är grå.
   function malmohus(mb, Y) {
+    if (Y < 1526) {
+      mur(mb, -1.0, -0.8, 1.0, -0.8, 0.7, STEN, STENL); mur(mb, -1.0, -0.8, -1.0, 0.8, 0.7, STEN, STENL); mur(mb, 1.0, -0.8, 1.0, 0.8, 0.7, STEN, STENL);
+      mur(mb, -1.0, 0.8, -0.3, 0.8, 0.7, STEN, STENL); mur(mb, 0.3, 0.8, 1.0, 0.8, 0.7, STEN, STENL);
+      fyr(mb, 0, 0.8, 0.55, 1.35, STEN, STENL); port(mb, 0, 1.08, 0.22, 0.38);          // porttornet
+      langa(mb, 0, -0.45, 1.6, 0.8, 0.5, STEN, STENL, TAK, {});
+      K._flagga = [0, 1.75, 0.8]; return 1.8;
+    }
     langa(mb, 0, -0.2, 1.9, 1.05, 0.6, TEGEL, TEGELL, TAK, { trapp: 1 });
-    runt(mb, -1.1, 0.2, 0.5, 0.95, TEGEL, TEGELL, 'platt'); runt(mb, 1.1, 0.2, 0.5, 0.95, TEGEL, TEGELL, 'platt');
-    mur(mb, -0.7, 0.75, 0.7, 0.75, 0.45, TEGEL, TEGELL); port(mb, 0, 0.835, 0.22, 0.36);
+    if (Y >= 1537) {
+      for (const [x, z] of [[-1.35, -0.85], [1.35, -0.85], [-1.35, 0.85], [1.35, 0.85]]) runt(mb, x, z, 0.42, 0.85, TEGEL, TEGELL, 'platt');
+      mur(mb, -1.35, 0.85, -0.3, 0.85, 0.4, TEGEL, TEGELL); mur(mb, 0.3, 0.85, 1.35, 0.85, 0.4, TEGEL, TEGELL); mur(mb, -1.35, -0.85, 1.35, -0.85, 0.4, TEGEL, TEGELL);
+      mur(mb, -1.35, -0.85, -1.35, 0.85, 0.4, TEGEL, TEGELL); mur(mb, 1.35, -0.85, 1.35, 0.85, 0.4, TEGEL, TEGELL);
+    }
+    port(mb, 0, 0.105, 0.22, 0.36);
     K._flagga = [0, 1.75, -0.2]; return 1.7;
   }
   // Lunds domkyrka: romansk sandstenskyrka med två västtorn och halvrund absid, ärkesäte i Norden.
@@ -369,13 +411,46 @@
     mur(mb, -2.2, -1.3, 2.0, -1.3, 0.6, KALK, KALKL); for (const x of [-1.6, -0.2, 1.2]) fyr(mb, x, -1.3, 0.36, 0.95, KALK, KALKL);
     return 2.8;
   }
-  // Älvsborg: fästningen på klippan vid Göta älvs mynning, rikets enda hamn mot väster.
+  // Älvsborg på Klippan vid Göta älvs mynning, älven i norr. Efter Göteborgs stadsmuseum, Gamla Älvsborg i nytt ljus (arkeologisk rapport
+  // 2011:1, efter Wideen 1963 och Munthe 1902), se docs/kanda.md:
+  //  1502 avbildad av Paul Dolnstein, "slottet är av trä och täckt med jordtorvor", palissader längs klippans sidor; bränd samma år.
+  //  1519 sätter danskarna den i stånd med jordvallar och skansar av timmer. 1523 bränd när danskarna lämnar den. 1525 börjar svenskarna
+  //  bygga om, "Älvsborg blir efterhand ett stenslott"; ett murat kruttorn 1532–1538, troligen i sydost mot staden.
+  //  Planen som Gripsholms: "ett runt torn i söder från vilket det gick ut gördelmurar åt båda sidor mot andra hörntorn och sammanbands av
+  //  våningslängor"; gråstensmuren mellan "de båda rundtornen" i sydväst, ett runt hörntorn i öster, den gamla längan åt älven. Muren nämns
+  //  1547, och då byggs staden söder om borgen (bränd 1563). Gustav Vasas bålverk på norra sidan; Johan III:s kanonterrasser där från 1578.
+  //  Rivningen beslutas 1660. Antalet torn står inte, så de tre som nämns.
   function alvsborg(mb, Y) {
-    mb.blob(0, 0, 0, 1.3, 0.45, 1.0, '#7d776c', { top: '#8e877b', low: '#5a554d', snow: 0.5 });
-    mb.push().move(0, 0.3, 0); runt(mb, -0.2, -0.1, 0.48, 1.5, STEN, STENL, 'kon'); langa(mb, 0.55, 0.1, 0.9, 0.7, 0.45, STEN, STENL, TAK, { rot: 1 });
-    mur(mb, -0.9, 0.6, 0.9, 0.6, 0.45, STEN, STENL); mb.pop();
-    K._flagga = [-0.2, 2.3, -0.1]; return 2.4;
+    const TRA = '#7b6650', TRAL = '#4f3f31', TORV = '#6f7350', TORVL = '#4f5238';
+    mb.blob(0, 0, 0, 1.3, 0.45, 1.0, '#7d776c', { top: '#8e877b', low: '#5a554d', snow: 0.5 });          // klippan
+    mb.push().move(0, 0.3, 0);
+    if (Y >= 1523 && Y < 1525) {          // brandplatsen efter 1523
+      for (let k = 0; k < 7; k++) mb.box(-0.6 + k * 0.2, 0, (k % 3 - 1) * 0.25, 0.07, 0.12 + (k % 2) * 0.1, 0.07, '#2e2824', { low: '#1f1b18' });
+      mb.pop(); K._flagga = null; return 0.8;
+    }
+    if (Y < 1547) {          // trä och torv
+      mb.blob(0, 0.02, 0, 1.05, 0.12, 0.8, TORV, { low: TORVL, snow: 0.8 });          // torvvallen
+      for (let k = 0; k < 26; k++) { const a = k / 26 * 6.283; if (Math.abs(a - 1.2) < 0.18) continue; mb.box(Math.cos(a) * 0.92, 0.05, Math.sin(a) * 0.7, 0.06, 0.42, 0.06, TRA, { low: TRAL }); }          // palissaden, öppning vid porten
+      langa(mb, -0.15, -0.3, 1.1, 0.45, 0.42, TRA, TRAL, TAK, { th: 0.32 }); langa(mb, -0.5, 0.25, 0.6, 0.4, 0.38, TRA, TRAL, TAK, { rot: 1, th: 0.28 });          // timrade hus
+      fyr(mb, 0.45, 0.0, 0.36, 0.95, TRA, TRAL);          // timrat torn
+      mb.box(0.33, 0.05, 0.62, 0.28, 0.32, 0.1, TRA, { low: TRAL });          // porten av grova stockar
+      if (Y >= 1538) runt(mb, 0.62, 0.4, 0.22, 0.7, STEN, STENL, 'kon');          // det murade kruttornet i sydost
+      mb.pop(); K._flagga = [0.45, 1.8, 0.0]; return 1.9;
+    }
+    // stenborgen: stort runt torn i söder, runda torn i sydväst och öster, gördelmurar och längor innanför
+    runt(mb, 0.05, 0.55, 0.42, 1.25, STEN, STENL, 'kon'); runt(mb, -0.75, 0.25, 0.3, 0.9, STEN, STENL, 'kon'); runt(mb, 0.82, -0.05, 0.3, 0.9, STEN, STENL, 'kon');
+    mur(mb, 0.05, 0.55, -0.75, 0.25, 0.6, STEN, STENL); mur(mb, 0.05, 0.55, 0.82, -0.05, 0.6, STEN, STENL);
+    mur(mb, -0.75, 0.25, -0.7, -0.6, 0.6, STEN, STENL); mur(mb, 0.82, -0.05, 0.6, -0.6, 0.6, STEN, STENL);
+    langa(mb, -0.05, -0.55, 1.3, 0.75, 0.42, STEN, STENL, TAK, { fon: true });          // den gamla längan åt älven
+    if (Y >= 1588) langa(mb, 0.45, 0.05, 0.6, 0.6, 0.36, STEN, STENL, TAK, { rot: 1 });          // längorna vid östra muren, troligen omkring 1588
+    if (Y < 1578) for (const x of [-0.6, 0.1, 0.7]) mb.blob(x, -0.1, -0.95, 0.32, 0.16, 0.18, TORV, { low: TORVL, snow: 0.8 });          // Gustav Vasas bålverk av jord på norra sidan
+    else { mb.box(0.05, -0.1, -0.98, 1.5, 0.32, 0.36, STEN, { low: STENL }); mb.push().move(0.85, -0.1, -0.95).rotY(Math.PI / 4); mb.box(0, 0, 0, 0.4, 0.32, 0.4, STEN, { low: STENL }); mb.pop(); }          // Johan III:s kanonterrasser
+    mb.pop();
+    if (Y >= 1547 && Y < 1563) for (let k = 0; k < 5; k++) { mb.push().move(-0.9 + k * 0.42, 0, 1.25 + (k % 2) * 0.22); stadshus(mb, 0.3, 0.35, 0.32); mb.pop(); }          // staden Älvsborg söder om borgen
+    K._flagga = [0.05, 2.3, 0.55]; return 2.3;
   }
+  // Ett litet borgarhus för staden vid Älvsborg (trä, sadeltak med gaveln mot gatan)
+  function stadshus(mb, w, d, h) { mb.box(0, 0, 0, w, h, d, '#7b6650', { low: '#4f3f31', noTop: true }); mb.gable(0, h, 0, w, w * 0.6, d, TAK, { over: 0.03, gable: '#7b6650' }); fon(mb, 0, h * 0.5, d / 2 + 0.005, 0.04, 0.06); }
   // Varberg: borgen vid kusten, fyra längor kring en gård och ett högt torn.
   function varberg(mb, Y) {
     langa(mb, 0, -0.55, 1.5, 0.9, 0.45, STEN, STENL, TAK, {}); langa(mb, -0.55, 0.15, 0.9, 0.8, 0.42, STEN, STENL, TAK, { rot: 1 });
@@ -383,18 +458,25 @@
     for (const [x, z] of [[-1.0, -0.9], [1.0, -0.9]]) runt(mb, x, z, 0.32, 0.7, STEN, STENL, 'platt');
     K._flagga = [0.55, 2.0, 0.35]; return 2.1;
   }
-  // Kronobergs slott: Gustav Vasas borg på en holme i Helgasjön, byggd på 1540-talet.
+  // Kronobergs slott på en holme i Helgasjön: "In 1444 Lars Mikaelson, Bishop of Växjö, built a stone building", förstört 1470–71 och
+  // åter befäst 1472; kronan tar det vid reformationen, Dackes bönder har det 1542, och sedan befästs det ytterligare (en. Wikipedia,
+  // Kronoberg Castle). Formen före ombyggnaden 1616 (då de fyra runda hörntornen kom) står inte: ett stenhus i en ringmur.
   function kronoberg(mb, Y) {
-    runt(mb, -0.55, -0.1, 0.48, 1.35, STEN, STENL, 'kon'); langa(mb, 0.35, -0.25, 1.1, 0.85, 0.5, STEN, STENL, TAK, {});
-    mur(mb, -0.9, 0.6, 0.9, 0.6, 0.45, STEN, STENL); port(mb, 0.3, 0.685, 0.2, 0.32);
-    K._flagga = [-0.55, 1.95, -0.1]; return 2.0;
+    if (Y >= 1616) { langa(mb, 0, -0.1, 1.5, 1.0, 0.9, STEN, STENL, TAK, {}); for (const [x, z] of [[-0.85, -0.6], [0.85, -0.6], [-0.85, 0.45], [0.85, 0.45]]) runt(mb, x, z, 0.28, 1.15, STEN, STENL, 'kon'); K._flagga = [0.85, 1.65, -0.6]; return 1.8; }
+    langa(mb, -0.1, -0.25, 1.2, 0.95, 0.55, STEN, STENL, TAK, {});
+    mur(mb, -0.9, 0.6, 0.9, 0.6, 0.45, STEN, STENL); mur(mb, -0.9, -0.75, 0.9, -0.75, 0.45, STEN, STENL); mur(mb, -0.9, -0.75, -0.9, 0.6, 0.45, STEN, STENL); mur(mb, 0.9, -0.75, 0.9, 0.6, 0.45, STEN, STENL);
+    port(mb, 0.3, 0.685, 0.2, 0.32);
+    K._flagga = [-0.1, 1.6, -0.25]; return 1.6;
   }
-  // Tavastehus: tegelborgen vid sjön Vanajavesi, en tung fyrkantig huvudborg med smala hörntorn.
+  // Tavastehus: tegelborgen vid sjön Vanajavesi. "I slutet av medeltiden höjdes borgen och fick fyra kvadratiska hörntorn"; på Vasatiden
+  // en yttre försvarsmur med två runda kanontorn, i nordväst och sydost (sv. Wikipedia, Tavastehus slott; kungen skickade murmästaren
+  // Henrik von Cöllen dit 1559, därför kanontornen från 1559).
   function tavastehus(mb, Y) {
     mb.box(0, 0, -0.1, 1.3, 1.5, 1.0, TEGEL, { low: TEGELL, noTop: true }); mb.gable(0, 1.5, -0.1, 1.3, 0.55, 1.0, TAK, { gable: TEGEL });
     for (const y of [0.5, 1.0]) for (const x of [-0.35, 0.35]) fon(mb, x, y, 0.405, 0.06, 0.14);
-    for (const [x, z] of [[-0.65, 0.4], [0.65, 0.4]]) runt(mb, x, z, 0.18, 1.75, TEGEL, TEGELL, 'kon');
-    mur(mb, -1.2, 0.85, 1.2, 0.85, 0.5, STEN, STENL); mur(mb, -1.2, -0.85, -1.2, 0.85, 0.5, STEN, STENL); mur(mb, 1.2, -0.85, 1.2, 0.85, 0.5, STEN, STENL);
+    for (const [x, z] of [[-0.6, -0.55], [0.6, -0.55], [-0.6, 0.35], [0.6, 0.35]]) fyr(mb, x, z, 0.24, 1.8, TEGEL, TEGELL);          // de fyra fyrkantiga hörntornen
+    mur(mb, -1.2, 0.85, 1.2, 0.85, 0.5, STEN, STENL); mur(mb, -1.2, -0.85, -1.2, 0.85, 0.5, STEN, STENL); mur(mb, 1.2, -0.85, 1.2, 0.85, 0.5, STEN, STENL); mur(mb, -1.2, -0.85, 1.2, -0.85, 0.5, STEN, STENL);
+    if (Y >= 1559) { runt(mb, -1.2, -0.85, 0.32, 0.7, STEN, STENL, 'platt'); runt(mb, 1.2, 0.85, 0.32, 0.7, STEN, STENL, 'platt'); }          // kanontornen i nordväst och sydost
     K._flagga = [0, 2.2, -0.1]; return 2.2;
   }
   // Olofsborg (Nyslott): Erik Axelsson Totts borg från 1475 på en klippö, tre runda torn i rad.
@@ -404,16 +486,34 @@
     mur(mb, -0.85, 0.35, 0.85, 0.35, 0.6, STEN, STENL); mb.pop();
     K._flagga = [0, 2.4, -0.1]; return 2.5;
   }
-  // Kexholm: borgen på holmen i Vuoksens mynning vid Ladoga, med det runda tornet.
-  function kexholm(mb, Y) { runt(mb, 0.4, -0.2, 0.5, 1.35, STEN, STENL, 'kon'); langa(mb, -0.45, 0, 1.0, 0.75, 0.45, STEN, STENL, TAK, { rot: 1 }); mur(mb, -0.9, 0.65, 0.9, 0.65, 0.45, STEN, STENL); K._flagga = [0.4, 2.0, -0.2]; return 2.0; }
-  // Örbyhus: borgen i Uppland med sitt runda torn, där Erik XIV satt fången och dog 1577.
-  function orbyhus(mb, Y) { langa(mb, 0.2, -0.2, 1.4, 0.95, 0.55, VIT, VITL, TAK, { trapp: 1 }); runt(mb, -0.75, 0.1, 0.4, 1.4, VIT, VITL, 'kon'); K._flagga = [-0.75, 2.0, 0.1]; return 2.1; }
+  // Kexholm: borgen på holmen i Vuoksens mynning vid Ladoga. Efter en brand ett fyrkantigt stentorn; "Redan år 1582 byggdes det gamla
+  // tornet om till ett runt torn" (sv. Wikipedia, Kexholms fästning).
+  function kexholm(mb, Y) { if (Y >= 1582) runt(mb, 0.4, -0.2, 0.5, 1.35, STEN, STENL, 'kon'); else fyr(mb, 0.4, -0.2, 0.8, 1.35, STEN, STENL); langa(mb, -0.45, 0, 1.0, 0.75, 0.45, STEN, STENL, TAK, { rot: 1 }); mur(mb, -0.9, 0.65, 0.9, 0.65, 0.45, STEN, STENL); K._flagga = [0.4, 2.0, -0.2]; return 2.0; }
+  // Örbyhus i Uppland: "det gamla tornhuset" som Johan Kristiernsson (Vasa) byggde efter 1451, "med kupolformat fyrkantigt tak med svängd
+  // profil". Gustav Vasa köpte godset 1538 och "lät befästa Örbyhus med starka murar och kasematter": gråmuren, utvändigt fyrkantig, med
+  // kanongluggar (sv. Wikipedia, Örbyhus slott). Här satt Erik XIV fången och dog 1577. Tornets material står inte: grått.
+  function orbyhus(mb, Y) {
+    mb.box(0, 0, 0, 0.8, 1.45, 0.8, STEN, { low: STENL, noTop: true }); for (const y of [0.45, 0.85, 1.15]) fon(mb, 0, y, 0.405, 0.06, 0.12);
+    mb.hip(0, 1.45, 0, 0.86, 0.22, 0.86, TAK, 0.04); mb.hip(0, 1.65, 0, 0.5, 0.42, 0.5, TAK, 0.02); mb.cone(0, 2.05, 0, 0.05, 0.22, 4, TAK);          // det svängda fyrkantiga kupoltaket
+    if (Y >= 1538) { mur(mb, -1.0, -0.95, 1.0, -0.95, 0.55, STEN, STENL); mur(mb, -1.0, 0.95, -0.3, 0.95, 0.55, STEN, STENL); mur(mb, 0.3, 0.95, 1.0, 0.95, 0.55, STEN, STENL); mur(mb, -1.0, -0.95, -1.0, 0.95, 0.55, STEN, STENL); mur(mb, 1.0, -0.95, 1.0, 0.95, 0.55, STEN, STENL);
+      for (const x of [-0.65, 0.65]) fon(mb, x, 0.25, 1.035, 0.08, 0.06); }          // gråmuren med kanongluggar
+    K._flagga = [0, 2.3, 0]; return 2.3;
+  }
   // Drottningholm: Katarina Jagellonicas lustslott på Lovön, byggt från 1580.
   function drottningholm(mb, Y) { langa(mb, 0, 0, 2.0, 1.05, 0.6, VIT, VITL, TAK, { trapp: 1 }); for (const x of [-1.15, 1.15]) fyr(mb, x, 0, 0.5, 1.5, VIT, VITL, KOPPAR, 0.45); return 2.4; }
-  // Västervik: Stegeholms slott, borgen vid inloppet (förstörd 1612).
+  // Västervik: Stegeholms slott på Slottsholmen. "Stegeholm brändes 1517 ... av Kristian II:s danska flotta, men Sverige återtog och
+  // återuppbyggde slottet 1521"; efter 1677 fick det förfalla (sv. Wikipedia, Stegeholm). Samma år som orter.js.
   function stegeholm(mb, Y) { fyr(mb, -0.3, -0.1, 0.6, 1.45, STEN, STENL); langa(mb, 0.45, 0, 0.8, 0.7, 0.42, STEN, STENL, TAK, { rot: 1 }); mur(mb, -0.8, 0.6, 0.8, 0.6, 0.45, STEN, STENL); K._flagga = [-0.3, 1.9, -0.1]; return 1.9; }
-  // Domkyrkan i Skara (stifets kyrka sedan 1000-talet) och Mariestads domkyrka (Karl IX lät bygga den från 1593).
-  const skaraDom = medSkala((mb, Y) => tornkyrka(mb, { L: 2.0, H: 1.0, D: 0.95, c: '#b8b09f', lo: STENL, tw: 0.62, th: 1.9, sp: 1.3, kor: true }));
+  // Domkyrkan i Skara: "västfrontens dubbeltorn" finns sedan 1100-talets stenkyrka (sv. Wikipedia, Skara domkyrka). Hur tornen slutade
+  // på 1500-talet står inte, och spirorna är från 1886–1894, så två torn med låga tälttak.
+  const skaraDom = medSkala((mb, Y) => {
+    const c = '#b8b09f', lo = STENL;
+    langa(mb, 0, 0, 2.0, 1.0, 0.95, c, lo, TAK, { th: 0.8, fon: false }); langa(mb, 1.35, 0, 0.7, 0.85, 0.66, c, lo, TAK, { th: 0.57, fon: false });
+    for (let k = 0; k < 4; k++) fon(mb, -0.7 + k * 0.45, 0.25, 0.48, 0.07, 0.45);
+    mb.box(-1.25, 0, 0, 0.5, 1.2, 0.5, c, { low: lo, noTop: true }); mb.gable(-1.25, 1.2, 0, 0.5, 0.25, 0.5, TAK, { gable: c }); port(mb, -1.25, 0.255, 0.18, 0.38);          // mellanpartiet med porten
+    for (const z of [-0.42, 0.42]) { mb.box(-1.25, 0, z, 0.5, 1.75, 0.5, c, { low: lo, noTop: true }); fon(mb, -1.25, 1.3, z + 0.255, 0.07, 0.16); mb.hip(-1.25, 1.75, z, 0.52, 0.42, 0.52, TAK, 0.04); }
+    return 2.2;
+  });
   const mariestadDom = medSkala((mb, Y) => tornkyrka(mb, { L: 1.8, H: 0.95, D: 0.95, c: VIT, lo: VITL, tak: TAK, tw: 0.56, th: 1.8, sp: 1.5, strav: false }));
   // Klosterkyrkorna: Mariakyrkan i Sigtuna (dominikanernas, tegel) och Nådendals birgittinkloster.
   const sigtuna = (mb, Y) => hallkyrka(mb, Y, { c: TEGEL, lo: TEGELL, L: 1.9 });
@@ -447,14 +547,23 @@
     if (Y >= 1575) stall(VBORG, visingsborg);
     return g;
   }
-  const EGNA = { visingso: { lonlat: VISINGSO, namn: 'Visingsö', mesh: visingsoMesh }, brahehus: { lonlat: BRAHEHUS, namn: 'Brahehus', tid: [1637, 1708], mesh: Y => { const mb = new MB(); brahehus(mb, Y); const m = B.mesh(mb), q = V.Geo.toWorld(BRAHEHUS[0], BRAHEHUS[1]); m.position.set(q[0], V.Geo.groundAt(q[0], q[1]), q[1]); m.scale.setScalar(B.K * 0.5); return m; } } };
+  // Kartusianklostret Pax Mariae i Mariefred vid Gripsholm: munkarna började bygga 1493, klosterkyrkan invigdes 1504 och låg där Mariefreds
+  // kyrka ligger i dag, och klostret drogs in 1526 (sv. Wikipedia, Mariefred och Gripsholms slott, läst 2026-11-29). Utseendet står inte:
+  // en enkel klosterkyrka och en länga. Det syns till året då det dras in (steget Stäng klostret i Mariefred).
+  const PAXMARIAE = [17.2236, 59.2597];
+  function paxMariae(mb, Y) { hallkyrka(mb, Y, { c: '#b4ad9e', L: 1.7 }); langa(mb, 0.15, 0.95, 1.4, 0.55, 0.45, '#b4ad9e', STENL, TAK, {}); return 2.0; }
+  const EGNA = { paxmariae: { lonlat: PAXMARIAE, namn: 'Pax Mariae', tid: [1493, 1526], mesh: Y => { const mb = new MB(); paxMariae(mb, Y); const m = B.mesh(mb), q = V.Geo.toWorld(PAXMARIAE[0], PAXMARIAE[1]); m.position.set(q[0], V.Geo.groundAt(q[0], q[1]), q[1]); m.scale.setScalar(B.K * 0.5); return m; } },
+    visingso: { lonlat: VISINGSO, namn: 'Visingsö', mesh: visingsoMesh }, brahehus:{ lonlat: BRAHEHUS, namn: 'Brahehus', tid: [1637, 1708], mesh: Y => { const mb = new MB(); brahehus(mb, Y); const m = B.mesh(mb), q = V.Geo.toWorld(BRAHEHUS[0], BRAHEHUS[1]); m.position.set(q[0], V.Geo.groundAt(q[0], q[1]), q[1]); m.scale.setScalar(B.K * 0.5); return m; } } };
 
   // Orter som bara syns på kartan och inte har en borg: deras kända byggnad i stället för två stugor.
   const ORT = { strangnas: (mb, Y) => strangnasDom(mb, Y, 0.8), linkoping: (mb, Y) => linkopingDom(mb, Y, 0.8), orebro, borgholm, staket,
     helsingborg: karnan, landskrona, malmo: malmohus, lund: lundDom, visby, alvsborg, varberg, tavastehus, nyslott: olofsborg, kexholm, orbyhus, drottningholm, vastervik: stegeholm,
     wenden: (mb, Y) => ordensborg(mb, Y, 2.0), wesenberg: (mb, Y) => ordensborg(mb, Y, 1.8), skara: (mb, Y) => skaraDom(mb, Y, 0.8), mariestad: (mb, Y) => mariestadDom(mb, Y, 0.8), sigtuna, nadendal };
   // Byggnader som inte stod hela tiden: [första året, sista året]. Andra stod genom hela 1500-talet.
-  const TID = { landskrona: [1549, 9999], kronoberg: [1540, 9999], drottningholm: [1580, 9999], mariestad: [1593, 9999], vastervik: [0, 1612], alvsborg: [0, 1612], staket: [0, 1517] };
+  // Ett intervall [från, till] eller flera [[från, till], ...]. Älvsborg: bränd 1502, uppbyggd 1519, rivningen beslutad 1660 (Göteborgs
+  // stadsmuseum 2011). Kronoberg: biskopens stenhus från 1444. Stegeholm: bränd 1517, uppbyggd 1521, förfaller efter 1677.
+  const TID = { landskrona: [1549, 9999], kronoberg: [1444, 9999], drottningholm: [1580, 9999], mariestad: [1593, 9999], vastervik: [[0, 1516], [1521, 1677]], alvsborg: [1519, 1660], staket: [0, 1519] };
+  const finns = (id, Y) => { const t = TID[id]; if (!t) return true; return (Array.isArray(t[0]) ? t : [t]).some(i => Y >= i[0] && Y <= i[1]); };
 
   // ---- uppslagen: ortens id först, sedan borgens sort ----
   const BORG = { stockholm: treKronor, kalmar, staket, vasteras: vasterasSlott, uppsala: uppsalaSlott, abo: aboSlott, nykoping: nykopingshus, stegeborg, borgholm, orebro, viborg, vadstena: vadstenaSlott, kronoberg,
@@ -497,7 +606,7 @@
   // De kända byggnaderna står kvar på kartan i alla världar och år där de fanns, också där orten bara är en skylt
   // (Johannes 2026-11-28: "Örebro slott nämns i introt men det finns inget slott där?"). När orten blir en egen bas med tomt
   // tar basen över (den ritar samma borg och kyrka), och en ort som Varld._orter redan ritar hoppas över.
-  const INTE = { staket: 1 };          // Stäket ritas av förspelet och rivs 1518
+  const INTE = { staket: 1 };          // Stäket ritas av förspelet (varld.js) och står kvar tills rivningen 1519
   function finnsBas(b, S) { return !(b.varld && b.varld.indexOf(S.varld) < 0) && (S.varld >= 2 || !(b.slag === 'slott' || b.ny || b.id === 'sala')); }
   function stallning(id, Y) {
     const borg = id !== 'vadstena' && BORG[id], kyrka = DOM[id] || KYRKA[id] || (!borg && ORT[id]);
@@ -527,7 +636,7 @@
     const S = G.s, Y = ar(), ort = {}; (W._ortLista || []).forEach(o => { ort[o.id] = 1; });
     const ids = {}; [BORG, DOM, KYRKA, ORT].forEach(t => Object.keys(t).forEach(id => { ids[id] = 1; }));
     for (const id in ids) {
-      if (INTE[id] || (TID[id] && (Y < TID[id][0] || Y > TID[id][1]))) continue; const p = plats(id); if (!p || V.Geo.sdAt(p.x, p.z) < 0.3) continue;
+      if (INTE[id] || !finns(id, Y)) continue; const p = plats(id); if (!p || V.Geo.sdAt(p.x, p.z) < 0.3) continue;
       const egen = K._ritad[id];          // spelet har ritat orten som egen bas, med samma borg och kyrka
       const pa = !egen && !ort['ort' + id];
       if (pa && K._stallAr[id] !== undefined && K._stallAr[id] !== Y) W._dekor('kanda' + id, false);          // ett annat år: rita om

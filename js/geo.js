@@ -771,7 +771,10 @@
   ];
   // Älvar som Natural Earth inte har med
   const EGNA_ALVAR = [
-    { name: 'Norrström', w: 0.5, p: [18.03,59.33, 18.07,59.335, 18.12,59.33] }
+    { name: 'Norrström', w: 0.5, p: [18.03,59.33, 18.07,59.335, 18.12,59.33] },
+    // Göta älvs mynning: älven tog slut före Klippan och kartans kust ligger längre ut än den verkliga (skärgården är land här), så
+    // Älvsborg, rikets hamn mot väster, stod 13 km från havet. Mynningen förbi Klippan och Kyrkogårdsholmen ut till kartans kust (2026-11-29).
+    { name: 'Göta älv', w: 0.5, p: [11.924,57.703, 11.907,57.697, 11.858,57.689, 11.80,57.68, 11.75,57.67, 11.70,57.66, 11.64,57.645, 11.59,57.64] }
   ];
 
   // Landskap som styr höjd, kupering, skog och åker: [lon, lat, radie i grader, värde]

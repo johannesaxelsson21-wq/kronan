@@ -55,9 +55,9 @@
         }
         if (S.borg[b.id] && !dekor['borg' + b.id]) { const q = tomt[b.id].find(1.6, 3.6, 2.0) || [2.8, -1.8]; W._borg(b.id, S.borg[b.id], q, tyst); dekor['borg' + b.id] = 1; }
       }
-      // förspelet: ärkebiskopens borg Stäket tills den rivs, belägringslägret, och till sist danskarna utanför Stockholm
+      // förspelet: ärkebiskopens borg Stäket, som står tills den rivs 1519 (beslutet 1517, teglet förs till Stockholm 1519: en. Wikipedia, Almarestäket's castle), belägringslägret, och till sist danskarna utanför Stockholm
       const f0 = S.varld === 0;
-      W._dekor('staket', f0 && S.nasta <= idx('sRiv'), () => { const mb = new V.MB(); B.borg(mb, 'liten', 0); const m = B.mesh(mb), p = R.P.staket; m.position.set(p.x, p.y, p.z); m.scale.setScalar(B.K); return m; });
+      W._dekor('staket', f0 && (S.nasta <= idx('sRiv') || (V.kalender ? V.kalender().ar : 1517) <= 1519), () => { const mb = new V.MB(); B.borg(mb, 'liten', 0); const m = B.mesh(mb), p = R.P.staket; m.position.set(p.x, p.y, p.z); m.scale.setScalar(B.K); return m; });
       W._dekor('staketLager', f0 && S.nasta > idx('sStaket') && S.nasta <= idx('sRiv'), () => { const q = R.P.staket, c = [[4.6, 2.4], [4.8, 0.4], [3.6, -3], [0, -5]].find(o => Geo.sdAt(q.x + o[0], q.z + o[1]) > 1.6) || [4.6, 2.4]; return lager({ x: q.x + c[0], z: q.z + c[1] }, 7); });
       if (f0 && S.bygg) for (const id in S.bygg) W._byggnad(id, true);
       if (S.hus) for (const id in S.hus) if (S.hus[id]) W._husNiva(id, true);          // och stadens hus          // byggnaderna man har köpt (se D.BYGGNADER)

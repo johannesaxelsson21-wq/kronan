@@ -136,12 +136,13 @@
       mb.box(-0.95, 0, -0.65, 1.1, 0.95, 0.6, '#a8a093', { low: '#6a655d', noTop: true }); mb.gable(-0.95, 0.95, -0.65, 1.1, 0.4, 0.6, '#4a3e34', { gable: '#a8a093' });
       mb.box(1.05, 0, 0.5, 0.9, 0.8, 0.55, '#a39c90', { low: '#6a655d', noTop: true }); mb.gable(1.05, 0.8, 0.5, 0.9, 0.36, 0.55, '#4a3e34', { gable: '#a39c90' }); fyrtorn(mb, 0, 1.2, 0.5, 0.95, '#9a948a');
     } else if (sort === 'gripsholm') {
-      // Fyra runda tegeltorn kring en trång borggård. Byggs steg för steg från 1537.
+      // Fyra torn kring en sluten borggård, tegel på en sockel av gråsten. Byggs steg för steg från 1537, kärnan klar omkring 1545.
+      // Hur tornens tak såg ut på 1500-talet står inte (sv. Wikipedia, Gripsholms slott, läst 2026-11-29), så enkla spetsiga tak i stället för kopparkupoler.
       const T = [[-0.85, -0.7, 0.5, 1.55], [0.9, -0.6, 0.44, 1.35], [-0.8, 0.75, 0.4, 1.2], [0.85, 0.8, 0.46, 1.4]], n = Math.min(4, 1 + steg);
-      for (let k = 0; k < n; k++) { const t = T[k]; mb.cyl(t[0], 0, t[1], t[2], t[2] * 0.95, t[3], 10, '#a1503a', { low: '#733526' }); mb.cyl(t[0], t[3], t[1], t[2] * 1.06, t[2] * 1.06, 0.08, 10, '#a1503a', { low: '#8a4230' }); mb.blob(t[0], t[3] + 0.08, t[1], t[2] * 1.02, t[2] * 0.7, t[2] * 1.02, '#52635f', { top: '#6d807b', low: '#3f4d4a', snow: 0.8 }); mb.cone(t[0], t[3] + 0.5, t[1], 0.07, 0.34, 5, '#52635f'); }
-      if (steg >= 1) { mb.box(0, 0, -0.75, 1.5, 0.95, 0.5, '#9c4c38', { low: '#733526', noTop: true }); mb.gable(0, 0.95, -0.75, 1.5, 0.4, 0.5, '#52635f', { gable: '#9c4c38' }); }
-      if (steg >= 2) { mb.push().rotY(Math.PI / 2); mb.box(0, 0, 0.95, 1.2, 0.85, 0.45, '#9c4c38', { low: '#733526', noTop: true }); mb.gable(0, 0.85, 0.95, 1.2, 0.36, 0.45, '#52635f', { gable: '#9c4c38' }); mb.pop(); }
-      if (steg >= 3) { mb.box(0.05, 0, 0.85, 1.4, 0.8, 0.45, '#9c4c38', { low: '#733526', noTop: true }); mb.gable(0.05, 0.8, 0.85, 1.4, 0.36, 0.45, '#52635f', { gable: '#9c4c38' }); mb.push().rotY(Math.PI / 2); mb.box(0, 0, -0.9, 1.2, 0.85, 0.45, '#9c4c38', { low: '#733526', noTop: true }); mb.gable(0, 0.85, -0.9, 1.2, 0.36, 0.45, '#52635f', { gable: '#9c4c38' }); mb.pop(); }
+      for (let k = 0; k < n; k++) { const t = T[k]; mb.cyl(t[0], 0, t[1], t[2], t[2] * 0.95, t[3], 10, '#a1503a', { low: '#733526' }); mb.cyl(t[0], t[3], t[1], t[2] * 1.06, t[2] * 1.06, 0.08, 10, '#a1503a', { low: '#8a4230' }); mb.cone(t[0], t[3] + 0.08, t[1], t[2] * 1.1, t[2] * 1.3, 10, '#4a3e34', { low: '#372e28' }); }
+      if (steg >= 1) { mb.box(0, 0, -0.75, 1.5, 0.95, 0.5, '#9c4c38', { low: '#733526', noTop: true }); mb.gable(0, 0.95, -0.75, 1.5, 0.4, 0.5, TAK.tegel.c, { gable: '#9c4c38', ridge: TAK.tegel.r }); }
+      if (steg >= 2) { mb.push().rotY(Math.PI / 2); mb.box(0, 0, 0.95, 1.2, 0.85, 0.45, '#9c4c38', { low: '#733526', noTop: true }); mb.gable(0, 0.85, 0.95, 1.2, 0.36, 0.45, TAK.tegel.c, { gable: '#9c4c38', ridge: TAK.tegel.r }); mb.pop(); }
+      if (steg >= 3) { mb.box(0.05, 0, 0.85, 1.4, 0.8, 0.45, '#9c4c38', { low: '#733526', noTop: true }); mb.gable(0.05, 0.8, 0.85, 1.4, 0.36, 0.45, TAK.tegel.c, { gable: '#9c4c38', ridge: TAK.tegel.r }); mb.push().rotY(Math.PI / 2); mb.box(0, 0, -0.9, 1.2, 0.85, 0.45, '#9c4c38', { low: '#733526', noTop: true }); mb.gable(0, 0.85, -0.9, 1.2, 0.36, 0.45, TAK.tegel.c, { gable: '#9c4c38', ridge: TAK.tegel.r }); mb.pop(); }
       if (steg < 3) stallning(mb, 0.1, 0.1, 1.2, 1.0 + steg * 0.2);
     } else if (sort === 'vadstena') {
       mb.box(0, 0, 0, 2.6, 1.0, 0.75, '#b9b0a0', { low: '#7a7469', noTop: true }); mb.gable(0, 1.0, 0, 2.6, 0.5, 0.75, '#52635f', { gable: '#b9b0a0', ridge: '#6d807b' });
@@ -302,7 +303,10 @@
     } else if (b.slag === 'gruva') {
       const c = b.silver ? '#9a9da3' : '#8a4f33';
       if (s === 0) {
-        t.take(0, -0.2, 1.5); put(0, -0.2, 0, m => gruvhal(m, 1.25)); put(-0.9, -0.5, 0.4, spel); put(1.0, 0.3, -0.3, spel);
+        // Kopparberget: flera mindre gruvhål; den stora gropen (Stora Stöten) bildades först vid raset 1687, och redan ett ras 1655 fick
+        // "flera av de äldre gruvhålen att smälta ihop" (sv. Wikipedia, Falu koppargruva och Stora Stöten, lästa 2026-11-29).
+        if (b.silver) { t.take(0, -0.2, 1.5); put(0, -0.2, 0, m => gruvhal(m, 1.25)); put(-0.9, -0.5, 0.4, spel); put(1.0, 0.3, -0.3, spel); }
+        else { t.take(0, -0.2, 1.5); put(-0.55, -0.55, 0, m => gruvhal(m, 0.5)); put(0.6, -0.25, 0, m => gruvhal(m, 0.45)); put(-0.15, 0.5, 0, m => gruvhal(m, 0.42)); put(-0.95, 0.05, 0.4, spel); put(1.15, 0.3, -0.3, spel); put(0.35, 0.95, 1.2, spel); }
         hus(1.8, 2.6, 1, m => hytta(m, false), 0.6); addSmoke(t, t.occ[t.occ.length - 1][0] + 0.2, 1.0, t.occ[t.occ.length - 1][1], 'rok'); hus(1.7, 2.6, 2, m => malm(m, c), 0.3);
         hus(2.0, 3.0, 1, m => stuga(m, 0.9, 0.6, 0.33, 'span', { skorsten: 1, ljus: 1 }));
       } else if (s === 1) { put(0.1, -1.2, 1.2, spel); hus(1.9, 3.0, 1, m => hytta(m, true), 0.7); addSmoke(t, t.occ[t.occ.length - 1][0] + 0.2, 1.0, t.occ[t.occ.length - 1][1], 'rok'); hus(1.9, 3.2, 2, mila, 0.4); addSmoke(t, t.occ[t.occ.length - 1][0], 0.35, t.occ[t.occ.length - 1][1], 'rok'); hus(1.7, 2.8, 2, m => malm(m, c), 0.3); }

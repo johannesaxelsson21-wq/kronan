@@ -12,6 +12,10 @@
   const K = B.K, SKALA = 1.4, ri = (a, b) => a + Math.random() * (b - a), valj = l => l[Math.floor(Math.random() * l.length)];
   const mot = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);
   const vatten = (x, z) => Geo.sdAt(x, z) < 0.2 || (Geo.riverAt && Geo.riverAt(x, z) < 0.3);
+  // Syns den som står i (x, z) från kameran? Kameran står söderut, men inte alltid rakt söderut (den tittar på något annat en bit bort),
+  // så strålen prövas rakt söderut och snett åt båda håll, i en lägre vinkel (36 grader) än kamerans lägsta (40). Den får inte gå under något tak.
+  const TL = Math.tan(36 * Math.PI / 180);
+  function ses(x, z, bred) { for (const a of bred ? [0, 0.6, -0.6, 0.95, -0.95] : [0, 0.6, -0.6]) { const hx = Math.sin(a), hz = Math.cos(a); for (let s = 0.15; s < 5; s += 0.1) { const y = 0.55 + s * TL; if (y > 3.5) break; if (H.hojd(x + hx * s, z + hz * s) > y) return false; } } return true; }
   const m4 = new THREE.Matrix4(), m5 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), p3 = new THREE.Vector3(), s3 = new THREE.Vector3(), e3 = new THREE.Euler();
   let scene = null, vagBudget = 0;
 
@@ -84,17 +88,18 @@
     o.dorrar = [];
     if (P) for (const q of P.hus) { if (!q.tagen) continue; const c = W2(o, q.x, q.z), f = [Math.sin(q.a), Math.cos(q.a)], d = [c[0] + f[0] * 0.78, c[1] + f[1] * 0.78]; if (H.fri(d[0], d[1], 0.16) && !vatten(d[0], d[1])) o.dorrar.push({ c, f, d, a: q.a }); }
     else for (let i = tm.vag.length; i < tm.occ.length; i++) { const q = tm.occ[i]; if (q[2] < 0.42 || q[2] > 1.0 || Math.hypot(q[0], q[1] - 0.5) < 0.3) continue; const c = W2(o, q[0], q[1]); if (vatten(c[0], c[1])) continue; const L = Math.hypot(q[0], q[1] - 0.5) || 1, f = [-q[0] / L, -(q[1] - 0.5) / L], d = [c[0] + f[0] * (q[2] * K + 0.15), c[1] + f[1] * (q[2] * K + 0.15)]; if (H.fri(d[0], d[1], 0.16) && !vatten(d[0], d[1])) o.dorrar.push({ c, f, d, a: Math.atan2(f[0], f[1]), r: q[2] * K * 0.75 }); }
-    for (const d of o.dorrar) d.syns = H.syns(d.d[0], d.d[1]);
-    o.synliga = o.dorrar.filter(d => d.syns); if (!o.synliga.length) o.synliga = o.dorrar;          // ärendena går helst till dörrar som syns från kameran
+    for (const d of o.dorrar) d.syns = ses(d.d[0], d.d[1]);
+    o.synliga = o.dorrar.filter(d => d.syns);          // ärendena går helst till dörrar som syns från kameran
     // torget och stånden: månglaren står på norra sidan (med ansiktet mot kameran), köparna på den södra
     o.torg = null; o.stand = o.stand || [];
     if (P && P.torg) {
       const T = P.torg; o.torg = T; const alla = [[-0.6, -0.45], [0.6, 0.45], [0.6, -0.45], [-0.6, 0.45]], n = alla.length - T.stand.length;
       for (let i = 0; i < n; i++) {
-        if (o.stand[i]) continue; const u = alla[i][0] * T.TU, v = alla[i][1] * T.TV, c = W2(o, u * T.ux + v * T.vx, T.z + u * T.uz + v * T.vz);
+        if (o.stand[i]) { const st = o.stand[i]; st.salj = st.salj0 && H.fri(st.salj0[0], st.salj0[1], 0.15) && ses(st.salj0[0], st.salj0[1], 1) ? st.salj0 : null; st.kund = st.kund0.filter(q => H.fri(q[0], q[1], 0.15) && ses(q[0], q[1])); continue; }          // har något byggts framför sedan
+        const u = alla[i][0] * T.TU, v = alla[i][1] * T.TV, c = W2(o, u * T.ux + v * T.vx, T.z + u * T.uz + v * T.vz);
         let f = [Math.sin(T.a), Math.cos(T.a)]; if (f[1] < 0) f = [-f[0], -f[1]];          // f pekar söderut, mot köparna
         const s = [f[1], -f[0]], salj = [c[0] - f[0] * 0.5, c[1] - f[1] * 0.5], kund = [-1, 1].map(k => [c[0] + f[0] * 0.5 + s[0] * k * 0.2, c[1] + f[1] * 0.5 + s[1] * k * 0.2]);
-        o.stand[i] = { c, salj: H.fri(salj[0], salj[1], 0.15) ? salj : null, kund: kund.filter(q => H.fri(q[0], q[1], 0.15)), saljare: null, kunder: [] };
+        o.stand[i] = { c, salj0: salj, kund0: kund, salj: H.fri(salj[0], salj[1], 0.15) && ses(salj[0], salj[1], 1) ? salj : null, kund: kund.filter(q => H.fri(q[0], q[1], 0.15) && ses(q[0], q[1])), saljare: null, kunder: [] };          // ett stånd där månglaren skyms (bakom ett torn) står tomt
       }
     }
     // hamnen: där bryggorna går ut (Bygge hamn), och en punkt ute i vattnet för att se om det är is
@@ -104,7 +109,7 @@
       const kx = o.p.x + dx / d * (s - 0.4), kz = o.p.z + dz / d * (s - 0.4), q = H.plats(kx, kz, 0.16);
       o.kaj = { p: q, is: [o.p.x + dx / d * (s + 0.8), o.p.z + dz / d * (s + 0.8)], ang: Math.atan2(dx, dz) };
     }
-    o.hamnOppen = !!o.kaj && !World.iceAt(o.kaj.is[0], o.kaj.is[1]);          // när isen ligger seglar ingen: hamnen står stilla
+    o.hamnOppen = !!o.kaj && !World.iceAt(o.kaj.is[0], o.kaj.is[1]) && ses(o.kaj.p[0], o.kaj.p[1]);          // (och bara där man ser bryggan)          // när isen ligger seglar ingen: hamnen står stilla
     // stranden där man hämtar vatten (en gång per ort: stranden flyttar sig inte)
     if (!o.strand) {
       o.strand = []; const R = tm.R * 1.1;
@@ -118,29 +123,29 @@
       o.strand = o.strand.filter(q => !(bp && Math.hypot(q.p[0] - bp[0], q.p[1] - bp[1]) < br) && !(o.kaj && Math.hypot(q.p[0] - o.kaj.p[0], q.p[1] - o.kaj.p[1]) < 0.8)).sort((a, c) => a.r - c.r).slice(0, 8)
         .filter(q => { const v = H.fri(q.p[0], q.p[1], 0.16) && H.vag(fran, q.p, 0.15, true); return v && langd(v) < Math.hypot(q.p[0] - fran[0], q.p[1] - fran[1]) * 1.8 + 1.2; }).slice(0, 5);
     }
-    o.stranden = o.strand.filter(q => H.fri(q.p[0], q.p[1], 0.16) && H.syns(q.p[0], q.p[1]));          // där inget hus har byggts sedan, och där man syns
+    o.stranden = o.strand.filter(q => H.fri(q.p[0], q.p[1], 0.16) && ses(q.p[0], q.p[1]));          // där inget hus har byggts sedan, och där man syns
     // byn: åkrarna runt den och en eller två vedplatser (huggkubbe och vedtrave) vid stugornas solsida
     if (b.slag === 'bygd') {
       o.akrar = akrar.filter(f => Math.hypot(f.x - o.p.x, f.z - o.p.z) < tm.R * 2.4 && !vatten(f.x, f.z));
       if (sasong(o) !== 'skord' && o.karvar && o.karvar.length) { o.karvar = []; satenAndrade = true; }          // skörden är bärgad
-      o.ved = (o.ved || []).filter(v => { const ok = H.syns(v.plats[0], v.plats[1], 36) && H.fri(v.plats[0], v.plats[1], 0.12); if (!ok) rivGrupp(v.g); return ok; });          // har ett hus byggts framför: vedplatsen flyttar
+      o.ved = (o.ved || []).filter(v => { const ok = ses(v.plats[0], v.plats[1], 1) && H.fri(v.plats[0], v.plats[1], 0.12); if (!ok) rivGrupp(v.g); return ok; });          // har ett hus byggts framför: vedplatsen flyttar
       if (o.ved.length < 2) for (const d of o.dorrar) {
         if (o.ved.length >= 2) break; const k = [d.c[0] + 0.55, d.c[1] + (d.r || 0.8) + 0.4], pl = [k[0] - 0.32, k[1] + 0.04], tr = [k[0] + 0.36, k[1] - 0.1];
         if (Math.hypot(k[0] - o.p.x, k[1] - o.p.z - 0.5 * K) < 2.6 || o.ved.some(v => Math.hypot(v.kubbe[0] - k[0], v.kubbe[1] - k[1]) < 2.5) || (o.sate || []).some(s => Math.hypot(s.p[0] - k[0], s.p[1] - k[1]) < 0.9)) continue;
-        if (!H.fri(k[0], k[1], 0.2) || !H.fri(pl[0], pl[1], 0.3) || !H.fri(tr[0], tr[1], 0.22) || vatten(k[0], k[1]) || vatten(pl[0], pl[1]) || !H.syns(pl[0], pl[1], 36)) continue;
+        if (!H.fri(k[0], k[1], 0.2) || !H.fri(pl[0], pl[1], 0.3) || !H.fri(tr[0], tr[1], 0.22) || vatten(k[0], k[1]) || vatten(pl[0], pl[1]) || !ses(pl[0], pl[1], 1)) continue;
         o.ved.push(vedplats(o, k, pl, tr));
       }
     }
     // gruvan: gruvhålet, malmhögarna, hyttan (där röken stiger högt) och milorna (B.smoke, Bygge: gruvans steg)
     if (b.slag === 'gruva') {
       const hal = W2(o, 0, -0.2), halR = 1.25 * K + 0.5, hog = [], hyttor = [], fore = o.gruva ? o.gruva.hog : [];
-      for (let i = tm.vag.length; i < tm.occ.length; i++) { const q = tm.occ[i]; if (Math.abs(q[2] - 0.3) < 1e-6) { const c = W2(o, q[0], q[1]); for (const [sx, sz] of [[1, 0.1], [-1, 0.1], [0, 1], [0.7, 0.7], [-0.7, 0.7]]) { const pl = [c[0] + sx * 0.34, c[1] + sz * 0.34]; if (H.fri(pl[0], pl[1], 0.18) && !vatten(pl[0], pl[1]) && H.syns(pl[0], pl[1], 36)) { const g0 = fore.find(q => Math.hypot(q.c[0] - c[0], q.c[1] - c[1]) < 0.01); hog.push(g0 || { c, plats: pl, ang: mot(pl, c), vem: null }); break; } } } }
-      for (const s of (B.smoke || [])) if (s.bas === o.id && s.y - o.p.y > 0.9 * K * 0.9) { const c = [s.x - 0.2 * K, s.z], d = H.plats(c[0], c[1] + 0.95, 0.18); if (H.syns(d[0], d[1], 36)) hyttor.push({ c, d, ang: mot(d, c) }); }
+      for (let i = tm.vag.length; i < tm.occ.length; i++) { const q = tm.occ[i]; if (Math.abs(q[2] - 0.3) < 1e-6) { const c = W2(o, q[0], q[1]); for (const [sx, sz] of [[1, 0.1], [-1, 0.1], [0, 1], [0.7, 0.7], [-0.7, 0.7]]) { const pl = [c[0] + sx * 0.34, c[1] + sz * 0.34]; if (H.fri(pl[0], pl[1], 0.18) && !vatten(pl[0], pl[1]) && ses(pl[0], pl[1], 1)) { const g0 = fore.find(q => Math.hypot(q.c[0] - c[0], q.c[1] - c[1]) < 0.01); hog.push(g0 || { c, plats: pl, ang: mot(pl, c), vem: null }); break; } } } }
+      for (const s of (B.smoke || [])) if (s.bas === o.id && s.y - o.p.y > 0.9 * K * 0.9) { const c = [s.x - 0.2 * K, s.z], d = H.plats(c[0], c[1] + 0.95, 0.18); if (ses(d[0], d[1])) hyttor.push({ c, d, ang: mot(d, c) }); }
       o.gruva = { hal, halR, hog, hyttor };
     }
     // smedjan: i en stad på en ledig tomt i kanten av det som är byggt, när staden har vuxit lite.
     // Har staden sedan vuxit så att ett hus skymmer smeden, flyttar smedjan ut till den nya kanten.
-    const S = o.smedja; if (S && !(H.fri(S.plats[0], S.plats[1], 0.16) && H.syns(S.plats[0], S.plats[1], 36))) rivSmedja(o);
+    const S = o.smedja; if (S && !(H.fri(S.plats[0], S.plats[1], 0.16) && ses(S.plats[0], S.plats[1], 1))) rivSmedja(o);
     if (!o.smedja && b.slag === 'stad' && P && o.dorrar.length >= 7) smedja(o);
     // sätena: bänkar vid husväggarna som vetter mot söder, stockar runt elden i en by
     sate(o);
@@ -155,7 +160,7 @@
       // städet mitt på tomten, ässjan norr om det (bakom, sett från kameran) och smeden vid sidan av städet, så att man ser honom från sidan
       const stad = [c[0] + f[0] * 0.1, c[1] + f[1] * 0.1], ass = [stad[0], stad[1] - 0.46];
       if (!H.fri(ass[0], ass[1], 0.32) || !torrt(ass[0], ass[1], 0.3)) continue;
-      let plats = null; for (const k of [-1, 1]) { const s = [stad[0] + k * 0.36, stad[1]]; if (H.fri(s[0], s[1], 0.3) && torrt(s[0], s[1], 0.2) && H.syns(s[0], s[1], 36)) { plats = s; break; } }
+      let plats = null; for (const k of [-1, 1]) { const s = [stad[0] + k * 0.36, stad[1]]; if (H.fri(s[0], s[1], 0.3) && torrt(s[0], s[1], 0.2) && ses(s[0], s[1], 1)) { plats = s; break; } }
       if (!plats) continue;
       tm.take(q.x, q.z, 0.4); const occ = tm.occ[tm.occ.length - 1];          // huset byggs inte där smedjan står
       const g = new THREE.Group(), mat = B.material(true);
@@ -188,13 +193,13 @@
     if (S.smed && S.smed.liv) { S.smed.liv.roll = null; S.smed.liv.ko.length = 0; S.smed.liv.steg = null; vila(S.smed.u); S.smed.u.redskap = null; }
   }
   function sate(o) {
-    o.sate = o.sate.filter(s => H.fri(s.p[0], s.p[1], 0.17) && !vatten(s.p[0], s.p[1]) && H.syns(s.p[0], s.p[1], 36));          // ett hus som har byggts där: bänken är borta
+    o.sate = o.sate.filter(s => H.fri(s.p[0], s.p[1], 0.17) && !vatten(s.p[0], s.p[1]) && ses(s.p[0], s.p[1]));          // ett hus som har byggts där: bänken är borta
     if (o.b.slag === 'stad') {
       if (o.sate.length >= 3) return;
       for (const d of o.dorrar) {
         if (o.sate.length >= 3) break; if (d.f[1] < 0.55) continue;          // bara väggar som vetter mot söder, så att man ser den som sitter
         const sd = [d.f[1], -d.f[0]], p = [d.c[0] + d.f[0] * 0.8 + sd[0] * 0.2, d.c[1] + d.f[1] * 0.8 + sd[1] * 0.2];
-        if (o.sate.some(s => Math.hypot(s.p[0] - p[0], s.p[1] - p[1]) < 2.5) || !H.fri(p[0], p[1], 0.17) || vatten(p[0], p[1]) || !H.syns(p[0], p[1], 36)) continue;
+        if (o.sate.some(s => Math.hypot(s.p[0] - p[0], s.p[1] - p[1]) < 2.5) || !H.fri(p[0], p[1], 0.17) || vatten(p[0], p[1]) || !ses(p[0], p[1])) continue;
         o.sate.push({ p, ang: d.a, sort: 'bank', vem: null });
       }
     } else if (o.sate.length < 3) {
@@ -202,7 +207,7 @@
       const fx = o.p.x, fz = o.p.z + 0.5 * K;
       for (const d of o.dorrar) {
         if (o.sate.length >= 3) break; const p = [d.c[0], d.c[1] + (d.r || 0.8) + 0.24];
-        if (Math.hypot(p[0] - fx, p[1] - fz) < 2.4 || o.sate.some(s => Math.hypot(s.p[0] - p[0], s.p[1] - p[1]) < 2) || (o.ved || []).some(v => Math.hypot(v.plats[0] - p[0], v.plats[1] - p[1]) < 1 || Math.hypot(v.kubbe[0] - p[0], v.kubbe[1] - p[1]) < 1) || !H.fri(p[0], p[1], 0.17) || vatten(p[0], p[1]) || !H.syns(p[0], p[1], 36)) continue;
+        if (Math.hypot(p[0] - fx, p[1] - fz) < 2.4 || o.sate.some(s => Math.hypot(s.p[0] - p[0], s.p[1] - p[1]) < 2) || (o.ved || []).some(v => Math.hypot(v.plats[0] - p[0], v.plats[1] - p[1]) < 1 || Math.hypot(v.kubbe[0] - p[0], v.kubbe[1] - p[1]) < 1) || !H.fri(p[0], p[1], 0.17) || vatten(p[0], p[1]) || !ses(p[0], p[1])) continue;
         o.sate.push({ p, ang: 0, sort: 'stock', vem: null });
       }
     }
@@ -222,8 +227,8 @@
     const u = v.u, antal = r => lista.filter(w => w.liv && w.liv.roll === r).length;
     if (o.smedja && !o.smedja.smed && u.typ === 'borgare') { o.smedja.smed = v; return 'smed'; }
     for (const s of o.stand) if (s && s.salj && !s.saljare && (u.typ === 'borgare' || u.typ === 'kvinna')) { s.saljare = v; v.liv.stand = s; return 'salj'; }
-    if (o.hamnOppen && (u.typ === 'borgare' || u.typ === 'bonde' || u.typ === 'bage') && o.dorrar.length && antal('hamn') < Math.min(3, Math.floor(lista.length / 4))) return 'hamn';
-    if (o.stranden.length && o.dorrar.length && u.typ === 'kvinna' && antal('vatten') < (lista.length > 12 ? 2 : 1)) return 'vatten';
+    if (o.hamnOppen && (u.typ === 'borgare' || u.typ === 'bonde' || u.typ === 'bage') && o.synliga.length && antal('hamn') < Math.min(3, Math.floor(lista.length / 4))) return 'hamn';
+    if (o.stranden.length && o.synliga.length && u.typ === 'kvinna' && antal('vatten') < (lista.length > 12 ? 2 : 1)) return 'vatten';
     // byn: åkerarbetet följer årstiden, och den som har yxa hugger ved
     if (o.b.slag === 'bygd') {
       const sas = sasong(o);
@@ -248,9 +253,9 @@
   function giltig(o, v) {
     const L = v.liv; if (!L.roll) return false;
     if (L.roll === 'smed') return !!o.smedja && o.smedja.smed === v;
-    if (L.roll === 'salj') return !!L.stand && L.stand.saljare === v && o.stand.indexOf(L.stand) >= 0;
-    if (L.roll === 'hamn') return o.hamnOppen && o.dorrar.length > 0;
-    if (L.roll === 'vatten') return o.stranden.length > 0 && o.dorrar.length > 0;
+    if (L.roll === 'salj') return !!L.stand && !!L.stand.salj && L.stand.saljare === v && o.stand.indexOf(L.stand) >= 0;
+    if (L.roll === 'hamn') return o.hamnOppen && o.synliga.length > 0;
+    if (L.roll === 'vatten') return o.stranden.length > 0 && o.synliga.length > 0;
     if (L.roll === 'aker') return sasong(o) === L.sas && !!o.akrar && o.akrar.length > 0;          // årstiden har gått: något annat att göra
     if (L.roll === 'ved') return !!L.ved && L.ved.vem === v && (o.ved || []).indexOf(L.ved) >= 0;
     if (L.roll === 'hacka') return !!o.gruva && !!L.hog && L.hog.vem === v && o.gruva.hog.indexOf(L.hog) >= 0;
@@ -278,7 +283,7 @@
     if (r === 'hacka') { const h = L.hog; ko.push({ t: 'ga', mal: h.plats }, { t: 'jobb', tid: ri(14, 24), plats: h.plats, ang: h.ang, takt: 3.2, kraft: 1, lean: 0.25, sten: [h.c[0], Geo.groundAt(h.c[0], h.c[1]) + 0.15, h.c[1]], red: null }); return; }
     if (r === 'karra') {
       const G = o.gruva, kr = o.b.silver ? 'karraS' : 'karra', hy = valj(G.hyttor), dx = hy.c[0] - G.hal[0], dz = hy.c[1] - G.hal[1], L0 = Math.hypot(dx, dz) || 1, a0 = Math.atan2(dx, dz); let kant = null;
-      for (const da of [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]) { const a = a0 + da, q = H.plats(G.hal[0] + Math.sin(a) * (G.halR + 0.3), G.hal[1] + Math.cos(a) * (G.halR + 0.3), 0.2); if (H.syns(q[0], q[1], 36) && !vatten(q[0], q[1])) { kant = q; break; } }
+      for (const da of [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]) { const a = a0 + da, q = H.plats(G.hal[0] + Math.sin(a) * (G.halR + 0.3), G.hal[1] + Math.cos(a) * (G.halR + 0.3), 0.2); if (ses(q[0], q[1]) && !vatten(q[0], q[1])) { kant = q; break; } }
       if (!kant) kant = H.plats(G.hal[0] + dx / L0 * (G.halR + 0.3), G.hal[1] + dz / L0 * (G.halR + 0.3), 0.2);          // vid gruvhålets kant, på sidan mot hyttan
       ko.push({ t: 'ga', mal: kant, red: kr, halla: true, fart: 0.4 }, { t: 'sta', tid: ri(2, 3.5), ang: mot(kant, G.hal), red: kr, halla: true }, { t: 'ga', mal: hy.d, red: kr, halla: true, fart: 0.32 }, { t: 'sta', tid: ri(1.5, 2.5), ang: hy.ang, red: kr, halla: true });
       return;
@@ -288,8 +293,8 @@
     if (x < 0.22 && rast(o, v, t, 'prata')) return;
     if (x < 0.36 && rast(o, v, t, 'vila')) return;
     if (x < 0.56 && kanHandla) { const s = valj(o.stand.filter(s => s && s.saljare && s.kund.length)), k = valj(s.kund); ko.push({ t: 'ga', mal: k }, { t: 'handla', tid: ri(4, 7), plats: k, ang: mot(k, s.c), stand: s }); return; }
-    if (o.dorrar.length) { const d = valj(o.synliga); ko.push({ t: 'ga', mal: d.d }, { t: 'sta', tid: ri(2, 5), ang: d.a + Math.PI }); return; }
-    for (let k = 0; k < 10; k++) { const r = ri(0.6, o.tm.R * 0.6), a = ri(0, 6.283), q = [o.p.x + Math.sin(a) * r, o.p.z + Math.cos(a) * r]; if (!vatten(q[0], q[1]) && H.bra(q[0], q[1], 0.2) && H.syns(q[0], q[1], 36)) { ko.push({ t: 'ga', mal: q }, { t: 'sta', tid: ri(2, 4), ang: ri(-0.8, 0.8) }); return; } }          // inga dörrar ännu: ett ställe där man syns
+    if (o.synliga.length) { const d = valj(o.synliga); ko.push({ t: 'ga', mal: d.d }, { t: 'sta', tid: ri(2, 5), ang: d.a + Math.PI }); return; }
+    for (let k = 0; k < 10; k++) { const r = ri(0.6, o.tm.R * 0.6), a = ri(0, 6.283), q = [o.p.x + Math.sin(a) * r, o.p.z + Math.cos(a) * r]; if (!vatten(q[0], q[1]) && H.bra(q[0], q[1], 0.2) && ses(q[0], q[1])) { ko.push({ t: 'ga', mal: q }, { t: 'sta', tid: ri(2, 4), ang: ri(-0.8, 0.8) }); return; } }          // inga dörrar ännu: ett ställe där man syns
     ko.push({ t: 'sta', tid: ri(1, 2), ang: u.ang });
   }
   // en rast: prata i en grupp eller sitta (vad = 'prata', 'vila' eller vilket som)
@@ -312,9 +317,9 @@
     for (const g of o.grupper) { const k = g.vem.indexOf(null); if (!g.slut && k >= 0 && t - g.t0 < 8 && Math.hypot(g.P[0] - u.x, g.P[1] - u.z) < 7) { g.vem[k] = v; return { g, k }; } }
     if (o.grupper.filter(g => !g.slut).length >= Math.max(1, Math.floor((W.vandrare[o.id] || []).length / 6))) return null;
     for (let k = 0; k < 10; k++) {
-      const P = motesplats(o); if (!P || vatten(P[0], P[1]) || !H.bra(P[0], P[1], 0.4) || !H.syns(P[0], P[1], 36)) continue;
+      const P = motesplats(o); if (!P || vatten(P[0], P[1]) || !H.bra(P[0], P[1], 0.4) || !ses(P[0], P[1])) continue;
       const n = 2 + (Math.random() < 0.55 ? 1 : 0) + (Math.random() < 0.2 ? 1 : 0), a0 = ri(0, 6.283), platser = [];
-      for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.2832, q = [P[0] + Math.sin(a) * 0.25, P[1] + Math.cos(a) * 0.25]; if (H.fri(q[0], q[1], 0.15) && !vatten(q[0], q[1]) && H.syns(q[0], q[1], 36)) platser.push(q); }
+      for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.2832, q = [P[0] + Math.sin(a) * 0.25, P[1] + Math.cos(a) * 0.25]; if (H.fri(q[0], q[1], 0.15) && !vatten(q[0], q[1]) && ses(q[0], q[1])) platser.push(q); }
       if (platser.length < 2) continue;
       const g = { P, platser, vem: platser.map(() => null), t0: t, start: 0, slut: 0, talare: null, byt: 0 }; g.vem[0] = v; o.grupper.push(g);
       // några andra som går omkring i närheten kommer också
@@ -347,6 +352,13 @@
   function klar(v) { const L = v.liv; if (L.steg && L.steg.lagg) v.u.redskap = null; if (L.steg && L.steg.sate && L.steg.t === 'sitt' && L.steg.sate.vem === v) L.steg.sate.vem = null; L.steg = null; L.vag = null; vila(v.u); }
   function vrid(u, a, dt) { if (a === undefined) return; let d = a - u.ang; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; u.ang += d * Math.min(1, dt * 6); }
   function star(u, p) { if (p && Math.hypot(p[0] - u.x, p[1] - u.z) < 0.35) { u.x = p[0]; u.z = p[1]; } }          // den som står på sin plats står kvar där (de som går förbi kliver undan)
+  // Står den här skymd av ett hus för kameran just nu (den står där den ritas, js/hinder.js)? Provas två gånger i sekunden.
+  // Den som bara står och väntar, pratar, handlar eller vilar går då vidare i stället för att stå kvar bakom huset.
+  function skyms(s, u, dt) {
+    if ((s.nk = (s.nk === undefined ? 0 : s.nk) - dt) > 0) return s.dold > 0.8; s.nk = 0.5;
+    const x = u._fot ? u._fot.rx : u.x, z = u._fot ? u._fot.rz : u.z;
+    s.dold = H.iBild(x, z) && !H.synlig(x, z) ? (s.dold || 0) + 0.5 : 0; return s.dold > 0.8;
+  }
   function pa(s, u, t) { if (!s.plats) return true; if (!s.pa) { if (Math.hypot(s.plats[0] - u.x, s.plats[1] - u.z) > 0.5) return false; s.pa = 1; } u.x = s.plats[0]; u.z = s.plats[1]; return true; }          // på sin arbetsplats, eller inte alls
   function ga(v, s, dt, t) {
     const L = v.liv, u = v.u;
@@ -381,7 +393,7 @@
     switch (s.t) {
       case 'ga': if (ga(v, s, dt, t)) klar(v); return;
       case 'sta':
-        u.gar = false; star(u, s.plats); vrid(u, s.ang, dt);
+        u.gar = false; star(u, s.plats); vrid(u, s.ang, dt); if (!s.plats && skyms(s, u, dt)) { klar(v); return; }
         if (s.lyft && !s.lyfte && t - s.t0 > s.tid * 0.6) { s.lyfte = 1; u.redskap = s.lyft; }
         if (s.lagg && t - s.t0 > s.tid * 0.5) u.redskap = null;
         if (t - s.t0 > s.tid) klar(v); return;
@@ -399,24 +411,24 @@
         if (t - (s.karve || s.t0) > 6.5) { s.karve = t; karv(o, [u.x - Math.sin(s.ang) * 0.3, u.z - Math.cos(s.ang) * 0.3], s.aker); }
         return;
       case 'salj': {
-        if (!pa(s, u, t)) { klar(v); return; } u.gar = false; vrid(u, s.ang, dt); const k = s.stand.kunder.filter(w => w.liv && w.liv.steg && w.liv.steg.t === 'handla' && w.liv.steg.stand === s.stand);
+        if (!s.stand.salj || !pa(s, u, t)) { klar(v); return; } u.gar = false; vrid(u, s.ang, dt); const k = s.stand.kunder.filter(w => w.liv && w.liv.steg && w.liv.steg.t === 'handla' && w.liv.steg.stand === s.stand);
         const tal = k.length && Math.sin(t * 0.9 + u.fas) > 0; u.strid = tal; u.takt = 3; u.kraft = 0.42;          // talar med köparen, i tur och ordning med honom
         if (t - s.t0 > s.tid && !k.length) klar(v); return;
       }
       case 'handla': {
-        if (!s.stand.saljare) { klar(v); return; } if (s.stand.kunder.indexOf(v) < 0) s.stand.kunder.push(v);
+        if (!s.stand.saljare || skyms(s, u, dt)) { s.stand.kunder = s.stand.kunder.filter(w => w !== v); klar(v); return; } if (s.stand.kunder.indexOf(v) < 0) s.stand.kunder.push(v);
         u.gar = false; star(u, s.plats); vrid(u, s.ang, dt); const tal = Math.sin(t * 0.9 + s.stand.saljare.u.fas) <= 0; u.strid = tal; u.takt = 3; u.kraft = 0.4;
         if (t - s.t0 > s.tid) { s.stand.kunder = s.stand.kunder.filter(w => w !== v); klar(v); } return;
       }
       case 'sitt': {
         const st = s.sate; if (!o.sate.includes(st) || (st.vem && st.vem !== v) || (!s.satt && Math.hypot(st.p[0] - u.x, st.p[1] - u.z) > 0.5)) { if (st.vem === v) st.vem = null; klar(v); return; } st.vem = v; s.satt = 1;
         u.gar = false; u.x = st.p[0]; u.z = st.p[1]; vrid(u, st.ang, dt * 2); u.sitter = true; u.y = (u.y || 0) - SITT_NED * SKALA * u.sc;
-        if (t - s.t0 > s.tid) { st.vem = null; klar(v); } return;
+        if (t - s.t0 > s.tid || skyms(s, u, dt)) { st.vem = null; klar(v); } return;
       }
       case 'grupp': {
         const g = s.g, k = s.k, plats = g.platser[k]; if (g.slut || g.vem[k] !== v || !plats) { if (g.vem[k] === v) g.vem[k] = null; klar(v); return; }
         if (!s.framme) { const gs = s.ga || (s.ga = { mal: plats, t0: t }); if (ga(v, gs, dt, t)) { L.vag = null; if (Math.hypot(plats[0] - u.x, plats[1] - u.z) > 0.5) { g.vem[k] = null; klar(v); return; } s.framme = true; } return; }
-        u.gar = false; u.x = plats[0]; u.z = plats[1]; vrid(u, mot(plats, g.P), dt);
+        u.gar = false; u.x = plats[0]; u.z = plats[1]; vrid(u, mot(plats, g.P), dt); if (skyms(s, u, dt)) { g.vem[k] = null; klar(v); return; }
         const tal = g.start && g.talare === v; u.strid = !!tal; u.takt = 3.1; u.kraft = 0.45; return;
       }
     }

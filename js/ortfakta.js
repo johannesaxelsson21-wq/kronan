@@ -189,7 +189,11 @@
       [1581.69, 1611, 'En handelsstad vid floden Narva. Staden är svensk sedan Pontus De la Gardie intog den den 6 september 1581.']
     ],
     'Älvsborg': [
-      [0, 1563.67, 'Fästningen vid Göta älvs mynning är Sveriges enda hamn åt väster.'],
+      [0, 1518.99, 'Danskarna tog borgen på klippan vid Göta älvs mynning 1502 och brände den när de lämnade den. Platsen står tom.'],
+      [1519, 1523.46, 'Danskarna har satt borgen vid Göta älvs mynning i stånd igen, av trä och torv.'],
+      [1523.47, 1524.99, 'Danskarna brände borgen vid Göta älvs mynning när de lämnade den 1523.'],
+      [1525, 1546.99, 'Svenskarna bygger upp borgen vid Göta älvs mynning igen. Den är Sveriges enda hamn åt väster.'],
+      [1547, 1563.67, 'Fästningen vid Göta älvs mynning är Sveriges enda hamn åt väster. Söder om den har borgarna från Nya Lödöse byggt en ny stad, Älvsborg.'],
       [1563.68, 1570.95, 'Danskarna erövrade fästningen vid Göta älvs mynning den 4 september 1563.'],
       [1570.96, 1573, 'I freden i Stettin 1570 bestämdes att Sverige ska lösa tillbaka fästningen för 150 000 riksdaler silvermynt inom tre år.'],
       [1574, 1611, 'Fästningen vid Göta älvs mynning förstärks sedan 1573.']
@@ -236,7 +240,7 @@
       [1583, 1583, 'År 1583 grundar hertig Karl staden vid Vänern och döper den efter sin hustru Maria.'],
       [1584, 1611, 'En ny stad vid Vänern, grundad 1583 av hertig Karl och döpt efter hans hustru Maria.']
     ],
-    'Kronoberg': [[1544, 1611, 'Kronans borg på en holme i Helgasjön, fem kilometer norr om Växjö. Gustav Vasa lät bygga ut den för att förhindra fler uppror i Småland.']],
+    'Kronoberg': [[1444, 1543, 'En borg på en holme i Helgasjön, fem kilometer norr om Växjö. Biskopen i Växjö lät bygga den 1444.'], [1544, 1611,'Kronans borg på en holme i Helgasjön, fem kilometer norr om Växjö. Gustav Vasa lät bygga ut den för att förhindra fler uppror i Småland.']],
     'Danzig': [[0, 1611, 'En hansestad nära Weichsels mynning i Östersjön. Staden står under polsk överhöghet och skeppar ut Polens spannmål. Mariakyrkan är en av världens största tegelkyrkor.']],
     'Brunkeberg': [[0, 1611, 'Åsen på Norrmalm vid Stockholm. Här besegrade Sten Sture den äldre kung Kristian I:s unionsanhängare den 10 oktober 1471.']],
     'Söderköping': [
@@ -261,6 +265,10 @@
       [1557, 1583, 'Staden har vuxit upp kring ett birgittinkloster. Klostrets egendom drogs in 1556, och klostret får ett underhåll i stället.'],
       [1584, 1591, 'Staden har vuxit upp kring ett birgittinkloster. Sedan 1584 är klosterkyrkan sockenkyrka.'],
       [1592, 1611, 'Staden har vuxit upp kring ett birgittinkloster, som upplöstes 1591. Klosterkyrkan är sockenkyrka sedan 1584.']
+    ],
+    'Pax Mariae': [
+      [1493, 1503, 'Kartusianmunkar bygger klostret Pax Mariae, Marias frid, vid Mälaren nära Gripsholm.'],
+      [1504, 1526, 'Kartusianklostret Pax Mariae, Marias frid, vid Mälaren nära Gripsholm. Klosterkyrkan invigdes 1504.']
     ],
     'Visingsö': [
       [0, 1569, 'Vätterns största ö. På södra udden ligger Näs, där kung Magnus Ladulås dog 1290.'],

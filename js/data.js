@@ -6,10 +6,10 @@
 
   // Platser: [longitud, latitud]
   const PLATSER = {
-    mora: [14.56, 61.012], rattvik: [15.15, 60.89], leksand: [15.0, 60.7], kopparberget: [15.63, 60.625], gavle: [17.13, 60.675], hedemora: [15.99, 60.275],
+    mora: [14.56, 61.012], rattvik: [15.15, 60.89], leksand: [15.0, 60.7], kopparberget: [15.612, 60.599], gavle: [17.13, 60.675], hedemora: [15.99, 60.275],
     brunnback: [16.24, 60.115], vasteras: [16.55, 59.625], uppsala: [17.64, 59.86], stockholm: [18.075, 59.335], brunkeberg: [18.02, 59.55], vadstena: [14.93, 58.45], stegeborg: [16.6, 58.43],
     orebro: [15.21, 59.275], kalmar: [16.34, 56.66], strangnas: [17.03, 59.37], abo: [22.27, 60.46], viborg: [28.75, 60.72], sala: [16.6, 59.92], gripsholm: [17.21, 59.25],
-    alvsborg: [11.93, 57.69], helsingfors: [24.98, 60.21], salen: [13.27, 61.16], rafsnas: [17.27, 59.22], lubeck: [10.72, 53.9], kopenhamn: [12.55, 55.68], malmo: [13.03, 55.6],
+    alvsborg: [11.907, 57.69], helsingfors: [24.98, 60.21], salen: [13.27, 61.16], rafsnas: [17.27, 59.22], lubeck: [10.72, 53.9], kopenhamn: [12.55, 55.68], malmo: [13.03, 55.6],
     soderkoping: [16.32, 58.485], storatuna: [15.5, 60.43], kisa: [15.63, 57.99], virserum: [15.58, 57.32], smaland: [15.3, 57.1], skara: [13.44, 58.39], bornholm: [15.5, 55.45],
     kivinebb: [29.3, 60.4], halsingland: [16.6, 61.3], nykoping: [17.01, 58.76], lima: [13.36, 60.94], evertsberg: [13.96, 61.13], oxberg: [14.2, 61.12], ostersjon: [17.6, 57.6], finskaviken: [25.5, 59.85],
     staket: [17.72, 59.5], vadla: [18.5, 59.6], brannkyrka: [17.81, 59.03], bogesund: [13.42, 57.79],          // förspelet: lagda en bit utanför Stockholm så att de syns för sig
