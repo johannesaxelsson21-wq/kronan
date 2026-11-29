@@ -252,9 +252,9 @@
           const L = S.bas[id], res = G.prisRes(id), enh = ger(id), fx = S.full ? G.fullX() : 1, dub = G.rad(id), stopp = G.stoppad(id);
           const nu = G.prod(id) * fx, sen = G.prod(id, L + 1) * fx, max = G.maxad(id), renh = res === 'man' ? 'män' : 'mark';          // Johannes 2026-11-29: samma uppställning som byggnaderna
           return '<div class="kr-topp"><b>' + b.namn + '</b><span class="kr-niva">nivå ' + L + '</span></div>' + (stopp ? '<p class="kort-f">' + D.UPPROR[stopp].namn + '. Platsen ger ingenting just nu.</p>' : '') +
-            (max ? '<div class="kr-stor">Kan inte bli större<small>än armén tillåter</small></div>' : dub ? '<div class="kr-stor">' + dubOrd(res) + ' ' + renh + '<small>' + (UI.byggNamn(id, L + 1) || 'nästa nivå') + '</small></div>' : '<div class="kr-stor">+' + tal(sen - nu) + ' ' + enh + '<small>mer i sekunden från ' + b.namn + '</small></div>') +
-            (max || dub ? '' : '<div class="kr-nn"><span><small>Nu</small>' + tal(nu) + '</span><i>\u279c</i><span class="kr-sen"><small>Nivå ' + (L + 1) + '</small>' + tal(sen) + '</span></div>') +
-            (G.dagsverke(id) && !max ? '<p class="kort-x">Stort bygge: ' + IK.man + tal(G.dagsverke(id)) + ' män gör dagsverken på det.</p>' : '') +
+            (max ? '<div class="kr-stor">Kan inte bli större<small>än armén tillåter</small></div>' : dub ? '<div class="kr-stor">' + dubOrd(res).replace(/^./, c => c.toUpperCase()) + ' ' + renh + '<small>' + (UI.byggNamn(id, L + 1) ? 'Nivå ' + (L + 1) + ': ' + UI.byggNamn(id, L + 1) : 'på nivå ' + (L + 1)) + '</small></div>' : '<div class="kr-stor">+' + tal(sen - nu) + ' ' + enh + '<small>mer i sekunden från ' + b.namn + '</small></div>') +
+            (max ? '' : '<div class="kr-nn"><span><small>Nu</small>' + tal(nu) + '</span><i>\u279c</i><span class="kr-sen"><small>Nivå ' + (L + 1) + '</small>' + tal(sen) + '</span></div>') +
+            (G.dagsverke(id) && !max ? '<p class="kr-dag">' + IK.man + '<span>Stort bygge: ' + tal(G.dagsverke(id)) + ' män gör dagsverken</span></p>' : '') +
             '<p class="kr-ber">' + b.rad + '.' + (S.fogde[id] ? ' En fogde bygger ut här åt dig.' : '') + '</p>' + (V.pek ? '' : '<p class="kr-hint">Håll in musen på kortet för att se platsen på kartan.</p>');
         }, row => { valdBas = id; if (G.s.marknad && G.s.marknad.bas === id) { G.marknadTa(); return; } if (!UI.kop(id)) { UI._nej(row); if (G.maxad(id)) UI.text(b.namn + ' kan inte bli större än armén tillåter.', 6); } },
         () => { valdBas = id; UI.onVisaBas && UI.onVisaBas(id); });

@@ -829,3 +829,6 @@ button { font-family: inherit; cursor: pointer; }
 #kort .kr-mer { margin-left: auto; align-self: center; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 5px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.03em; color: #2b1c08; background: linear-gradient(180deg, #fbf0cf, #e3cc8e); border: 1px solid #8a6a1f; border-radius: 10px; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45); cursor: pointer; }
 #kort .kr-mer:hover { background: linear-gradient(180deg, #fff6dc, #ecd8a0); }
 #kort .kr-mer svg { width: 15px; height: 15px; vertical-align: 0; }
+/* stort bygge i ortsrutan (Johannes 2026-11-29): en lugn rad under siffrorna */
+#kort .kr-dag { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; color: #e6d3a3; }
+#kort .kr-dag svg { width: 15px; height: 15px; flex: none; }

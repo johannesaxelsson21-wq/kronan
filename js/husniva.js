@@ -138,6 +138,24 @@
     else if (last === 'lador') { mb.box(-0.05, 0.1, 0.18, 0.12, 0.09, 0.12, '#8a6a42'); mb.box(0.06, 0.1, -0.06, 0.12, 0.1, 0.12, '#7a5a3a'); }
     mb.pop();
   }
+  // Ett av Hansans handelsskepp vid Bryggorna i Stockholm (Johannes 2026-11-29: "skeppen ska se ut som handelsskepp från den tiden"). Bara det källorna är eniga om:
+  // en mast med ett råsegel, kastell både i fören och aktern, klinkbyggt skrov och roder på akterstäven. Källor: snl.no Hansakogg (énmastet, store tunge råseil,
+  // kasteller i baug og akterende, roret på akterstevnen), en.wikipedia Hulk (single mast amidship with a square sail, two castles, one at the bow and one at the stern;
+  // Hansans främsta fartyg), Medieval ship (hulken förknippad med Östersjön och Hansan in på 1500-talet). Större än skutan. Seglet beslaget, ingen flagga.
+  function hansaskepp(mb, s, last) {
+    mb.push().scale(s);
+    mb.box(0, -0.07, -0.02, 0.38, 0.22, 0.86, '#6a4f3a', { low: '#45321f', top: '#86694c' });
+    for (const y of [-0.01, 0.07]) mb.box(0, y, -0.02, 0.39, 0.012, 0.86, '#4e3a2a');          // klinkbordens kanter längs sidan
+    mb.tri([-0.19, -0.07, 0.41], [0.19, -0.07, 0.41], [0, -0.07, 0.68], '#45321f', 0); mb.tri([0.19, 0.15, 0.41], [-0.19, 0.15, 0.41], [0, 0.19, 0.68], '#86694c', 0);
+    mb.quad([-0.19, -0.07, 0.41], [0, -0.07, 0.68], [0, 0.19, 0.68], [-0.19, 0.15, 0.41], '#56402e', '#6a4f3a', 0); mb.quad([0, -0.07, 0.68], [0.19, -0.07, 0.41], [0.19, 0.15, 0.41], [0, 0.19, 0.68], '#56402e', '#6a4f3a', 0);
+    mb.box(0, 0.15, -0.33, 0.39, 0.17, 0.26, '#755a42', { low: '#56402e', top: '#8a6e50' }); mb.box(0, 0.32, -0.33, 0.39, 0.03, 0.26, '#5a4534');          // akterkastellet med en list överst
+    mb.box(0, 0.15, 0.4, 0.33, 0.12, 0.2, '#755a42', { low: '#56402e', top: '#8a6e50' }); mb.box(0, 0.27, 0.4, 0.33, 0.025, 0.2, '#5a4534');          // förkastellet
+    mb.box(0, -0.02, -0.47, 0.035, 0.26, 0.08, '#4e3a2a');          // rodret på akterstäven
+    mb.box(0, 0.12, 0.02, 0.035, 0.92, 0.035, '#5a4838'); mb.box(0, 0.86, 0.02, 0.5, 0.03, 0.03, '#5a4838'); mb.box(0, 0.82, 0.02, 0.46, 0.05, 0.055, '#d8ccb0', { low: '#bfb39a' });          // masten och rån med seglet beslaget
+    if (last === 'tunnor') for (const q of [[-0.07, 0.12], [0.08, 0.2], [0.0, -0.06]]) mb.cyl(q[0], 0.15, q[1], 0.05, 0.05, 0.1, 6, '#7a5a3a', { cap: '#8a6a45' });
+    else if (last === 'lador') { mb.box(-0.06, 0.15, 0.17, 0.12, 0.09, 0.12, '#8a6a42'); mb.box(0.07, 0.15, -0.05, 0.12, 0.1, 0.12, '#7a5a3a'); }
+    mb.pop();
+  }
   // Ett skepp som byggs på stapelbädden: kölen på klossar, nedre bordläggningen, och spanten som står upp som revben. Stöttor från sidorna. Fören (+z) mot vattnet.
   function nybygge(mb) {
     for (const x of [-0.13, 0.13]) mb.box(x, 0, 0.1, 0.05, 0.05, 1.35, '#5f4b3a', { low: '#4a3a2c' });          // bädden ner mot vattnet
@@ -163,10 +181,11 @@
   // k = vilken bit i ordningen, q = platsen. Ut: { mb, rok: [[x, y, z]] (bitens mått, före vinkeln), falt: [x, z, bredd, djup] }
   function bit(h, k, q, t) {
     const s = typ(h), mb = new V.MB(), rok = [], ut = { mb, rok };
-    if (q[4] === 's') { skuta(mb, 1.15, k % 2 ? 'lador' : 'tunnor'); return ut; }          // en skuta för ankar
+    const fartyg = /^bryggor/.test(h.id) ? hansaskepp : skuta;          // vid Bryggorna i Stockholm: Hansans skepp
+    if (q[4] === 's') { fartyg(mb, 1.15, k % 2 ? 'lador' : 'tunnor'); return ut; }          // en skuta för ankar
     if (q[4] === 'b') {          // en brygga ut i vattnet, med en skuta förtöjd vid sidan och last på bryggan
       B.brygga(mb, 1.5);
-      mb.push().move(0.38, 0.02, 0.95); skuta(mb, 1.05, s === 'kaj' ? 'tunnor' : k % 2 ? 'lador' : 'tunnor'); mb.pop();          // skutan alltid på samma sida, så att två skutor aldrig ligger i samma glipa
+      mb.push().move(0.4, 0.02, 0.95); fartyg(mb, 1.05, s === 'kaj' ? 'tunnor' : k % 2 ? 'lador' : 'tunnor'); mb.pop();          // skutan alltid på samma sida, så att två skutor aldrig ligger i samma glipa
       if (s === 'kaj') { for (const z of [0.25, 0.45]) mb.push().move(0, 0.09, z), tunna(mb, -0.06, 0, '#5d5550'), tunna(mb, 0.07, 0.03, '#5d5550'), mb.pop(); mb.box(0.02, 0.09, 0.7, 0.16, 0.05, 0.1, '#4a4644'); mb.box(0.02, 0.14, 0.7, 0.14, 0.04, 0.08, '#b06a3a'); }          // järn i tunnor och tackor av koppar
       else { mb.box(-0.06, 0.09, 0.3, 0.13, 0.11, 0.13, '#8a6a42'); mb.push().move(0.07, 0.09, 0.42); tunna(mb, 0, 0); mb.pop(); }
       return ut;
