@@ -240,7 +240,7 @@
     tryck(auto, mal) {          // mal = 'traff' eller 'miss' när man trycker på slagfältet i förspelets slag (main.js), annars inget          // auto = knappen hålls in och spelet trycker själv: det räknas inte som en order i ett slag
       { const m = S.aktivt && S.aktivt.mom; if (m && !m.svar && !auto && m.typ !== 'vanta') {          // förspelets slag: först ringen i slaget, sedan knappen. Att hålla in räknas inte.
         if (mal !== 'ring') { if (mal !== 'karta') G.ut('malForst', {}); }          // knappen räknas inte: man trycker på ringen
-        else { m.n = (m.n || 0) + 1; const a = S.aktivt, u = D.UPPDRAG.find(q => q.id === a.id); a.lage = Math.min(u && (u.strid === 'nederlag' || u.forlust) ? 0.7 : 0.94, (a.lage === undefined ? 0.5 : a.lage) + 0.018); G.ut('slagTryck', { o: u && u.order && u.order[m.i] }); } } }
+        else { m.n = (m.n || 0) + 1; const a = S.aktivt, u = D.UPPDRAG.find(q => q.id === a.id); a.lage = Math.min(u && (u.strid === 'nederlag' || u.forlust) ? 0.7 : 0.94, (a.lage === undefined ? 0.5 : a.lage) + 0.018); if (u && u.mod && a.modPlus !== undefined) a.modPlus = Math.min(0.12, a.modPlus + 0.012); G.ut('slagTryck', { o: u && u.order && u.order[m.i] }); } } }
       const kraft = Math.min(1, S.sistaTryck);          // det man får laddas upp över en sekund: att hamra ger inte mer än att trycka i lugn takt
       S.fart = Math.min(1, S.fart + 0.17); S.sistaTryck = 0; S.tryck++; S.ryck = Math.min(1, (S.ryck || 0) + 0.5);
       if (S.fart >= 1 && !S.full) { S.full = true; G.ut('full', {}); }
@@ -270,7 +270,8 @@
     slagTid(u) { const P = G._plan(u); return P.slut + (u.strid === 'nederlag' && !P.kula ? 6 : 3); },          // och en stund efteråt: de som vann trycker på, de som förlorade flyr
     _order(dt) {
       const a = S.aktivt; if (!a || a.val || a.kula) return; const u = D.UPPDRAG.find(q => q.id === a.id); if (!u || !u.order || G.skede() !== 'strid') return;
-      const P = G._plan(u), tb = a.t - (u.belagring ? 0 : a.dur * (a.k0 || KAMP)); if (!a.borjat) { a.borjat = 1; a.lage = 0.5; G.ut('slagStart', { u }); }
+      const P = G._plan(u), tb = a.t - (u.belagring ? 0 : a.dur * (a.k0 || KAMP)); if (!a.borjat) { a.borjat = 1; a.lage = 0.5; if (u.mod) { a.mod = a.modMal = 1; a.modPlus = 0; } G.ut('slagStart', { u }); }
+      if (u.mod && a.mod !== undefined) { if (tb > P.slut) a.modMal += (0.04 - a.modMal) * Math.min(1, (dt || 0) * 0.5); a.modPlus *= Math.max(0, 1 - (dt || 0) * 0.35); a.mod += (Math.max(0.02, Math.min(1, a.modMal + a.modPlus)) - a.mod) * Math.min(1, (dt || 0) * 1.5); }          // Stadens mod
       { const seger = u.strid !== 'nederlag';          // dragkampen: dina tryck för den mot dig, motståndaren tar tillbaka, och efter sista ordern går den dit historien gick
         if (tb > P.slut) a.lage += ((seger ? 0.88 : 0.12) - a.lage) * Math.min(1, (dt || 0) * 0.8);
         else if (a.mom && !a.mom.svar && a.mom.typ !== 'vanta') a.lage -= 0.035 * (dt || 0);
@@ -282,7 +283,7 @@
       if (!a.mom || a.mom.i !== i) {
         const o = u.order[i]; if (m.typ === 'kula') { a.kula = true; a.mom = null; a.lage = 0.22; G.ut('kula', { u, o }); return; }
         const forst = !(S.lart && S.lart[m.typ]); S.lart = S.lart || {}; S.lart[m.typ] = 1;          // första gången varje sort kommer förklaras den
-        a.mom = { i, typ: m.typ, svar: null, tm: 0, traff: 0, miss: 0, slag: {} }; G.ut('order', { u, o, i, typ: m.typ, forst });
+        a.mom = { i, typ: m.typ, svar: null, tm: 0, traff: 0, miss: 0, slag: {} }; if (u.mod && o.mod && a.modMal !== undefined) a.modMal = Math.max(0.05, a.modMal + o.mod); G.ut('order', { u, o, i, typ: m.typ, forst });
       }
       a.mom.tm = tm;
     },
