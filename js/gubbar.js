@@ -72,11 +72,11 @@
         .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
           // ben och armar svänger kring höft och axel. aAnim: steg, hur mycket han går, hur mycket han slåss, läge (0 går, 1 skidor, 2 bär pik)
           float pAng = 0.0; vec3 pPiv = vec3(0.0, 0.215, 0.0);
-          { float sw = sin(aAnim.x) * aAnim.y, ski = step(0.5, aAnim.w) * step(aAnim.w, 1.5), still = step(1.5, aAnim.w);
-            if (aPart > 0.5 && aPart < 1.5) pAng = sw * mix(0.8, 0.25, ski);
-            else if (aPart > 1.5 && aPart < 2.5) pAng = -sw * mix(0.8, 0.25, ski);
-            else if (aPart > 2.5 && aPart < 3.5) { pAng = mix(-sw * 0.7, (-0.45 + sw * 0.8) * step(0.01, aAnim.y), ski) * (1.0 - still * 0.8); pPiv.y = 0.385; }
-            else if (aPart > 3.5) { pAng = mix(sw * 0.7, (-0.45 - sw * 0.8) * step(0.01, aAnim.y), ski) * (1.0 - still) - aAnim.z * (1.25 + 0.95 * sin(aAnim.x * 1.7)); pPiv.y = 0.385; } }
+          { float sw = sin(aAnim.x) * aAnim.y, ski = step(0.5, aAnim.w) * step(aAnim.w, 1.5), still = step(1.5, aAnim.w), sit = step(2.5, aAnim.w);          // läge 3: sitter (folkliv.js), benen fram och händerna på knäna
+            if (aPart > 0.5 && aPart < 1.5) pAng = mix(sw * mix(0.8, 0.25, ski), -1.1, sit);
+            else if (aPart > 1.5 && aPart < 2.5) pAng = mix(-sw * mix(0.8, 0.25, ski), -1.1, sit);
+            else if (aPart > 2.5 && aPart < 3.5) { pAng = mix(-sw * 0.7, (-0.45 + sw * 0.8) * step(0.01, aAnim.y), ski) * (1.0 - still * 0.8) - sit * 0.55; pPiv.y = 0.385; }
+            else if (aPart > 3.5) { pAng = mix(sw * 0.7, (-0.45 - sw * 0.8) * step(0.01, aAnim.y), ski) * (1.0 - still) - aAnim.z * (1.25 + 0.95 * sin(aAnim.x * 1.7)) - sit * 0.55; pPiv.y = 0.385; } }
           float pC = cos(pAng), pS = sin(pAng);
           objectNormal = vec3(objectNormal.x, objectNormal.y * pC - objectNormal.z * pS, objectNormal.y * pS + objectNormal.z * pC);`)
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec3 pq = transformed - pPiv; transformed = pPiv + vec3(pq.x, pq.y * pC - pq.z * pS, pq.y * pS + pq.z * pC); }');
@@ -117,13 +117,13 @@
       for (const typ in mesh) n[typ] = 0;
       for (const u of units) {
         const m = mesh[u.typ]; if (!u.vis || !m || n[u.typ] >= MAX[u.typ]) continue;
-        const ror = u.gar || u.strid; if (ror) u.ph += dt * (u.skidar ? 7 : u.strid ? 13 : 10.5);
-        u.amp += ((u.gar ? 1 : 0) - u.amp) * Math.min(1, dt * 8); u.akt += ((u.strid ? 1 : 0) - u.akt) * Math.min(1, dt * 6);
+        const ror = u.gar || u.strid; if (ror) u.ph += dt * (u.takt || (u.skidar ? 7 : u.strid ? 13 : 10.5));          // takt och kraft: lugnare arbete och gester (folkliv.js)
+        u.amp += ((u.gar ? 1 : 0) - u.amp) * Math.min(1, dt * 8); u.akt += ((u.strid ? (u.kraft || 1) : 0) - u.akt) * Math.min(1, dt * 6);
         const gy = Geo.groundAt(u.x, u.z) + u.y, bob = Math.abs(Math.sin(u.ph)) * 0.022 * u.amp * (u.skidar ? 0.3 : 1), sc = u.sc * SKALA * (1 - u.fall * 0.2), i = n[u.typ]++;
         e3.set(u.lean + u.fall * 1.5 + (u.skidar ? 0.16 * u.amp : 0), u.ang, 0, 'YXZ'); q4.setFromEuler(e3);
         p3.set(u.x, gy + bob + u.fall * 0.06, u.z); s3.set(sc, sc, sc); m4.compose(p3, q4, s3);
         m.setMatrixAt(i, m4); m.setColorAt(i, V.col(u.col)); const c2 = V.col(u.col2), a2 = m.geometry.attributes.aCol2, an = m.geometry.attributes.aAnim;
-        a2.setXYZ(i, c2.r, c2.g, c2.b); an.setXYZW(i, u.ph, u.amp, u.akt, u.skidar ? 1 : u.pike && !u.strid ? 2 : 0);
+        a2.setXYZ(i, c2.r, c2.g, c2.b); an.setXYZW(i, u.ph, u.amp, u.akt, u.sitter ? 3 : u.skidar ? 1 : (u.pike && !u.strid) || u.halla ? 2 : 0);          // halla: händerna håller något (skottkärran, lien i folkliv.js) och svänger inte
         if (u.pike && np < 420 && u.fall < 0.5) pike.setMatrixAt(np++, m4);
         if (u.skidar && ns < 140) { e3.set(0, u.ang, 0); q4.setFromEuler(e3); p3.y = gy + 0.012; m4.compose(p3, q4, s3); ski.setMatrixAt(ns++, m4); }
       }

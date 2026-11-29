@@ -16,7 +16,7 @@
   const TRAKT = 32;          // så långt från platsen där regenten är rider han runt mellan sina orter (Mora–Hedemora ryms, Mora–Gävle inte)
 
   const W = V.Varld = {
-    tomt, P: R.P,
+    tomt, P: R.P, vandrare,          // vandrare: folket i orterna, som folkliv.js ger sysslor
     init(sc) {
       R.kapaVandor = true;          // vägar utan blindtarmar i båda världarna
       scene = sc; W._kristina = null; W._kring = null; W._kvar = null; W._borta = false; W._plats = null; W._placerad = false; W._byggda = {}; W._foljer = null; W._foljVis = null; if (W._foljMig === undefined) W._foljMig = 1; Folk.init(sc); Fx.init(sc); V.Gustav.init(sc, (D.VARLDAR[G.s.varld] || D.VARLDAR[1]).hjalte === 'kristina' ? 'sten' : (D.VARLDAR[G.s.varld] || D.VARLDAR[1]).hjalte); V.Bud.init(sc, 'bud'); V.Bud.kanSkida = G.s.varld === 1;          // bud på skidor hör Dalarna och Gustavs tid till
