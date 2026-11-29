@@ -248,7 +248,7 @@
     let sk = B.K * SKALA; const id = p.st[0], start = p.st[3][0][0] === ST ? ST : (p.st[3].find(f => f[1] >= 2) || [0])[0];
     const planerad = !p.egen && start >= 1580, dansk = (p.lat < 56.95 && p.lon < 16.3) || (p.lon < 12.5 && p.lat < 57.55);          // Skåne, Blekinge, Halland och Danmark
     const plan = stadsplan(id, n, planerad), d = STAD[id] || {}, rnd = slump(id + 'h');
-    { let ext = 0.5; for (const it of plan.ut) ext = Math.max(ext, it.typ === 'mur' ? Math.max(it.rx, it.rz) : Math.hypot(it.x || 0, it.z || 0) + 0.5); if (maxR && ext * sk > maxR) sk = maxR / ext; }          // ingen stad flyter ihop med grannen
+    { let ext = 0.5; for (const it of plan.ut) ext = Math.max(ext, it.typ === 'mur' ? Math.max(it.rx, it.rz) : Math.hypot(it.x || 0, it.z || 0) + 0.5); if (maxR && ext * sk > maxR) sk = maxR / ext; p._r = ext * sk; }          // ingen stad flyter ihop med grannen; p._r = hur långt ut husen når (världens mått), för vägarna förbi (varld.js)
     let u = landRiktning(p.x, p.z, seed);
     if (plan.f === 'a' || xNu(d).indexOf('a') >= 0) { const ar = aRiktning(p.x, p.z); if (ar) u = plan.f === 'a' ? [-ar[1], ar[0]] : u; }          // ån: gatorna längs ån
     const rot = Math.atan2(u[0], u[1]), c = Math.cos(rot), s = Math.sin(rot), y0 = G.groundAt(p.x, p.z);
@@ -291,7 +291,7 @@
     const Vd = D.VARLDAR && D.VARLDAR[S.varld]; if (Vd && Vd.orter) for (const id in Vd.orter) ut[id] = 1;
     return ut;
   }
-  let husNyckel = '';
+  let husNyckel = '', ritade = [];
   function rita() {
     if (!scene || !V.Bygge || !V.MB) return;
     const ar = arNu(), nyckel = ar + ':' + Object.keys(V.Game.s.bas).length + ':' + V.Game.s.varld + ':' + V.Game.s.nasta; if (nyckel === husNyckel && grupp) return; husNyckel = nyckel; ritatAr = ar;          // stegen byter ägare på orterna, och därmed flaggorna
@@ -310,6 +310,7 @@
       if (maxR < 0.6) maxR = 0.6;
       const m = hus(p, l.n, lagg().indexOf(p) + 1, maxR); m.position.set(p.x, V.Geo.groundAt(p.x, p.z), p.z); grupp.add(m);
       flaggaVid(p.st[0], p.lon, p.lat, p.x, p.z, Math.min(1, maxR / 2.5)); });
+    ritade = mina.map(p => ({ id: 'ort:' + p.st[0], x: p.x, z: p.z, r: p._r || 1.5 }));          // de små städerna som står just nu: vägarna går förbi dem (varld.js _runt)
     // orterna som spelet ritar utan att de är egna baser (Varld._orter och de kända byggnaderna): också de hissar sin flagga
     for (const id in ritas) { if (V.DATA.BASER.some(b => b.id === id) || !V.Rike.P[id]) continue; const q = V.Rike.P[id], ll = V.Geo.toLonLat(q.x, q.z); if (V.Geo.sdAt(q.x, q.z) < 0.3) continue; flaggaVid(id, ll[0], ll[1], q.x, q.z, 1); }
     scene.add(grupp);
@@ -440,5 +441,5 @@
     else if (L && L.ORT && L.ORT[id]) ll = [L.ORT[id][0], L.ORT[id][1]];
     return ll ? agare(id, ll[0], ll[1]) : [null, false];
   };
-  V.Orter = { agare, kandaPlats, STADER, lage, lagg: () => lagg(), rita };
+  V.Orter = { agare, kandaPlats, STADER, lage, lagg: () => lagg(), rita, ritade: () => ritade };
 })();

@@ -67,8 +67,8 @@
     mur(mb, -1.75, -1.25, 1.75, -1.25, 0.62, mc, ml); mur(mb, -1.75, -1.25, -1.75, 1.25, 0.62, mc, ml); mur(mb, 1.75, -1.25, 1.75, 1.25, 0.62, mc, ml);
     mur(mb, -1.75, 1.25, -0.98, 1.25, 0.62, mc, ml); mur(mb, -0.42, 1.25, 1.75, 1.25, 0.62, mc, ml);
     // Muren och rundlarna från 1536; vallgraven och porthuset med vindbrygga först 1541–1547 (sv. Wikipedia, Tre Kronor, läst 2026-11-29)
-    if (tegel) { for (const [x, z] of [[-1.75, -1.25], [1.75, -1.25], [-1.75, 1.25], [1.75, 1.25]]) runt(mb, x, z, 0.3, 0.78, TEGEL, TEGELL, 'kon'); if (Y >= 1541) { fyr(mb, -0.7, 1.25, 0.56, 1.05, TEGEL, TEGELL); port(mb, -0.7, 1.534, 0.26, 0.38); } else port(mb, -0.7, 1.26, 0.3, 0.4); }          // porthuset
-    else { for (const [x, z] of [[-1.75, -1.25], [1.75, -1.25], [-1.75, 1.25], [1.75, 1.25]]) fyr(mb, x, z, 0.42, 0.9, STEN, STENL); port(mb, -0.7, 1.26, 0.3, 0.4); }
+    if (tegel) { for (const [x, z] of [[-1.75, -1.25], [1.75, -1.25], [-1.75, 1.25], [1.75, 1.25]]) runt(mb, x, z, 0.3, 0.78, TEGEL, TEGELL, 'kon'); if (Y >= 1541) fyr(mb, -1.28, 1.42, 0.52, 1.05, TEGEL, TEGELL); }          // porthuset vid portöppningen (öppningen själv står fri, så att man kan gå in och ut: Johannes 2026-11-29, figurerna ska gå på vägarna)
+    else { for (const [x, z] of [[-1.75, -1.25], [1.75, -1.25], [-1.75, 1.25], [1.75, 1.25]]) fyr(mb, x, z, 0.42, 0.9, STEN, STENL); }          // porten i södra muren står öppen
     // högborgens längor kring en trång gård
     const j3 = Y >= 1575;          // Johan III:s renässansgavlar
     langa(mb, 0.15, -0.82, 2.9, 1.15, 0.6, STEN, STENL, TAK, { trapp: j3 });

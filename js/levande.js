@@ -329,7 +329,7 @@
     const R = V.Rike, kedja = [fran].concat(via || [], [till]); let pts = [];
     for (let k = 0; k + 1 < kedja.length; k++) {
       const a = kedja[k], b = kedja[k + 1]; let del;
-      if (R.P[a] && R.P[b]) del = sjo ? R.seaPath(a, b) : R.path(a, b);
+      if (R.P[a] && R.P[b]) { del = sjo ? R.seaPath(a, b) : R.path(a, b); if (!sjo && V.Varld && V.Varld._runt) try { del = V.Varld._runt(del, a, b, true); } catch (e) { /* som förut */ } }          // förbi städerna på vägen (Johannes 2026-11-29: håll er på vägarna)
       else { const p = punkt(a), q = punkt(b); del = [[p.x, p.z], [q.x, q.z]]; }
       if (sjo && R.P[a] && R.P[a].hav && k === 0) del = [[R.P[a].x, R.P[a].z]].concat(del);
       if (sjo && R.P[b] && R.P[b].hav && k === kedja.length - 2) del = del.concat([[R.P[b].x, R.P[b].z]]);

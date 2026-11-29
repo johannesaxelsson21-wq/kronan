@@ -189,7 +189,11 @@
   class Tomt {
     constructor(base, p) { this.b = base; this.p = p; this.K = K; this.occ = []; this.vag = [];
       // vägarna in till platsen hålls fria, så blir det gator mellan husen
-      for (const pts of (V.Rike.vagarVid ? V.Rike.vagarVid(base.id) : [])) { let last = null; for (const q of pts) { const d = Math.hypot(q[0] - p.x, q[1] - p.z); if (d > 9) break; if (last && Math.hypot(q[0] - last[0], q[1] - last[1]) < 0.5) continue; last = q; this.occ.push([(q[0] - p.x) / K, (q[1] - p.z) / K, 0.36]); this.vag.push([(q[0] - p.x) / K, (q[1] - p.z) / K]); } }
+      // vägen hålls fri ända ut förbi förstäderna, med punkter tätt nog att inget hus hamnar mellan dem (Johannes 2026-11-29: budet gick in i husen)
+      const ut0 = Math.max(9, V.Rike.RADIE[base.slag] * (base.stor ? 1.35 : 1) * 1.35 + 0.5);
+      for (const pts0 of (V.Rike.vagarVid ? V.Rike.vagarVid(base.id) : [])) {
+        const pts = []; for (let k = 0; k < pts0.length; k++) { if (k) { const a = pts0[k - 1], b = pts0[k], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.45); for (let j = 1; j < n; j++) pts.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); } pts.push(pts0[k]); }
+        let last = null; for (const q of pts) { const d = Math.hypot(q[0] - p.x, q[1] - p.z); if (d > ut0) break; if (last && Math.hypot(q[0] - last[0], q[1] - last[1]) < 0.4) continue; last = q; this.occ.push([(q[0] - p.x) / K, (q[1] - p.z) / K, 0.36]); this.vag.push([(q[0] - p.x) / K, (q[1] - p.z) / K]); } }
       for (const h of V.DATA.BYGGNADER) if (h.plats === base.id && !h.niva && h.x !== undefined && h.id !== 'torn') { this.occ.push([h.x, h.z, h.tomt && V.Game && V.Game.s && V.Game.s.varld === (h.varld || 0) ? h.tomt : 0.75]);          // köpta byggnader har sin plats från början (tomt: rådstugan har en tom tomt runt sig att växa på, husniva.js)
         if (h.sikt) for (const q of h.sikt) this.occ.push([h.x + q[0], h.z + q[1], q[2]]); }          // sikt: en fri gång söderut, så att inga hus skymmer byggnaden för kameran (Johannes 2026-11-29)
       this.rnd = Geo.rng(base.id.length * 7919 + base.id.charCodeAt(0) * 131 + base.id.charCodeAt(1)); this.R = V.Rike.RADIE[base.slag] * (base.stor ? 1.35 : 1); }
@@ -288,7 +292,8 @@
       if (s === 0) {
         // slottet och domkyrkan där de låg i verkligheten när orter.js vet det (Åbo: slottet vid åns mynning, domkyrkan i staden), annars
         // som förut. Platserna tas före husen, så att inga hus hamnar där och domkyrkan inte senare ställs framför något som byggs (Johannes 2026-11-29).
-        const lg = (b.borg || b.dom) && V.Stadsplan ? V.Stadsplan(b.id, t.p) || {} : {}, bp = lg.borg || [2.3, -1.6];
+        const lg = (b.borg || b.dom) && V.Stadsplan ? V.Stadsplan(b.id, t.p) || {} : {}; let bp = lg.borg || [2.3, -1.6];
+        if (b.borg && !t.ok(bp[0], bp[1], 1.1)) { search: for (let r = 0.3; r < 2.4; r += 0.3) for (let v = 0; v < 6.283; v += 0.35) { const x = bp[0] + Math.cos(v) * r, z = bp[1] + Math.sin(v) * r; if (t.ok(x, z, 1.1)) { bp = [x, z]; break search; } } }          // borgen står inte på vägen in
         if (b.borg) { t.take(bp[0], bp[1], 1.5); t.borgPos = bp; }
         if (b.dom && lg.dom) { t.take(lg.dom[0], lg.dom[1], 1.3); t.domPos = lg.dom; }
         t.take(0, 0.5, 0.5); put(0, 0.5, 0, eld); fire.push({ x: t.p.x, z: t.p.z + 0.5 * K, y: t.p.y }); addSmoke(t, 0, 0.3, 0.5, 'eld');
@@ -358,7 +363,14 @@
     for (let k = 0; k < n; k++) {
       const a0 = k / n * 6.283 + 0.2, a1 = (k + 1) / n * 6.283 + 0.2, x0 = Math.cos(a0) * R, z0 = Math.sin(a0) * R * 0.85, x1 = Math.cos(a1) * R, z1 = Math.sin(a1) * R * 0.85, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
       if (Geo.sdAt(t.p.x + mx * K, t.p.z + mz * K) < 0.5 || (Math.abs(a0 - 1.57) < 0.4)) continue;        // ingen mur i vattnet, och en öppning för porten i söder
-      mb.push().move(0, t.y(mx, mz), 0); mur(mb, x0, z0, x1, z1, 0.5); if (k % 3 === 0) rundtorn(mb, x0, z0, 0.24, 0.75); mb.pop();
+      // en port där en väg går in i staden, med ett torn på var sida (Johannes 2026-11-29: budet gick in i muren; vägarna går nu genom portar)
+      // Bara själva porten står öppen (ett fritt gap på ungefär 1,0, med ett torn på var sida), resten av muren står kvar (förut föll hela
+      // murbiten bort där vägen gick: ett stort hål i Stockholms mur).
+      const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz) || 1, G2 = 0.68 / L, uSeg = q => ((q[0] - x0) * dx + (q[1] - z0) * dz) / (L * L), dSeg = q => { const u = Math.max(0, Math.min(1, uSeg(q))); return Math.hypot(q[0] - x0 - u * dx, q[1] - z0 - u * dz); };
+      const portar = []; t.vag.forEach(q => { if (dSeg(q) >= 0.55) return; const u = Math.max(G2, Math.min(1 - G2, uSeg(q))); if (!portar.some(p => Math.abs(p - u) < G2 * 2.5)) portar.push(u); }); portar.sort((a, b) => a - b);
+      const bit = (ua, ub) => { if (ub - ua < 0.04 / L) return; const ax = x0 + dx * ua, az = z0 + dz * ua, bx = x0 + dx * ub, bz = z0 + dz * ub; mb.push().move(0, t.y((ax + bx) / 2, (az + bz) / 2), 0); mur(mb, ax, az, bx, bz, 0.5); mb.pop(); };
+      let u0 = 0; portar.forEach(u => { bit(u0, u - G2); for (const s of [-1, 1]) { const q = [x0 + dx * (u + s * G2), z0 + dz * (u + s * G2)]; mb.push().move(0, t.y(q[0], q[1]), 0); rundtorn(mb, q[0], q[1], 0.18, 0.72); mb.pop(); } u0 = u + G2; });
+      bit(u0, 1); if (k % 3 === 0 && !portar.length) { mb.push().move(0, t.y(x0, z0), 0); rundtorn(mb, x0, z0, 0.24, 0.75); mb.pop(); }
     }
   }
 

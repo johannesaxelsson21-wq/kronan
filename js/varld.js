@@ -27,6 +27,7 @@
         const g = grp[b.id] = new THREE.Group(); g.position.set(p.x, p.y, p.z); g.scale.setScalar(B.K); sc.add(g);
       }
       for (const e of R.roads()) World.Paint.road(e, 0.13);
+      W._forbiRitad = {}; for (const key of (G.s.forbi || [])) { const q = key.split(' ').map(r => r.split(',').map(Number)); if (q.length > 1) { World.Paint.road(q, 0.13); W._forbiRitad[key] = 1; } }          // förbifarterna runt städerna
       World.Paint.commit();
       V.Levande && V.Levande.init(sc);          // de andra personerna i historien (levande.js)
     },
@@ -227,7 +228,8 @@
       const fr = W._ruttKlar && W._placerad ? W._framTill() : null;          // vägen han är på just nu, i den gamla rundan
       route = [];
       if (tour.length === 1) { /* en enda plats och ingen runda: hjälten står vid sin plats (se _gustav) */ }
-      else tour.forEach((id, i) => { const pts = R.path(id, tour[(i + 1) % tour.length]); route.push({ pts, len: R.length(pts), to: tour[(i + 1) % tour.length], from: id }); });
+      else tour.forEach((id, i) => { const pts = W._runt(R.path(id, tour[(i + 1) % tour.length]), id, tour[(i + 1) % tour.length], true);          // förbi städerna på vägen, in i den han ska till
+      route.push({ pts, len: R.length(pts), to: tour[(i + 1) % tour.length], from: id }); });
       // fortsätt därifrån han är: gå först till närmaste bas på den nya rundan
       const ry = W._ryttare(), gx = ry.x, gz = ry.z;
       if (W._ruttKlar && route.length && W._placerad) {          // _placerad: ryttaren har stått på rundan minst en gång (annars finns ingen plats att fortsätta ifrån)
@@ -287,10 +289,12 @@
           else if (stod && stod !== u.plats) pts = [[V.Gustav.x, V.Gustav.z]].concat(R.path(stod, u.plats));
           else pts = grafHar(u.plats) ? [[V.Gustav.x, V.Gustav.z]].concat(full) : [[V.Gustav.x, V.Gustav.z], [mal.x, mal.z]];
         }
-        else { const ut = W._utanfor(hem, mal), c = R.P[hem], rr = Math.hypot(ut[0] - c.x, ut[1] - c.z) + 0.5; pts = [ut].concat(grafHar(u.plats) ? full.filter(q => Math.hypot(q[0] - c.x, q[1] - c.z) > rr) : [[mal.x, mal.z]]); if (pts.length < 2) pts.push([mal.x, mal.z]); }          // armén samlas utanför staden, på den sida som vetter mot målet
+        else { const ut = W._utanfor(hem, mal), c = R.P[hem], rr = Math.hypot(ut[0] - c.x, ut[1] - c.z) + 0.5; let rest = grafHar(u.plats) ? full.filter(q => Math.hypot(q[0] - c.x, q[1] - c.z) > rr) : [[mal.x, mal.z]];
+          if (rest.length > 1) { let m = 0, bd = 1e9; rest.forEach((q, i) => { const d = Math.hypot(q[0] - ut[0], q[1] - ut[1]); if (d < bd) { bd = d; m = i; } }); rest = rest.slice(Math.min(m, rest.length - 2)); }          // ut på vägen där den är närmast, inte tvärs genom staden (Johannes 2026-11-29)
+          pts = [ut].concat(rest); if (pts.length < 2) pts.push([mal.x, mal.z]); }          // armén samlas utanför staden, på den sida som vetter mot målet
       }
       else pts = grafHar(u.plats) && grafHar(fran) ? R.path(fran, u.plats) : [[R.P[fran].x, R.P[fran].z], [R.P[u.plats].x, R.P[u.plats].z]];
-      pts = W._runt(pts, sjalv ? hem : fran, u.plats, u.slag === 'rid');
+      pts = W._runt(pts, sjalv ? hem : fran, u.plats, u.slag === 'rid' || u.slag === 'bud', u.slag === 'tag');          // budet går in i staden, en här stannar utanför och samlas utanför
       return { pts, fran, hem, sjalv };
     },
     // Räkna ut vägen och hur lång tid färden tar, och be spelet skicka iväg dem.
@@ -361,25 +365,68 @@
       const ab = hs >= hf ? [pt(cf, cs - hs), pt(cf, cs + hs)] : [pt(cf - hf, cs), pt(cf + hf, cs)];
       return [ab[0][0], ab[0][1], ab[1][0], ab[1][1], Math.min(hs, hf) + marg];
     },
-    // Ingen går rakt genom en stad eller en borg: vägen börjar och slutar vid kanten av platsen, och böjer av runt allt annat med hus på vägen.
-    // inIMalet = man ska in i platsen (en ritt in i staden), då går vägen ända fram.
-    _hinder() { const ut = []; for (const b of D.BASER) if (steg[b.id].length) ut.push({ id: b.id, x: R.P[b.id].x, z: R.P[b.id].z, r: tomt[b.id].R * 0.5 + 0.5 }); if (dekor.staket) ut.push({ id: 'staket', x: R.P.staket.x, z: R.P.staket.z, r: 2.4 }); return ut; },
-    _runt(pts, startId, malId, inIMalet) {
-      const H = W._hinder(), inne = (q, h) => Math.hypot(q[0] - h.x, q[1] - h.z) < h.r, hs = H.find(h => h.id === startId), hm = H.find(h => h.id === malId), kant = (h, q) => { const d = Math.hypot(q[0] - h.x, q[1] - h.z) || 1; return [h.x + (q[0] - h.x) / d * h.r, h.z + (q[1] - h.z) / d * h.r]; };
+    // Ingen går rakt genom en stad eller en borg. Johannes 2026-11-29: "så de håller sig på vägarna ... om de går förbi en stad tar de en väg,
+    // om de ska in i staden så viker de av, men de ska ha olika path". Den som ska förbi en stad (spelets egna orter och de små städerna i
+    // orter.js) följer vägen fram till stadens utkant, tar en förbifart runt husen och murarna och kommer ut på vägen igen på andra sidan.
+    // Förbifarterna målas på kartan som vägar (och sparas, så de finns kvar). Den som ska in i staden (inIMalet: budet, den som rider) följer
+    // vägen ända in, genom porten i muren. Den som ska stanna utanför (härar) slutar vid kanten som förut. utStart = vägen börjar vid kanten av
+    // startplatsen (en här som samlas utanför), annars börjar den inne i staden och går ut längs gatan.
+    _hinder() {
+      const ut = [];
+      for (const b of D.BASER) if (steg[b.id].length) { const t = tomt[b.id]; ut.push({ id: b.id, x: R.P[b.id].x, z: R.P[b.id].z, r: t.R * 0.5 + 0.5, ytter: t.R * (b.slag === 'stad' ? 1.3 : 1.12) + 0.3 }); }
+      if (dekor.staket) ut.push({ id: 'staket', x: R.P.staket.x, z: R.P.staket.z, r: 2.4, ytter: 2.6 });
+      try { if (V.Orter && V.Orter.ritade) for (const o of V.Orter.ritade()) if (!ut.some(h => Math.hypot(h.x - o.x, h.z - o.z) < h.r + o.r * 0.5)) ut.push({ id: o.id, x: o.x, z: o.z, r: o.r, ytter: o.r + 0.6, liten: 1 }); } catch (e) { /* kartan inte klar */ }
+      return ut;
+    },
+    _runt(pts, startId, malId, inIMalet, utStart) {
+      // går vägen genom ett hus inne i start- eller målstaden även efter lagningen (en gård eller gruva utan fri väg ut), börjar eller slutar den vid kanten i stället
+      const p0 = W._runt1(pts, startId, malId, inIMalet, utStart), H = V.Hinder; if (!H || !H.avst || p0.length < 2) return p0;
+      const genom = (p, fran, till) => { for (let k = Math.max(1, fran); k < Math.min(p.length, till); k++) { const a = p[k - 1], b = p[k], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.1); for (let j = 0; j <= n; j++) if (H.avst(a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n) < 0.08) return true; } return false; };
+      const n = p0.length, borjan = !utStart && !!startId && genom(p0, 1, Math.min(n, 40)), slutet = inIMalet && !!malId && genom(p0, Math.max(1, n - 40), n);
+      let p = borjan || slutet ? W._runt1(pts, startId, malId, inIMalet && !slutet, utStart || borjan) : p0;
+      // finns det ändå ett hus på första eller sista biten (en borg mitt i en liten stad), så börjar man efter det och stannar framför det
+      const prov = []; for (let k = 1; k < p.length; k++) { const a = p[k - 1], b = p[k], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.1)); for (let j = k === 1 ? 0 : 1; j <= m; j++) prov.push([a[0] + (b[0] - a[0]) * j / m, a[1] + (b[1] - a[1]) * j / m, k]); }
+      const L = prov.length, i0 = Math.floor(L * 0.25), i1 = Math.floor(L * 0.75), fritt = q => H.avst(q[0], q[1]) >= 0.08;
+      let sist = -1; for (let i = 0; i < i0; i++) if (!fritt(prov[i])) sist = i;
+      let forst = L; for (let i = L - 1; i > i1; i--) if (!fritt(prov[i])) forst = i;
+      if (sist >= 0 || forst < L) { const a = sist >= 0 ? sist + 1 : 0, e = forst < L ? forst - 1 : L - 1; if (e > a) { const q = prov[a], r = prov[e], mitt = p.slice(q[2], r[2]); p = [[q[0], q[1]]].concat(mitt, [[r[0], r[1]]]); } }
+      return p;
+    },
+    _runt1(pts, startId, malId, inIMalet, utStart) {
+      const H = W._hinder(), inne = (q, h, r) => Math.hypot(q[0] - h.x, q[1] - h.z) < (r || h.r), kant = (h, q) => { const d = Math.hypot(q[0] - h.x, q[1] - h.z) || 1; return [h.x + (q[0] - h.x) / d * h.r, h.z + (q[1] - h.z) / d * h.r]; };
+      const naraId = id => { const P = id && R.P[id]; return P ? H.find(h => h.id === id || (h.liten && Math.hypot(h.x - P.x, h.z - P.z) < h.ytter)) : null; };
+      const hs = naraId(startId), hm = naraId(malId);
       let p = pts.slice();
-      if (hs && inne(p[0], hs)) { let k = 0; while (k < p.length - 1 && inne(p[k], hs)) k++; p = [kant(hs, p[k])].concat(p.slice(k)); }
+      if (hs && utStart && inne(p[0], hs)) { let k = 0; while (k < p.length - 1 && inne(p[k], hs)) k++; p = [kant(hs, p[k])].concat(p.slice(k)); }
       if (hm && !inIMalet && inne(p[p.length - 1], hm)) { let k = p.length - 1; while (k > 0 && inne(p[k], hm)) k--; p = p.slice(0, k + 1).concat([kant(hm, p[k])]); }
+      // tätare punkter, så att förbifarten börjar och slutar där vägen når stadens utkant
+      const tat = []; for (let k = 0; k < p.length; k++) { if (k) { const a = p[k - 1], b = p[k], n = Math.floor(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.3); for (let j = 1; j < n; j++) tat.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); } tat.push(p[k]); } p = tat;
+      const blott = (x, z) => Geo.sdAt(x, z) < 0.3 || (Geo.freshAt && Geo.freshAt(x, z) > 0.5);
       for (const h of H) {
         if (h === hs || h === hm) continue;
-        p = p.filter((q, k) => k === 0 || k === p.length - 1 || !inne(q, h));          // punkter mitt i platsen stryks
-        for (let k = 0; k + 1 < p.length; k++) {
-          const a = p[k], b = p[k + 1], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((h.x - a[0]) * dx + (h.z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
-          let nx = a[0] + dx * t - h.x, nz = a[1] + dz * t - h.z, d = Math.hypot(nx, nz); if (d >= h.r || t <= 0.001 || t >= 0.999) continue;
-          if (d < 0.05) { nx = -dz; nz = dx; d = Math.hypot(nx, nz) || 1; }
-          p.splice(k + 1, 0, [h.x + nx / d * (h.r + 0.6), h.z + nz / d * (h.r + 0.6)]); k++;
+        for (let k = 1; k < p.length - 1; k++) {
+          if (!inne(p[k], h, h.ytter)) continue;
+          let j = k; while (j < p.length - 1 && inne(p[j], h, h.ytter)) j++;
+          if (j >= p.length - 1) break;          // vägen slutar i staden: den har ingen andra sida
+          const A = p[k - 1], Bp = p[j], a0 = Math.atan2(A[1] - h.z, A[0] - h.x); let a1 = Math.atan2(Bp[1] - h.z, Bp[0] - h.x), d = a1 - a0;
+          while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+          const rb = h.ytter + 0.15, bage = dd => { const n = Math.max(2, Math.ceil(Math.abs(dd) / 0.18)), q = []; for (let i = 1; i < n; i++) { const a = a0 + dd * i / n; q.push([h.x + Math.cos(a) * rb, h.z + Math.sin(a) * rb]); } return q; };
+          const ett = bage(d), andra = bage(d > 0 ? d - 2 * Math.PI : d + 2 * Math.PI), vat = q => q.filter(r => blott(r[0], r[1])).length;
+          const val = vat(ett) <= vat(andra) ? ett : andra; if (vat(val) > 0) { k = j; continue; }          // runt staden går det bara genom vatten: vägen går genom staden, längs gatan
+          p = p.slice(0, k).concat(val, p.slice(j)); W._forbifart([A].concat(val, [Bp]));
+          k += val.length;
         }
       }
+      // inne i staden där man börjar eller slutar: där vägen går genom ett hus, en mur eller en borg tar man gatan runt (js/hinder.js)
+      try { if (V.Hinder) { const n = p.length; if (V.Hinder.plats) { p[0] = V.Hinder.plats(p[0][0], p[0][1], 0.18) || p[0]; p[n - 1] = V.Hinder.plats(p[n - 1][0], p[n - 1][1], 0.18) || p[n - 1]; }          // start och mål på fri mark
+        if (V.Hinder.laga) { p = V.Hinder.laga(p, 0.18, true) || p; p = V.Hinder.laga(p, 0.18, false) || p; } } } catch (e) { /* som den är */ }          // går det inte runt på land, så runt längs stranden
       return p;
+    },
+    // förbifarten målas som en väg på kartan, och sparas så att den finns kvar när spelet laddas
+    _forbifart(q) {
+      const S = G.s, key = q.map(r => r[0].toFixed(1) + ',' + r[1].toFixed(1)).join(' '); W._forbiRitad = W._forbiRitad || {}; if (W._forbiRitad[key]) return;
+      W._forbiRitad[key] = 1; World.Paint.road(q, 0.13); paintDirty = true;
+      if (S) { const L = S.forbi || (S.forbi = []); if (L.indexOf(key) < 0) { L.push(key); if (L.length > 80) L.shift(); } }
     },
     // Går det ingen väg dit samlas tåget strax utanför platsen där hjälten står, på den sida som vetter mot målet (annars går det rakt genom husen)
     _utanfor(id, mal) { const p = R.P[id], dx = mal.x - p.x, dz = mal.z - p.z, L = Math.hypot(dx, dz) || 1, r = Math.max(1.5, Math.min((tomt[id] ? tomt[id].R * 0.8 : 2) + 0.6, L - 6)); return [p.x + dx / L * r, p.z + dz / L * r]; },
@@ -414,7 +461,7 @@
       const S = G.s; let best = null, bd = 1e9;
       for (const a in S.bas) { if (G.BAS[a].ger !== 'man' || !grafHar(a)) continue; for (const b in S.bas) { if (G.BAS[b].ger !== 'mark' || !grafHar(b)) continue; const p = R.P[a], q = R.P[b], d = Math.hypot(p.x - q.x, p.z - q.z); if (d < bd) { bd = d; best = [a, b]; } } }
       if (!best) { const m = Object.keys(S.bas).filter(id => G.BAS[id].ger === 'mark' && grafHar(id)); if (m.length < 2) return; best = [m[1], m[0]]; }
-      const pts = svans(W._runt(R.path(best[0], best[1]), best[0], best[1], false), 24), v = { pts, len: R.length(pts), enh: [], till: best[1], nr }; W.skattTill = best[1]; if (!skattVis) skattVis = []; skattVis.push(v);
+      const pts = svans(W._runt(R.path(best[0], best[1]), best[0], best[1], false, true), 24), v = { pts, len: R.length(pts), enh: [], till: best[1], nr }; W.skattTill = best[1]; if (!skattVis) skattVis = []; skattVis.push(v);
       for (let k = 0; k < 6; k++) v.enh.push(Folk.add(pts[0][0], pts[0][1], S.las.flotta ? 'knekt' : 'bonde', { pike: k % 2 === 0, gar: true }));
     },
     _skattSlut(nr) { if (!skattVis) return null; let ut = null; skattVis = skattVis.filter(v => { if (nr === undefined || v.nr === nr) { v.enh.forEach(e => Folk.remove(e)); ut = v; return false; } return true; }); return ut; },
