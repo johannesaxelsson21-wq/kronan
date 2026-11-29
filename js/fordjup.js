@@ -74,6 +74,67 @@
         'Först slår hären läger på Norrmalm, på Brunkebergsåsen norr om staden. Sedan flyttar de lägret till Södermalm, där det är lättare att försvara sig.',
         'Två gånger försöker de storma staden. Båda gångerna misslyckas det, och Stockholm håller.',
         'Sten Sture är utanför staden. Där samlar han en här för att bryta belägringen.'] },
+      // ---- ett om varje slag (2026-11-30): det man vet före slaget, i en röd tråd ----
+      vadla1517: { fraga: 'Hur kommer danskarna hit?', text: [
+        'I maj seglar den danska flottan från Köpenhamn mot Stockholm. Den 3 augusti är den framme, och soldaterna går i land på Djurgårdslandet vid Gärdet, strax intill staden.',
+        'De ska undsätta ärkebiskopen Gustav Trolle. Sedan förra året sitter han instängd i sin borg Stäket i Mälaren, och Sten Stures män belägrar den.',
+        'Vägen till borgen går förbi Stockholm. Sten Sture går ut från staden med sina ryttare för att möta danskarna innan de når fram.'] },
+      asunden1520: { fraga: 'Varför anfaller Kristian nu?', text: [
+        'Det hänger ihop med Stäket. Hösten 1517 avsatte riksmötet ärkebiskopen Gustav Trolle och beslöt att hans borg skulle rivas. Nu är den riven. Men enligt kyrkans lag får bara påven avsätta en ärkebiskop.',
+        'Därför har kyrkan lyst bann över Sten Sture och hans män, och hela Sverige ligger under interdikt. Kristian kan säga att han går i krig för kyrkans sak.',
+        'Han har hyrt vältränade knektar i Nordtyskland. Mitt i vintern går hans här under Otto Krumpen från Halland in i Västergötland, upp genom Ätrans dal.',
+        'Sten Sture rider till Västergötland för att leda försvaret. Hans här samlas vid Bogesund, på norra stranden av den frusna sjön Åsunden.'] },
+      uppsala1520: { fraga: 'Vad har hänt sedan Åsunden?', text: [
+        'Vid Åsunden träffades Sten Sture av en kanonkula i benet. Den 3 februari dör han i en släde på Mälarens is, på väg till Stockholm.',
+        'Hans änka Kristina Gyllenstierna tar befälet på Stockholms slott. Hon håller också Västerås, Kalmar, Nyköping och Finland, och hon skriver till allmogen i Södermanland och Rekarne.',
+        'Den 6 mars hyllar de flesta herrarna Kristian i Uppsala. Danskarna under Otto Krumpen håller staden.',
+        'Men bönderna ger inte upp. I Västerås samlas bönder och bergsmän med stöd från Dalarna och Stockholm, och i början av april tågar de mot Uppsala.'] },
+      stockholm1520: { fraga: 'Hur stängs Stockholm in?', text: [
+        'Efter Sten Stures död tar Kristian själv befälet över kriget.',
+        'Kalmar håller länge emot, men Søren Norby tar staden efter en lång belägring. Sedan seglar han till Stockholm.',
+        'I början av maj kommer Norbys flotta. Staden stängs från sjön, och två härar slår läger vid stadens förorter.',
+        'Kristian försöker köpa staden med salt och sill. På slottet Tre Kronor har försvararna bra kanoner.'] },
+      falun1521: { fraga: 'Varför går Gustav till Kopparberget?', text: [
+        'I januari väljer dalkarlarna i Mora Gustav Eriksson till sin hövitsman.',
+        'Vid koppargruvan i Falun sitter kungens fogde Kristoffer Olsson med skatten, och där har tyska köpmän sina bodar.',
+        'Gustav rider från Mora med några hundra dalkarlar, de flesta från trakten kring Siljan. Han vill ta fogden och skatten, och få bergsmännen med sig.'] },
+      brunnback1521: { fraga: 'Vad händer vid färjan?', text: [
+        'Upproret i Dalarna växer. I Västerås samlar Kristians män en här för att slå ner det.',
+        'Hären tågar norrut och slår läger vid färjan i Brunnbäck vid Dalälven. På andra sidan älven ligger Dalarna.',
+        'Dalkarlarna under Peder Svensson kommer mest från Falun. Gustav själv är inte med.'] },
+      vasteras1521: { fraga: 'Hur förbereder sig Gustavs här?', text: [
+        'I Hedemora har Gustav låtit slå mynt, klippingar, fyrkantiga nödmynt.',
+        'Den 23 april mönstrar hären vid Romfartuna kyrka, norr om Västerås. Där övas den och delas in i rotar och fänikor.',
+        'Den 28 april tågar hären mot Västerås. I staden och på slottet sitter danskarna under Didrik Slagheck.'] },
+      uppsala1521: { fraga: 'Vem går mot Uppsala?', text: [
+        'Medan Gustav ligger med hären vid Västerås går en bondehär under Lars Eriksson mot Uppsala.',
+        'Vid Enköping driver den danskarnas hövitsman Bengt Bjugg tillbaka till Uppsala.',
+        'I Uppsala håller Bjugg ärkebiskopsgården.'] },
+      stockholm1522: { fraga: 'Hur länge har Stockholm varit belägrat?', text: [
+        'Sedan midsommar 1521 ligger Gustavs här runt Stockholm, först vid Brunkeberg och från oktober vid Järva, Lovön och Sätra.',
+        'Försvararna gör flera utfall, och staden får mat och folk med skepp.',
+        'Efter avtalet med Lübeck flyttas lägren till Kungsholmen, Södermalm och Djurgården. I oktober 1522 kommer åtta örlogsskepp från Lübeck.'] },
+      kalmar1523: { fraga: 'Hur ser det ut i Kalmar?', text: [
+        'Kalmar är en av de sista platserna som håller för Kristian. I staden finns 60 tyska legoknektar.',
+        'Borgarna har fått höra att alla svenska borgare ska dödas om staden anfalls.',
+        'Gustav själv är inte här. Hans befälhavare Arvid Västgöte och Peder Hansson ligger utanför staden.'] },
+      tuna1528: { fraga: 'Varför kommer kungen till Tuna?', text: [
+        'Det är inte första gången dalkarlarna reser sig. 1525 försökte Peder Jakobsson och Knut Mikaelsson få med dem. De flydde till Norge och avrättades i februari 1527.',
+        'Daljunkern säger att han är Sten Stures son. Han har anhängare i Mora och Orsa, och kyrkoherdarna i Malung och Tuna står på hans sida.',
+        'Kungen kallade honom till riksdagen i Västerås 1527, för att möta Sten Stures änka Kristina Gyllenstierna. Han kom inte.',
+        'Nu, i februari 1528, kommer kungen själv till tinget i Tuna med en stor här.'] },
+      bornholm1535: { fraga: 'Varför seglar flottan mot Lübeck?', text: [
+        'Sverige har lånat stora summor av Lübeck under befrielsekriget. För att betala skulden måste varje sockenkyrka 1531 lämna en klocka.',
+        'Nu strider Lübeck om Danmarks tron, och Sverige går med Kristian III mot Lübeck.',
+        'Flottan under Måns Svensson Some seglar från Stockholm. I Söderköping köper den smör och säljer järn, och i Kalmar tar den ombord omkring 1 800 knektar.',
+        'Vid Gotland möter den sju preussiska skepp som slåss på samma sida.'] },
+      kisa1542: { fraga: 'Vem är det kungen skickar?', text: [
+        'Nils Dacke kommer från gränsbygden mot Blekinge.',
+        'Bönderna i Småland är arga över skatterna och över att kyrkornas silver tas. Kungen skickar sina hyrda tyska knektar mot dem, genom de djupa skogarna vid Kisa.'] },
+      virserum1543: { fraga: 'Vad har hänt sedan Kisa?', text: [
+        'Vid Kisa förlorade kungens knektar mot Dackes bönder i skogen. Den 8 november 1542 måste kungen gå med på stillestånd.',
+        'Sedan dess styr Dacke nästan hela Småland, utom Kalmar och Jönköping. Han håller ting i Växjö och sätter egna fogdar i häradena.',
+        'I mars 1543 ska kungens här från Linköping till Kalmar. För att slippa ett nytt bakhåll i skogen tar den vägen förbi Virserum.'] },
       stenshar: { fraga: 'Vem slåss för Sten Sture?', text: [
         'Sten Sture har inte pengar att hyra utländska knektar. Herrarna som har slotten och länen får behålla mycket av inkomsterna, och bygder som är viktiga för honom, som Dalarna, har fått skatten efterskänkt.',
         'I stället gör han som Sturarna före honom: en mindre skara tränade knektar slåss tillsammans med bönder som kallas samman när fienden kommer.',
@@ -477,14 +538,14 @@
     eg: { bonder: 'radet', slotten: 'slotten', krigsfolk: 'knektar', forvaltning: 'pyhy', bergsbruk: 'salasilver' },          // kungens egenskaper med Läs mer: ämnet från steget där egenskapen kommer (ui.js)
     hus: { bryggor: 'handeln', bryggor1: 'handeln', disting: 'disting', disting1: 'disting', hytta: 'hytta', silverhytta: 'silver', myntet: 'klipping', radstugaN: 'radstugan', vhamn: 'bergslagen', vhamn1: 'bergslagen', gavleHamn: 'gavle', garnison: 'aboslott', garnison1: 'aboslott' },          // byggnader med Läs mer i rutan över kortet (ui.js husKort)
     steg: {
-      sVasteras: ['unionen'], sAllmoge: ['radet'], sNykoping: ['hansdod'], sStaket: ['staket'], sVadla: ['kristian'],
-      sAbo: ['slotten'], sRiv: ['anklagelsen'], sBrannkyrka: ['kristian1518', 'stenshar'], sTegel: ['staketborg'], sAsunden: ['bannet'], sUppsala: ['herrarna'], sStockholm: ['kristina'],
-      budRattvik: ['dalkarlar'], vadstena: ['riksforestandare'], lubeck: ['lubeck'], blockad: ['norby'], kalmar: ['kristianfall'], strangnas: ['kungaval'], finland: ['finland'], malmo: ['skane'], betala1: ['skulden'], dal1: ['dalarna'], nt: ['nyalaran'], riksdag: ['kyrkan'], tuna: ['daljunkern'], klockor: ['klockorna'],
-      kopparberget2: ['dalarna2'], grevefejden: ['grevefejden'], pyhy: ['pyhy'],
-      orebro: ['arvrike'], arv: ['arvlag'], kisa: ['smaland'], viborg: ['ryssland'], hertigar: ['hertigar'], farval: ['testamentet'],
-      budLeksand: ['gustav'], kopparberget: ['bergsman'], gavle: ['gavle'], hedemora: ['klipping'], brunnback: ['slagheck'], vasteras: ['didrik'], uppsala: ['uppsala'], brunkeberg: ['trolle'],
+      sVasteras: ['unionen'], sAllmoge: ['radet'], sNykoping: ['hansdod'], sStaket: ['staket'], sVadla: ['vadla1517', 'kristian'],
+      sAbo: ['slotten'], sRiv: ['anklagelsen'], sBrannkyrka: ['kristian1518', 'stenshar'], sTegel: ['staketborg'], sAsunden: ['asunden1520', 'bannet'], sUppsala: ['uppsala1520', 'herrarna'], sStockholm: ['stockholm1520', 'kristina'],
+      budRattvik: ['dalkarlar'], vadstena: ['riksforestandare'], lubeck: ['lubeck'], blockad: ['stockholm1522', 'norby'], kalmar: ['kalmar1523', 'kristianfall'], strangnas: ['kungaval'], finland: ['finland'], malmo: ['skane'], betala1: ['skulden'], dal1: ['dalarna'], nt: ['nyalaran'], riksdag: ['kyrkan'], tuna: ['tuna1528', 'daljunkern'], klockor: ['klockorna'],
+      kopparberget2: ['dalarna2'], grevefejden: ['bornholm1535', 'grevefejden'], pyhy: ['pyhy'],
+      orebro: ['arvrike'], arv: ['arvlag'], kisa: ['kisa1542', 'smaland'], viborg: ['ryssland'], hertigar: ['hertigar'], farval: ['testamentet'],
+      budLeksand: ['gustav'], kopparberget: ['falun1521', 'bergsman'], gavle: ['gavle'], hedemora: ['klipping'], brunnback: ['brunnback1521', 'slagheck'], vasteras: ['vasteras1521', 'didrik'], uppsala: ['uppsala1521', 'uppsala'], brunkeberg: ['trolle'],
       stegeborg: ['melen'], slotten: ['kriget'], intag: ['belagring'], mariefred: ['kartusianer'], kroning: ['kroningen'], vastgota: ['vastgota'], kravelen: ['flottan'], sala: ['salasilver'],
-      gripsholm: ['gripsholm'], bibeln: ['bibeln'], kyrksilver: ['norman'], virserum: ['dacke'], fotfolk: ['knektar'], vadstenaslott: ['vadstena'], gardar: ['avelsgard'], helsingfors: ['helsingfors'], novgorod: ['ryskakriget']
+      gripsholm: ['gripsholm'], bibeln: ['bibeln'], kyrksilver: ['norman'], virserum: ['virserum1543', 'dacke'], fotfolk: ['knektar'], vadstenaslott: ['vadstena'], gardar: ['avelsgard'], helsingfors: ['helsingfors'], novgorod: ['ryskakriget']
     }
   };
 })();
