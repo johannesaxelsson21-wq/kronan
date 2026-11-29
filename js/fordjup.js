@@ -405,7 +405,20 @@
       ryskakriget: { fraga: 'Hur har kriget gått?', text: [
         'Jakob Bagge har seglat med flottan uppför Neva mot fästningen Nöteborg, och samtidigt har en här gått fram till lands. Det gav ingenting.',
         'Ryssarna har inte lyckats bättre. Deras anfall mot Viborg och Nyslott i januari förra året slutade med att de flydde.',
-        'Kungen har själv varit i Finland under kriget. Det kostar fruktansvärt mycket, och han är vred på livländarna och på sina söner Erik och Johan.'] }
+        'Kungen har själv varit i Finland under kriget. Det kostar fruktansvärt mycket, och han är vred på livländarna och på sina söner Erik och Johan.'] },
+      // ---- byggnadernas Läs mer (rutan över korten) ----
+      // Tillagt 2026-11-29 (Johannes: "en läs mer knapp också om man vill läsa om handeln som bedrivs"). Gäller förspelet och Gustavs värld (1512–1560).
+      // en.wikipedia, Stockholm during the Middle Ages: Koggahamnen "were the merchants' large sea-going ships were moored"; exporten sköttes från Kornhamnstorg och
+      // Järntorget; "trade was dominated by Germans"; i skattelängden 1460 "one third of the city's tax-paying population were Germans", "most originating from Lübeck,
+      // Danzig, and Westphalia"; tyskarna "formed an elite in the city centred on ... Järntorget". en.wikipedia, History of Stockholm (1500-talet): "German merchants and
+      // ships managed the export of Swedish primary products such as osmond iron, raw copper, and butter"; exporten ett sätt att få "salt, wine, and luxury goods";
+      // "the most important export item being bar iron and the most important destination Lübeck"; "one of the best natural harbours of the era".
+      // sv.wikipedia, Osmundjärn: en viktig svensk exportvara från 1200-talet till 1600-talet. sv.wikipedia, Hansan: Lübeck; Hansans storhetstid 1400-talet.
+      handeln: { fraga: 'Vad handlar man med vid bryggorna?', text: [
+        'Stockholm har en av de bästa hamnarna i Östersjön. Köpmännens stora havsgående skepp lägger till vid Koggahamnen, på stadens södra sida. Handeln sköts från torgen där, Järntorget och Kornhamnstorg.',
+        'Ut ur riket går järn, koppar och smör. Järnet säljs i små stycken som kallas osmundar. Den viktigaste hamnen dit det går är Lübeck, den ledande staden i Hansan, förbundet av tyska handelsstäder.',
+        'Tillbaka kommer det som inte finns i Sverige: salt, vin och dyra varor till herrarna.',
+        'Handeln sköts till stor del av tyska köpmän på tyska skepp. Många av stadens borgare är tyskar. De flesta kommer från Lübeck, Danzig och Westfalen. De är stadens förnämsta borgare och håller till kring Järntorget.'] },
     },
     // Nyheter mellan stegen: visas som en egen berättelseruta efter stegets ruta (UI.klart). Nyckel = steget de kommer efter.
     // SBL Sten Sture d.y. (34642): kung Hans död 20 febr 1513, "S fick tidigt underrättelse om kungens död". SBL Kristian II (11768): hyllad som tronföljare i Danmark 1487
@@ -415,6 +428,7 @@
         text: 'Ett bud kommer från Danmark: kung Hans är död. Hans son Kristian har länge varit hyllad som tronföljare, och nu ska han bli kung i Danmark och Norge. Enligt freden 1509 ska Sverige ta Kristian till kung, eller betala skatt till Danmark varje år.' }
     },
     // stegets id -> rutorna som hör till steget, i den ordning de visas
+    hus: { bryggor: 'handeln', bryggor1: 'handeln' },          // byggnader med Läs mer i rutan över kortet (ui.js husKort)
     steg: {
       sVasteras: ['unionen'], sAllmoge: ['radet'], sStaket: ['hansdod', 'staket'], sVadla: ['kristian'],
       sAbo: ['slotten'], sRiv: ['anklagelsen'], sBrannkyrka: ['stenshar'], sTegel: ['staketborg'], sAsunden: ['bannet'], sUppsala: ['herrarna'], sStockholm: ['kristina'],
