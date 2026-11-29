@@ -39,7 +39,7 @@
       UI.efter = klar; UI.berattar('Ditt mål', '', '<b>' + il.mal + '</b><br>' + slagHur(u), [], null); const kn = document.querySelector('#berattar button'); if (kn) kn.innerHTML = il.knapp + ' <svg viewBox="0 0 14 14"><path d="M3 2l8 5-8 5z"/></svg>'; };
     const upp = () => { if (!inled) return; inled.steg = 2; inled.t0 = performance.now(); const m = M(); if (!m) return mal(); const t = (f, ms) => inled.tid.push(setTimeout(f, ms));
       kam(m.f, 15); UI.text(il.fiendeRad, 4); t(() => { kam(m.e, 15); UI.text(il.egenRad, 4); }, 4200); t(mal, 8600); };
-    UI.efter = upp; UI.berattar(UI.platsnamn(u.plats), il.datum, u.mer, [], () => UI.merInfo(u));
+    UI.efter = upp; UI.berattar(il.plats || UI.platsnamn(u.plats), il.datum, u.mer, [], () => UI.merInfo(u));
     inled.vidare = () => { if (inled && inled.steg === 2) mal(); };
   }
   function handelse(typ, d) {
