@@ -98,7 +98,7 @@
       $('ak').addEventListener('pointerdown', e => { e.preventDefault(); UI.onTryck && UI.onTryck(); });
       const uppGor = () => { const a = G.s.aktivt; if (a && a.val) { G.valj(); V.Ljud && V.Ljud.spela('klocka'); } else UI.onSkicka && UI.onSkicka(); };          // stegets knapp: skicka, eller välj
       const uppNere = e => $('upp-knapp').style.display !== 'none' && e.clientY >= $('upp-titel').getBoundingClientRect().bottom;          // stegets nedre del (vägen, priset, mätaren och knappen) är knappen, den övre delen är Läs mer (Johannes 2026-11-28)
-      $('uppdrag').addEventListener('click', e => { if (e.target.closest && e.target.closest('#upp-knapp')) return; const ko = $('upp-kost'); if (ko._hallen && e.target.closest('#upp-kost')) { ko._hallen = false; return; } if (uppNere(e)) { const kn = $('upp-knapp'); if (kn.disabled) UI._nej(kn); else uppGor(); return; } const u = G.uppdrag(); if (u && u.mer) UI.merInfo(u); });          // ett tryck högt upp på steget: läs mer om varför
+      $('uppdrag').addEventListener('click', e => { if (e.target.closest && e.target.closest('#upp-knapp')) return; const ko = $('upp-kost'); if (ko._hallen && e.target.closest('#upp-kost')) { ko._hallen = false; return; } if (G.s.slut && G.s.varld >= 1 && !G.s.slutKvar) { UI.slut(); return; } if (uppNere(e)) { const kn = $('upp-knapp'); if (kn.disabled) UI._nej(kn); else uppGor(); return; } const u = G.uppdrag(); if (u && u.mer) UI.merInfo(u); });          // när världen är slut tar kortet fram rutan om arvet igen          // ett tryck högt upp på steget: läs mer om varför
       $('upp-knapp').addEventListener('click', uppGor);
       { const bx = $('uppdrag'), zon = e => { const z = uppNere(e) ? 'nere' : 'uppe'; if (bx.dataset.zon !== z) bx.dataset.zon = z; }; bx.addEventListener('pointermove', zon); bx.addEventListener('pointerdown', e => { zon(e); bx.dataset.tryck = bx.dataset.zon === 'nere' ? '1' : ''; }); ['pointerup', 'pointercancel'].forEach(n => bx.addEventListener(n, () => { bx.dataset.tryck = ''; })); bx.addEventListener('pointerleave', () => { bx.dataset.zon = ''; bx.dataset.tryck = ''; }); }          // den del man pekar på lyser, så att man ser vad trycket gör
       UI._svava($('upp-kost'), () => { if (!UI._kostKort()) return; kortNu = { row: $('upp-kost'), kort: UI._kostKort, t: performance.now() }; UI._kort(); }, () => { if (kortNu && kortNu.row === $('upp-kost')) { kortNu = null; UI._kort(); } });          // vad priset betyder: samma ruta som på korten, först efter en stund
@@ -364,8 +364,23 @@
     valj(id) { valdBas = id; valtHus = null; },
     // Läs mer om ett steg: varför det händer. Spelet står still medan rutan är uppe.
     // händelserutans Läs mer: vad som hände, varför och vad det betydde (js/djup.js)
-    djupInfo(u) { UI.ruta('<h2>' + u.titel + '</h2><p class="mal">' + (UI.vagText(u) || UI.platsnamn(u.plats)) + ', ' + u.ar + '</p><p>' + V.DJUP[u.id] + '</p>' + '<button class="stang">Stäng</button>', false); UI._paus = true; },
-    merInfo(u) { UI.ruta('<h2>' + u.titel + '</h2><p class="mal">' + (UI.vagText(u) || UI.platsnamn(u.plats)) + ', ' + u.ar + '</p><p>' + u.mer + '</p>' + '<button class="stang">Stäng</button>', false); UI._paus = true; },
+    djupInfo(u) { UI.ruta('<h2>' + u.titel + '</h2><p class="mal">' + (UI.vagText(u) || UI.platsnamn(u.plats)) + ', ' + u.ar + '</p><p>' + V.DJUP[u.id] + '</p>' + '<button class="stang">Stäng</button>', false); UI._paus = true; UI._fdIn(u, () => UI.djupInfo(u)); },
+    merInfo(u) { UI.ruta('<h2>' + u.titel + '</h2><p class="mal">' + (UI.vagText(u) || UI.platsnamn(u.plats)) + ', ' + u.ar + '</p><p>' + u.mer + '</p>' + '<button class="stang">Stäng</button>', false); UI._paus = true; UI._fdIn(u, () => UI.merInfo(u)); },
+    // Fördjupningen, stegens tredje nivå (Johannes 2026-11-28): under Läs mer står frågor som förklarar varför läget är som det är (js/fordjup.js).
+    // Ett tryck på en fråga öppnar en ruta i samma stil, och Tillbaka går till Läs mer igen. Frågorna sätts in efter att namnen i rutan har länkats
+    // (levande.js lanka), så att ett namn i en fråga inte blir en länk till kartan.
+    _fdIn(u, tillbaka) {
+      const F = V.FORDJUP, l = (F && F.steg[u.id] || []).filter(id => F.amnen[id]), st = document.querySelector('#ruta .stang'); if (!l.length || !st) return;
+      st.insertAdjacentHTML('beforebegin', '<div class="fd"><div class="fd-lin">Fördjupning</div>' + l.map(id => '<a href="#" class="fd-fraga" data-fd="' + id + '">' + IK.bok + '<span>' + F.amnen[id].fraga + '</span></a>').join('') + '</div>');
+      document.querySelectorAll('#ruta .fd-fraga').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); UI.fordjup(a.dataset.fd, tillbaka); }));
+    },
+    fordjup(id, tillbaka) {
+      const a = V.FORDJUP && V.FORDJUP.amnen[id]; if (!a) return;
+      const r = UI.ruta('<div class="fd-lin">Fördjupning</div><h2>' + a.fraga + '</h2>' + a.text.map(p => '<p>' + p + '</p>').join('') + '<button id="fd-tillbaka">Tillbaka</button>', false); UI._paus = true;
+      try { if (V.Levande && V.Levande.lanka) V.Levande.lanka(r.querySelector('.ruta-in')); } catch (e) { /* utan länkar */ }          // namnen går att trycka på, som i Läs mer
+      $('fd-tillbaka').addEventListener('click', () => { if (tillbaka) tillbaka(); else UI.stang(); });
+      UI._logga && UI._logga('<b>' + a.fraga + '</b> ' + a.text.join(' '));          // finns sedan kvar under Meddelanden
+    },
     // Ligger punkten på skärmen under en av knapparna? Då ska ingen skylt stå där.
     _skymd(sp) { for (const id of ['handl', 'hitta', 'akwrap', 'stadlista']) { const e = $(id); if (!e || !e.offsetParent) continue; const r = e.getBoundingClientRect(); if (sp.x > r.left - 12 && sp.x < r.right + 12 && sp.y > r.top - 14 && sp.y < r.bottom + 8) return true; } return false; },
     // Stadens flik (förspelet): vilken stad den visar, och att byta
@@ -933,7 +948,7 @@
         UI.ruta('<h2>' + Vd.slutRubrik + '</h2><p>' + Vd.slut + '</p><div class="arv">' + IK.krona + '<b>' + arv + '</b><span>arv till nästa regent</span></div>' + (vidare ? '<p class="svag">Arvet följer med till ' + N.kung + ': allt ger en fjärdedel mer för varje arv.</p><button id="vidare">Fortsätt med ' + N.kung + '</button>' : '<p class="svag">Nästa regents värld är inte byggd än. Tills dess kan du spela ' + Vd.kung + ' igen: varje arv ger en fjärdedel mer av allt.</p>') + '<button id="igen">Spela igen med arvet</button><button class="stang">Stanna kvar i riket</button>', true);
         $('igen').addEventListener('click', () => UI.onIgen && UI.onIgen(arv)); if ($('vidare')) $('vidare').addEventListener('click', () => UI.onVidare && UI.onVidare(arv)); return;
       }
-      UI.ruta('<h2>Kronan går i arv</h2><p>Den 29 september 1560 dör Gustav på Stockholms slott. Han tog över ett rike utan pengar, och nu lämnar han ett arvrike med full skattkammare efter sig.</p><div class="arv">' + IK.krona + '<b>' + arv + '</b><span>arv till nästa regent</span></div>' + (D.ERIK.length >= 20 ? '<p class="svag">Arvet följer med till Erik XIV: allt ger en fjärdedel mer för varje arv. Städerna som Gustav byggde står kvar.</p><button id="vidare">Fortsätt med Erik XIV</button>' : '<p class="svag">Erik XIV:s värld byggs nu. Tills den är klar kan du spela Gustav Vasa igen: varje arv ger en fjärdedel mer av allt.</p>') + '<button id="igen">Spela igen med arvet</button><button class="stang">Stanna kvar i riket</button>', true);
+      UI.ruta('<h2>Kronan går i arv</h2><p>Kung Gustav är död. Han blev vald till kung, men nu går kronan i arv till hans äldste son Erik.</p><div class="arv">' + IK.krona + '<b>' + arv + '</b><span>arv till nästa regent</span></div>' + (D.ERIK.length >= 20 ? '<p class="svag">Arvet följer med till Erik XIV: allt ger en fjärdedel mer för varje arv. Städerna som Gustav byggde står kvar.</p><button id="vidare">Fortsätt med Erik XIV</button>' : '<p class="svag">Erik XIV:s värld byggs nu. Tills den är klar kan du spela Gustav Vasa igen: varje arv ger en fjärdedel mer av allt.</p>') + '<button id="igen">Spela igen med arvet</button><button class="stang">Stanna kvar i riket</button>', true);
       $('igen').addEventListener('click', () => UI.onIgen && UI.onIgen(arv));
 
       if ($('vidare')) $('vidare').addEventListener('click', () => UI.onVidare && UI.onVidare(arv));    },

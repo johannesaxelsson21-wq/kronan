@@ -66,7 +66,7 @@
     viborg: 'Gränsen mot Ryssland i Karelen är omstridd. Ryska trupper anfaller och kommer fram till Viborg, Finlands starkaste fäste i öster. Gustav är själv i Finland och leder försvaret. Fästningen håller, och ryssarna drar sig tillbaka.',
     novgorod: 'Kriget med Ryssland har inte gett någon av sidorna något. Freden i Novgorod bekräftar den gamla gränsen. Gustav, som nu är gammal, är nöjd med att hålla det han har.',
     hertigar: 'Gustav vill ge sina yngre söner egen makt, så att de ska vara trogna och hjälpa kronan. Johan, Magnus och Karl får hertigdömen som de styr nästan som egna små riken. Erik ska ärva kronan. Men hertigdömena gör också att bröderna kan bli rivaler.',
-    farval: 'Gustav talar till riksdagen för sista gången. Han tackar för deras trohet och ber om förlåtelse för det han har gjort fel. Han har lett riket i nästan fyrtio år. Riket är ordnat, kronan är rik, och kungamakten går i arv.',
+    farval: 'Gustav har styrt riket i nästan fyrtio år, och nu vill han ordna allt medan han lever. Erik ska bli kung, och hans bröder får egna hertigdömen att styra. Men i saker som rikets väl hänger på ska kungen söka stöd hos sina bröder, rådet och ständerna. Därför förmanar Gustav sönerna att hålla ihop som bröder.',
 
     // ---- Erik XIV ----
     eAlvsborg: 'Erik vill gifta sig med drottning Elisabet I av England. Ett gifte med henne skulle göra Sverige till en stor makt. En flotta ligger redo vid Älvsborg, Sveriges enda hamn mot Västerhavet. Men resan skjuts upp, och frieriet drar ut på tiden.',

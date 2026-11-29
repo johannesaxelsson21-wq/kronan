@@ -144,6 +144,10 @@
     delagardie: [{ rock: '#7a6a52', rock2: '#5c4f3d', hatt: '#2a2630', mantel: '#8a1f24', kedja: 1, fjader: 1 }],
     johan: [{ rock: '#2a2630', rock2: '#1c1920', hatt: '#1e1c22', mantel: '#4a3a6a', kedja: 1, fjader: 1 }, { rock: '#2a2630', rock2: '#1c1920', hatt: '#1e1c22', mantel: '#4a3a6a', kedja: 1, fjader: 1 }, { rock: '#2a2630', rock2: '#1c1920', hatt: '#1e1c22', mantel: '#f2eee2', kedja: 1, krona: 1 }],
     erik: [{ rock: '#2a6a5a', rock2: '#1e4d42', hatt: '#1e1c22', mantel: '#8a1f24', kedja: 1, fjader: 1 }, { rock: '#2a6a5a', rock2: '#1e4d42', hatt: '#1e1c22', mantel: '#8a1f24', kedja: 1, fjader: 1 }, { rock: '#8a1f24', rock2: '#641519', hatt: '#1e1c22', mantel: '#f2eee2', kedja: 1, krona: 1 }],
+    // Gustav i hans sista år, 1560 (intro.js, farval och dod): grått skägg ("ganska grå" redan 1546). I nattskjorta i sängen, i kungens dräkt på tronen.
+    gamle: [{ rock: '#efe9dc', rock2: '#cfc6b4', hatt: '#efe9dc', mantel: null, skagg: '#d6d0c4' }, { rock: '#efe9dc', rock2: '#cfc6b4', hatt: '#efe9dc', mantel: null, skagg: '#d6d0c4' }, { rock: '#8a1f24', rock2: '#641519', hatt: '#1e1c22', mantel: '#f2eee2', kedja: 1, krona: 1, skagg: '#d6d0c4' }],
+    // hertig Magnus, Gustavs tredje son (bara i scenerna 1560)
+    magnus: [{ rock: '#5a4a6a', rock2: '#433650', hatt: '#1e1c22', mantel: '#2f4f3a', kedja: 1, fjader: 1 }, { rock: '#5a4a6a', rock2: '#433650', hatt: '#1e1c22', mantel: '#2f4f3a', kedja: 1, fjader: 1 }],
     // de andra personerna på den levande kartan (levande.js)
     kristian: [{ rock: '#8a1f24', rock2: '#641519', hatt: '#1e1c22', mantel: '#1e1c22', kedja: 1, krona: 1 }],
     trolle: [{ rock: '#efe9dc', rock2: '#cfc6b4', hatt: '#7a2a6a', mantel: '#7a2a6a', kedja: 1 }],
@@ -154,7 +158,7 @@
   };
   function del(fn) { const b = new MB(); b.snow = 0; fn(b); const m = new THREE.Mesh(b.geometry(), V.Bygge.material(true)); m.castShadow = true; return m; }
   function hjalteModell(sort, rang) {
-    const d = DRAKT[sort][Math.min(rang, DRAKT[sort].length - 1)], g = new THREE.Group(), skagg = sort === 'sten' ? '#6a4a2a' : '#b07a3a';
+    const d = DRAKT[sort][Math.min(rang, DRAKT[sort].length - 1)], g = new THREE.Group(), skagg = d.skagg || (sort === 'sten' ? '#6a4a2a' : '#b07a3a');
     const kropp = new THREE.Group(); g.add(kropp);
     const bal = del(b => {
       b.box(0, -0.08, 0, 0.27, 0.1, 0.18, d.rock, { low: d.rock2, noTop: true });                             // rockskört

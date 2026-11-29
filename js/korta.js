@@ -138,10 +138,10 @@
     viborg: 'Ryssarna anfaller Viborg men drar sig tillbaka.',
     novgorod: 'Fred med Ryssland i Novgorod. Gränsen ligger kvar.',
     hertigar: 'Johan, Magnus och Karl blir hertigar. Erik ska ärva kronan.',
-    farval: 'Kungen tar farväl av riksdagen. Den 29 september dör han, 64 år gammal.',
+    farval: 'Ständerna gillar kungens testamente. Erik ska få kronan, och hans bröder egna hertigdömen.',
     // ---- Erik XIV ----
     eAlvsborg: 'Flottan ligger redo i Älvsborg för resan till England.',
-    eResan: 'Kung Gustav är död. Erik är kung av Sverige, 26 år gammal.',
+    eResan: 'Erik skjuter upp resan. Han är kung av Sverige, 26 år gammal.',
     eArboga: 'I Arboga skriver Johan och Magnus under: kungen bestämmer över hertigdömena. Johan gör det motvilligt.',
     eReval: 'Reval svär Erik trohet. Estland är svenskt.',
     eKroning: 'Erik kröns på en röd matta i Uppsala. Till festen går det åt 500 gäss.',

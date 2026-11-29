@@ -140,7 +140,7 @@
     nt: 'Tryck<br>böcker', riksdag: 'Kalla till<br>riksdag', tuna: 'Kalla<br>soldater', kravelen: 'Bygg<br>skepp', kopparberget2: 'Kalla<br>soldater', sala: 'Bryt<br>silver',
     grevefejden: 'Rusta<br>flottan', gripsholm: 'Bygg<br>slott', bibeln: 'Tryck<br>Bibeln', kisa: 'Kalla<br>soldater', virserum: 'Kalla<br>soldater', arv: 'Kalla till<br>riksdag',
     fotfolk: 'Värva<br>soldater', vadstenaslott: 'Bygg<br>slott', helsingfors: 'Bygg<br>stad', viborg: 'Rusta<br>flottan',
-    eAlvsborg: 'Rusta<br>resan', eResan: 'Skriv<br>brev', eArboga: 'Kalla till<br>riksdag', eReval: 'Rusta<br>skepp', eKroning: 'Förbered<br>kröningen', eHoga: 'Skriv<br>lagar', eMars: 'Bygg<br>skepp',
+    eResan: 'Skriv<br>brev', eArboga: 'Kalla till<br>riksdag', eReval: 'Rusta<br>skepp', eKroning: 'Förbered<br>kröningen', eHoga: 'Skriv<br>lagar', eMars: 'Bygg<br>skepp',
     eFrieri: 'Skriv<br>brev', eBornholm: 'Rusta<br>flottan', eDom: 'Skriv<br>brev', eAbo: 'Rusta<br>flottan', eGripsholm: 'Rusta<br>skepp', eKagge: 'Kalla<br>män', eHalmstad: 'Kalla<br>män', eMared: 'Kalla<br>män',
     eOland: 'Rusta<br>flottan', eHorn: 'Rusta<br>flottan', eRugen: 'Rusta<br>flottan', eVarberg: 'Kalla<br>män', eAxtorna: 'Kalla<br>män', eBrobacka: 'Kalla<br>män', eVisby: 'Rusta<br>flottan',
     eSkamritt: 'Skriv<br>brev', eSture: 'Kalla till<br>riksdag', eRadet: 'Be om<br>förlåtelse', eGetaryggen: 'Kalla<br>män', eBrollop: 'Förbered<br>bröllopet', eUpproret: 'Mana<br>försvaret',
@@ -300,8 +300,8 @@
       kronika: 'Freden med Ryssland sluts i Novgorod. Gränsen ligger kvar där den låg.' },
     { id: 'hertigar', mer: 'Kungen är gammal och har fyra söner. Johan är redan hertig i Finland, med Åbo slott. Nu vill kungen att också Erik, som ska ärva kronan, får ett eget län att styra.', merKalla: 'Peder Svart och sv. Wikipedia, Gustav Vasa (se historia.md)', mal: 216, akt: 4, titel: 'Ge sönerna egna län', plats: 'abo', ar: 1557, man: 8, slag: 'beslut', kostar: { mark: 1 }, ger: { x: { mark: 2 } },
       kronika: 'Erik får Kalmar och Kronobergs län och Öland att styra. I gengäld ska han försvara länet och hålla ryttare och knektar i kronans tjänst.' },
-    { id: 'farval', scen: 'farval', mer: 'Gustav har styrt riket i nästan fyrtio år. Vid midsommar samlas riksdagen i Stockholm, och kungen vill tala till dem en sista gång.', merKalla: 'Peder Svart och sv. Wikipedia, Gustav Vasa (se historia.md)', mal: 225, akt: 4, titel: 'Ta farväl av riksdagen', plats: 'stockholm', ar: 1560, man: 6.8, slag: 'rid', kostar: { mark: 1 }, ger: { slut: 1 },
-      kronika: 'Kungen tar farväl av riksdagen i Stockholm och låter läsa upp sitt testamente. Erik ska få kronan, och de yngre sönerna får egna hertigdömen. Den 29 september dör kungen på Stockholms slott.' }
+    { id: 'farval', scen: 'farval', mer: 'Gustav har styrt riket i nästan fyrtio år, och nu är han gammal och sjuk. Han kallar ständerna till Stockholm: hans testamente ska ordnas medan han lever, och han vill tala till dem en sista gång.', merKalla: 'Hildebrand, Sveriges historia IV (1920), Grimberg och SBL Gustav I (se historia.md)', mal: 225, akt: 4, titel: 'Ta farväl av riksdagen', plats: 'stockholm', ar: 1560, man: 6.8, slag: 'rid', kostar: { mark: 1 }, ger: { slut: 1 },
+      kronika: 'Kungen tar farväl av ständerna i rikssalen på Stockholms slott. De gillar hans testamente: Erik ska få kronan, och Johan, Magnus och Karl får egna hertigdömen.' }
   ];
 
   // Uppror: vilka baser som står still tills upproret är över.
@@ -323,10 +323,10 @@
   // tid = uppdraget tar så här många sekunder (belägringen av Stockholm: från maj till september, och längre än pausen mellan två scener).
   // Erik XIV, 1560–1568. Stommen: stegen fylls på efter planen (Johannes svar).
   const ERIK = [
-    { id: 'eAlvsborg', mal: 1.5, akt: 5, titel: 'Rid till flottan i Älvsborg', plats: 'alvsborg', ar: 1560, man: 8.5, slag: 'rid', kostar: { mark: 7400 }, ger: {  }, mer: 'Erik vill gifta sig med drottning Elizabeth av England. Hans bror Johan har varit där och friat för honom och kom hem i april med rådet att Erik själv ska resa. Flottan samlas i Älvsborg vid Västerhavet, och den 14 augusti reser Erik dit från Stockholm.', merKalla: 'sv. Wikipedia, Erik XIV',
-      kronika: 'Erik är i Älvsborg, där flottan ligger redo för resan till England.' },
-    { id: 'eResan', mal: 4, akt: 5, titel: 'Skjut upp resan till England', plats: 'alvsborg', ar: 1560, man: 9.9, slag: 'beslut', kostar: { mark: 65000 }, ger: { titel: 'Kung', bas: ['stockholm'] }, mer: 'Erik är på väg till England. Hemma i Stockholm ligger kung Gustav sjuk.', merKalla: 'sv. Wikipedia, Erik XIV',
-      kronika: 'Budet når Erik i Älvsborg: kung Gustav är död på Stockholms slott den 29 september. Erik avbryter resan. Han är kung av Sverige, 26 år gammal.' },
+    // Världen börjar där Gustavs slutar (Johannes 2026-11-29: "Ja det blir bra"): i Älvsborg, när budet om hans död kommer. Steget dit (eAlvsborg) är borttaget,
+    // så att Gustav inte lever i början av Eriks värld. Erik lämnade Stockholm 14 augusti och avbröt resan vid budet om faderns död (SBL Erik XIV, 15412).
+    { id: 'eResan', mal: 1.5, akt: 5, titel: 'Skjut upp resan till England', plats: 'alvsborg', ar: 1560, man: 9.9, slag: 'beslut', kostar: { mark: 7400 }, ger: { titel: 'Kung', bas: ['stockholm'] }, mer: 'Erik vill gifta sig med drottning Elizabeth av England, och flottan ligger redo i Älvsborg. Då kommer budet från Stockholm: kung Gustav är död på Stockholms slott den 29 september.', merKalla: 'SBL Erik XIV och sv. Wikipedia, Erik XIV',
+      kronika: 'Erik skjuter upp resan till England. Han är kung av Sverige, 26 år gammal.' },
     { id: 'eArboga', scen: 'arboga', mal: 8, akt: 5, titel: 'Kalla riksdagen till Arboga', plats: 'arboga', ar: 1561, man: 4.45, slag: 'rid', kostar: { mark: 320000 }, ger: { x: { man: 1.25 }, bas: ['vasteras'] }, mer: 'Kung Gustav gav Eriks bröder egna hertigdömen: Johan Finland, Magnus Östergötland och Karl Södermanland. Erik litar inte på Johan. Han kallar riksdagen till Arboga för att bestämma vad hertigarna får göra.', merKalla: 'sv. Wikipedia, Arboga artiklar',
       kronika: 'I Arboga skriver Johan och Magnus under: hertigdömenas folk svär kungen trohet, kungen mönstrar deras trupper och för befälet i krig, och inga förbund får slutas utan hans lov. Johan skriver under motvilligt.' },
     { id: 'eReval', mal: 12, akt: 5, titel: 'Ta Reval under Sveriges skydd', plats: 'reval', fran: 'stockholm', ar: 1561, man: 6.1, slag: 'flotta', kostar: { man: 600, mark: 600000 }, ger: { bas: ['reval'] }, mer: 'Ordensstaten i Livland faller sönder. Sändebud från Reval ber Sverige om skydd, och Erik lovar det, på villkor att staden ger sig under Sveriges krona. Klas Kristersson Horn seglar dit.', merKalla: 'sv. Wikipedia, Svenska Estland',
@@ -539,10 +539,10 @@
   // Världarna i tur och ordning: listan med steg, var man börjar, hjälten, titeln och det som är upplåst från början.
   const VARLDAR = [
     { lista: 'STURE', start: { stockholm: 1 }, hem: 'stockholm', hjalte: 'sten', titel: 'Riddare', ar0: 1512, las: { mark: true } },
-    { lista: 'VASA', start: { mora: 1 }, hem: 'mora', hjalte: 'gustav', titel: 'Hövitsman', ar0: 1521, las: {}, basVarden: 'VASA_BAS', dubbel: 1.25, xExp: 0.15 },
-    { lista: 'ERIK', start: { kalmar: 1, kronoberg: 1 }, hem: 'kalmar', hjalte: 'erik', titel: 'Hertig', ar0: 1560, man0: 8, takKung: 2500, las: { mark: true, sold: true }, basVarden: 'ERIK_BAS', dubbel: 1.25, xExp: 0.15, arvTest: 40,
-      namn: 'Erik', kung: 'Erik XIV', titlar: { Hertig: 'Erik, hertig av Kalmar', Kung: 'Erik XIV, Sveriges kung' }, tron: 'Kung: Gustav Vasa, hans far', sate: ['kalmar', 'stockholm'], utanFlagga: ['reval'],
-      startText: '<h2>Kalmar 1560</h2><p>Du är <b>Erik</b>, 26 år, Gustav Vasas äldste son och hertig i Kalmar. Han ska ärva kronan, men först vill han gifta sig med drottningen av England.</p><p class="mal">Bygg upp ditt län, ta över riket och håll det samman.</p>',
+    { lista: 'VASA', start: { mora: 1 }, hem: 'mora', hjalte: 'gustav', titel: 'Hövitsman', ar0: 1521, las: {}, basVarden: 'VASA_BAS', dubbel: 1.25, xExp: 0.15, slutScen: 'dod' },          // slutScen: filmen om Gustavs död efter farvälet (intro.js)
+    { lista: 'ERIK', start: { kalmar: 1, kronoberg: 1 }, hem: 'kalmar', hjalte: 'erik', titel: 'Hertig', ar0: 1560, man0: 9.9, takKung: 2500, las: { mark: true, sold: true }, basVarden: 'ERIK_BAS', dubbel: 1.25, xExp: 0.15, arvTest: 40,
+      namn: 'Erik', kung: 'Erik XIV', titlar: { Hertig: 'Erik, hertig av Kalmar', Kung: 'Erik XIV, Sveriges kung' }, sate: ['alvsborg', 'stockholm'],          /* som hertig står han i Älvsborg vid flottan, som kung i Stockholm */ utanFlagga: ['reval'],
+      startText: '<h2>Älvsborg, hösten 1560</h2><p>Du är <b>Erik</b>, 26 år, Gustav Vasas äldste son och hertig av Kalmar. Flottan ligger redo i Älvsborg för att segla till England, där du vill fria till drottning Elizabeth. Då kommer budet från Stockholm: din far är död.</p><p class="mal">Ta över riket och håll det samman.</p>',
       slutRubrik: 'Kronan går till Johan', slut: 'Den 29 september 1568 öppnas Stockholms portar för hertigarna. Erik tas till fånga, och hans bror Johan är kung.' },
     { lista: 'JOHAN', start: { stockholm: 1, abo: 1 }, hem: 'stockholm', hjalte: 'johan', titel: 'Hertig', ar0: 1568, man0: 10.5, las: { mark: true, sold: true }, basVarden: 'JOHAN_BAS', dubbel: 1.25, xExp: 0.15, arvTest: 52,
       namn: 'Johan', kung: 'Johan III', titlar: { Hertig: 'Johan, hertig av Finland', Kung: 'Johan III, Sveriges kung' }, tron: 'Erik XIV är avsatt', sate: ['stockholm', 'stockholm'], utanFlagga: ['narva'],

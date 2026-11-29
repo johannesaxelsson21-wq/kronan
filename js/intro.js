@@ -63,6 +63,90 @@
   function utanHjalte() { const H = V.Gustav, Bu = V.Bud, h = H.g && H.g.visible, b = Bu.g && Bu.g.visible, d = () => { if (H.g) H.g.visible = false; if (Bu.g) Bu.g.visible = false; }; d(); hooks.push(d); return () => { hooks = hooks.filter(q => q !== d); if (H.g) H.g.visible = h; if (Bu.g) Bu.g.visible = b; }; }
   function fritt(T, x, z) { return !T.S || V.Filmstad.sok.ledig(T.S, x, z); }
   function gustavE() { if (!GE) { GE = Object.create(V.Gustav); GE.init(Scene.scene, 'gustav'); } GE.g.visible = true; GE.utanRing = false; return GE; }
+  // ---- Gustavs sista tid, 1560 (Johannes 2026-11-28: "jag vill ha ett epic avslut ... man fick inte se hans sista Tal i Stockholm") ----
+  // Rikssalen och kungens kammare är en liten teaterscen vid slottet: golv, bakvägg och korta sidoväggar men inget tak, så att man ser in
+  // och ingen står i ett hus. Salen ställs där det är fritt nära slottet, helst söder om det så att slottet står bakom. Varje rad bygger på
+  // docs/historia.md (Gustavs sista tid 1560). Salen räknas inte av gångbarheten (hinderEj): figurerna ställs ut för hand.
+  let GG = null, MG = null, KB = null;
+  function gamleE(kung) { if (!GG) { GG = Object.create(V.Gustav); GG.init(Scene.scene, 'gamle'); } GG.klad(kung ? 'Kung' : 'Hövitsman'); GG.g.visible = true; GG.utanRing = true; GG.g.rotation.order = 'XYZ'; GG.g.rotation.x = 0; return GG; }
+  function hertigE(e, sort) { if (!e) { e = Object.create(V.Gustav); e.init(Scene.scene, sort); } e.klad('Hertig'); e.g.visible = true; e.utanRing = true; return e; }
+  // En fri plats för salen (W bred, Dj djup) nära slottet i orten id. Annars torget.
+  function salPlats(id, W, Dj) {
+    const p = R.P[id], st = V.Varld.tomt && V.Varld.tomt[id], K = B.K, H = V.Hinder;
+    const bx = st && st.borgPos ? p.x + st.borgPos[0] * K : p.x, bz = st && st.borgPos ? p.z + st.borgPos[1] * K : p.z;
+    if (H && H.fri) {
+      // ett rutnät över området (fritt eller inte), och en summatabell så att varje rektangel prövas med fyra uppslag
+      const C = 0.17, R0 = 10, n = Math.ceil(2 * R0 / C) + 1, x0 = bx - R0, zz0 = bz - R0, S = new Int32Array((n + 1) * (n + 1));
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = x0 + i * C, z = zz0 + j * C, upp = H.fri(x, z, 0.08) && !H.vatten(x, z) && Geo.sdAt(x, z) > 0.3 ? 0 : 1; S[(j + 1) * (n + 1) + i + 1] = upp + S[j * (n + 1) + i + 1] + S[(j + 1) * (n + 1) + i] - S[j * (n + 1) + i]; }
+      const upptaget = (xa, za, xb, zb) => { const i0 = Math.max(0, Math.floor((xa - x0) / C)), j0 = Math.max(0, Math.floor((za - zz0) / C)), i1 = Math.min(n - 1, Math.ceil((xb - x0) / C)), j1 = Math.min(n - 1, Math.ceil((zb - zz0) / C)); return S[(j1 + 1) * (n + 1) + i1 + 1] - S[j0 * (n + 1) + i1 + 1] - S[(j1 + 1) * (n + 1) + i0] + S[j0 * (n + 1) + i0]; };
+      const utanfor = (cx, cz) => { const nx = Math.max(cx - W / 2, Math.min(cx + W / 2, bx)), nz = Math.max(cz - Dj / 2, Math.min(cz + Dj / 2, bz)); return !st || !st.borgPos || Math.hypot(nx - bx, nz - bz) > 2.6; };          // inte inne på borggården
+      let bast = null, bv = 1e9;
+      for (let cz = bz - 8; cz <= bz + 8; cz += 0.2) for (let cx = bx - 8; cx <= bx + 8; cx += 0.2) { const v = Math.hypot(cx - bx, cz - bz) + (cz < bz ? 6 : 0); if (v < bv && utanfor(cx, cz) && !upptaget(cx - W / 2, cz - Dj / 2, cx + W / 2, cz + Dj / 2)) { bv = v; bast = { x: cx, z: cz }; } }
+      if (bast) return { x: bast.x, z: bast.z, W, D: Dj };
+    }
+    return null;
+  }
+  // Kameran går först till slottet bakom svart, så att stadens hus där är ritade och gångbarheten ser dem, sedan letas platsen upp.
+  // Storlekarna prövas i tur och ordning, den största först. Finns ingen plats blir det torget med den minsta.
+  async function salVid(id, storlekar) {
+    const p = R.P[id], st = V.Varld.tomt && V.Varld.tomt[id], K = B.K, bx = st && st.borgPos ? p.x + st.borgPos[0] * K : p.x, bz = st && st.borgPos ? p.z + st.borgPos[1] * K : p.z;
+    UI.film.svart(1, 0); Scene.jump(bx, bz + 3.5, filmD(11)); await vanta(0.6); try { if (V.Hinder && V.Hinder.prov) { V.Hinder.nollstall(); V.Hinder.prov({ sikt: false }); } } catch (e) { /* utan gångbarhet blir det torget */ }          // börja om och samla in allt som är ritat runt slottet just nu, så att inga gamla rutor säger fritt där ett hus står
+    for (const [W, Dj] of storlekar) { const q = salPlats(id, W, Dj); if (q) return q; }
+    const [W, Dj] = storlekar[storlekar.length - 1], T = torgVid(id); return { x: T.x, z: T.z, W, D: Dj };
+  }
+  // Salen: golv, bakvägg med två fönster, korta sidoväggar. tron = podiet, tronen och tygstycket med tronhimmel; annars sängen (se sang()).
+  // Svar: golvets höjd, så att figurerna står på golvet.
+  function salBygg(q, tron) {
+    const W = q.W, Dj = q.D, z0 = -Dj / 2, STEN = '#ddd5c5', STEN2 = '#b3a994', TRA = '#8a6a44', TRA2 = '#5f4a32', ROD = '#8a1f24', ROD2 = '#641519', GULD = '#e8c040';
+    let g0 = 1e9, g1 = -1e9; for (let z = q.z - Dj / 2; z <= q.z + Dj / 2 + 1e-6; z += 0.25) for (let x = q.x - W / 2; x <= q.x + W / 2 + 1e-6; x += 0.25) { const h = Geo.groundAt(x, z); g0 = Math.min(g0, h); g1 = Math.max(g1, h); }
+    const yG = g1 + 0.03, mb = new V.MB(); mb.snow = 0;
+    mb.box(0, g0 - 0.06 - yG, 0, W + 0.3, yG - g0 + 0.06, Dj + 0.06, TRA, { low: TRA2 });                                       // golvet, ovanpå marken
+    for (let k = -3; k <= 3; k++) mb.box(k * W / 7, -0.004, 0, 0.012, 0.006, Dj, TRA2);                                       // golvplankorna
+    if (tron) mb.box(0, 0, 0.12, W * 0.4, 0.008, Dj - 0.45, ROD, { low: ROD2 });                                              // mattan mitt i salen
+    mb.box(0, g0 - 0.06 - yG, z0 - 0.06, W + 0.5, 1.6 + yG - g0, 0.14, STEN, { low: STEN2, top: '#c9c0ae' });                // bakväggen
+    for (const s of [-1, 1]) mb.box(s * (W / 2 + 0.16), g0 - 0.06 - yG, z0 + Dj * 0.17, 0.14, 1.25 + yG - g0, Dj * 0.34 + 0.14, STEN, { low: STEN2 });      // korta sidoväggar, så att man ser in i salen
+    for (const s of [-1, 1]) { mb.box(s * W * 0.33, 0.62, z0 + 0.012, 0.36, 0.56, 0.02, '#4a3a2a'); mb.box(s * W * 0.33, 0.65, z0 + 0.02, 0.28, 0.48, 0.02, '#a9c0d6'); mb.box(s * W * 0.33, 0.65, z0 + 0.03, 0.02, 0.48, 0.02, '#4a3a2a'); }      // två fönster
+    if (tron) {
+      mb.box(0, 0, z0 + 0.36, 1.1, 0.07, 0.66, ROD, { low: ROD2 });                                                            // podiet
+      mb.box(0, 0.12, z0 + 0.02, 0.86, 1.18, 0.02, ROD, { low: ROD2 });                                                        // tygstycket bakom tronen
+      mb.box(0, 1.3, z0 + 0.2, 0.98, 0.07, 0.4, ROD, { low: ROD2 }); for (let k = -4; k <= 4; k++) mb.box(k * 0.11, 1.24, z0 + 0.4, 0.05, 0.06, 0.02, GULD);      // tronhimlen med guldfransar
+    }
+    const m = B.mesh(mb); m.position.set(q.x, yG, q.z); m.userData.hinderEj = true; Scene.scene.add(m); tempM.push(m);
+    if (tron) { const t = new V.MB(); t.snow = 0; t.box(0, 0, 0, 0.5, 0.42, 0.42, '#6b4a2c', { low: '#4f3620' }); t.box(0, 0.42, 0.01, 0.46, 0.05, 0.4, ROD); t.box(0, 0.42, -0.19, 0.5, 0.62, 0.06, '#6b4a2c', { low: '#4f3620' }); t.box(0, 0.5, -0.155, 0.38, 0.46, 0.02, ROD); for (const s of [-1, 1]) t.cyl(s * 0.22, 1.04, -0.19, 0.045, 0.045, 0.06, 8, GULD);          // tronen
+      const tm = B.mesh(t); tm.position.set(q.x, yG + 0.07, q.z + z0 + 0.36); tm.userData.hinderEj = true; Scene.scene.add(tm); tempM.push(tm); }
+    return yG;
+  }
+  // Kungens säng i kammaren: längs bakväggen, huvudet åt väster (vänster i bild). Svar: sängens nät.
+  function sang(x, z, y) {
+    const mb = new V.MB(), TRA = '#5f4630', TRA2 = '#45321f'; mb.snow = 0;
+    mb.box(0, 0, 0, 1.95, 0.34, 0.86, TRA, { low: TRA2 }); mb.box(0.02, 0.34, 0, 1.86, 0.08, 0.8, '#efe9dc');                 // sängen och lakanet
+    mb.blob(0.44, 0.5, 0, 0.62, 0.26, 0.44, '#8a1f24', { low: '#641519', top: '#a3313a', snow: 0 }); mb.blob(-0.14, 0.5, 0, 0.09, 0.22, 0.43, '#f2eee2', { snow: 0 });      // täcket över benen, med lakanet vikt över kanten
+    mb.box(-0.8, 0.4, 0, 0.26, 0.1, 0.6, '#f6f2e8');                                                                           // kudden
+    mb.box(-0.99, 0, 0, 0.08, 1.15, 0.9, TRA, { low: TRA2 }); mb.box(0.99, 0, 0, 0.08, 0.6, 0.9, TRA, { low: TRA2 });          // gavlarna
+    for (const s of [-1, 1]) { mb.cyl(-0.99, 1.15, s * 0.42, 0.045, 0.045, 0.08, 6, '#e8c040'); }
+    const m = B.mesh(mb); m.position.set(x, y, z); m.userData.hinderEj = true; Scene.scene.add(m); tempM.push(m); return m;
+  }
+  // Ett ljus på en stake (kammaren på natten)
+  function ljus(x, z, y) { const mb = new V.MB(); mb.snow = 0; mb.cyl(0, 0, 0, 0.07, 0.05, 0.36, 6, '#6b4a2c'); mb.cyl(0, 0.36, 0, 0.08, 0.08, 0.02, 8, '#d9b030'); mb.cyl(0, 0.38, 0, 0.025, 0.025, 0.14, 6, '#f6f2e8'); mb.blob(0, 0.56, 0, 0.025, 0.045, 0.025, '#ffd27a', { snow: 0 }); const m = B.mesh(mb); m.position.set(x, y, z); m.userData.hinderEj = true; Scene.scene.add(m); tempM.push(m); return m; }
+  // Kungen sitter på tronen: låren fram, kroppen ner på sitsen (efter place, varje bildruta)
+  function sitt(e) { const d = e.g.userData; d.kropp.position.y = -0.14; d.benV.rotation.x = d.benH.rotation.x = -1.2; d.armV.rotation.set(-0.7, 0, 0.12); d.armH.rotation.set(-0.7, 0, -0.12); }
+  // Armarna utsträckta framåt och uppåt (välsignelsen)
+  function armarUpp(e, f) { const d = e.g.userData; d.armV.rotation.set(-2.1 * f, 0, 0.35 * f + 0.1); d.armH.rotation.set(-2.1 * f, 0, -0.35 * f - 0.1); }
+  // Huvudet sjunker (gråt), eller böjer sig fram (bugar, knäfaller)
+  function huvud(e, a) { e.g.userData.huvud.rotation.x = a; }
+  function bugar(e, a) { const d = e.g.userData; d.kropp.rotation.x = a; d.kropp.position.y = -Math.max(0, a - 0.3) * 0.25; }
+  // Kungen ligger i sängen: på rygg, huvudet mot kudden (väster), y = madrassens höjd
+  function ligg(e, x, z, y, dt) { e.place(x, z, Math.PI / 2, 0, tid, dt, false, true); e.g.rotation.order = 'YXZ'; e.g.rotation.y = Math.PI / 2; e.g.rotation.x = -Math.PI / 2; e.g.position.set(x, y + 0.16, z); const d = e.g.userData; d.armV.rotation.set(0, 0, 0.08); d.armH.rotation.set(0, 0, -0.08); }
+  // En gubbe går till en plats på golvet (folkets figurer). Löfte som blir klart när den är framme.
+  function ga(u, x, z, sek, ang) { return new Promise(res => { const x0 = u.x, z0 = u.z; let t = 0; u.gar = true; u.ang = Math.atan2(x - x0, z - z0); const h = dt => { t += dt; const f = Math.min(1, t / sek); u.x = x0 + (x - x0) * f; u.z = z0 + (z - z0) * f; if (f >= 1) { u.gar = false; if (ang !== undefined) u.ang = ang; hooks = hooks.filter(q => q !== h); res(); } }; hooks.push(h); }); }
+  // Skriver texten bokstav för bokstav i filmens rad, på ett pergament. Löfte som blir klart när den är skriven.
+  function skriv(t, sek) {
+    return new Promise(res => {
+      UI.film.text('<span style="display:inline-block;min-width:12em;padding:.5em 1.1em;background:#f1e4c4;color:#3a2a1a;border:1px solid #b08a4a;border-radius:3px;font-style:italic;text-shadow:none;box-shadow:0 2px 10px rgba(0,0,0,.35)">&nbsp;</span>');
+      const sp = document.querySelector('#film-text span'); let n = 0, acc = 0; const per = sek / t.length;
+      const h = dt => { acc += dt; while (acc > per && n < t.length) { acc -= per; n++; } if (sp) sp.textContent = t.slice(0, n) || ' '; if (n >= t.length) { hooks = hooks.filter(q => q !== h); res(); } }; hooks.push(h);
+    });
+  }
   // Spelaren trycker n gånger på knappen (eller väntar ut tiden). vid(k) körs för varje tryck. Löfte som blir klart när det är gjort.
   function tryckN(knapp, n, vid, sek) {
     return new Promise(res => {
@@ -289,19 +373,116 @@
         text('Kronan har stora skulder, och kyrkan äger omkring en femtedel av jorden. Kungen vill att kyrkans rikedomar ska gå till kronan.'); await vanta(8);
         skyltar0.forEach(s => s.bort());
       },
-      // Midsommar 1560. Kungen tar farväl av ständerna i Stockholm. Man låter honom själv tala, en sak i taget. Sedan läses testamentet upp.
+      // 25 juni 1560. Kungen tar farväl av ständerna i rikssalen på Stockholms slott (Johannes 2026-11-28: "man fick inte se hans sista Tal").
+      // Han sitter på tronen med sönerna Erik, Johan och Magnus vid sin vänstra sida och Karl, nio år, vid sitt knä. Man kallar in ständerna,
+      // låter honom tala, låter ständerna gilla testamentet och låter honom välsigna dem. Talets ord är de som finns bevarade (Hildebrand 1920,
+      // Grimberg), på nutida svenska. Raden om att "Sveriges barn ska vilja riva mig upp ur mullen" är inte hans och finns inte med (docs/historia.md).
       async farval() {
-        const p = R.P.stockholm, K = B.K, st = V.Varld.tomt.stockholm, T = st && st.plan ? st.plan().torg : { x: 0, z: 0.2 }, cx = p.x + T.x * K, cz = p.z + T.z * K; Scene.setSeason(0.47);
-        const ge = gustavE(), g = { x: cx, z: cz - 0.9 }; hooks.push(dt => ge.place(g.x, g.z, 0, 0, tid, dt, false, true)); skylt('Kung Gustav, 64 år', () => g, 1.8);
-        const lyss = []; for (let r = 0; r < 4; r++) for (let i = 0; i < 6; i++) { const u = Folk.add(cx + (i - 2.5) * 0.36, cz + 0.15 + r * 0.4, r === 3 ? 'bonde' : r === 2 ? 'bergsman' : 'borgare', r === 0 ? { col: '#2f4f8a', ang: Math.PI } : { ang: Math.PI }); lyss.push(u); temp.push(u); }
-        Scene.cam.lut = 60; Scene.jump(cx, cz + 1.4, filmD(15)); plats('Stockholm, midsommar 1560');
-        await vanta(2); text('Gustav har styrt riket i nästan fyrtio år. Nu har han kallat riksdagen till Stockholm för att tala till den en sista gång.'); await vanta(8);
-        const delar = ['Han påminner om hur riket blev fritt.', 'Han ber dem hålla fast vid den nya läran.', 'Han ber dem vara trogna mot hans söner.'];
-        text('Tryck för att låta kungen tala');
-        const n = await tryckN('Tala', 3, k => { text(delar[k - 1]); L.spela('sorl'); lyss.forEach((u, i) => { if (i % 3 === k % 3) { u.y = 0.08; setTimeout(() => { u.y = 0; }, 200); } }); }, 24);
-        for (let k = n; k < 3; k++) { text(delar[k]); await vanta(4); }
-        await vanta(4); text('Sedan läses hans testamente upp.'); await vanta(6);
-        text('Det är sista gången kungen talar till riksdagen.'); await vanta(6);
+        Scene.setSeason(0.47); const q = await salVid('stockholm', [[4.6, 3.0], [4.0, 2.6], [3.4, 2.2]]), W = q.W, Dj = q.D, z0 = q.z - Dj / 2, fx = W / 4.6, fz = Dj / 3.0;          // fx, fz: en mindre sal om det inte finns plats för den stora
+        const undan = Folk.units.filter(u => u.vis && Math.hypot(u.x - q.x, u.z - q.z) < W * 0.5 + 1.2); undan.forEach(u => { u.vis = false; }); hooks.push(() => undan.forEach(u => { u.vis = false; }));          // stadens eget folk kliver undan medan scenen går
+        const yG = salBygg(q, true), golv = u => { u.y = yG - Geo.groundAt(u.x, u.z); };
+        const stall = (x, z, slag, o) => { const u = Folk.add(x, z, slag, o); golv(u); temp.push(u); return u; };
+        // kungen på tronen och sönerna vid hans vänstra sida (till höger i bild), var och en efter ålder
+        const kung = gamleE(true), kg = { x: q.x, z: z0 + 0.4 }, ka = { sitter: true, armar: 0, huvud: 0 };
+        hooks.push(dt => { kung.place(kg.x, kg.z, 0, 0, tid, dt, false, true); kung.g.position.y = yG + (ka.sitter ? 0.07 : 0); if (ka.sitter) sitt(kung); if (ka.armar) armarUpp(kung, ka.armar); huvud(kung, ka.huvud); });
+        const sonPlats = [[0.85 * fx, 0.5 * fz + 0.1], [1.42 * fx, 0.78 * fz + 0.1], [1.98 * fx, 1.06 * fz + 0.1]], soner = [erikE(false), (JE = hertigE(JE, 'johan')), (MG = hertigE(MG, 'magnus'))], sonNamn = ['Erik', 'Johan', 'Magnus'];
+        soner.forEach((e, i) => { e.utanRing = true; const sx = q.x + sonPlats[i][0], sz = z0 + sonPlats[i][1]; hooks.push(dt => { e.place(sx, sz, -0.25, 0, tid, dt, false, true); e.g.position.y = yG; }); });
+        if (!KB) { KB = hertigE(null, 'karl'); KB.g.scale.multiplyScalar(0.72); } KB.g.visible = true;          // Karl är nio år
+        const kbP = [q.x + 0.46, z0 + 0.66]; hooks.push(dt => { KB.place(kbP[0], kbP[1], -0.4, 0, tid, dt, false, true); KB.g.position.y = yG; });
+        const kungSk = skylt('Kung Gustav', () => kg, 1.85);
+        // ständerna: fyra block framför tronen, som kommer in ett i taget när man kallar in dem
+        const stand = [['Adeln', 'borgare', { col: '#2f4f8a' }], ['Prästerna', 'borgare', { col: '#1e1c22', col2: '#f2eee2' }], ['Borgarna', 'borgare', {}], ['Bönderna', 'bonde', {}]], block = [], standSk = [];
+        const kallaIn = k => { const s = stand[k]; if (!s || block[k]) return; const b = []; for (let i = 0; i < 6; i++) { const col = i % 2, rad = Math.floor(i / 2), x = q.x + [-1.55, -0.62, 0.62, 1.55][k] * fx + (col - 0.5) * 0.36, z = z0 + (1.78 + rad * 0.34) * fz + 0.05; const u = stall(x + (col ? 0.25 : -0.25), q.z + Dj / 2 + 0.9 + rad * 0.3, s[1], Object.assign({ ang: Math.PI }, s[2])); b.push(u); ga(u, x, z, 1.1 + rad * 0.15, Math.PI); } block[k] = b; standSk.push(skylt(s[0], () => ({ x: q.x + [-1.55, -0.62, 0.62, 1.55][k] * fx, z: z0 + 2.12 * fz, gy: yG }), 1.15)); };
+        const hopp = (lista, i0) => lista.forEach((u, i) => setTimeout(() => { u.y += 0.09; setTimeout(() => golv(u), 180); }, (i0 || 0) + i * 45));
+        Scene.cam.lut = 56; Scene.jump(q.x, q.z + 0.35, filmD(8 + W)); UI.film.svart(0, 1.2); plats('Rikssalen på Stockholms slott, 25 juni 1560');
+        await vanta(2); text('Kungen är gammal och sjuk. Han har kallat ständerna till slottet, för mycket ska ordnas medan han lever.'); await vanta(7.5);
+        text('Tryck för att kalla in ständerna');
+        const n1 = await tryckN('Kalla in', 4, k => { kallaIn(k - 1); L.spela('trumma'); if (k === 2) text(''); }, 20);
+        for (let k = n1; k < 4; k++) kallaIn(k);
+        await vanta(1.5); text('Från varje härad har två präster och två bönder kommit, och fyra borgare från varje stad. Adeln är här, och biskoparna.'); await vanta(7.5);
+        standSk.forEach(s => s.bort());
+        const sonSk = soner.map((e, i) => skylt(sonNamn[i], () => ({ x: q.x + sonPlats[i][0], z: z0 + sonPlats[i][1], gy: yG }), 1.75 + (i % 2) * 0.22)); sonSk.push(skylt('Karl', () => ({ x: kbP[0], z: kbP[1], gy: yG }), 1.25));
+        text('Kungen sitter på tronen. Vid hans vänstra sida står sönerna Erik, Johan och Magnus, och vid hans knä står Karl, nio år.'); await vanta(8);
+        sonSk.forEach(s => s.bort());
+        // talet: ett tryck för varje del, och varje del får stå kvar så att man hinner läsa den
+        const tal = ['”Kära goda svenska män. Ni ser att jag nu är i ett kungligt palats. För fyrtio år sedan gömde jag mig i skogen, klädd i vadmal, och drack vatten.”',
+          '”Det var inte jag som gjorde det. Gud gav herdepojken David seger mot den väldige Goliat. Så har Gud hjälpt mig, och inte för min skull, utan för er skull.”',
+          '”Har något gott blivit gjort, så har Gud gjort det. Tacka honom för det. Har jag gjort fel, så förlåt mig, för Guds skull. Det var inte av ondska, utan av mänsklig svaghet.”',
+          '”Jag behöver inga stjärnor för att veta det. Jag känner i min egen kropp att min tid snart är slut.”'];
+        Scene.flyTo(q.x + 0.4 * fx, z0 + 1.0 * fz, filmD(5 + W * 0.8), 2.5);
+        for (let k = 0; k < tal.length; k++) {
+          text(k ? '' : 'Tryck för att låta kungen tala');
+          await tryckN('Tala', 1, () => { }, 14);
+          ka.armar = 0.35; setTimeout(() => { ka.armar = 0; }, 1400); L.spela('sorl'); text(tal[k]); await vanta(k === 2 ? 9.5 : 8.5);
+          if (k === 1) { ka.huvud = 0.35; text('Rösten bryts av tårar.'); await vanta(4); ka.huvud = 0; }
+        }
+        // testamentet läses upp och ständerna gillar det
+        Scene.flyTo(q.x, q.z + 0.35, filmD(8 + W), 2.5);
+        const skrivare = stall(q.x - 0.85 * fx, z0 + 0.7 * fz, 'borgare', { col: '#3a3440', col2: '#f2eee2', ang: 0.4 }); const skSk = skylt('Kungens skrivare', () => skrivare, 1.15);
+        text('Kungens testamente läses upp. Erik ska få kronan. Johan, Magnus och Karl får egna hertigdömen.'); await vanta(8); skSk.bort();
+        text('I testamentet förmanar kungen sönerna att älska varandra som kära bröder och hålla ihop.'); await vanta(7.5);
+        text('Tryck för att låta ständerna gilla testamentet');
+        const n2 = await tryckN('Gilla', 4, k => { hopp(block[k - 1] || []); L.spela('sorl'); if (k === 2) text(''); }, 18);
+        for (let k = n2; k < 4; k++) hopp(block[k] || [], (k - n2) * 300);
+        text('Ständerna gillar testamentet.'); await vanta(5);
+        // välsignelsen: kungen reser sig och sträcker ut händerna, och alla bugar
+        text('Tryck för att låta kungen välsigna dem');
+        await tryckN('Välsigna', 1, () => { }, 14);
+        ka.sitter = false; L.spela('klocka'); Fx.guld(kg.x, yG + 1.6, kg.z, 26, 0.5);
+        { let t = 0; const alla = [].concat(...block); hooks.push(dt => { t += dt; ka.armar = Math.min(1, t / 1.2); const b = Math.min(0.38, Math.max(0, t - 0.8) * 0.4); alla.forEach(u => { u.lean = b; }); soner.forEach(e => bugar(e, b * 0.6)); bugar(KB, b * 0.6); }); }
+        text('Kungen reser sig och sträcker ut händerna över dem. Han befaller dem i Guds händer.'); await vanta(8);
+        text('Alla i salen är djupt rörda.'); await vanta(6.5);
+        kungSk.bort(); undan.forEach(u => { u.vis = true; });
+      },
+      // Hösten 1560. Kungens sista tid och död på Stockholms slott, efter hans själasörjare mäster Hans (Hildebrand 1920, Grimberg).
+      // Kammaren är samma lilla teaterscen som rikssalen. Man låter svaret om hans minne höras (kameran flyger då ut över riket man har byggt)
+      // och låter honom skriva sina sista ord. Döden själv sker utan att man trycker. Spelas efter rutan om farvälet (main.js slutFilm).
+      async dod() {
+        Scene.setSeason(0.62); const q = await salVid('stockholm', [[3.6, 2.4], [3.4, 2.2]]), z0 = q.z - q.D / 2;
+        const undan = Folk.units.filter(u => u.vis && Math.hypot(u.x - q.x, u.z - q.z) < q.W * 0.5 + 1.2); undan.forEach(u => { u.vis = false; }); hooks.push(() => undan.forEach(u => { u.vis = false; }));
+        const yG = salBygg(q, false), golv = u => { u.y = yG - Geo.groundAt(u.x, u.z); };
+        const stall = (x, z, slag, o) => { const u = Folk.add(x, z, slag, o); golv(u); temp.push(u); return u; };
+        const bx = q.x - 0.35, bz = z0 + 0.52; sang(bx, bz, yG); ljus(bx - 1.2, z0 + 0.3, yG); ljus(bx + 1.15, z0 + 0.3, yG);          // folket står en bit framför sängen, så att man ser kungen
+        const kung = gamleE(false); hooks.push(dt => ligg(kung, bx + 0.78, bz, yG + 0.42, dt));
+        const drott = stall(bx - 0.72, bz + 0.98, 'kvinna', { col: '#3a2a3a', col2: '#f2eee2', sc: 1.25, ang: Math.PI * 0.95 });
+        const hans = stall(bx - 0.1, bz + 1.02, 'borgare', { col: '#1e1c22', col2: '#f2eee2', ang: Math.PI });
+        const sten = stall(bx + 0.55, bz + 1.08, 'borgare', { col: '#2f4f8a', ang: Math.PI * 1.1 });
+        JE = hertigE(JE, 'johan'); MG = hertigE(MG, 'magnus'); const son = [[JE, bx + 1.32, z0 + 0.85], [MG, bx + 1.72, z0 + 1.15]], sb = { b: 0 };
+        son.forEach(([e, x, z]) => hooks.push(dt => { e.place(x, z, -1.2, 0, tid, dt, false, true); e.g.position.y = yG; bugar(e, sb.b); }));
+        const knafall = f => [drott, hans, sten].forEach(u => { u.lean = 0.5 * f; u.y = yG - Geo.groundAt(u.x, u.z) - 0.06 * f; });
+        const sk = [skylt('Drottning Katarina', () => drott, 1.3), skylt('Johan', () => ({ x: son[0][1], z: son[0][2], gy: yG }), 1.75), skylt('Magnus', () => ({ x: son[1][1], z: son[1][2], gy: yG }), 1.95)];
+        const kv = { x: q.x, z: q.z + 0.3 }; Scene.cam.lut = 62; Scene.jump(kv.x, kv.z, filmD(8)); UI.film.svart(0.28, 1.5); plats('Stockholms slott, augusti 1560');
+        await vanta(2); text('Den 14 augusti reser Erik mot England. Kungen är redan för sjuk för att följa honom.'); await vanta(7.5);
+        text('Drottning Katarina vakar vid hans säng, natt och dag.'); await vanta(6.5); sk.forEach(s => s.bort());
+        text('Kungen hoppas att minnet av honom inte ska begravas med hans kropp.'); await vanta(6.5);
+        // svaret han får: hans minne lever i landet. Kameran lyfter och flyger ut över riket man har byggt.
+        text('Tryck för att höra svaret');
+        await tryckN('Lyssna', 1, () => { }, 14);
+        text('”Ers nåds minne lever i skogarna och på slätterna, i bergen och dalarna, i älvarna och sjöarna, som ingen förut visste att bruka rätt.”');
+        UI.film.svart(0, 2); plats(''); Scene.cam.lut = 0; const S = V.Game.s, vag = ['uppsala', 'sala', 'kopparberget', 'mora'].filter(id => R.P[id] && S.bas[id]);
+        Scene.flyTo(q.x, q.z + 4, 60, 3.5); await vanta(3.5);
+        for (const id of vag) { const w = R.P[id]; Scene.flyTo(w.x, w.z + 3, 75, 3.4); await vanta(3.4); }
+        await vanta(1.5); UI.film.svart(1, 1.2); await vanta(1.4); text('');
+        Scene.cam.lut = 62; Scene.jump(kv.x, kv.z, filmD(8)); UI.film.svart(0.28, 1.2); plats('Stockholms slott, hösten 1560'); await vanta(1.4);
+        // de sista orden han skriver
+        text('Hans högra arm börjar förlamas. Johan vill tala med honom om tron, och kungen ber med händerna om penna och bläck.'); await vanta(7.5);
+        text('Tryck för att låta honom skriva');
+        await tryckN('Skriv', 1, () => { }, 14);
+        await skriv('Ena gångo bekänt och därvid blivit eller hundrade gånger talat …', 5.5); await vanta(3);
+        text('Handen orkar inte skriva klart. Han har bekänt sin tro en gång, och vid den står han.'); await vanta(7);
+        text('När orden läses upp gråter hans barn.'); sb.b = 0.18; await vanta(5.5); sb.b = 0;
+        text('Han förlåter alla som har stått honom emot, och ber alla förlåta honom.'); await vanta(7);
+        // den 29 september
+        UI.film.svart(1, 1.5); text(''); await vanta(1.8); plats('Stockholms slott, 29 september 1560'); UI.film.svart(0.18, 1.8); await vanta(1.5);
+        text('Tidigt på morgonen ligger kungen som i en djup sömn.'); await vanta(6);
+        const stenSk = skylt('Sten Eriksson', () => sten, 1.2);
+        text('”Han hör oss inte längre”, säger hans svåger Sten Eriksson.'); await vanta(6.5); stenSk.bort();
+        const hansSk = skylt('Mäster Hans', () => hans, 1.2); hans.lean = 0.45;
+        text('Kyrkoherden mäster Hans böjer sig ned: ”Tror ni på Jesus Kristus och hör min röst, så ge oss ett tecken.”'); await vanta(8); hansSk.bort();
+        L.spela('klocka'); text('Kungen svarar med hög röst: ”Ja.”'); { let t = 0; hooks.push(dt => { t += dt; const f = Math.min(1, t / 1.5); knafall(f); sb.b = 0.22 * f; }); } await vanta(6.5);
+        text('Klockan åtta på morgonen dör han, tyst och stilla.'); await vanta(4); UI.film.svart(1, 5); await vanta(5.5);
+        const ft = document.getElementById('film-text'); plats(''); text('<b>Gustav</b><br><span class="under">Sveriges kung 1523–1560</span>'); if (ft) ft.classList.add('mitt'); await vanta(7);
+        text(''); await vanta(1); if (ft) ft.classList.remove('mitt'); undan.forEach(u => { u.vis = true; });
       },
       // ---- nyckelhändelser i Gustavs värld (Johannes 2026-11-28: "minnesvärda moment vid nyckelhändelser i historien") ----------------
       // 6 juni 1523. Rikets män väljer Gustav till kung i Strängnäs. Man låter dem själv rösta, ett stånd i taget.
@@ -820,13 +1001,13 @@
       Sp.scenT = Sp.t; Sp.sistaScen = namn;
       UI = V.UI; L = V.Ljud; I.aktiv = true; I.spelade++; I.nu = namn; autoT = 0; I.scenFart = Math.min(6, +new URLSearchParams(location.search).get('snabb') || 1);
       if (V.Varld.popKlart) V.Varld.popKlart();
-      if (V.Musik) V.Musik.spar(V.Musik.har(namn) ? namn : { staket: 'krig', gisslan: 'krig', vallen: 'krig', kalo: 'vinter', isen: 'vinter', kalmar: 'vinter' }[namn]);          // varje scen har sitt eget spår
+      if (V.Musik) V.Musik.spar(V.Musik.har(namn) ? namn : { staket: 'krig', gisslan: 'krig', vallen: 'krig', kalo: 'vinter', isen: 'vinter', kalmar: 'vinter', farval: 'titel', dod: 'isen' }[namn]);          // Gustavs slut: titelns tema i rikssalen, klagan från Mälarens is vid dödsbädden (egna spår när det finns krediter)          // varje scen har sitt eget spår
       const c = Scene.cam, hem = c.fly ? { x: c.fly.x1, z: c.fly.z1, d: c.fly.d1 } : { x: c.tx, z: c.tz, d: c.td }; c.locked = true;          // dit kameran var på väg: inte ett läge mitt i en inzoomning
       c.fly = null; c.fri = true; UI.visa(false); UI.dolj(); UI.textBort(); UI.film.pa(true); L.spela('klocka');          // på egen rad: stod den efter kommentaren ovan kördes den aldrig, och panelerna syntes över scenen utan svarta kanter (2026-11-29)
       const Bu = V.Bud, budSyns = Bu.g.visible; if (namn !== 'isen') Bu.g.visible = false; const Hj = V.Gustav, hjSyns = Hj.g.visible; if (V.Game.s.varld >= 2) Hj.g.visible = false; V.Varld.scenDolj(true);          // budet hör inte hemma i scenen (på isen är det hästen som drar släden)
       let felet = null; try { await I.scener[namn](); } catch (e) { console.error(e); felet = e; }
       I._slapp(); UI.film.knapp(null); I.tar = null; text(''); plats(''); await new Promise(r => setTimeout(r, 950));          // sista raden tonar bort innan rutan kommer (i riktig tid, också i snabbspolning)
-      try { Bu.g.visible = budSyns; if (V.Game.s.varld >= 2) V.Gustav.g.visible = hjSyns; V.Varld.scenDolj(false); c.lut = 0; hooks = []; waits = []; aka = null; I.tar = null; I.nu = null; UI.film.knapp(null); [GE, EE, JE, SE, KE].forEach(e => { if (e) e.g.visible = false; }); if (V.Musik) V.Musik.spar(V.Musik.grund()); rensa(); text(''); plats(''); UI.film.svart(0, 0.6); UI.film.pa(false); }
+      try { Bu.g.visible = budSyns; if (V.Game.s.varld >= 2) V.Gustav.g.visible = hjSyns; V.Varld.scenDolj(false); c.lut = 0; hooks = []; waits = []; aka = null; I.tar = null; I.nu = null; UI.film.knapp(null); [GE, EE, JE, SE, KE, GG, MG, KB].forEach(e => { if (e) e.g.visible = false; }); if (GG) { GG.g.rotation.order = 'XYZ'; GG.g.rotation.x = 0; } { const ft = document.getElementById('film-text'); if (ft) ft.classList.remove('mitt'); } if (V.Musik) V.Musik.spar(V.Musik.grund()); rensa(); text(''); plats(''); UI.film.svart(0, 0.6); UI.film.pa(false); }
       catch (e) { console.error(e); hooks = []; waits = []; aka = null; I.tar = null; I.nu = null; }          // städningen får inte lämna spelet stående i filmen
       UI.film.pa(false); UI.visa(true); c.locked = false; c.fri = false; c.lut = 0; Scene.jump(hem.x, hem.z, Math.max(hem.d, 32)); I.aktiv = false; I.scenFart = 1; I.hoppar = false; hoppKnapp();          // kameran tillbaka där spelaren var, aldrig närmare än vanligt
       if (felet && I._omspelad !== namn) { I._omspelad = namn; setTimeout(() => I.scen(namn, klar, true), 400); return; }          // gick något fel i filmen spelas den om från början, en gång (Johannes 2026-11-28: man ska komma tillbaka till före filmen)

@@ -70,7 +70,7 @@
       foreSteg = null;          // steget är klart: nu gäller läget efter det
       if (!V.tyst) { if (u.scen && V.Intro && V.Intro.scener[u.scen]) { G.s.scenKvar = u.id; setTimeout(() => V.Intro.scen(u.scen, () => efterScen(u)), (u.slag === 'tag' ? 250 : 1800) / Math.min(snabb, 10)); } else UI.klart(u); }          // först scenen, sedan rutan som säger vad som hände. scenKvar: laddar man om under filmen spelas den igen (Johannes 2026-11-28)
       if (u.ger && u.ger.titel && !V.tyst) setTimeout(() => UI.skylt(u.ger.titel === 'Kung' ? 'Sveriges kung' : u.ger.titel), 900);
-      if (u.ger && u.ger.slut) setTimeout(() => UI.slut(), 5000);
+      if (u.ger && u.ger.slut) { if (D.VARLDAR[G.s.varld].slutScen && !V.tyst) G.s.slutKvar = 1; else setTimeout(() => UI.slut(), 5000); }          // Gustavs värld: först farvälet, sedan filmen om hans död, sist rutan om arvet (slutFilm)
       spara();
     } else if (typ === 'varldSlut') {
       // förspelet är över: portarna är öppnade. Nästa värld börjar med filmen om blodbadet.
@@ -121,7 +121,14 @@
     if (svar && w) UI.flyt(w.x, w.y + 2.2, w.z, svar, 'nej');
   }
   function hemma() { return Varld.pos((D.VARLDAR[G.s.varld] || D.VARLDAR[1]).hem); }
-  function efterScen(u) { delete G.s.scenKvar; spara(); UI.klart(u); }
+  function efterScen(u) { delete G.s.scenKvar; spara(); if (G.s.slutKvar && u.ger && u.ger.slut) UI.efter = slutFilm; UI.klart(u); }
+  // Världens sista film (Gustavs död, intro.js dod) när rutan om sista steget är bortryckt, sedan rutan om arvet.
+  // slutKvar står kvar tills filmen är sedd: laddar man om spelas den igen (Johannes 2026-11-28: man ska komma tillbaka till före filmen).
+  function slutFilm() {
+    const n = D.VARLDAR[G.s.varld].slutScen, klar = () => { delete G.s.slutKvar; spara(); UI.slut(); };
+    if (!n || !V.Intro || !V.Intro.scener[n]) { klar(); return; }
+    spara(); V.Intro.scen(n, klar, true);
+  }
   // Ett fel i en del av spelet får aldrig stoppa resten (2026-11-28: när en person som seglade på kartan kom fram stannade hela spelet vid Brännkyrka).
   // Händer felet medan ett steg pågår går spelet tillbaka till läget före steget, med resurserna kvar, så att man kan starta det igen.
   const felSett = {};
@@ -196,7 +203,7 @@
       if (q.has('scen') && V.Intro) setTimeout(() => V.Intro.scen(q.get('scen'), null, true), 1200);          // ?scen=kalo spelar en scen direkt (för prov och skärmbilder)
       const b = hade ? G.borta((Date.now() - S.sparad) / 1000) : null, visaB = () => { if (b && (b.fick.man > 1 || b.fick.mark > 1)) UI.borta(b); };
       const su = S.scenKvar && D.UPPDRAG.find(u => u.id === S.scenKvar);          // laddade man om mitt i en film börjar den om (Johannes 2026-11-28: "Om nåt buggar under en cutscene, så ska man komma tillbaka innan den")
-      if (su && su.scen && V.Intro && V.Intro.scener[su.scen]) setTimeout(() => V.Intro.scen(su.scen, () => { efterScen(su); visaB(); }, true), 1200); else { delete S.scenKvar; visaB(); }
+      if (su && su.scen && V.Intro && V.Intro.scener[su.scen]) setTimeout(() => V.Intro.scen(su.scen, () => { efterScen(su); visaB(); }, true), 1200); else { delete S.scenKvar; if (S.slutKvar && S.slut) setTimeout(slutFilm, 1200); else visaB(); }
     }
     requestAnimationFrame(frame);
   }
