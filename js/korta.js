@@ -142,6 +142,7 @@
     // ---- Erik XIV ----
     eAlvsborg: 'Flottan ligger redo i Älvsborg för resan till England.',
     eResan: 'Erik skjuter upp resan. Han är kung av Sverige, 26 år gammal.',
+    eGraven: 'Kung Gustav begravs i Uppsala domkyrka.',
     eArboga: 'I Arboga skriver Johan och Magnus under: kungen bestämmer över hertigdömena. Johan gör det motvilligt.',
     eReval: 'Reval svär Erik trohet. Estland är svenskt.',
     eKroning: 'Erik kröns på en röd matta i Uppsala. Till festen går det åt 500 gäss.',
