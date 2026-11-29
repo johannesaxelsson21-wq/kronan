@@ -663,7 +663,7 @@
       const u = vis.u, gy = (x, z) => Geo.groundAt(x, z), Lj = V.Ljud, skott = /skjut/i.test(ord) || (u.strid === 'pilar' && !vis.overAlv);
       m.hp = (m.hp || 0) + 1; const sista = m.hp >= 3; if (sista) { m.dod = 1; m.fall = 0; m.vant = 1; }
       const trf = () => { if (!vis || vis.fi.indexOf(m) < 0) return;
-        W._blink(m); W._aj(m, sista); Fx.damm(m.x, gy(m.x, m.z) + 0.05, m.z, sista ? 6 : 3); if (V.UI && V.UI.flyt && !V.tyst) V.UI.flyt(m.x, gy(m.x, m.z) + 0.75, m.z, sista ? 'Ooh!' : 'Aj!', 'liten nej');
+        W._blink(m); W._aj(m, sista); Fx.damm(m.x, gy(m.x, m.z) + 0.05, m.z, sista ? 6 : 3);          // ingen ropad text över honom (Johannes 2026-11-29)
         if (Lj) { Lj.spela(sista ? 'ajDo' : 'aj'); if (!skott && !sista) Lj.spela('svard'); if (sista) setTimeout(() => Lj.spela('fall'), 420); } };
       if (skott) { const e = vis.enh[Math.floor(Math.random() * Math.min(vis.enh.length, (vis.bredd || 6) * 2))]; if (e) Fx.pil(e.x, gy(e.x, e.z) + 0.35, e.z, m.x, gy(m.x, m.z) + 0.3, m.z); Lj && Lj.spela('pil'); setTimeout(trf, 750); }
       else { vis.stot = 0.6; trf(); }
