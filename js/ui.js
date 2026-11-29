@@ -842,8 +842,8 @@
         ['driv', '#ak', 'Striden har börjat. Tryck så anfaller dina män.', !!G.skede(), !!(S.aktivt && S.aktivt.slag >= 3)],
         ['dags', '#baser .sida:not(.dold) .bas.dags', 'Ett stort bygge. Det kostar mark, och dina män gör dagsverken på det.', !!document.querySelector('#baser .sida:not(.dold) .bas.dags'), S.dagsN > 0],
         ['byggFlik', '#flik-stad', 'Under Stockholm kan du bygga ett hus för knektar. Sedan blir mark till män.', G.kanBygga('knektar') && !synlig('#bygg-knektar'), !!(S.bygg && S.bygg.knektar) || synlig('#bygg-knektar')],
-        ['bygg', '#bygg-knektar', 'Bygg huset här. Det kostar mark.', G.kanBygga('knektar'), !!(S.bygg && S.bygg.knektar)],
-        ['knekt', '#sold', 'Ta en knekt i tjänst här. Mark blir män.', S.varld === 0 && G.kanSold() && !S.sold, S.sold > 0],
+        ['bygg', '#bygg-knektar', UI._pekText('Bygg huset för knektar. Det kostar mark.'), G.kanBygga('knektar'), !!(S.bygg && S.bygg.knektar), false, 'peka', 'Bygg huset för knektar. Det kostar mark.'],
+        ['knekt', '#sold', UI._pekText('Köp knektar för mark, så får du fler män.'), S.varld === 0 && G.kanSold() && !S.sold, S.sold > 0, false, 'peka', 'Knektar i tjänst: köp knektar för mark, så får du fler män.'],          // på kortet, inte bredvid panelen där den såg ut att gälla den runda knappen (Johannes 2026-11-29)
         ['stad', '#flik-stad', 'Varje stad har en egen flik med sina hus. Tryck på en stad på kartan, så öppnas den.', G.husLista().length > 0 && !S.stadSett, !!S.stadSett],
         ['stadByt', '#flik-stad', 'Tryck på fliken igen för att byta stad.', flik === 'stad' && Object.keys(S.bas).length > 1 && !S.stadMenyN && !UI._listaSyns(), !!S.stadMenyN],
         ['skattFlik', '#res-man', UI._pekText('Under Män finns Driv in skatt'), G.kanSkatt() && !S.skattN && !synlig('#skatt'), S.skattN > 0 || synlig('#skatt'), false, 'peka', 'Driv in skatt finns under fliken Män.'],
