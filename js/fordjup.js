@@ -38,18 +38,61 @@
         'I fredsavtalet i Malmö 1513 kallades Kristian Sveriges utvalde kung. Men sedan förra året kallar rådet honom inte längre så.',
         'Ärkebiskopen och hans far Erik Trolle har förhandlat med honom i hemlighet.'] },
       // ---- Gustav Vasa ----
+      // Tillagt 2026-11-29 (Johannes: "när spelet har väckt dina lustar att lära sig, så ska man kunna lära sig"): rutor där storyn annars saknar sitt varför.
+      // SBL Gustav I (13315): Dalarna korade honom till hövitsman i jan 1521; de förmögna bergsmännen i söder gick med av skäl som är "i mycket oviss[a]":
+      // "Till gammal Sturevänlig inställning kunde han appellera såsom Sturarnas närmaste vuxne manlige släkting och fullföljare av deras politik. Men möjligt
+      // är också att mäktiga ekonomiska intressen spelade in, främst Kristians planer att reorganisera och effektivare exploatera bergverken i Sverige."
+      // Engelbrekt och dalahären 1432–34 (SBL 16127) och Nils Stures dalkarlar vid Brunkeberg 1471 (SBL 34628) står i introt (js/titel.js).
+      dalkarlar: { fraga: 'Varför följer dalkarlarna Gustav?', text: [
+        'Dalkarlarna har rest sig förr. Engelbrekt ledde dem mot kungens fogdar, och vid Brunkeberg slogs de för Sturarna.',
+        'Gustav Eriksson är Sturarnas närmaste vuxne släkting, och han för deras kamp mot unionskungen vidare. Det väger tungt i Dalarna, där man länge har hållit på Sturarna.',
+        'Kung Kristian har också planer på att ordna om bergsbruket och få ut mer av gruvorna. Det kan få bergsmännen, som driver gruvorna, att ställa sig på Gustavs sida.'] },
+      // SBL Gustav I: "Det stora avfallet inom det högre frälsets och prästerskapets led började med västgötalagmannen Ture Jönsson (Tre rosor) och
+      // Linköpingsbiskopen Hans Brask i spetsen. Som en konsekvens härav kom G:s erkännande som riksföreståndare vid ett möte i Vadstena i aug 1521."
+      // SBL Kristian II (11768): krönt till svensk arvkonung 4 nov 1520, flydde Sverige jan 1521 och Danmark först april 1523. Riksföreståndarna: se unionen ovan.
+      riksforestandare: { fraga: 'Vad är en riksföreståndare?', text: [
+        'En riksföreståndare styr riket i stället för en kung. Sten Sture hade samma titel, och före honom hans far Svante Nilsson.',
+        'Riket har ingen kung som svenskarna själva har valt. Kristian II är fortfarande kung i Danmark och Norge, och han kallar sig också Sveriges kung.',
+        'Nu går rikets herrar och biskopar över till Gustav, först lagmannen Ture Jönsson i Västergötland och biskop Hans Brask i Linköping. På mötet i Vadstena erkänner de honom som riksföreståndare.'] },
       // SBL: Kristians planer att slå ut tyskarna ur den nordiska marknaden med holländarna som främsta handelspartner; Lübecks hjälp från sommaren 1522
       // "till en början endast genom ett privat lybskt konsortium", mot skuldförbindelser och löfte om stora handelsprivilegier.
       lubeck: { fraga: 'Varför hjälper Lübeck Gustav?', text: [
         'Lübeck är den ledande staden i Hansan, förbundet av tyska handelsstäder kring Östersjön. Dess köpmän sköter en stor del av handeln i Norden.',
         'Kristian II vill slå ut de tyska köpmännen och göra holländarna till Nordens främsta handelspartner. Därför är han Lübecks fiende.',
         'En grupp köpmän i Lübeck är beredd att skaffa Gustav skepp, knektar och krigsförråd. Han ska betala längre fram, och han lovar staden stora rättigheter i handeln.'] },
+      // sv. Wikipedia, Søren Norby: amiral över den danska flottan och länsman på Visborg på Gotland från 1517, "Från denna sjöstrategiskt viktiga punkt
+      // behärskade han Östersjön åt kungen"; vid Stockholms erövring 1520 blockerade han staden från sjösidan; under befrielsekriget "försökte Norby nå fram
+      // till den instängda staden med förnödenheter".
+      norby: { fraga: 'Vem är Søren Norby?', text: [
+        'Søren Norby är kung Kristians amiral, den skickligaste sjömannen i den danska flottan. När Kristian tog Stockholm stängde Norbys skepp staden från sjösidan.',
+        'Han har Gotland och slottet Visborg i Visby. Därifrån behärskar han Östersjön åt kungen.',
+        'Nu försöker han få fram mat och förnödenheter till det instängda Stockholm.'] },
+      // SBL Kristian II: "envälde o arvrike. Bakom låg också som olycksbådande varning de våldsamma handlingarna mot ståndsbröder i Sthlm"; "Aug 22 gick
+      // Lübeck o Danzig till öppet krig med förödande handelsblockad. På nyåret uppsade de jylländska riksråden kungen tro o lydnad o drog med sig hans
+      // farbror, Fredrik av Holstein"; flydde "Danmark jan 23 till Nederländerna i april 23".
+      kristianfall: { fraga: 'Varför förlorar Kristian II Danmark?', text: [
+        'Kristian vill göra kungen starkare och kronan ärftlig. Den danska adeln är rädd för honom, och blodbadet i Stockholm har visat vad han kan göra mot herrar som står emot.',
+        'Lübeck och Danzig har gått i krig mot honom och stänger handeln.',
+        'Vid nyåret säger riksråden på Jylland upp sin trohet och tar hans farbror Fredrik till kung. I april lämnar Kristian sina riken och flyr till Nederländerna.'] },
       // SBL: Kristian flydde 13 april 1523; Fredrik nyvald dansk kung med hela Danmarks adel; "Säkert är att den nye danske kungens unionsplaner aktualiserade
       // kungavalet, likaså att lybeckarna önskade det och verkade pådrivande"; valet pekade på G "som ju stod som befrielsekampens segrare".
       kungaval: { fraga: 'Varför ska Sverige välja en kung nu?', text: [
         'Kristian II har flytt, och i Danmark har adeln gjort hans farbror Fredrik till kung. Fredrik vill ha tillbaka Sverige i unionen med Danmark.',
         'Har Sverige en egen kung blir det svårt för honom. Lübecks sändebud är med i Strängnäs, och Lübeck vill också att Sverige får en kung.',
         'Den som har lett kriget mot Kristian är Gustav.'] },
+      // sv. Wikipedia, Finlands historia: Finland var en del av kungariket Sverige från 1200-talet och hade ingen egen ställning som land under den svenska
+      // tiden. Åbo är stiftsstad och har slott; slotten och deras län styrs av kungens män (DJUP finland: de sista slotten ger upp).
+      finland: { fraga: 'Varför hör Finland till riket?', text: [
+        'Finland har hört till det svenska riket sedan 1200-talet. Det är inget eget land, utan en del av riket som Uppland eller Småland.',
+        'Över havet från Stockholm ligger Åbo, med biskopen och ett av rikets stora slott.',
+        'Från slotten styrs bygden runt omkring, och i flera av dem sitter Kristians män kvar.'] },
+      // sv. Wikipedia, Skånes historia: Skåne var från åtminstone 900-talet en del av Danmark, ett av Danmarks viktigaste landskap, och gav de danska kungarna
+      // kontroll över inloppet till Östersjön; Lund ärkebiskopssäte. sv. Wikipedia, Malmö recess (1524): Sverige ska genast lämna tillbaka Blekinge; Gotland till
+      // den som har Visby 1 sept 1525 tills hansestäderna dömt; hansestäderna ska döma i alla tvistefrågor. Søren Norby har Visborg till 1525 (sv. Wikipedia).
+      skane: { fraga: 'Varför hör Skåne till Danmark?', text: [
+        'Skåne har hört till Danmark i mer än femhundra år. Det är ett av Danmarks viktigaste landskap, med ärkebiskopens stad Lund.',
+        'Den som har Skåne har också makten över Öresund, inloppet till Östersjön.',
+        'I Malmö bestäms att Sverige ska lämna tillbaka Blekinge. Om Gotland, där Søren Norby fortfarande sitter, ska Hansans städer döma senare.'] },
       // SBL: beroendet av Lübeck "med dess penningkrav och tullfria handelsmonopol i Sverige"; "skuldtablån, varom det sedan 1524 stått tvist"; kronans inkomster det vitala problemet.
       skulden: { fraga: 'Varför är skulden till Lübeck så stor?', text: [
         'Skeppen, knektarna och krigsförråden från Lübeck gjorde det möjligt att vinna kriget, men allt köptes på kredit.',
@@ -61,6 +104,14 @@
         'Många i Dalarna håller på Sturarna. Att Gustav själv blev kung ser en del som ett svek mot Sten Stures släkt.',
         'Klippingarna, nödmynten från kriget, har gjort allt dyrare, och när de drogs in förlorade folk pengar. Skörden har slagit fel, bergsbruket går sämre och många saknar arbete.',
         'Och man säger att en ny lära ska föras in i riket.'] },
+      // sv. Wikipedia, Reformationen: Luthers 95 teser mot avlatshandeln 1517; människan rättfärdig enbart genom tro; enbart Bibeln bindande för kyrkan.
+      // sv. Wikipedia, Olaus Petri: studier i Wittenberg 1516–18, "avgörande intryck från Martin Luther"; diakon 1520; gifte sig 1525, "bröt ... med den
+      // katolska kyrkorätten"; Brask bad kungen ingripa, "men Gustav Vasa försvarade Petris beslut". SBL Gustav I: "Här kom reformationens män honom till
+      // hjälp. Deras uppfattning att kyrkans pengar rätteligen var folkets gav honom den teoretiska motiveringen för en reduktion".
+      nyalaran: { fraga: 'Vad är den nya läran?', text: [
+        'I Wittenberg i Tyskland har Martin Luther gått till angrepp mot kyrkans handel med avlat, brev som sägs köpa människor fria från straff för sina synder. Han lär att människan räddas bara genom tron, och att Bibeln väger tyngre än påven och kyrkans lagar.',
+        'Olaus Petri har studerat i Wittenberg och hört Luther. Förra året gifte han sig, fast han är vigd i kyrkans tjänst och kyrkans lag förbjuder det. Biskop Hans Brask ber kungen att stoppa honom, men kungen försvarar honom.',
+        'Den nya lärans män säger också att kyrkans rikedomar egentligen tillhör folket. Det passar kungen, som har stora skulder.'] },
       // SBL: kronans inkomster det vitala problemet; Lübecks sändebud våren 1527 krävde att amorteringarna, som vilat, omedelbart skulle återupptas;
       // biskoparnas slott och följen; reformatorernas uppfattning "att kyrkans pengar rätteligen var folkets"; adel och allmoge ville "förbliva vid goda gamla kristliga sedvänjor".
       kyrkan: { fraga: 'Varför vill kungen åt kyrkans rikedomar?', text: [
@@ -112,6 +163,13 @@
       smaland: { fraga: 'Varför är bönderna i Småland så arga?', text: [
         'Kungens män har tagit silvret ur Smålands kyrkor. Skatterna har höjts, och nya förbud gör livet svårare.',
         'I skogarna och gränsbygden i söder bor många småbönder och nybyggare. De har alltid handlat med grannarna i de danska landskapen, och nu får de inte sälja sina oxar och hästar över gränsen.'] },
+      // sv. Wikipedia, Freden i Novgorod: konflikter alltsedan Nöteborgstraktaten 1323, "båda länderna hade intresse av att beskatta befolkningen i gränsbygden";
+      // Ivan IV krävde gränsen enligt Nöteborgstraktaten, Gustav ville ha den "i enlighet med den nuvarande bebyggelsegränsen"; gränsmöten uppsköts 1538, 1547;
+      // "ömsesidiga anklagelser om gränsöverträdelser"; "i början av 1555 utbröt öppet krig". SBL Gustav I: "efter gränsintermezzon till krig med Ryssland 1555".
+      ryssland: { fraga: 'Varför är det krig med Ryssland?', text: [
+        'Gränsen mot Ryssland i Karelen bestämdes vid Nöteborg för mer än tvåhundra år sedan, men ingen är överens om var den går. Båda sidor vill ta skatt av folket i gränsbygden.',
+        'Rysslands härskare Ivan vill att gränsen dras som det gamla fördraget säger. Gustav vill att den går där folk bor och odlar.',
+        'Möten om gränsen skjuts upp år efter år, och båda sidor anklagar varandra för att gå över den. I början av 1555 blir det krig.'] },
       // Hildebrand s. 432–434: apanage i pengar kunde inte komma i fråga när avlöningen byggde på förläningar; behovet av en starkare regering i den avlägsna
       // landsändan; Johan fick 1556 Åbo och Kumogårds län och översta befallningen över krigsfolket och sedan över hela landet.
       hertigar: { fraga: 'Varför får sönerna egna län?', text: [
@@ -128,9 +186,9 @@
     // stegets id -> rutorna som hör till steget, i den ordning de visas
     steg: {
       sVasteras: ['unionen'], sAllmoge: ['radet'], sStaket: ['staket'], sVadla: ['kristian'],
-      lubeck: ['lubeck'], strangnas: ['kungaval'], betala1: ['skulden'], dal1: ['dalarna'], riksdag: ['kyrkan'], tuna: ['daljunkern'], klockor: ['klockorna'],
+      budRattvik: ['dalkarlar'], vadstena: ['riksforestandare'], lubeck: ['lubeck'], blockad: ['norby'], kalmar: ['kristianfall'], strangnas: ['kungaval'], finland: ['finland'], malmo: ['skane'], betala1: ['skulden'], dal1: ['dalarna'], nt: ['nyalaran'], riksdag: ['kyrkan'], tuna: ['daljunkern'], klockor: ['klockorna'],
       kopparberget2: ['dalarna2'], grevefejden: ['grevefejden'], pyhy: ['pyhy'],
-      orebro: ['arvrike'], arv: ['arvlag'], kisa: ['smaland'], hertigar: ['hertigar'], farval: ['testamentet']
+      orebro: ['arvrike'], arv: ['arvlag'], kisa: ['smaland'], viborg: ['ryssland'], hertigar: ['hertigar'], farval: ['testamentet']
     }
   };
 })();

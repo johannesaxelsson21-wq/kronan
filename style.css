@@ -804,3 +804,5 @@ button { font-family: inherit; cursor: pointer; }
 .test-mer, .test-rad em { color: #8a6a45; font-size: 12.5px; font-style: italic; }
 .ruta-in button.test-borjan { justify-content: center; font-style: italic; }
 @media (max-width: 720px) { .test-ar { min-width: 40px; } #meny button#m-test { position: absolute; right: 0; top: calc(100% + 5px); height: 26px; padding: 0 8px; font-size: 12px; } }          /* smal skärm: knappen under menyn, så att den inte hamnar över datumet */
+/* Läs mer har en fördjupning: ett guldmärke i hörnet (Johannes 2026-11-29: "man ska kunna lära sig") */
+#upp-mer.har-fd::after { content: ""; position: absolute; top: -4px; right: -4px; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff3b8, #f2cf5a 55%, #b8891e); border: 1px solid #6b4a10; box-shadow: 0 0 7px rgba(242, 207, 90, 0.9); }

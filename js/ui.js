@@ -125,7 +125,8 @@
       te.title = S.varld === 0 ? 'Riket hör till unionen med Danmark och Norge, men har inte erkänt någon unionskung sedan 1501. Riksföreståndaren styr i kungens ställe.' : 'Kristian II kröntes i Stockholm den 4 november 1520.';
       $('m-ljud').classList.toggle('av', !S.ljud);
       // uppdraget
-      const u = G.uppdrag(), box = $('uppdrag'); { const m = $('upp-mer'), visa = !!(u && u.mer && !S.slut) ? '' : 'none'; if (m.style.display !== visa) m.style.display = visa; }
+      const u = G.uppdrag(), box = $('uppdrag'); { const m = $('upp-mer'), visa = !!(u && u.mer && !S.slut) ? '' : 'none'; if (m.style.display !== visa) m.style.display = visa;
+        const fd = !!(u && V.FORDJUP && V.FORDJUP.steg[u.id]); if (m.classList.contains('har-fd') !== fd) m.classList.toggle('har-fd', fd); }          // guldmärket: det finns en fördjupning (Johannes 2026-11-29)
       if (!u || S.slut) { box.className = 'slut'; $('upp-akt').textContent = ''; $('upp-titel').textContent = S.varld === 0 ? 'Portarna är öppna' : S.varld >= 2 ? D.VARLDAR[S.varld].slutRubrik : 'Kronan går i arv'; $('upp-vag').style.display = 'none'; UI._uppKost(''); $('upp-knapp').style.display = 'none'; $('upp-fyll').style.width = '100%'; }
       else {
         const a = S.aktivt, k = G.kostnad(u);
@@ -283,7 +284,7 @@
       // Stadens egen flik (förspelet, Johannes 2026-11-26 21:22 och 21:25): staden, husen som ger staden mer, byggnaderna där och det de ger.
       // Den visar den stad man senast tryckte på (först Stockholm). Ett tryck på en stad, dess namn eller ett av dess hus på kartan öppnar den.
       { const sid = UI.stadNu(ids); if (sid) {
-        const b = G.BAS[sid], s = nyFlik('stad', 'flik-stad', SLAG[b.slag] + '<b class="fl-n">' + b.namn + '</b>' + (ids.length > 1 ? '<i class="fl-byt">▾</i>' : ''), b.namn + ': staden och dess hus. Tryck på fliken igen för att välja en annan stad, eller på en stad på kartan.');
+        const b = G.BAS[sid], s = nyFlik('stad', 'flik-stad', SLAG[b.slag] + '<b class="fl-n">' + b.namn + '</b>' + (ids.length > 1 && !UI._listaSyns() ? '<i class="fl-byt">▾</i>' : ''), b.namn + ': staden och dess hus. Tryck på fliken igen för att välja en annan stad, eller på en stad på kartan.');
         bas(s, sid, rows2);
         D.BYGGNADER.filter(h => h.niva && h.plats === sid && G.husFinns(h.id)).forEach(h => husKort(s, h));
         byggKort(s, G.byggnader().filter(h => (h.stad || h.plats) === sid));
@@ -417,8 +418,10 @@
     husKop(id) { const m = UI.husMal(id), e = m && UI._husRad(id); if (!e) return null; const fore = m.niva(); e.click(); return m.niva() !== fore ? true : m.nej(); },
     visaStad(id) { const S = G.s; if (!S.bas[id]) return; S.stad = id; flik = 'stad'; S.flik = 'stad'; S.stadSett = 1; valdBas = id; valtHus = null; sistaBaser = ''; UI.tick(true); },
     // Menyn med alla städerna, ovanför stadens flik: namn, nivå och vad de ger. on = true visar, false stänger, inget = växlar.
+    // Bara där listan Dina orter inte syns, alltså på telefon och små skärmar (Johannes 2026-11-29: "denna ruta där man väljer stad kan tas bort då man har menyn till höger nu istället").
+    _listaSyns() { return !V.pek && innerWidth >= 1200 && innerHeight >= 640 && root.classList.contains('spel') && !G.s.slut; },
     stadMeny(on) {
-      const e = $('stadmeny'), S = G.s; if (!e) return; if (on === undefined) on = e.style.display === 'none'; if (!on || !$('flik-stad')) { e.style.display = 'none'; return; }
+      const e = $('stadmeny'), S = G.s; if (!e) return; if (UI._listaSyns()) on = false; if (on === undefined) on = e.style.display === 'none'; if (!on || !$('flik-stad')) { e.style.display = 'none'; return; }
       S.stadMenyN = (S.stadMenyN || 0) + 1; const ids = Object.keys(S.bas).filter(id => S.bas[id] && G.BAS[id]), nu = UI.stadNu(ids);
       e.innerHTML = '<div class="sm-r">Välj stad</div>' + ids.map(id => '<button data-id="' + id + '"' + (id === nu ? ' class="vald"' : '') + '>' + SLAG[G.BAS[id].slag] + '<b>' + G.BAS[id].namn + '</b><span>nivå ' + S.bas[id] + ' · ' + tal(G.prod(id)) + ' ' + (G.BAS[id].ger === 'man' ? 'män' : 'mark') + ' i sekunden</span></button>').join('');
       e.querySelectorAll('button').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); e.style.display = 'none'; UI.visaStad(b.dataset.id); if (UI.onVisaBas) UI.onVisaBas(b.dataset.id); }));
@@ -779,7 +782,7 @@
         ['bygg', '#bygg-knektar', 'Bygg huset här. Det kostar mark.', G.kanBygga('knektar'), !!(S.bygg && S.bygg.knektar)],
         ['knekt', '#sold', 'Ta en knekt i tjänst här. Mark blir män.', S.varld === 0 && G.kanSold() && !S.sold, S.sold > 0],
         ['stad', '#flik-stad', 'Varje stad har en egen flik med sina hus. Tryck på en stad på kartan, så öppnas den.', G.husLista().length > 0 && !S.stadSett, !!S.stadSett],
-        ['stadByt', '#flik-stad', 'Tryck på fliken igen för att byta stad.', flik === 'stad' && Object.keys(S.bas).length > 1 && !S.stadMenyN, !!S.stadMenyN],
+        ['stadByt', '#flik-stad', 'Tryck på fliken igen för att byta stad.', flik === 'stad' && Object.keys(S.bas).length > 1 && !S.stadMenyN && !UI._listaSyns(), !!S.stadMenyN],
         ['skattFlik', '#res-man', UI._pekText('Under Män finns Driv in skatt'), G.kanSkatt() && !S.skattN && !synlig('#skatt'), S.skattN > 0 || synlig('#skatt'), false, 'peka', 'Driv in skatt finns under fliken Män.'],
         ['skatt', '#skatt', UI._skattLar(), G.kanSkatt() && !S.skattN, !!S.skatt || S.skattN > 0, false, 'lar', 'Driv in skatt: skicka ut ett lag män. Efter tolv sekunder kommer de hem med mark. Upp till tre lag kan vara ute samtidigt.'],
         synlig('#skatt') ? ['tak', '#skatt', 'Armén är full. Skicka ut män här, så kommer de hem med mark.', S.res.man >= G.tak() * 0.999 && S.nasta >= 2 && !S.aktivt, S.res.man < G.tak() * 0.9]
