@@ -247,11 +247,11 @@
     // ---- förspelets slag: order i rätt ögonblick -----------------------------------------------
     // Slaget har två eller tre ögonblick (D.STURE order). I vart och ett sluter sig en ring kring knappen, och ett tryck när den är framme
     // är rätt läge. Utgången följer historien vad man än gör: det man spelar om är hur många av männen som kommer hem (_klar).
-    ORDER: { borjan: 1.5, langd: 5, mellan: 1.5, mal: 3.2, slack: 0.7, hugg: 7, takt: 1.1, fonster: 0.35, tps: 2.2, efterKula: 9 },          // tps = tryck i sekunden som ger fullt
+    ORDER: { borjan: 1.5, inledBorjan: 3, langd: 5, mellan: 1.5, mal: 3.2, slack: 0.7, hugg: 7, takt: 1.1, fonster: 0.35, tps: 2.2, efterKula: 9 },          // tps = tryck i sekunden som ger fullt
     // Slagets ögonblick i tid: när vart och ett börjar och hur länge det varar. slut = när det sista är över (efter kanonkulan: när han är buren ur striden).
     _plan(u) {
-      if (u._plan) return u._plan; const O = G.ORDER, mom = []; let t = O.borjan, kula = false;
-      for (const o of u.order) { const typ = o.hand === 'kula' ? 'kula' : o.hugg ? 'hugg' : o.vanta ? 'vanta' : 'order', langd = typ === 'kula' ? 0 : typ === 'hugg' ? O.hugg : typ === 'vanta' ? o.vanta : O.langd; mom.push({ typ, start: t, langd }); if (typ === 'kula') { kula = true; t += O.efterKula; break; } t += langd + (u.belagring ? 2.5 : O.mellan); }          // belägringen i lugnare takt
+      if (u._plan) return u._plan; const O = G.ORDER, mom = []; let t = u.inled ? O.inledBorjan : O.borjan, kula = false;          // efter inledningen går leden mot varandra en stund innan första ordern (Johannes 2026-11-29)
+      for (const o of u.order) { const typ = o.hand === 'kula' ? 'kula' : o.hugg ? 'hugg' : o.vanta ? 'vanta' : 'order', langd = typ === 'kula' ? 0 : typ === 'hugg' ? O.hugg : typ === 'vanta' ? o.vanta : O.langd; mom.push({ typ, start: t, langd }); if (typ === 'kula') { kula = true; t += O.efterKula; break; } t += langd + (u.belagring || u.inled ? 2.5 : O.mellan); }          // belägringen i lugnare takt
       return (u._plan = { mom, slut: t, kula });
     },
     slagTid(u) { const P = G._plan(u); return P.slut + (u.strid === 'nederlag' && !P.kula ? 6 : 3); },          // och en stund efteråt: de som vann trycker på, de som förlorade flyr

@@ -462,7 +462,7 @@
       c.tx = p.x; c.tz = p.z + (Scene.lyft ? 0 : 1); if (p.d && !(c.zoomT > (vis ? vis.start : 0))) c.td += (p.d - c.td) * 0.03;          // har spelaren själv zoomat under steget, får steget inte zooma igen (2026-11-28: man fick scrolla ut hela tiden)
     },
     // Kameran följer det som är ute på uppdrag, tills spelaren själv flyttar kartan.
-    _folj(x, z, d) { W._foljVis = { x, z, d }; const c = Scene.cam; if (V.tyst || !vis || c.fly || c.user > vis.start) return; c.tx = x; c.tz = z + (Scene.lyft ? 0 : 1); c.td += (d - c.td) * 0.03; },
+    _folj(x, z, d) { const im = W._inledMal; if (im) { x = im.x; z = im.z; d = im.d; } W._foljVis = { x, z, d };          /* slagets inledning styr kameran (main.js slagInled) */ const c = Scene.cam; if (V.tyst || !vis || c.fly || c.user > vis.start) return; c.tx = x; c.tz = z + (Scene.lyft ? 0 : 1); c.td += (d - c.td) * 0.03; },
 
     // Händelser från spelet.
     handelse(typ, d) {
@@ -746,6 +746,11 @@
       setTimeout(() => { Fx.krut(x1, y1, z1); Fx.damm(x1, y1, z1, 8); if (rok) for (let k = 0; k < 3; k++) Fx.rok(x1, y1 + 0.2, z1, true); Scene.shake(0.14); }, T * 1000);
     },
     // Namn över dem som slåss (förspelet), så att man ser vem som är vem
+    // Mitten av de egna och av fienden i ett fältslag, för kameran i slagets inledning. null när det inte går.
+    slagMitt() {
+      if (!vis || !vis.noll || vis.of) return null; const mitt = l => { let x = 0, z = 0, n = 0; for (const e of l) if (e.vis !== false) { x += e.x; z += e.z; n++; } return n ? { x: x / n, z: z / n } : null; };
+      const e = mitt(vis.enh), f = mitt(vis.fi); return e && f ? { e, f } : null;
+    },
     _slagNamn() {
       const ut = [], gy = (x, z) => Geo.groundAt(x, z), mitt = l => { let x = 0, z = 0, n = 0; for (const e of l) if (e.vis !== false && e.fall < 0.5) { x += e.x; z += e.z; n++; } return n ? { x: x / n, z: z / n } : null; };
       if (vis.of) { const a = G.s.aktivt, m = a && a.mom, o = m && vis.u.order[m.i], gy0 = (x, z) => Geo.groundAt(x, z);          // överfallet: bara ett namn, vid det man ska ta just nu
@@ -755,8 +760,8 @@
       if (vis.u.belagring === 2) { (vis.lager || []).forEach((c, i) => ut.push({ id: 'slag-lager' + i, namn: 'Gustavs läger', x: c.x, z: c.z + 1.1, y: gy(c.x, c.z) + 0.2 })); const s = vis.skepp[0]; if (s) ut.push({ id: 'slag-skepp', namn: 'Lübecks skepp', x: s.position.x, z: s.position.z + 1.2, y: 0.4 }); const n = (vis.fiende || [])[0]; if (n && vis.norby > 0.05) ut.push({ id: 'slag-norby', namn: 'Søren Norby', x: n.position.x, z: n.position.z + 1.2, y: 0.4 }); return ut; }
       if (vis.u.belagring) { const b = W._belLagerP(vis.u); if (b) ut.push({ id: 'slag-lager', namn: vis.u.fiende || 'Kristians läger', x: b.x, z: b.z + 0.9, y: gy(b.x, b.z) + 0.2 }); const f = mitt(vis.enh); if (f) ut.push({ id: 'slag-egen', namn: 'Försvararna', x: f.x, z: f.z + 0.4, y: gy(f.x, f.z) }); return ut; }
       if (vis.u.slag === 'flotta') { const s = vis.skepp[0], fl = mitt((vis.fiende || []).map(q => ({ x: q.position.x, z: q.position.z, fall: 0 }))); if (s) ut.push({ id: 'slag-egen', namn: vis.u.skepp || (vis.u.id === 'grevefejden' ? 'Stora Kravelen' : vis.u.egen || 'Flottan'), x: s.position.x, z: s.position.z + 1.2, y: 0.5 }); if (fl) ut.push({ id: 'slag-fiende', namn: vis.u.fiende || 'Fienden', x: fl.x, z: fl.z + 1.4, y: 0.5 }); return ut; }
-      const e = mitt(vis.enh), f = mitt(vis.fi), egen = vis.u.egen || (vis.u.id === 'sUppsala' ? 'Bönderna' : 'Sten Stures män');
-      if (e) ut.push({ id: 'slag-egen', namn: egen, x: e.x, z: e.z, y: gy(e.x, e.z) + 1.1 }); if (f) ut.push({ id: 'slag-fiende', namn: vis.u.fiende || 'Danskarna', x: f.x, z: f.z, y: gy(f.x, f.z) + 1.1 });
+      const e = mitt(vis.enh), f = mitt(vis.fi), il = W._inledMal && vis.u.inled, egen = il ? il.egen : vis.u.egen || (vis.u.id === 'sUppsala' ? 'Bönderna' : 'Sten Stures män');          // i inledningen: härarnas fulla namn
+      if (e) ut.push({ id: 'slag-egen', namn: egen, x: e.x, z: e.z, y: gy(e.x, e.z) + 1.1 }); if (f) ut.push({ id: 'slag-fiende', namn: il ? il.fiende : vis.u.fiende || 'Danskarna', x: f.x, z: f.z, y: gy(f.x, f.z) + 1.1 });
       return ut;
     },
     // Gustav belägrar Stockholm 1522 (sv. Wikipedia, Belägringen av Stockholm). Lägren på land söder, väster och öster om staden, Lübecks skepp
