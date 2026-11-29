@@ -15,8 +15,8 @@
   const torr = (x, z) => Geo.sdAt(x, z) > 0.5 && !(Geo.riverAt && Geo.riverAt(x, z) < 0.5);          // en bit upp från strandkanten (Varld._iHus räknar allt närmare vattnet än 0,4 som i vattnet)
   // Syns den som står i (x, z) från kameran? Kameran står söderut, men inte alltid rakt söderut (den tittar på något annat en bit bort),
   // så strålen prövas rakt söderut och snett åt båda håll, i en lägre vinkel (36 grader) än kamerans lägsta (40). Den får inte gå under något tak.
-  const TL = Math.tan(36 * Math.PI / 180);
-  function ses(x, z, bred) { for (const a of bred ? [0, 0.6, -0.6, 0.95, -0.95] : [0, 0.6, -0.6]) { const hx = Math.sin(a), hz = Math.cos(a); for (let s = 0.15; s < 5; s += 0.1) { const y = 0.55 + s * TL; if (y > 3.5) break; if (H.hojd(x + hx * s, z + hz * s) > y) return false; } } return true; }
+  const TL = Math.tan(36 * Math.PI / 180), TL2 = Math.tan(27 * Math.PI / 180);
+  function ses(x, z, bred) { const tl = bred ? TL2 : TL; for (const a of bred ? [0, 0.6, -0.6, 0.95, -0.95] : [0, 0.6, -0.6]) { const hx = Math.sin(a), hz = Math.cos(a); for (let s = 0.15; s < 6; s += 0.1) { const y = 0.55 + s * tl; if (y > 3.5) break; if (H.hojd(x + hx * s, z + hz * s) > y) return false; } } return true; }
   const m4 = new THREE.Matrix4(), m5 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), p3 = new THREE.Vector3(), s3 = new THREE.Vector3(), e3 = new THREE.Euler();
   let scene = null, vagBudget = 0;
 
@@ -101,11 +101,11 @@
     if (P && P.torg) {
       const T = P.torg; o.torg = T; const alla = [[-0.6, -0.45], [0.6, 0.45], [0.6, -0.45], [-0.6, 0.45]], n = alla.length - T.stand.length;
       for (let i = 0; i < n; i++) {
-        if (o.stand[i]) { const st = o.stand[i]; st.salj = st.salj0 && H.fri(st.salj0[0], st.salj0[1], 0.15) && ses(st.salj0[0], st.salj0[1], 1) ? st.salj0 : null; st.kund = st.kund0.filter(q => H.fri(q[0], q[1], 0.15) && ses(q[0], q[1])); continue; }          // har något byggts framför sedan
+        if (o.stand[i]) { const st = o.stand[i]; st.salj = st.salj0 && H.fri(st.salj0[0], st.salj0[1], 0.15) && ses(st.salj0[0], st.salj0[1]) ? st.salj0 : null; st.kund = st.kund0.filter(q => H.fri(q[0], q[1], 0.15) && ses(q[0], q[1])); continue; }          // har något byggts framför sedan
         const u = alla[i][0] * T.TU, v = alla[i][1] * T.TV, c = W2(o, u * T.ux + v * T.vx, T.z + u * T.uz + v * T.vz);
         let f = [Math.sin(T.a), Math.cos(T.a)]; if (f[1] < 0) f = [-f[0], -f[1]];          // f pekar söderut, mot köparna
         const s = [f[1], -f[0]], salj = [c[0] - f[0] * 0.5, c[1] - f[1] * 0.5], kund = [-1, 1].map(k => [c[0] + f[0] * 0.5 + s[0] * k * 0.2, c[1] + f[1] * 0.5 + s[1] * k * 0.2]);
-        o.stand[i] = { c, salj0: salj, kund0: kund, salj: H.fri(salj[0], salj[1], 0.15) && ses(salj[0], salj[1], 1) ? salj : null, kund: kund.filter(q => H.fri(q[0], q[1], 0.15) && ses(q[0], q[1])), saljare: null, kunder: [] };          // ett stånd där månglaren skyms (bakom ett torn) står tomt
+        o.stand[i] = { c, salj0: salj, kund0: kund, salj: H.fri(salj[0], salj[1], 0.15) && ses(salj[0], salj[1]) ? salj : null, kund: kund.filter(q => H.fri(q[0], q[1], 0.15) && ses(q[0], q[1])), saljare: null, kunder: [] };          // ett stånd där månglaren skyms (bakom ett torn) står tomt
       }
     }
     // hamnen: där bryggorna går ut (Bygge hamn), och en punkt ute i vattnet för att se om det är is
@@ -132,7 +132,7 @@
     o.stranden = o.strand.filter(q => H.fri(q.p[0], q.p[1], 0.16) && ses(q.p[0], q.p[1]));          // där inget hus har byggts sedan, och där man syns
     // byn: åkrarna runt den och en eller två vedplatser (huggkubbe och vedtrave) vid stugornas solsida
     if (b.slag === 'bygd') {
-      o.akrar = akrar.filter(f => Math.hypot(f.x - o.p.x, f.z - o.p.z) < tm.R * 2.4 && !vatten(f.x, f.z));
+      o.akrar = akrar.filter(f => Math.hypot(f.x - o.p.x, f.z - o.p.z) < tm.R * 2.4 && torr(f.x, f.z)).sort((a, c) => Math.hypot(a.x - o.p.x, a.z - o.p.z) - Math.hypot(c.x - o.p.x, c.z - o.p.z)).slice(0, 4);          // de närmaste: ingen går långt genom skogen (träden kliver undan för ett begränsat antal grupper, js/hinder.js)
       if (sasong(o) !== 'skord' && o.karvar && o.karvar.length) { o.karvar = []; satenAndrade = true; }          // skörden är bärgad
       o.ved = (o.ved || []).filter(v => { const ok = ses(v.plats[0], v.plats[1], 1) && H.fri(v.plats[0], v.plats[1], 0.12); if (!ok) rivGrupp(v.g); return ok; });          // har ett hus byggts framför: vedplatsen flyttar
       if (o.ved.length < 2) for (const d of o.dorrar) {
@@ -382,13 +382,13 @@
     while (kvar > 0 && L.vi < vg.length) {
       const m = vg[L.vi], dx = m[0] - u.x, dz = m[1] - u.z, d = Math.hypot(dx, dz);
       const st = Math.min(d, kvar), nx = u.x + dx / (d || 1) * st, nz = u.z + dz / (d || 1) * st;
-      if (!H.fri(nx, nz, 0.14) && H.fri(u.x, u.z, 0.14)) { L.vag = null; u.gar = false; return false; }          // ett nytt hus står i vägen: en ny väg runt det
+      if (!H.fri(nx, nz, 0.14) && H.fri(u.x, u.z, 0.14) && (L.hinder || 0) < 3) { L.hinder = (L.hinder || 0) + 1; const q = H.plats(u.x, u.z, 0.18); u.x = q[0]; u.z = q[1]; L.vag = null; u.gar = false; return false; }          // ett nytt hus står i vägen: kliv undan och räkna en ny väg runt det (tredje gången går man ändå)
       if (Geo.sdAt(nx, nz) <= 0.45 && Geo.sdAt(u.x, u.z) > 0.45) return true;          // vid strandkanten: framme så nära vattnet man kommer
       if (d <= kvar) { u.x = m[0]; u.z = m[1]; kvar -= d; L.vi++; } else { u.x = nx; u.z = nz; vrid(u, Math.atan2(dx, dz), dt * 1.5); kvar = 0; }
     }
     u.gar = true;
     const mal = vg[vg.length - 1], kvarL = Math.hypot(mal[0] - u.x, mal[1] - u.z);
-    if (kvarL < L.sist - 0.05) { L.sist = kvarL; L.fast = 0; } else if ((L.fast += dt) > 4) { L.vag = null; L.fast = 0; L.sist = 1e9; if (t - s.t0 > 25) return true; }          // fastnat: en ny väg, eller ge upp
+    if (kvarL < L.sist - 0.05) { L.sist = kvarL; L.fast = 0; L.hinder = 0; } else if ((L.fast += dt) > 4) { L.vag = null; L.fast = 0; L.sist = 1e9; if (t - s.t0 > 25) return true; }          // fastnat: en ny väg, eller ge upp
     return L.vi >= vg.length;
   }
   // ett arbete längs en rad på åkern eller ängen: långsamt framåt från fran till till. Svar: false när raden är slut eller vägen stängd.
@@ -427,7 +427,10 @@
         if (t - (s.karve || s.t0) > 6.5) { s.karve = t; karv(o, [u.x - Math.sin(s.ang) * 0.3, u.z - Math.cos(s.ang) * 0.3], s.aker); }
         return;
       case 'salj': {
-        if (!s.stand.salj || !pa(s, u, t)) { klar(v); return; } u.gar = false; vrid(u, s.ang, dt); const k = s.stand.kunder.filter(w => w.liv && w.liv.steg && w.liv.steg.t === 'handla' && w.liv.steg.stand === s.stand);
+        if (!s.stand.salj || !pa(s, u, t)) { klar(v); return; }
+        if (!s.fram && skyms(s, u, dt)) { const c = s.stand.c, n = [s.plats[0] - c[0], s.plats[1] - c[1]], alt = [c[0] - n[0], c[1] - n[1]];          // skymd bakom ståndet: han går runt till framsidan och ordnar varorna en stund
+          if (H.fri(alt[0], alt[1], 0.15)) { klar(v); L.ko.unshift({ t: 'ga', mal: alt }, { t: 'salj', tid: ri(8, 14), plats: alt, ang: mot(alt, c), stand: s.stand, fram: 1 }); return; } }
+        u.gar = false; vrid(u, s.ang, dt); const k = s.stand.kunder.filter(w => w.liv && w.liv.steg && w.liv.steg.t === 'handla' && w.liv.steg.stand === s.stand);
         const tal = k.length && Math.sin(t * 0.9 + u.fas) > 0; u.strid = tal; u.takt = 3; u.kraft = 0.42;          // talar med köparen, i tur och ordning med honom
         if (t - s.t0 > s.tid && !k.length) klar(v); return;
       }
@@ -458,7 +461,7 @@
 
   // varje bildruta, efter Varld._folk (som skapar folket och låter dem kliva undan för varandra)
   function liv(dt, t) {
-    const vand = W.vandrare; if (!vand || !scene) return; vagBudget = 3;
+    const vand = W.vandrare; if (!vand || !scene) return; vagBudget = 4;
     for (const id in vand) {
       const lista = vand[id]; if (!lista.length) continue; const o = ort(id, t); if (!o) continue;
       grupper(o, t);
@@ -470,6 +473,9 @@
     }
     ritaSaten();
   }
+  // Uppbådet som samlas kring elden i byarna (Varld._folk) står där _hopPlats ställer dem och flyttar sig inte. Välj då platser som syns
+  // också när kameran står snett (modelltrådens prov 2026-11-29: en bonde vid elden i Leksand stod skymd bakom en stuga i varje steg).
+  if (W._hopPlats) { const hp0 = W._hopPlats; W._hopPlats = function (cx, cz) { let q = null; for (let k = 0; k < 10; k++) { q = hp0.call(this, cx, cz); if (ses(q[0], q[1], 1)) return q; } return q; }; }
   const folk0 = W._folk;
   W._folk = function (dt, t) { const r = folk0.apply(this, arguments); try { if (!scene && V.Scene && V.Scene.scene) init(V.Scene.scene); liv(dt, t); } catch (e) { console.warn('folkliv', e); } return r; };
 
