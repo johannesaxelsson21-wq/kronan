@@ -21,10 +21,11 @@
   let scene = null, vagBudget = 0;
 
   // ---- redskapen (i gubbens egna mått, samma som js/gubbar.js: handen till höger vid x 0,14, axlarna i höjd 0,4) ----
+  // De som hålls i handen (hand: h eller v) byggs i greppets mått: handens mitt i origo och skaftet framåt längs +z (V.Folk.grepp sätter dem i handen).
   const TRA = '#8a6a45', TRA2 = '#5f4630', JARN = '#5a5f66', JARN2 = '#3c4046';
   const RED = {
     // smedens hammare: skaftet framåt ur handen, huvudet längst ut
-    hammare: { hand: 'h', max: 24, bygg: b => { b.box(0.14, 0.205, 0.12, 0.022, 0.022, 0.22, '#7b6650'); b.box(0.14, 0.18, 0.235, 0.045, 0.07, 0.06, JARN, { low: JARN2 }); } },
+    hammare: { hand: 'h', max: 24, bygg: b => { b.box(0, -0.011, 0.08, 0.022, 0.022, 0.2, '#7b6650'); b.box(0, -0.035, 0.17, 0.045, 0.07, 0.06, JARN, { low: JARN2 }); } },
     // en säck på vänster axel
     sack: { max: 40, bygg: b => { b.blob(-0.11, 0.43, -0.02, 0.085, 0.07, 0.14, '#c9b38a', { low: '#9a8460', snow: 0 }); b.box(-0.11, 0.47, 0.115, 0.03, 0.03, 0.03, '#9a8460'); } },
     // en liten kagge på höger axel, liggande
@@ -33,15 +34,19 @@
     ambarH: { hand: 'h', max: 30, bygg: b => ambar(b, 1) },
     ambarV: { hand: 'v', max: 30, bygg: b => ambar(b, -1) },
     // skäran: kort skaft framåt ur handen och ett böjt blad (säden skars med skära, höet slogs med lie)
-    skara: { hand: 'h', max: 40, bygg: b => { b.box(0.14, 0.2, 0.07, 0.024, 0.024, 0.11, '#7b6650'); for (let k = 0; k <= 6; k++) { const a = k / 6 * Math.PI; b.box(0.08 + Math.cos(a) * 0.06, 0.205, 0.13 + Math.sin(a) * 0.06, 0.026, 0.012, 0.026, '#9aa0a8', { low: '#7a8088' }); } } },
-    // lien: orvet snett framför kroppen, bladet längs marken åt vänster (gubben håller den med båda händerna och svänger hela kroppen)
-    lie: { max: 30, bygg: b => { b.push().move(0.13, 0.22, 0.06).rotX(-1.0).rotZ(0.35); b.box(0, -0.42, 0, 0.022, 0.42, 0.022, '#7b6650'); b.box(0, -0.2, 0, 0.09, 0.02, 0.02, '#7b6650'); b.pop(); b.push().move(0.27, 0.015, 0.39).rotY(-0.25); b.box(-0.17, 0, 0, 0.34, 0.012, 0.035, '#9aa0a8', { low: '#7a8088' }); b.pop(); } },
+    skara: { hand: 'h', max: 40, bygg: b => { b.box(0, -0.012, 0.035, 0.024, 0.024, 0.11, '#7b6650'); for (let k = 0; k <= 6; k++) { const a = k / 6 * Math.PI; b.box(-0.06 + Math.cos(a) * 0.06, -0.009, 0.1 + Math.sin(a) * 0.06, 0.026, 0.012, 0.026, '#9aa0a8', { low: '#7a8088' }); } } },
+    // lien: orvet från vänster hand (övre handtaget) snett ner framför kroppen till bladet på marken, höger hand på det mellersta handtaget,
+    // bladet längs marken åt vänster (gubben svänger hela kroppen; V.Folk sätter händerna på handtagen)
+    lie: { max: 30, bygg: b => { const T = [-0.04, 0.34, 0.09], B0 = [0.32, 0.07, 0.28], H0 = [0.061, 0.264, 0.143]; stav(b, T, B0, 0.022, '#7b6650'); b.box(T[0], T[1] - 0.012, T[2] + 0.02, 0.02, 0.024, 0.05, '#6b5640'); b.box(H0[0], H0[1] - 0.01, H0[2] + 0.025, 0.02, 0.02, 0.06, '#6b5640');
+      b.push().move(B0[0], B0[1] - 0.006, B0[2]).rotY(1.0); b.box(-0.13, 0, 0, 0.26, 0.012, 0.04, '#9aa0a8', { low: '#7a8088' }); b.box(-0.3, 0, 0.006, 0.1, 0.012, 0.026, '#9aa0a8', { low: '#7a8088' }); b.pop(); } },
     // skottkärran: handtagen i händerna, lådan och hjulet framför (skottkärran användes vid Kopparberget redan på 1500-talet: docs/folkliv.md)
     karra: { max: 20, bygg: b => karra(b, '#7a5040') },
     karraS: { max: 20, bygg: b => karra(b, '#8a8d93') }
   };
   function karra(b, malm) { for (const s of [-1, 1]) b.box(s * 0.12, 0.17, 0.25, 0.022, 0.022, 0.42, '#7b6650'); b.box(0, 0.13, 0.36, 0.26, 0.09, 0.24, TRA, { low: TRA2 }); b.box(0, 0.215, 0.36, 0.2, 0.02, 0.18, malm); b.push().move(0, 0.06, 0.53).rotZ(Math.PI / 2); b.cyl(0, -0.02, 0, 0.06, 0.06, 0.04, 8, '#5f4630', { cap: '#5f4630', capSnow: 0 }); b.pop(); for (const s of [-1, 1]) b.box(s * 0.1, 0, 0.3, 0.02, 0.1, 0.02, TRA2); }
-  function ambar(b, s) { const x = s * 0.165; b.box(x, 0.175, 0.006, 0.012, 0.05, 0.012, '#4a3a2c'); b.cyl(x, 0.075, 0.006, 0.042, 0.05, 0.1, 8, TRA, { low: TRA2, cap: '#5a7a8a', capSnow: 0 }); b.cyl(x, 0.1, 0.006, 0.052, 0.052, 0.012, 8, '#3a3028'); }
+  function ambar(b, s) { b.box(0, -0.039, -0.024, 0.012, 0.05, 0.012, '#4a3a2c'); b.cyl(0, -0.139, -0.024, 0.042, 0.05, 0.1, 8, TRA, { low: TRA2, cap: '#5a7a8a', capSnow: 0 }); b.cyl(0, -0.114, -0.024, 0.052, 0.052, 0.012, 8, '#3a3028'); }          // hänger under handen
+  // en smal låda från punkt A till punkt B (lievets orv)
+  function stav(b, A, B0, w, hex) { const d = new THREE.Vector3(B0[0] - A[0], B0[1] - A[1], B0[2] - A[2]), L = d.length(); b.push(); b.m.multiply(new THREE.Matrix4().compose(new THREE.Vector3(A[0], A[1], A[2]), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), new THREE.Vector3(1, 1, 1))); b.box(0, 0, 0, w, L, w, hex); b.pop(); }
   const KOMB = { ambar: ['ambarH', 'ambarV'] };          // ett redskap som är flera delar
   // det man sitter på: en bänk vid husväggen och en stock vid elden (sitsen i höjd med gubbens säte, js/gubbar.js läge 3)
   const SATE = {
@@ -131,7 +136,7 @@
       if (sasong(o) !== 'skord' && o.karvar && o.karvar.length) { o.karvar = []; satenAndrade = true; }          // skörden är bärgad
       o.ved = (o.ved || []).filter(v => { const ok = ses(v.plats[0], v.plats[1], 1) && H.fri(v.plats[0], v.plats[1], 0.12); if (!ok) rivGrupp(v.g); return ok; });          // har ett hus byggts framför: vedplatsen flyttar
       if (o.ved.length < 2) for (const d of o.dorrar) {
-        if (o.ved.length >= 2) break; const k = [d.c[0] + 0.55, d.c[1] + (d.r || 0.8) + 0.4], pl = [k[0] - 0.32, k[1] + 0.04], tr = [k[0] + 0.36, k[1] - 0.1];
+        if (o.ved.length >= 2) break; const k = [d.c[0] + 0.55, d.c[1] + (d.r || 0.8) + 0.4], pl = [k[0] - 0.47, k[1] + 0.04], tr = [k[0] + 0.36, k[1] - 0.1];
         if (Math.hypot(k[0] - o.p.x, k[1] - o.p.z - 0.5 * K) < 2.6 || o.ved.some(v => Math.hypot(v.kubbe[0] - k[0], v.kubbe[1] - k[1]) < 2.5) || (o.sate || []).some(s => Math.hypot(s.p[0] - k[0], s.p[1] - k[1]) < 0.9)) continue;
         if (!H.fri(k[0], k[1], 0.2) || !H.fri(pl[0], pl[1], 0.3) || !H.fri(tr[0], tr[1], 0.22) || vatten(k[0], k[1]) || vatten(pl[0], pl[1]) || !ses(pl[0], pl[1], 1)) continue;
         o.ved.push(vedplats(o, k, pl, tr));
@@ -484,11 +489,12 @@
         if (!u.vis || !u.redskap) { if (u._sl !== undefined && !u.strid) u._sl = undefined; continue; }
         const delar = KOMB[u.redskap] || [u.redskap];
         const p = u._fot, x = p ? p.rx : u.x, z = p ? p.rz : u.z, gy = Geo.groundAt(x, z) + (u.y || 0), bob = Math.abs(Math.sin(u.ph)) * 0.022 * u.amp * (u.skidar ? 0.3 : 1), sc = u.sc * SKALA * (1 - u.fall * 0.2);
-        e3.set(u.lean + u.fall * 1.5 + (u.skidar ? 0.16 * u.amp : 0), u.ang, 0, 'YXZ'); q4.setFromEuler(e3); p3.set(x, gy + bob + u.fall * 0.06, z); s3.set(sc, sc, sc);
+        e3.set(u.lean + (u._kl || 0) + u.fall * 1.5 + (u.skidar ? 0.16 * u.amp : 0), u.ang + (u._ky || 0), 0, 'YXZ'); q4.setFromEuler(e3); p3.set(x, gy + bob + u.fall * 0.06, z); s3.set(sc * (u.bred || 1), sc, sc * (u.bred || 1));          // samma bredd som gubben (gubbar.js), annars hamnar redskapet bredvid handen
         for (const k of delar) {
           const R0 = RED[k]; if (!R0 || !R0.mesh || n[k] >= R0.max) continue;
           m4.compose(p3, q4, s3);
-          if (R0.hand) { m5.makeTranslation(0, 0.385, 0); m4.multiply(m5); m5.makeRotationX(armVinkel(u, R0.hand)); m4.multiply(m5); m5.makeTranslation(0, -0.385, 0); m4.multiply(m5); }
+          if (R0.hand && F.grepp) m4.multiply(F.grepp(u, R0.hand === 'h' ? 1 : -1, m5));          // i handen, som armen står (js/gubbar.js)
+          else if (R0.hand) { m5.makeTranslation(0, 0.385, 0); m4.multiply(m5); m5.makeRotationX(armVinkel(u, R0.hand)); m4.multiply(m5); m5.makeTranslation(R0.hand === 'h' ? 0.14 : -0.14, 0.214 - 0.385, 0.03); m4.multiply(m5); }
           R0.mesh.setMatrixAt(n[k]++, m4);
         }
         // hammaren slår i städet: gnistor
