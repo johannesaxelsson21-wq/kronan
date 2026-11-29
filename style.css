@@ -832,3 +832,6 @@ button { font-family: inherit; cursor: pointer; }
 /* stort bygge i ortsrutan (Johannes 2026-11-29): en lugn rad under siffrorna */
 #kort .kr-dag { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; color: #e6d3a3; }
 #kort .kr-dag svg { width: 15px; height: 15px; flex: none; }
+/* Läs mer som en liten bokikon i rutans hörn (Johannes 2026-11-29: "en liten snygg ikon ... så inte skärmen täcks av Läs mer rutor") */
+#kort .kr-mer { width: 26px; height: 26px; padding: 0; justify-content: center; border-radius: 50%; gap: 0; }
+#kort .kr-mer svg { width: 16px; height: 16px; }

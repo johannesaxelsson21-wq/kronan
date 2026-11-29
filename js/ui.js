@@ -252,7 +252,7 @@
         (karta || rows)[id] = kort(sida, '', SLAG[b.slag], () => {
           const L = S.bas[id], res = G.prisRes(id), enh = ger(id), fx = S.full ? G.fullX() : 1, dub = G.rad(id), stopp = G.stoppad(id);
           const nu = G.prod(id) * fx, sen = G.prod(id, L + 1) * fx, max = G.maxad(id), renh = res === 'man' ? 'män' : 'mark';          // Johannes 2026-11-29: samma uppställning som byggnaderna
-          return '<div class="kr-topp"><b>' + b.namn + '</b><span class="kr-niva">nivå ' + L + '</span></div>' + (stopp ? '<p class="kort-f">' + D.UPPROR[stopp].namn + '. Platsen ger ingenting just nu.</p>' : '') +
+          return '<div class="kr-topp"><b>' + b.namn + '</b><span class="kr-niva">nivå ' + L + '</span>' + (UI._ortLas(id) ? '<span class="kr-mer" title="Läs mer" data-fd="ort:' + id + '">' + IK.bok + '</span>' : '') + '</div>' + (stopp ? '<p class="kort-f">' + D.UPPROR[stopp].namn + '. Platsen ger ingenting just nu.</p>' : '') +
             (max ? '<div class="kr-stor">Kan inte bli större<small>än armén tillåter</small></div>' : dub ? '<div class="kr-stor">' + dubOrd(res).replace(/^./, c => c.toUpperCase()) + ' ' + renh + '<small>' + (UI.byggNamn(id, L + 1) ? 'Nivå ' + (L + 1) + ': ' + UI.byggNamn(id, L + 1) : 'på nivå ' + (L + 1)) + '</small></div>' : '<div class="kr-stor">+' + tal(sen - nu) + ' ' + enh + '<small>mer i sekunden från ' + b.namn + '</small></div>') +
             (max ? '' : '<div class="kr-nn"><span><small>Nu</small>' + tal(nu) + '</span><i>\u279c</i><span class="kr-sen"><small>Nivå ' + (L + 1) + '</small>' + tal(sen) + '</span></div>') +
             (G.dagsverke(id) && !max ? '<p class="kr-dag">' + IK.man + '<span>Stort bygge: ' + tal(G.dagsverke(id)) + ' män gör dagsverken</span></p>' : '') +
@@ -271,7 +271,7 @@
       // ett av stadens hus: nivå, vad nästa nivå ger staden, och priset i det staden ger
       const husKort = (s, h) => { const r = kort(s, 'hus', IK.pil, () => { const L = G.husNiva(h.id), n = G.hus(h.id), res = G.husRes(h), enh = res === 'man' ? 'män' : 'mark', i = UI.husInfo(h), ort = G.BAS[h.till || h.plats].namn, plats = G.BAS[h.plats].namn;
         const fdId = V.FORDJUP && V.FORDJUP.hus && V.FORDJUP.hus[h.id];          // Läs mer om byggnaden (js/fordjup.js), Johannes 2026-11-29: om handeln vid bryggorna
-        return '<div class="kr-topp"><b>' + h.namn + '</b><span class="kr-niva">nivå ' + L + '</span>' + (fdId && V.FORDJUP.amnen[fdId] ? '<span class="kr-mer" data-fd="' + fdId + '">' + IK.bok + 'Läs mer</span>' : '') + '</div>' +          // Johannes 2026-11-29: vad nästa nivå ger överst, nu och nästa bredvid varandra, berättelsen sist. Priset står på kortet.
+        return '<div class="kr-topp"><b>' + h.namn + '</b><span class="kr-niva">nivå ' + L + '</span>' + (fdId && V.FORDJUP.amnen[fdId] ? '<span class="kr-mer" title="Läs mer" data-fd="' + fdId + '">' + IK.bok + '</span>' : '') + '</div>' +          // Johannes 2026-11-29: vad nästa nivå ger överst, nu och nästa bredvid varandra, berättelsen sist. Priset står på kortet.
           '<div class="kr-stor">+' + tal(i.mer) + ' ' + i.enh + '<small>per leverans från ' + ort + '</small></div>' +
           '<div class="kr-nn"><span><small>Nu</small>' + (n ? '+' + tal(i.nu) : '0') + '</span><i>\u279c</i><span class="kr-sen"><small>Nivå ' + (L + 1) + '</small>+' + tal(i.nu + i.mer) + '</span></div>' +
           (i.vantar ? '<p class="kort-f">Kräver att ' + plats + ' har nivå ' + i.krav + '. Nu har ' + plats + ' nivå ' + (G.s.bas[h.plats] || 0) + '.</p>' : '') + '<p class="kr-ber">' + h.vad + '</p>'; }, row => { if (G.kopHus(h.id)) V.Ljud && V.Ljud.spela(G.hus(h.id) === 1 ? 'hammare' : 'kop'); else UI._nej(row); }); r.h = h; r.row.id = 'hus-' + h.id; husRader.push(r); };
@@ -339,7 +339,7 @@
     _kortBort(row) { setTimeout(() => { const k = $('kort'); if (k.classList.contains('las') && k.matches(':hover')) { k._row = row; return; } if (kortNu && kortNu.row === row) { kortNu = null; UI._kort(); } }, 250); },
     _kort() {
       const k = $('kort');
-      if (!k._lyss) { k._lyss = true; k.addEventListener('mouseleave', () => { if (kortNu && kortNu.row === k._row) { kortNu = null; UI._kort(); } k._row = null; }); k.addEventListener('click', e => { e.stopPropagation(); const m = e.target.closest && e.target.closest('.kr-mer'); if (!m) return; kortNu = null; k._row = null; UI._kort(); UI.fordjup(m.dataset.fd); }); }
+      if (!k._lyss) { k._lyss = true; k.addEventListener('mouseleave', () => { if (kortNu && kortNu.row === k._row) { kortNu = null; UI._kort(); } k._row = null; }); k.addEventListener('click', e => { e.stopPropagation(); const m = e.target.closest && e.target.closest('.kr-mer'); if (!m) return; kortNu = null; k._row = null; UI._kort(); const f = m.dataset.fd; if (f.indexOf('ort:') === 0) UI.ortLas(f.slice(4)); else UI.fordjup(f); }); }
       if (innerWidth < 720) k.style.setProperty('--kortb', (($('konsol').offsetHeight || 0) + 14) + 'px');
       if (!kortNu || !document.body.contains(kortNu.row)) { if (k.style.display !== 'none') k.style.display = 'none'; return; }
       const h = kortNu.kort(); if (k._h !== h) { k._h = h; k.innerHTML = h; k.classList.toggle('las', !V.pek && h.indexOf('kr-mer') >= 0); } k.style.display = '';
@@ -402,6 +402,12 @@
       st.insertAdjacentHTML('beforebegin', '<div class="fd"><div class="fd-lin">Fördjupning</div>' + l.map(id => '<a href="#" class="fd-fraga" data-fd="' + id + '">' + IK.bok + '<span>' + F.amnen[id].fraga + '</span></a>').join('') + '</div>');
       document.querySelectorAll('#ruta .fd-fraga').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); UI.fordjup(a.dataset.fd, tillbaka); }));
     },
+    // Läs mer om en ort (rutan över ortens kort): ett eget ämne i js/fordjup.js (FORDJUP.ort) om det finns, annars ortens fakta för året (js/ortfakta.js, med källor i docs/ortfakta.md)
+    _ortLas(id) { const F = V.FORDJUP, b = G.BAS[id]; if (F && F.ort && F.amnen[F.ort[id]]) return { id: F.ort[id] }; const t = b && V.OrtFakta && V.OrtFakta.text(b.namn); return t ? { namn: b.namn, t } : null; },
+    ortLas(id) { const l = UI._ortLas(id); if (!l) return; if (l.id) { UI.fordjup(l.id); return; }
+      const r = UI.ruta('<div class="fd-lin">Fördjupning</div><h2>' + l.namn + '</h2><p>' + l.t + '</p><button id="fd-tillbaka">Stäng</button>', false); UI._paus = true;
+      try { if (V.Levande && V.Levande.lanka) V.Levande.lanka(r.querySelector('.ruta-in')); } catch (e) { /* utan länkar */ }
+      $('fd-tillbaka').addEventListener('click', () => UI.stang()); },
     fordjup(id, tillbaka) {
       const a = V.FORDJUP && V.FORDJUP.amnen[id]; if (!a) return;
       const r = UI.ruta('<div class="fd-lin">Fördjupning</div><h2>' + a.fraga + '</h2>' + a.text.map(p => '<p>' + p + '</p>').join('') + '<button id="fd-tillbaka">Tillbaka</button>', false); UI._paus = true;

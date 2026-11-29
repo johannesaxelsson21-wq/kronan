@@ -419,6 +419,27 @@
         'Ut ur riket går järn, koppar och smör. Järnet säljs i små stycken som kallas osmundar. Den viktigaste hamnen dit det går är Lübeck, den ledande staden i Hansan, förbundet av tyska handelsstäder.',
         'Tillbaka kommer det som inte finns i Sverige: salt, vin och dyra varor till herrarna.',
         'Handeln sköts till stor del av tyska köpmän på tyska skepp. Många av stadens borgare är tyskar. De flesta kommer från Lübeck, Danzig och Westfalen. De är stadens förnämsta borgare och håller till kring Järntorget.'] },
+      // en.wikipedia, Disting: "an annual market which has been held in Uppsala, Sweden, since pre-historic times"; ursprungligen i slutet av februari eller början av mars,
+      // enligt Snorre flyttad till kyndelsmäss; Snorre (Heimskringla): "thither came people from all parts of Svithjod"; "markets, and meetings for buying".
+      disting: { fraga: 'Vad är Distingen?', text: [
+        'Distingen är en marknad som har hållits i Uppsala varje år sedan förhistorisk tid. Från början låg den i slutet av februari eller i början av mars, och sedan flyttades den till kyndelsmäss i början av februari.',
+        'Enligt Snorre Sturlasson kom folk dit från hela Svitjod, alltså Svealand. Där köper och säljer man, och där möts man.'] },
+      // en.wikipedia, Falun Mine: brytningen började omkring år 1000 (osäkert) och pågick säkert 1080; första dokumentet 1288; stadgan 1347; "Free miners" med andelar
+      // efter hur mycket de ägde i hyttorna; malmen rostades i öppna härdar och smältes tills "crude copper"; "Nobles and foreign merchants from Lübeck had taken over
+      // from farmers"; "The merchants transported and sold the copper in Europe."
+      hytta: { fraga: 'Hur blir malmen koppar?', text: [
+        'Vid Kopparberget har man brutit malm i flera hundra år, kanske sedan omkring år 1000. Redan år 1347 fick gruvan en stadga om hur arbetet ska skötas.',
+        'Malmen rostas först i öppna härdar och smälts sedan i hyttan. Det görs om och om igen tills det blir råkoppar.',
+        'De fria bergsmännen har del i gruvan efter hur mycket de äger i hyttorna. Köpmän, många från Lübeck, för koppar ut och säljer den i Europa.'] },
+      // en.wikipedia, Sala Silver Mine: "in continuous production from the 15th century"; tre storhetstider, "the main one in the early 16th century".
+      silver: { fraga: 'Vad är Sala silvergruva?', text: [
+        'I Sala bryts silvermalm sedan 1400-talet. Nu, i början av 1500-talet, ger gruvan mer än den någonsin har gjort. I hyttan smälts malmen till silver.'] },
+      // Göteborgs stadsmuseum, 18 penningar: "A square silver coin, a so-called 'klipping,' from 1521", präglad på en plåt som klipps i bitar; tre kronor med Dalarnas
+      // märke och ett G för Gustav. Numismatic News: klippingar är "planchets cut with shears and usually squarish, in the name of Gustav Eriksson", på 1500-talet
+      // "usually ... emergency money of some kind". Var de slogs säger källorna inte, så det står inte här.
+      klipping: { fraga: 'Vad är en klipping?', text: [
+        'En klipping är ett fyrkantigt mynt av silver. Man präglar en plåt och klipper sedan isär den i bitar, ett mynt i varje bit.',
+        'Gustav Erikssons klippingar från 1521 har tre kronor tillsammans med Dalarnas märke och ett G för Gustav. Sådana mynt slås när det är bråttom och pengar behövs fort.'] },
     },
     // Nyheter mellan stegen: visas som en egen berättelseruta efter stegets ruta (UI.klart). Nyckel = steget de kommer efter.
     // SBL Sten Sture d.y. (34642): kung Hans död 20 febr 1513, "S fick tidigt underrättelse om kungens död". SBL Kristian II (11768): hyllad som tronföljare i Danmark 1487
@@ -428,7 +449,7 @@
         text: 'Ett bud kommer från Danmark: kung Hans är död. Hans son Kristian har länge varit hyllad som tronföljare, och nu ska han bli kung i Danmark och Norge. Enligt freden 1509 ska Sverige ta Kristian till kung, eller betala skatt till Danmark varje år.' }
     },
     // stegets id -> rutorna som hör till steget, i den ordning de visas
-    hus: { bryggor: 'handeln', bryggor1: 'handeln' },          // byggnader med Läs mer i rutan över kortet (ui.js husKort)
+    hus: { bryggor: 'handeln', bryggor1: 'handeln', disting: 'disting', disting1: 'disting', hytta: 'hytta', silverhytta: 'silver', myntet: 'klipping' },          // byggnader med Läs mer i rutan över kortet (ui.js husKort)
     steg: {
       sVasteras: ['unionen'], sAllmoge: ['radet'], sStaket: ['hansdod', 'staket'], sVadla: ['kristian'],
       sAbo: ['slotten'], sRiv: ['anklagelsen'], sBrannkyrka: ['stenshar'], sTegel: ['staketborg'], sAsunden: ['bannet'], sUppsala: ['herrarna'], sStockholm: ['kristina'],
