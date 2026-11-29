@@ -84,7 +84,7 @@
     sAllmoge: 'Bönderna står bakom Sten Sture, och rådet ger med sig. Han är riksföreståndare.',
     sStaket: 'Ärkebiskop Gustav Trolle håller på Danmark. Sten Stures män står runt hans borg Stäket.',
     sVadla: 'Kristian II:s soldater viker vid Vädla. Segern är Sten Stures.',
-    sRiv: 'Gustav Trolle avsätts och Stäket ska rivas. Det berättas att biskop Brask gömmer en lapp under sitt sigill: "Härtill är jag nödd och tvungen."',
+    sRiv: 'Gustav Trolle avsätts och Stäket ska rivas. Biskop Brask gömmer en lapp under sitt sigill: "Härtill är jag nödd och tvungen."',
     sBrannkyrka: 'Kristian II är slagen vid Brännkyrka. Han seglar hem med gisslan, bland dem unge Gustav Eriksson.',
     sTegel: 'Stäket är rivet. Påven lyser Sten Sture i bann. Gustav Eriksson rymmer från Danmark till Lübeck.',
     sAsunden: 'En kanonkula träffar Sten Sture på Åsundens is. Den 3 februari dör han på hemvägen, på Mälarens is.',

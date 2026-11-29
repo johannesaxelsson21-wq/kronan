@@ -911,7 +911,7 @@
       const S = G.s; let h = '<h2>Krönikan</h2><div class="krono">', akt = -1; const alla = G.alla();
       for (const k of S.kronika) { const u = alla.find(q => q.id === k.id); if (!u) continue; if (u.akt !== akt) { akt = u.akt; h += '<h3>' + D.AKTER[akt] + '</h3>'; } h += '<p>' + u.kronika + '</p>'; }
       if (!S.kronika.length && S.varld === 0) h += '<p class="svag">Sten Sture är inte ens tjugo år. Hans far riksföreståndaren har just dött, och rådet vill ha en annan man i hans ställe.</p>';
-      else if (!S.kronika.length) h += '<p class="svag">Det är nyår 1521. Vid jul talade Gustav Eriksson till männen i Mora, men de sade nej, och han for mot Norge. Det berättas att två skidlöpare från Mora har hunnit upp honom i Sälen. Mora har ändrat sig.</p>';
+      else if (!S.kronika.length) h += '<p class="svag">Det är nyår 1521. Vid jul har Gustav Eriksson talat till männen i Mora, men de har sagt nej, och han har gett sig av mot Norge. Två skidlöpare från Mora har hunnit upp honom i Sälen. Mora har ändrat sig.</p>';
       UI.ruta(h + '</div><button class="stang">Stäng</button>');
     },
     // Regentlängden: en rak tidslinje uppifrån och ner, grupperad efter kungahus (Johannes 2026-11-28: "en lista, en följd, tydligt och pedagogiskt").

@@ -25,6 +25,9 @@
   'use strict';
   const V = window.VASA, Scene = V.Scene, Geo = V.Geo, R = V.Rike, B = V.Bygge, Folk = V.Folk, Fx = V.Fx, U = V.U, World = V.World, lin = V.hexToLin;
   const RAD = Math.PI / 180, mix = (a, b, f) => a + (b - a) * f, mjuk = t => t * t * (3 - 2 * t), q = new URLSearchParams(location.search);
+  // Visas en gång när ett nytt spel börjar (se T._not). Därefter berättar spelet allt i presens, också sägnerna (Johannes 2026-11-29: "Vi får ha en
+  // disclaimer att allt är baserat på det vi vet och vi inte kan veta till 100%").
+  const NOT = ['Spelet bygger på det vi vet om Sveriges historia.', 'Allt kan ingen veta säkert. Ibland berättar spelet det som sägner och gamla krönikor säger, och fyller i det som ingen skrev ner.'];
   let E = null, sasong0 = 0.025, kam = null, fas = 'av', tid = 0, klarFn = null, nr = -1, scen = null, sfas = 'kort', kortT = 0, kT = 0, rad = 0, radT = 0, temp = [], tempM = [], hj = {}, spar = null, menyT = 0, svep = null, ut = 0;
 
   // ---- kameran: vridning och lutning, som en filmkamera ------------------------------------------------
@@ -219,10 +222,12 @@
       '<div class="t-text"><div class="t-rad"></div></div><div class="t-kort"><div class="t-ort"></div><div class="t-streck"></div><div class="t-ar"></div></div>' +
       '<div class="t-logo"><div class="t-krona">' + KRONA + '</div><h1>Kronan</h1><div class="t-orn"><i></i><b>✦</b><i></i></div><div class="t-under">Sveriges regenter</div></div>' +
       '<button class="t-borja">Börja</button><button class="t-hoppa">Hoppa över ▸▸</button>' +
-      '<div class="t-port"><div class="t-krona liten">' + KRONA + '</div><div class="t-tryck">Tryck för att börja</div></div>';
+      '<div class="t-port"><div class="t-krona liten">' + KRONA + '</div><div class="t-tryck">Tryck för att börja</div></div>' +
+      '<div class="t-not" style="position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;pointer-events:none;opacity:0;transition:opacity 1.2s ease-in-out">' +
+      NOT.map(p => '<p style="max-width:660px;margin:0 28px;text-align:center;font:italic 23px/1.5 \'Palatino Linotype\',\'Book Antiqua\',Palatino,Georgia,serif;color:#efe2c4;text-shadow:0 2px 10px #000">' + p + '</p>').join('') + '</div>';
     document.body.appendChild(r);
     const $ = s => r.querySelector(s);
-    E = { r, kort: $('.t-kort'), ort: $('.t-ort'), ar: $('.t-ar'), rad: $('.t-rad'), svart: $('.t-svart'), logo: $('.t-logo'), borja: $('.t-borja'), hoppa: $('.t-hoppa'), port: $('.t-port') };
+    E = { r, kort: $('.t-kort'), ort: $('.t-ort'), ar: $('.t-ar'), rad: $('.t-rad'), svart: $('.t-svart'), logo: $('.t-logo'), borja: $('.t-borja'), hoppa: $('.t-hoppa'), port: $('.t-port'), not: $('.t-not') };
     E.borja.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); T.borja(); });
     E.hoppa.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); T.hoppa(); });
     E.port.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); T._starta(); });
@@ -292,10 +297,19 @@
     _starta() {
       if (fas !== 'port') return; fas = 'film'; E.port.classList.remove('syns'); E.port.style.display = 'none';
       if (V.Musik) { V.Musik.satt(musikPa()); V.Musik.spar('titel'); } V.Ljud.vakna();
-      E.r.classList.add('film'); visa(E.hoppa, true); svart(1, 0); tid = 0; nr = -1; setTimeout(() => { if (fas === 'film') nastaScen(); }, 900);
+      E.r.classList.add('film'); svart(1, 0); tid = 0; nr = -1; T._not();
     },
-    vidare() { if (fas !== 'film' || !scen) return; if (sfas === 'kort') { if (kortT > 0.6) borjaBild(); } else if (E.rad.classList.contains('syns')) nastaRad(); },          // bara när raden syns: ingen rad hoppas över
+    // Texten om vad spelet bygger på visas en gång, på svart innan den första scenen (Johannes 2026-11-29: "Disclaimarn ska vara i början av spelet så det
+    // inte behövs vara med hela tiden under spelet"). Ett tryck eller Esc tar bort den efter en stund; Hoppa över syns först när den är borta.
+    _not() {
+      const t0 = Date.now(); let klart = false, tm = 0;
+      const ut = () => { if (klart || Date.now() - t0 < 2500) return; klart = true; clearTimeout(tm); T._notUt = null; E.not.style.opacity = 0; setTimeout(() => { if (fas === 'film') { visa(E.hoppa, true); nastaScen(); } }, 1300); };
+      T._notUt = ut; setTimeout(() => { if (fas === 'film' && !klart) E.not.style.opacity = 1; }, 700); tm = setTimeout(ut, 9500);
+    },
+    _notUt: null,
+    vidare() { if (T._notUt) return T._notUt(); if (fas !== 'film' || !scen) return; if (sfas === 'kort') { if (kortT > 0.6) borjaBild(); } else if (E.rad.classList.contains('syns')) nastaRad(); },          // bara när raden syns: ingen rad hoppas över
     hoppa() {
+      if (T._notUt) return T._notUt();
       if (fas !== 'film') return; fas = 'paus'; svart(1, 0.3); visa(E.kort, false); visa(E.rad, false); visa(E.hoppa, false);
       setTimeout(() => { rensa(); kam = null; menyn(true); }, 350);
     },

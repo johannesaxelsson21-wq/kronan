@@ -148,7 +148,7 @@
     ],
     'Mora': [
       [0, 1520.91, 'Socken väster om Siljan. Kyrkan har delar av en stenkyrka från slutet av 1200-talet eller början av 1300-talet.'],
-      [1520.92, 1520.99, 'Det berättas att Gustav Eriksson har kommit hit på flykt och talar till allmogen på kyrkbacken i julhelgen.'],
+      [1520.92, 1520.99, 'Gustav Eriksson har kommit hit på flykt och talar till allmogen på kyrkbacken i julhelgen.'],
       [1521, 1521.08, 'I januari 1521 utser morakarlarna Gustav Eriksson till hövitsman över Dalarna.'],
       [1521.09, 1611, 'Socken väster om Siljan. I januari 1521 utsåg morakarlarna Gustav Eriksson till hövitsman över Dalarna.']
     ],

@@ -36,7 +36,7 @@
         [1518, 8.6, 'stockholm', { mer: 'Kristian II vill förhandla och kräver gisslan. Gustav Eriksson är en av de sex unga männen som skickas ut till honom.' }],
         [1518, 9.6, 'kopenhamn', { sjo: 'danmark', mer: 'Kristian håller inte sitt ord. Han seglar hem till Danmark med gisslan ombord, och Gustav Eriksson är fånge.' }],
         [1518, 10.6, 'kalo', { sjo: 'danmark', mer: 'Gustav Eriksson hålls fången på Kalø slott på Jylland, hos Erik Banér, en släkting till honom.' }],
-        [1519, 9.3, 'lubeck', { mer: 'Gustav Eriksson rymmer från Kalø. Det berättas att han är klädd som oxdrivare. Han tar sig söderut till den fria staden Lübeck.' }],
+        [1519, 9.3, 'lubeck', { mer: 'Gustav Eriksson rymmer från Kalø. Han är klädd som oxdrivare. Han tar sig söderut till den fria staden Lübeck.' }],
         [1520, 5.95, 'kalmar', { sjo: 'lubeck', mer: 'Med ett lybskt skepp kommer Gustav Eriksson hem. Den 31 maj går han i land vid Stensö strax söder om Kalmar.' }],
         [1520, 6.8, 'smaland', { mer: 'Kalmar vill inte resa sig. Gustav Eriksson tar sig upp genom Småland och söker stöd hos bönderna, men få lyssnar.' }],
         [1520, 8.4, 'rafsnas', { via: ['soderkoping', 'nykoping'], mer: 'Gustav Eriksson kommer till sin fars gård Räfsnäs i Södermanland, vid Mälaren. Där väntar han på vad som ska hända med Stockholm.' }]] },
