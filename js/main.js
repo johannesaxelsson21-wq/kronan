@@ -60,7 +60,8 @@
     else if (typ === 'hugg') { UI.svar(d.traff ? 'Träff' : d.igen ? 'Vänta på nästa ring' : d.d < 0 ? 'Lite tidigt' : 'Lite sent', d.traff); }          // varje hugg får ett svar där ringen är
     else if (typ === 'orderVanta') UI.svar('Vänta tills ringen når pricken', false);
     else if (typ === 'orderSvar' && !fritt(d.u)) { if (!d.o.alltid && d.bra) UI.svar('Bra', true); }
-        if (typ === 'orderSvar' && !fritt(d.u)) { UI.text(d.o.alltid || (d.bra ? d.o.bra : d.o.miss), 3.2); if (d.bra && !d.o.alltid) V.Ljud.spela('klart'); }
+        if (typ === 'orderSvar' && fritt(d.u)) { const r = d.o.alltid || (d.bra ? d.o.bra : d.o.miss); if (r) UI.text(r, 3, true); }          // i pausen mellan två ordrar: vad den ledde till (Johannes 2026-11-29: raderna under slagen behålls)
+    if (typ === 'orderSvar' && !fritt(d.u)) { UI.text(d.o.alltid || (d.bra ? d.o.bra : d.o.miss), 3.2); if (d.bra && !d.o.alltid) V.Ljud.spela('klart'); }
     else if (typ === 'kula') { UI.text(d.o.rad, 6.5); V.Ljud.spela('kanon'); Scene.shake(0.5); if (d.o.efter && !V.tyst) setTimeout(() => UI.text(d.o.efter, 6), 6800 / Math.min(snabb, 10)); }
     else if (typ === 'byggnad') { UI.skylt(d.b.skylt || d.b.namn + ' står klart'); if (d.b.klart) UI.notis(d.b.klart, d.id); V.Ljud.spela('hammare'); const w = Varld.byggPlats(d.id); if (w && !V.tyst) { Varld._foljPaus = performance.now() + 4000; Varld._foljD = Scene.cam.td; Scene.flyTo(w.x, w.z + 1, 22, 1.0); } UI.tick(true); }          // kameran går dit så att man ser huset resas
     else if (typ === 'hus') { if (d.niva === 1 && !d.h.start) { const ord = d.h.namn.split(' ')[0]; UI.skylt(d.h.namn + ' står ' + (/na$/.test(ord) ? 'klara' : /et$/.test(ord) ? 'klart' : 'klar')); const w = Varld.byggPlats(d.id); if (w && !V.tyst) { Varld._foljPaus = performance.now() + 4000; Varld._foljD = Scene.cam.td; Scene.flyTo(w.x, w.z + 1, 22, 1.0); } } UI.tick(true); }          // stadens hus: kameran går dit första gången
