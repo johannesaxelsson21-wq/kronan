@@ -774,7 +774,14 @@
     { name: 'Norrström', w: 0.5, p: [18.03,59.33, 18.07,59.335, 18.12,59.33] },
     // Göta älvs mynning: älven tog slut före Klippan och kartans kust ligger längre ut än den verkliga (skärgården är land här), så
     // Älvsborg, rikets hamn mot väster, stod 13 km från havet. Mynningen förbi Klippan och Kyrkogårdsholmen ut till kartans kust (2026-11-29).
-    { name: 'Göta älv', w: 0.5, p: [11.924,57.703, 11.907,57.697, 11.858,57.689, 11.80,57.68, 11.75,57.67, 11.70,57.66, 11.64,57.645, 11.59,57.64] }
+    { name: 'Göta älv', w: 0.5, p: [11.924,57.703, 11.907,57.697, 11.858,57.689, 11.80,57.68, 11.75,57.67, 11.70,57.66, 11.64,57.645, 11.59,57.64] },
+    // Sjön Åsunden vid Bogesund (Ulricehamn), där Sten Sture sårades på isen 19 januari 1520, saknas i Natural Earth (Johannes 2026-11-29: "vad är detta för
+    // vatten?" Förut målade varld.js dit en stor rund sjö kring vägen in mot Bogesund, ett steg före slaget). Den är smal, under en ruta bred, så den ritas som
+    // älvarna: mittlinjen och bredden efter sjöns kontur i OpenStreetMap (Åsunden, Ulricehamn), förenklad, från Bogesund söderut; mitten 57,70 N 13,35 Ö och
+    // ytan 32,7 km² (sv. Wikipedia, Åsunden, Västergötland). Bredast i mitten. Vatten på sommaren, is på vintern; varld.js håller den fri från träd.
+    { name: 'Åsunden', w: 0.55, p: [13.403,57.799, 13.388,57.775, 13.385,57.755] },
+    { name: 'Åsunden', w: 0.85, p: [13.385,57.755, 13.386,57.738, 13.387,57.722, 13.385,57.705] },
+    { name: 'Åsunden', w: 0.6, p: [13.385,57.705, 13.365,57.696, 13.345,57.690, 13.330,57.684] }
   ];
 
   // Landskap som styr höjd, kupering, skog och åker: [lon, lat, radie i grader, värde]

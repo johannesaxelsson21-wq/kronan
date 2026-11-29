@@ -4,6 +4,8 @@
   'use strict';
   const V = window.VASA, Geo = V.Geo, D = V.DATA, G = V.Game, R = V.Rike, B = V.Bygge, Folk = V.Folk, Fx = V.Fx, World = V.World, Scene = V.Scene;
   const tomt = {}, grp = {}, steg = {}, flagga = {}, pops = [], vandrare = {}, hop = [], dekor = {};
+  // Åsunden (geo.js EGNA_ALVAR) är bredare än älvarna, så träden hålls borta längs hela sjön med gläntor (2026-11-29). Samma mittlinje och bredd som där.
+  if (R && R.clearings) { const c0 = R.clearings; R.clearings = function () { const c = c0.apply(this, arguments); try { for (const [w, L] of [[0.55, [13.403,57.799, 13.388,57.775, 13.385,57.755]], [0.85, [13.385,57.755, 13.386,57.738, 13.387,57.722, 13.385,57.705]], [0.6, [13.385,57.705, 13.365,57.696, 13.345,57.690, 13.330,57.684]]]) for (let k = 0; k + 3 < L.length; k += 2) { const a = Geo.toWorld(L[k], L[k + 1]), b = Geo.toWorld(L[k + 2], L[k + 3]); for (let s = 0; s < 1; s += 0.2) c.push({ x: a[0] + (b[0] - a[0]) * s, z: a[1] + (b[1] - a[1]) * s, r: w * 0.75 }); } } catch (e) { /* kartan inte klar */ } return c; }; }
   let scene, route = [], gseg = 0, gd = 0, lopare = [], vis = null, sistaBas = 'mora', smokeAcc = 0, paintDirty = false, pre = null, skattVis = null;
   // de sista 'max' enheterna av en väg (skattetruppen går inte genom halva riket)
   function svans(pts, max) { let d = 0; for (let k = pts.length - 1; k > 0; k--) { d += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); if (d >= max) return pts.slice(k - 1); } return pts; }
@@ -61,9 +63,7 @@
       W._dekor('staketLager', f0 && S.nasta > idx('sStaket') && S.nasta <= idx('sRiv'), () => { const q = R.P.staket, c = [[4.6, 2.4], [4.8, 0.4], [3.6, -3], [0, -5]].find(o => Geo.sdAt(q.x + o[0], q.z + o[1]) > 1.6) || [4.6, 2.4]; return lager({ x: q.x + c[0], z: q.z + c[1] }, 7); });
       if (f0 && S.bygg) for (const id in S.bygg) W._byggnad(id, true);
       if (S.hus) for (const id in S.hus) if (S.hus[id]) W._husNiva(id, true);          // och stadens hus          // byggnaderna man har köpt (se D.BYGGNADER)
-      // sjön Åsunden finns inte i kartans vatten: den målas dit där slaget står, långsmal längs vägen in mot Bogesund
-      if (f0 && S.nasta >= idx('sAsunden') - 1 && !dekor.asunden) { const v = R.path('skara', 'bogesund'), e = v[v.length - 1], q = v[Math.max(0, v.length - 6)], L = Math.hypot(e[0] - q[0], e[1] - q[1]) || 1, dx = (e[0] - q[0]) / L, dz = (e[1] - q[1]) / L;
-        World.Paint.river([[e[0] - dx * 6.5, e[1] - dz * 6.5], [e[0] + dx * 8, e[1] + dz * 8]], 10.5); dekor.asunden = { sjo: { x: e[0] + dx * 0.7, z: e[1] + dz * 0.7, r: 8.2 } }; paintDirty = true; W._isAsunden(e, dx, dz); }
+      // Åsunden finns i kartan sedan 2026-11-29 (geo.js EGNA_SJOAR): en riktig sjö med is på vintern, och här målas inget längre
       W._dekor('danskLager', f0 && S.nasta > idx('sUppsala'), () => lager(R.P.brunkeberg, 12));
       W._dekor('danskFlotta', f0 && S.nasta > idx('sUppsala'), () => W._flotta('stockholm', 4, 'danmark'));
       // belägringen av Stockholm, flottor som ligger kvar
@@ -332,7 +332,6 @@
     // ligger gläntan längs hela kolonnen och kring båda leden. Negativ radie: träden krymper bort som förut (sjön, ladugården, scenerna och Gustavs värld).
     fri() {
       const noll = true, max = noll ? World.FRI_N : 8, l = [], G0 = V.Gustav, Bu = V.Bud, kaps = q => { if (q && l.length < max) l.push(q); }, lagg = (x, z, r) => kaps([x, z, x, z, noll ? r : -r]), krymp = (x, z, r) => kaps([x, z, x, z, -r]);
-      if (dekor.asunden) { const q = dekor.asunden.sjo; krymp(q.x, q.z, q.r * 1.9); }          // inga träd på sjön
       if (W._byggda && W._byggda.ladugard) { const q = W.byggPlats('ladugard'); krymp(q.x + 0.4, q.z + 0.4, 4.2); }          // och inga genom kungsladugården
       if (G0.g && G0.g.visible) lagg(G0.x, G0.z, 1.0); if (Bu.g && Bu.g.visible) lagg(Bu.x, Bu.z, 0.9);
       if (vis && vis.noll) W._friTag(kaps);
@@ -514,7 +513,6 @@
       // rök ur skorstenar och hyttor, gnistor ur eldar
       smokeAcc += dt; if (smokeAcc > 0.22) { smokeAcc = 0; const c = Scene.cam; for (const s of B.smoke) { if (Math.abs(s.x - c.x) > c.d * 1.2 + 10 || Math.abs(s.z - c.z) > c.d + 10) continue; if (!S.bas[s.bas] && s.slag !== 'eld') { if (Math.random() < 0.5) continue; } if (s.slag === 'eld') Fx.gnista(s.x, s.y, s.z); else if (Math.random() < 0.7) Fx.rok(s.x, s.y, s.z, false); }
         for (const u in S.uppror) if (S.uppror[u]) for (const id of D.UPPROR[u].baser) if (S.bas[id]) { const p = R.P[id]; Fx.rok(p.x + (Math.random() - 0.5) * 2, p.y + 0.4, p.z + (Math.random() - 0.5) * 2, true); } }
-      if (dekor.asundenIs) { const o = Math.max(0, Math.min(1, (V.U.uIce.value - 0.3) * 3)); dekor.asundenIs.visible = o > 0.01; dekor.asundenIs.material.opacity = o; }          // isen på Åsunden bara när sjöarna är frusna
       for (const k in dekor) { const g = dekor[k]; if (g && g.userData && Array.isArray(g.userData.skepp)) g.userData.skepp.forEach((s, i) => { s.position.y = 0.02 + Math.sin(t * 1.3 + i) * 0.025; s.rotation.z = Math.sin(t * 1.1 + i * 2) * 0.04; }); }
     },
     // Vem som rider rundan mellan platserna: du själv (Johannes 2026-11-26: "det var roligare när man åkte runt mellan städerna").
@@ -823,20 +821,6 @@
     },
     // Isen på Åsunden (förspelet): sjön finns inte i kartans vatten, så den målas i marken (sync) och får här en egen yta med blå is och snödrivor,
     // lagd efter marken, så att den syns mot snön. Den tonas in när det är is på sjöarna (update).
-    _isAsunden(e, dx, dz) {
-      const L = h => { const q = V.hexToLin(h); return new THREE.Color(q.r, q.g, q.b); }, is = L('#8fb4c9'), klar = L('#5d8ea9'), sno = L('#e4ecf2'), c = new THREE.Color();
-      const A = [e[0] - dx * 6.2, e[1] - dz * 6.2], Bp = [e[0] + dx * 7.6, e[1] + dz * 7.6], nx = -dz, nz = dx, NU = 40, NV = 14, pos = [], col = [], idx = [];
-      for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) {
-        const u = i / NU, v = j / NV * 2 - 1, hw = 4.4 * Math.sqrt(Math.max(0, 1 - Math.pow(2 * u - 1, 2))) * (0.9 + 0.12 * Math.sin(u * 17 + (v > 0 ? 1 : 4))), x = A[0] + (Bp[0] - A[0]) * u + nx * v * hw, z = A[1] + (Bp[1] - A[1]) * u + nz * v * hw;
-        pos.push(x, Math.max(0.02, Geo.groundAt(x, z)) + 0.035, z);
-        const n1 = Math.sin(x * 0.9 + z * 0.35) * Math.sin(z * 0.8 - x * 0.2), drev = Math.max(0, Math.sin((x * 0.55 + z * 0.85) * 1.7 + n1 * 1.5));
-        c.copy(is).lerp(klar, Math.max(0, n1) * 0.85).lerp(sno, Math.min(1, Math.pow(drev, 8) * 0.6 + Math.pow(Math.abs(v), 5) * 0.55)); col.push(c.r, c.g, c.b);
-      }
-      for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + NV + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
-      const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-      m.receiveShadow = true; m.renderOrder = 1; m.visible = false; scene.add(m); dekor.asundenIs = m;
-    },
     // Fasta kroppar (förspelet, Johannes 2026-11-26: "alla modeller ska ha en fast kropp, en hitbox").
     // Vägens högra sida: fil = hur långt till höger om vägens mitt. Ligger någon framför i samma riktning går man ut till vänster och kör om.
     _fil(fil, a, dt, hinder) {

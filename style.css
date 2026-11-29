@@ -806,3 +806,8 @@ button { font-family: inherit; cursor: pointer; }
 @media (max-width: 720px) { .test-ar { min-width: 40px; } #meny button#m-test { position: absolute; right: 0; top: calc(100% + 5px); height: 26px; padding: 0 8px; font-size: 12px; } }          /* smal skärm: knappen under menyn, så att den inte hamnar över datumet */
 /* Läs mer har en fördjupning: ett guldmärke i hörnet (Johannes 2026-11-29: "man ska kunna lära sig") */
 #upp-mer.har-fd::after { content: ""; position: absolute; top: -4px; right: -4px; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff3b8, #f2cf5a 55%, #b8891e); border: 1px solid #6b4a10; box-shadow: 0 0 7px rgba(242, 207, 90, 0.9); }
+/* Filmernas text går att läsa också mot ljus bakgrund (Johannes 2026-11-29: "Texten i cutscensen är lite svår att läsa ibland om de är ljus bakgrund,
+   kan du lägga in en lite mörkare bakgrund där"). Rutan är lika bred som texten och tonar in och ut med den. Inte på titelkorten på svart (.mitt). */
+#film-text { width: fit-content; margin: 0 auto; padding: 8px 22px 10px; border-radius: 12px; background: rgba(14, 10, 6, 0.48); box-shadow: 0 0 30px 8px rgba(14, 10, 6, 0.34); }
+#film-text.mitt { background: none; box-shadow: none; }
+#titel .t-rad { padding: 8px 22px 10px; border-radius: 12px; background: rgba(14, 10, 6, 0.44); box-shadow: 0 0 30px 8px rgba(14, 10, 6, 0.3); }
