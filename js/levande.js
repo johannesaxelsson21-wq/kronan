@@ -47,8 +47,10 @@
         [1518, 9.5, 'kopenhamn', { sjo: 'danmark', mer: 'Belägringen har misslyckats. Kristian seglar hem till Köpenhamn med sex svenska gisslan ombord.' }],
         [1520, 5.5, 'stockholm', { sjo: 'danmark', mer: 'Kristian II kommer med sin flotta i slutet av maj, och Stockholm stängs in till lands och sjöss.' }]] },
       { id: 'trolle', namn: 'Gustav Trolle', sort: 'trolle', sok: 'Gustav Trolle', kalla: 'sv. Wikipedia, Gustav Trolle och Almarestäkets borg', stopp: [
-        [1515, 6, 'uppsala', { mer: 'Gustav Trolle kommer hem från Rom som ny ärkebiskop i Uppsala, kyrkans högste man i Sverige.' }],
-        [1516, 9, 'staket', { mer: 'Ärkebiskopen sitter på sin borg Stäket vid Mälaren. Han håller på unionen och Danmarks kung.' }],
+        // Han syns först i steget om Stäket och sitter då redan på borgen (Johannes 2026-11-29: "Trolle ska väl redan vara där inne?"). SBL, Sten Sture d.y.
+        // (34642): Sten Cristiernsson hade besökt Gustav och Erik Trolle på Stäket innan Sten Sture tog Nyköping och fick hans bekännelse, och ärkebiskopen vägrade
+        // uppge Stäkets slott. Förut red han från Uppsala till Stäket medan Sten Sture tågade dit.
+        [1516, 1, 'staket', { mer: 'Gustav Trolle är ny ärkebiskop i Uppsala, kyrkans högste man i Sverige. Han sitter på ärkebiskopens borg Stäket vid Mälaren och vägrar lämna den. Han håller på unionen och Danmarks kung.' }],
         [1517, 12, 'stockholm', { mer: 'Gustav Trolle är avsatt och hålls fången.' }],
         [1520, 3, 'uppsala', { via: ['brunkeberg'], mer: 'Sten Sture är död. Gustav Trolle är fri, och Kristian vill ha honom tillbaka som ärkebiskop.' }]] },
       { id: 'kristina', namn: 'Kristina Gyllenstierna', kvinna: ['#7a2a3a', '#f2eee2'], ej: 'kristina', sok: 'Kristina', kalla: 'sv. Wikipedia, Kristina Nilsdotter (Gyllenstierna)', stopp: [
