@@ -75,7 +75,7 @@
     kritChans(id) { return Math.min(0.4, 0.08 + 0.02 * Math.floor((S.bas[id] || 0) / 10) + G.konstKrit()); },          // chansen att en leverans blir dubbel
     levStorlek(id, L) { L = L === undefined ? (S.bas[id] || 0) : L; const v = Math.max(3, 10 * Math.pow(0.9, Math.floor(L / 10)) * G.konstVarv()); return G.prod(id, L) * v / (1 + G.kritChans(id)); },          // en vanlig leverans vid nivå L
     levFas(id) { const q = S.lev && S.lev[id]; return q ? Math.min(1, q.t / (id === 'sold' ? 10 : G.varvTid(id))) : 0; },
-    arvX() { return 1 + S.arv * (S.varld >= 2 ? 0.05 : 0.25); },          // från Eriks värld väger arvet mindre, så att summorna förblir historiska (Johannes 2026-11-28)
+    arvX() { return S.varld >= 2 ? 1 + ((D.VARLDAR[S.varld] || {}).arvTest || 0) * 0.05 : 1; },          // inget prestige längre (Johannes 2026-11-29: man spelar för att få veta vad som händer). Eriks och de senare världarna behåller den fasta faktor de är vägda för (arvTest), oavsett hur man spelat
     // produktion per sekund för en bas, utan fartbonus
     prod(id, niva) {
       const b = P(id), L = niva === undefined ? (S.bas[id] || 0) : niva; if (!L) return 0;
@@ -370,7 +370,7 @@
     arvVid() { let n = 0; for (const id in S.bas) n += S.bas[id]; return Math.max(1, Math.floor(n / 25 + Math.log10(Math.max(10, S.tot.mark)) / 3)); },
 
     // ---- fogdar: sköter en bas åt kungen ----------------------------------------------------
-    fogdePris(id) { return G.pris(id) * 25; },
+    fogdePris(id) { const p = G.pris(id) * 25; return S.varld === 1 ? Math.min(p, 2e6) : p; },          // i Gustavs värld högst två miljoner mark (2026-11-29, historiska belopp)
     kopFogde(id) { if (!S.las.fogdar || S.fogde[id] || S.res.mark < G.fogdePris(id)) return false; S.res.mark -= G.fogdePris(id); S.fogde[id] = true; G.ut('fogde', { bas: id }); return true; },
 
     // ---- tidens gång --------------------------------------------------------------------------

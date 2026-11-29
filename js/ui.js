@@ -664,7 +664,7 @@
       if (S.hem && S.hem.id === u.id) m('man', tal(S.hem.hem) + '<small> / ' + tal(S.hem.av) + '</small>', 'kom hem');
       if (fick.mark >= 1) m('mark', '+' + tal(fick.mark), 'mark');
       if (fick.man >= 1) m('man', '+' + tal(fick.man), 'män');
-      if (g.x) for (const r in g.x) m('upp', '×' + String(g.x[r]).replace('.', ','), 'allt som ger ' + (r === 'man' ? 'män' : 'mark'));
+      if (g.x) for (const r in g.x) { const e = r === 'mark' ? Math.pow(g.x[r], (D.VARLDAR[S.varld] || {}).xExp || 1) : g.x[r], pr = Math.round((e - 1) * 100); if (pr >= 1) m('upp', '+' + pr + ' %', 'allt som ger ' + (r === 'man' ? 'män' : 'mark')); }          // det lyft steget faktiskt ger (xExp), inte siffran i data.js (2026-11-29)
       if (g.fart) m('fart', 'Fortare', 'armén rör sig');
       if (g.titel === 'Kung') m('krona', 'Kung', 'av Sverige', 1);
       if (u.lan) m('skuld', 'Skuld', 'till Lübeck', 1);
@@ -942,17 +942,14 @@
       const h = Math.floor(b.sek / 3600), m = Math.floor(b.sek % 3600 / 60);
       UI.ruta('<h2>Medan du var borta</h2><p>' + (h ? h + ' tim ' : '') + m + ' min har gått. Baserna har arbetat på.</p><div class="fick">' + (b.fick.man > 0 ? '<span class="chip ok">' + IK.man + '+' + tal(b.fick.man) + ' män</span>' : '') + (b.fick.mark > 0 ? '<span class="chip ok">' + IK.mark + '+' + tal(b.fick.mark) + ' mark</span>' : '') + '</div><button class="stang">Fortsätt</button>');
     },
+    // Världens slut: ett lugnt kort om att kronan går vidare, och en knapp till nästa regent. Inget prestige och inga arvspoäng (Johannes 2026-11-29).
+    // Städerna står kvar i nästa värld (G.nyVarld). Vill man spela en regent igen gör man det i Regentlängden.
     slut() {
-      const S = G.s, arv = S.arvNu || G.arvVid();
-      if (S.varld >= 2) {          // Eriks och de följande regenternas slut: vidare till nästa värld när den finns
-        const Vd = D.VARLDAR[S.varld], N = D.VARLDAR[S.varld + 1], vidare = N && D[N.lista] && D[N.lista].length >= 15;
-        UI.ruta('<h2>' + Vd.slutRubrik + '</h2><p>' + Vd.slut + '</p><div class="arv">' + IK.krona + '<b>' + arv + '</b><span>arv till nästa regent</span></div>' + (vidare ? '<p class="svag">Arvet följer med till ' + N.kung + ': allt ger en fjärdedel mer för varje arv.</p><button id="vidare">Fortsätt med ' + N.kung + '</button>' : '<p class="svag">Nästa regents värld är inte byggd än. Tills dess kan du spela ' + Vd.kung + ' igen: varje arv ger en fjärdedel mer av allt.</p>') + '<button id="igen">Spela igen med arvet</button><button class="stang">Stanna kvar i riket</button>', true);
-        $('igen').addEventListener('click', () => UI.onIgen && UI.onIgen(arv)); if ($('vidare')) $('vidare').addEventListener('click', () => UI.onVidare && UI.onVidare(arv)); return;
-      }
-      UI.ruta('<h2>Kronan går i arv</h2><p>Kung Gustav är död. Han blev vald till kung, men nu går kronan i arv till hans äldste son Erik.</p><div class="arv">' + IK.krona + '<b>' + arv + '</b><span>arv till nästa regent</span></div>' + (D.ERIK.length >= 20 ? '<p class="svag">Arvet följer med till Erik XIV: allt ger en fjärdedel mer för varje arv. Städerna som Gustav byggde står kvar.</p><button id="vidare">Fortsätt med Erik XIV</button>' : '<p class="svag">Erik XIV:s värld byggs nu. Tills den är klar kan du spela Gustav Vasa igen: varje arv ger en fjärdedel mer av allt.</p>') + '<button id="igen">Spela igen med arvet</button><button class="stang">Stanna kvar i riket</button>', true);
-      $('igen').addEventListener('click', () => UI.onIgen && UI.onIgen(arv));
-
-      if ($('vidare')) $('vidare').addEventListener('click', () => UI.onVidare && UI.onVidare(arv));    },
+      const S = G.s, Vd = D.VARLDAR[S.varld], N = D.VARLDAR[S.varld + 1], vidare = !!(N && D[N.lista] && D[N.lista].length >= (S.varld >= 2 ? 15 : 20));
+      const rubrik = S.varld >= 2 ? Vd.slutRubrik : 'Kronan går i arv', text = S.varld >= 2 ? Vd.slut : 'Kung Gustav är död. Han blev vald till kung, men nu går kronan i arv till hans äldste son Erik.';
+      UI.ruta('<h2>' + rubrik + '</h2><p>' + text + '</p>' + (vidare ? '<button id="vidare">Fortsätt med ' + N.kung + '</button>' : '<p class="svag">Nästa regents värld är inte byggd än.</p><button class="stang">Stanna kvar i riket</button>'), true);
+      if ($('vidare')) $('vidare').addEventListener('click', () => UI.onVidare && UI.onVidare(0));
+    },
 
     // ---- filmen: svarta ränder, plats och text -------------------------------------------------------
     film: {
