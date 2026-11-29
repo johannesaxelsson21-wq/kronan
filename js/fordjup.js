@@ -537,13 +537,13 @@
       // en.wikipedia, Sala Silver Mine: "in continuous production from the 15th century"; tre storhetstider, "the main one in the early 16th century".
       silver: { fraga: 'Vad är Sala silvergruva?', text: [
         'I Sala bryts silvermalm sedan 1400-talet. Nu, i början av 1500-talet, ger gruvan mer än den någonsin har gjort. I hyttan smälts malmen till silver.'] },
-      // en.wikipedia, Stortorget: rådstugan "once north of the square", påbuden lästes upp därifrån två gånger om året; "The city hall was rebuilt following a fire in 1419";
+      // en.wikipedia, Stortorget: rådstugan "once north of the square", påbuden lästes upp därifrån två gånger om året; (branden 1419 står bara där, inte på sv.wiki: utelämnas);
       // "Merchants, all burghers, dominated the assembly. The remaining citizens were entirely excluded from any influence"; "By 1400, the city had some 6,000 inhabitants".
       // (Wikipedia säger också att rådet hade lika många svenskar och tyskar, men inte när; det utelämnas.)
       radstugan: { fraga: 'Vad händer i rådstugan?', text: [
-        'Rådstugan står vid Stortorget mitt i Stockholm. Den byggdes upp igen efter en brand år 1419.',
+        'Rådstugan står vid Stortorget mitt i Stockholm.',
         'Här samlas stadens råd. Två gånger om året läses stadens påbud upp härifrån.',
-        'Rådet domineras av köpmännen. De andra borgarna har inget att säga till om.'] },
+        'Köpmännen, som alla är borgare, har störst makt i rådet.'] },
       // Britannica, Västerås: "a market centre and a bishopric by the beginning of the Middle Ages", "a major export harbour for iron and copper from the Bergslagen
       // mining region", "at the confluence of the Svartån River and Lake Mälar". Historiska museet, Järn- och kopparbrytning under medeltiden: "Iron was Sweden's most
       // important export during the Middle Ages"; masugnar kallade hyttor; bergslag; Bergslagen "from northern Uppland across southern Dalarna, Gästrikland, Västmanland, and Värmland".

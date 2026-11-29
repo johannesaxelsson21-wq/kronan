@@ -185,7 +185,8 @@
     kopEg(id) { if (!G.kanEg(id)) return false; S.res.mark -= G.egPris(id); if (!S.eg) S.eg = {}; S.eg[id] = G.eg(id) + 1; G.ut('egenskap', { id, niva: S.eg[id] }); return true; },
     egX(vad) { let x = 1; for (const e of G.egAlla()) if (e.ger === vad) x *= 1 + e.steg * G.eg(e.id); return x; },          // vad = 'man' (all produktion av män) eller 'skatt'
     // ---- kungens förmågor ---------------------------------------------------------------------
-    konstPris(id) { const k = KONST[id], p = k.c0 * Math.pow(k.r, S.konst[id]); return p < 1000 ? Math.ceil(p) : p; },
+    konstPris(id) { const k = KONST[id], p = k.c0 * Math.pow(S.varld === 0 && k.r0 ? k.r0 : k.r, S.konst[id]); return p < 1000 ? Math.ceil(p) : p; },          // r0: dyrare steg i förspelet (Fler bud: en löpare per köp)
+    konstMax(id) { const k = KONST[id]; return S.varld === 0 && k && k.max0 ? k.max0 : KONST_MAX; },
     // I förspelet kommer varje förmåga från en byggnad eller ett steg (KONSTER bygg0 och steg0). I Gustavs värld låses alla upp på en gång.
     harKonst(id) { return G.harKonst0(id) && (!!(S.konstNy && S.konstNy[id]) || S.konst[id] > 0); },          // en förmåga syns först när den har kommit fram (alla världar)
     // Förmågorna kommer en i taget även efter förspelet (Johannes 2026-11-28: "de ska introduceras en och en i spelet så man inte blir overwhelmed"): minst 90 sekunder mellan dem.
@@ -201,13 +202,13 @@
       if (S.varld !== 0) return !!S.las.konster; const k = KONST[id];
       return k.bygg0 ? !!(S.bygg && S.bygg[k.bygg0]) : S.nasta > D.STURE.findIndex(u => u.id === k.steg0);
     },
-    kanKonst(id) { return G.harKonst(id) && S.konst[id] < KONST_MAX && S.res.mark >= G.konstPris(id); },
+    kanKonst(id) { return G.harKonst(id) && S.konst[id] < G.konstMax(id) && S.res.mark >= G.konstPris(id); },
     tryckSek() { return 0.3 * (1 + 0.05 * G.kf('sigill')); },                 // så många sekunders inkomst ger ett tryck
     skattSek() { return 12 * (S.varld === 0 ? G.SKATT_X0 : S.varld === 1 ? G.SKATT_X : 1) * (1 + 0.05 * S.konst.langd); },                    // och så många ger en skatteindrivning
     kopKonst(id) { if (!G.kanKonst(id)) return false; S.res.mark -= G.konstPris(id); S.konst[id]++; G.ut('konst', { id, niva: S.konst[id], dubbel: S.konst[id] % 10 === 0 }); return true; },
     hastighet() { return 2.3 * (1 + Math.min(40, G.kf('skidor')) * 0.045); },                                    // Gustavs toppfart i världsenheter per sekund
     samling() { return (6 + G.kf('tal') * 0.8) * Math.pow(G.dub(), Math.floor(G.kf('tal') / 10)); },     // sekunders produktion per besök
-    lopare() { return S.las.konster && G.kf('bud') > 0 ? Math.min(6, 1 + Math.floor(S.konst.bud / 5)) : 0; },
+    lopare() { return S.las.konster ? Math.min(6, G.kf('bud')) : 0; },          // en löpare per köp av Fler bud (Johannes 2026-11-29)
     lopFart() { return 1.5 * (1 + G.kf('bud') * 0.03); },
     kf(id) { return S.varld === 0 ? S.konst[id] : 0; },          // förmågornas gamla verkan (tryck, ritt, besök, löpare) gäller bara i förspelet
     // Förmågorna efter förspelet verkar direkt på leveranserna (Johannes 2026-11-28 11:26)

@@ -51,7 +51,7 @@
           for (let guard = 0; guard < 40; guard++) {
             let best = null, bp = 1e18;
             for (const id in S.bas) if (G.prisRes(id) === cur && !G.stoppad(id) && G.dagsverke(id) <= S.res.man - (need.man && S.res.man >= need.man ? need.man : 0)) { const c = G.pris(id); let gain = G.prod(id, S.bas[id] + 1) - G.prod(id, S.bas[id]); if (G.BAS[id].ger !== cur) gain *= (G.harSkatt() ? G.skattGer() / G.skattPris() : 1) * (need.man && S.res.man < need.man ? 4 : 1); const p = payback(c, gain) * (G.rad(id) ? 0.5 : 1); if (p < bp) { bp = p; best = { c, f: () => G.kop(id) }; } }
-            if (cur === 'mark') for (const k of D.KONSTER) if (G.harKonst(k.id) && S.konst[k.id] < G.KONST_MAX) { const c = G.konstPris(k.id), p = payback(c, (eff('mark') + 1) * 0.05); if (p < bp) { bp = p; best = { c, f: () => G.kopKonst(k.id) }; } }
+            if (cur === 'mark') for (const k of D.KONSTER) if (G.harKonst(k.id) && S.konst[k.id] < G.konstMax(k.id)) { const c = G.konstPris(k.id), p = payback(c, (eff('mark') + 1) * 0.05); if (p < bp) { bp = p; best = { c, f: () => G.kopKonst(k.id) }; } }
             if (!best || best.c > S.res[cur]) break;
             const rate = eff(cur) + 1e-9, wait = need[cur] ? Math.max(0, need[cur] - S.res[cur]) / rate : 1e9;
             if (need[cur] && S.res[cur] - best.c < need[cur] && bp > Math.max(20, wait * 0.9)) break;
