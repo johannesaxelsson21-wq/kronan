@@ -1080,25 +1080,40 @@
       // Kartan har inte viken, så vattnet runt holmen målas dit medan scenen går, och flykten går över dämningen mot land i norr.
       // Tornets och murens form och material står inte: ett fyrkantigt grått torn i en ringmur och ett långt hus.
       async kalo() {
-        const K = B.K, Fs = V.Filmstad, k = Geo.place(10.48, 56.3), lb = R.P.lubeck; Scene.setSeason(0.71);
-        // ---- Kalø: borgen på holmen i viken, dämningen till land i norr ----
-        const port = [k.x, k.z - 1.35], land = [k.x + 0.1, k.z - 4.2], ut = [k.x - 1.2, k.z - 9.2];
-        const mark = Fs.sparaMark(k.x, k.z, 4.6), P = V.World.Paint, vik = [];
-        for (let a = -Math.PI / 2 + 0.78; a <= Math.PI * 1.5 - 0.78; a += 0.15) vik.push([k.x + Math.cos(a) * 2.6, k.z + Math.sin(a) * 2.6]);
-        P.river(vik, 1.5); P.commit(); stader.push({ bort: () => Fs.aterMark(mark), update: () => {} });          // vattnet runt holmen, med dämningen i norr
+        const K = B.K, Fs = V.Filmstad, lb = R.P.lubeck; Scene.setSeason(0.71);
+        // ---- Kalø: borgen på holmen i Kalø Vig, dämningen åt nordost till land ----
+        // Ruinen ligger på holmen 56,2746 N 10,4668 Ö och dämningen (Kalø Slotsdæmning) går åt nordost till land vid 56,281 N 10,479 Ö
+        // (OpenStreetMap, lästa 2026-11-29). Kusten följer OpenStreetMap här (geo.js KUST_RUTOR). Johannes 2026-11-29: "det ser inte ut som
+        // danmark ... så man inte gör den där stora viken": förut målades en bred rund vik runt borgen på land. Nu ligger holmen längst in i den
+        // riktiga viken, där ruinen ligger, och borgen är ritad mindre (holmen är liten). Kartans vik är bara ett par rutor bred där, så vattnet
+        // runt holmen målas lite bredare än viken (ingen ring på land). Holmen och dämningen är egna nät ovanpå vattnet.
+        const r0 = Geo.toWorld(10.4668, 56.2746), d0 = Geo.toWorld(10.479, 56.281), SK = 0.6, RH = 1.05;
+        let k = null; for (let r = 0; r <= 4 && !k; r += 0.1) for (let a = 0; a < 6.283; a += 0.2) { const x = r0[0] + Math.cos(a) * r, z = r0[1] + Math.sin(a) * r; if (Geo.sdAt(x, z) < -0.12) { k = { x, z }; break; } }
+        if (!k) k = { x: r0[0], z: r0[1] };
+        const mark = Fs.sparaMark(k.x, k.z, 3.5), P = V.World.Paint, rund = []; for (let a = 0; a <= 6.3; a += 0.3) rund.push([k.x + Math.cos(a) * 0.8, k.z + Math.sin(a) * 0.8]);
+        P.river(rund, 1.6); P.commit(); stader.push({ bort: () => Fs.aterMark(mark), update: () => {} });          // vattnet runt holmen, ihop med viken
+        const da = Math.atan2(d0[1] - k.z, d0[0] - k.x), dx = Math.cos(da), dz = Math.sin(da);          // åt dämningen (nordost)
+        let strand = null; for (let r = RH; r < 7; r += 0.1) if (Geo.sdAt(k.x + dx * r, k.z + dz * r) > 0.35) { strand = r; break; } if (!strand) strand = RH + 1.5;
+        { const mb = new V.MB(); mb.snow = 0;
+          mb.cyl(0, -0.6, 0, RH * 1.12, RH, 0.65, 18, '#9a8f74', { low: '#6c6553', cap: '#7f8a4c' });          // holmen: strand och gräs
+          for (let r = RH - 0.15; r < strand + 0.4; r += 0.2) { const gt = Math.max(0.05, Geo.groundAt(k.x + dx * (r + 0.1), k.z + dz * (r + 0.1)) + 0.03); mb.push().rotY(-da); mb.box(r + 0.1, -0.6, 0, 0.21, 0.6 + gt, 0.3, '#8b7a5a', { low: '#5f5440', top: '#a39470' }); mb.pop(); }          // dämningen, strax över marken hela vägen (gubben går på den)
+          const h = B.mesh(mb); h.position.set(k.x, 0, k.z); h.userData.hinderEj = true; Scene.scene.add(h); tempM.push(h); }          // mark, inget hinder (hinder.js)
+        const gy = 0.05, port = [k.x + dx * 0.95 * SK * K * 1.05, k.z + dz * 0.95 * SK * K * 1.05], land = [k.x + dx * (strand + 0.4), k.z + dz * (strand + 0.4)];
+        let ut = [land[0] + dx * 3, land[1] + dz * 3 - 3]; for (let s = 0; s < 10 && Geo.sdAt(ut[0], ut[1]) < 0.5; s++) { ut = [ut[0] + dx * 0.6, ut[1] - 0.6]; }
         const mb = new V.MB(), STEN = '#a39c90', STENL = '#6a655d';
         const mur = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0); mb.push().move((x0 + x1) / 2, 0, (z0 + z1) / 2).rotY(Math.atan2(-(z1 - z0), x1 - x0)); mb.box(0, 0, 0, L, 0.5, 0.16, STEN, { low: STENL }); mb.pop(); };
         const ring = []; for (let i = 0; i < 12; i++) { const a = (i + 0.5) / 12 * Math.PI * 2; ring.push([Math.cos(a) * 1.05, Math.sin(a) * 0.95]); }
-        ring.forEach((q, i) => { const r = ring[(i + 1) % 12]; if (i !== 8) mur(q[0], q[1], r[0], r[1]); });          // ringmuren, öppning för porten mot dämningen
+        const gap = ((Math.round((da < 0 ? da + Math.PI * 2 : da) / (Math.PI * 2) * 12) - 1) % 12 + 12) % 12;          // porten i ringmuren åt dämningen
+        ring.forEach((q, i) => { const r = ring[(i + 1) % 12]; if (i !== gap) mur(q[0], q[1], r[0], r[1]); });
         // tornet och huset står i den västra halvan, så att kameran (från söder) ser porten, vakterna och Gustav på den östra sidan
         mb.box(-0.55, 0, 0.15, 0.7, 2.4, 0.7, STEN, { low: STENL, noTop: true }); mb.hip(-0.55, 2.4, 0.15, 0.76, 0.45, 0.76, '#4a3e34', 0.04);          // huvudtornet
         mb.push().move(-0.55, 0, -0.45).rotY(Math.PI / 2); mb.box(0, 0, 0, 0.6, 0.65, 0.36, STEN, { low: STENL, noTop: true }); mb.gable(0, 0.65, 0, 0.6, 0.26, 0.36, '#4a3e34', { gable: STEN }); mb.pop();          // ett långt hus
-        const borg = B.mesh(mb); borg.position.set(k.x, Geo.groundAt(k.x, k.z), k.z); borg.scale.setScalar(K); Scene.scene.add(borg); tempM.push(borg);
-        const fl = B.flagga('danmark'); fl.position.set(k.x + 0.9, Geo.groundAt(k.x + 0.9, k.z + 0.2), k.z + 0.2); fl.scale.setScalar(1.7); Scene.scene.add(fl); tempM.push(fl);
-        const ge = gustavE(), g = { x: port[0] + 0.3, z: port[1] + 0.35, ang: Math.PI, v: 0 }, visa = dt => ge.place(g.x, g.z, g.ang, g.v, tid, dt, false, true); ge.ang = g.ang; hooks.push(visa); skylt('Gustav Eriksson', () => g, 1.8);
-        [[k.x + 0.35, k.z - 1.75], [k.x + 0.95, k.z - 1.6]].forEach(q => temp.push(Folk.add(q[0], q[1], 'dansk', { pike: true, ang: Math.PI })));          // vakterna vid porten ser ut över dämningen
-        const flykt = [[g.x, g.z], [port[0] + 0.05, port[1] - 0.4], land, ut];
-        Scene.jump(k.x + 0.4, k.z + 0.2, filmD(20)); plats('Kalø slott i Danmark, 1519');
+        const borg = B.mesh(mb); borg.position.set(k.x, gy, k.z); borg.scale.setScalar(K * SK); Scene.scene.add(borg); tempM.push(borg);
+        const fl = B.flagga('danmark'); fl.position.set(k.x + 0.35, gy, k.z + 0.45); fl.scale.setScalar(1.4); Scene.scene.add(fl); tempM.push(fl);
+        const ge = gustavE(), g = { x: k.x + dx * 0.35 - dz * 0.15, z: k.z + dz * 0.35 + dx * 0.15, ang: Math.atan2(dx, dz), v: 0 }, visa = dt => ge.place(g.x, g.z, g.ang, g.v, tid, dt, false, true); ge.ang = g.ang; hooks.push(visa); skylt('Gustav Eriksson', () => g, 1.8);
+        [[k.x + dx * 1.08 - dz * 0.26, k.z + dz * 1.08 + dx * 0.26], [k.x + dx * 1.08 + dz * 0.26, k.z + dz * 1.08 - dx * 0.26]].forEach(q => temp.push(Folk.add(q[0], q[1], 'dansk', { pike: true, ang: Math.atan2(dx, dz) })));          // vakterna vid porten ser ut över dämningen
+        const flykt = [[g.x, g.z], port, [k.x + dx * RH, k.z + dz * RH], land, ut];
+        Scene.jump(k.x + 2.2, k.z + 1.0, filmD(18)); plats('Kalø slott i Danmark, 1519');          // lite österut: kartan slutar strax väster om Jylland
         await vanta(2); text('Gustav Eriksson har suttit fången här i nästan ett år.'); await vanta(6);
         await akFard(flykt, 0, R.length(flykt) - 0.2, 0.8, 'Rym', 'Tryck för att rymma', { kd: 17, ljud: 'steg', satt: (a, v) => { g.x = a.x; g.z = a.z; g.ang = a.ang; g.v = v; } });
         UI.film.knapp(null); I.tar = null; g.v = 0; text('Han tar sig till Lübeck, en fri och rik handelsstad i Tyskland.'); await vanta(5.5);

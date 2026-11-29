@@ -139,7 +139,7 @@
     const th = 2.6;
     mb.box(-1.82, 0, 0, 0.6, 1.5, 0.5, '#a95740', { low: lo, noTop: true }); mb.gable(-1.82, 1.5, 0, 0.6, 0.3, 0.5, tak, { gable: '#a95740' });          // mellanbyggnaden med porten
     for (const z of [-0.46, 0.46]) {
-      mb.box(-1.82, 0, z, 0.6, th, 0.6, '#a95740', { low: lo, noTop: true }); fon(mb, -1.82, th * 0.62, z + 0.305, 0.08, 0.2); fon(mb, -1.82, th * 0.82, z + 0.305, 0.07, 0.14);
+      mb.box(-1.82, 0, z, 0.6, th, 0.6, '#a95740', { low: lo, noTop: true }); fon(mb, -1.82, th * 0.62, z + 0.305, 0.08, 0.2); if (z > 0) klockor(mb, -1.82, th * 0.8, z + 0.3, 0.6); else fon(mb, -1.82, th * 0.82, z + 0.305, 0.07, 0.14);
       for (const sx of [-0.27, 0.27]) mb.box(-1.82 + sx, 0, z + 0.27, 0.08, th * 0.7, 0.08, '#8a4230', { low: '#663022' });          // strävpelare i hörnen
       if (Y < 1614) { mb.hip(-1.82, th, z, 0.62, 0.62, 0.62, tak, 0.04); mb.cone(-1.82, th + 0.55, z, 0.05, 0.3, 4, tak); }
       else { mb.hip(-1.82, th, z, 0.68, 0.2, 0.68, tak, 0.04); mb.cyl(-1.82, th + 0.18, z, 0.2, 0.18, 0.3, 8, tak); mb.cone(-1.82, th + 0.48, z, 0.22, 1.9, 8, tak, { low: KOPPARL }); }
@@ -162,13 +162,21 @@
     if (o.ryttare) { mb.cyl(L * 0.15, H + D * 0.8, 0, 0.08, 0.07, 0.22, 6, c); mb.cone(L * 0.15, H + D * 0.8 + 0.2, 0, 0.11, 0.55, 6, tak, { low: KOPPARL }); }
     const tw = o.tw || 0.62, th = o.th || 2.0;
     mb.box(tx, 0, 0, tw, th, tw, c, { low: lo, noTop: true }); port(mb, tx, tw / 2 + 0.005, 0.2, 0.42);
-    for (const y of [0.55, 0.78]) fon(mb, tx, th * y, tw / 2 + 0.005, 0.07, 0.17);
+    fon(mb, tx, th * 0.55, tw / 2 + 0.005, 0.07, 0.17);
+    if (o.klockor !== false) klockor(mb, tx, th - 0.44, tw / 2, tw);          // ljudgluggen åt söder med klockorna (js/klockor.js)
+    else fon(mb, tx, th * 0.78, tw / 2 + 0.005, 0.07, 0.17);
     if (o.platt) { mb.box(tx, th, 0, tw + 0.06, 0.08, tw + 0.06, c, { low: lo }); mb.hip(tx, th + 0.08, 0, tw * 0.6, 0.25, tw * 0.6, tak, 0.02); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) mb.cone(tx + a * tw * 0.42, th + 0.08, b * tw * 0.42, 0.06, 0.35, 5, tak); }
     else if (o.sp) {
       mb.hip(tx, th, 0, tw, tw * 0.22, tw, tak, 0.04); mb.cone(tx, th + tw * 0.18, 0, tw * 0.36, o.sp, 8, tak, { low: KOPPARL });
       if (o.horn) for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) mb.cone(tx + a * tw * 0.4, th, b * tw * 0.4, 0.08, o.sp * 0.3, 6, tak, { low: KOPPARL });
     } else mb.hip(tx, th, 0, tw, tw * 0.9, tw, tak, 0.05);
     return th + (o.sp || 0.6);
+  }
+  // Ljudgluggen i ett torn med en stor och en liten klocka: x mitt på tornet, y0 gluggens underkant, z tornets sydvägg, w tornets bredd.
+  function klockor(mb, x, y0, z, w) {
+    const gw = Math.min(0.42, w * 0.62), r = gw * 0.25;
+    mb.quad([x - gw / 2, y0, z + 0.006], [x + gw / 2, y0, z + 0.006], [x + gw / 2, y0 + 0.28, z + 0.006], [x - gw / 2, y0 + 0.28, z + 0.006], '#1e1814', null, 0);
+    if (mb.klocka) { mb.klocka(x - gw * 0.22, y0 + 0.26, z + 0.025, r, true); mb.klocka(x + gw * 0.27, y0 + 0.26, z + 0.025, r * 0.7); }
   }
   const medSkala = f => (mb, Y, s) => { mb.push().scale(s || 1); const h = f(mb, Y); mb.pop(); return h * (s || 1); };
 
@@ -197,6 +205,26 @@
     mb.box(-0.765, 0, 0, 0.03, 0.78, 0.86, TEGEL, { low: TEGELL }); mb.tri([-0.782, 0.78, -0.43], [-0.782, 0.78, 0.43], [-0.782, 1.53, 0], TEGEL, 0); mb.tri([-0.782, 0.78, 0.43], [-0.782, 0.78, -0.43], [-0.782, 1.53, 0], TEGEL, 0);          // västgaveln i tegel
     port(mb, -0.3, 0.43, 0.16, 0.34); fon(mb, 0.2, 0.32, 0.43, 0.06, 0.2); return 1.6;
   }
+  // Leksands kyrka: "Omkring 1425–1450 försågs kyrkan med ett högt torn, Dalarnas första" (sv. Wikipedia, Leksands kyrka, läst 2026-11-29).
+  // Tornets form och väggarnas yta står inte: vitkalkad sten som spelets andra sockenkyrkor och ett lågt tälttak i stället för en gissad spira.
+  // 1573 rasade tornet i en storm och "fick återuppbyggas" (året står inte), 1627 brann det och klockorna flyttades till en klockstapel
+  // (färdig 1630); "En ny tornspira byggdes 1641". Spelet visar tornet med tälttak fram till 1641 och spiran därefter.
+  const leksandKyrka = medSkala((mb, Y) => tornkyrka(mb, { L: 1.35, H: 0.78, D: 0.85, c: VIT, lo: VITL, tak: TAK, tw: 0.5, th: 1.8, sp: Y >= 1641 ? 1.5 : 0, strav: false }));
+  // Hedemora kyrka (sent 1200- eller tidigt 1300-tal): "Kyrktornet med tillhörande vapenhus började byggdes år 1523 i kyrkans västra ände",
+  // och "Tidigare låg kyrkans ingång i söder"; "År 1621 kröntes tornet av en hög spira" (sv. Wikipedia, Hedemora kyrka, läst 2026-11-29).
+  // När tornet var färdigt och hur det slutade före 1621 står inte: från 1523 ett torn med lågt tälttak. Före 1523 en kyrka utan torn med
+  // porten i söder; var klockorna hängde då står inte, så den har inga.
+  const hedemoraKyrka = medSkala((mb, Y) => {
+    if (Y >= 1523) return tornkyrka(mb, { L: 1.4, H: 0.8, D: 0.85, c: VIT, lo: VITL, tak: TAK, tw: 0.48, th: 1.5, sp: Y >= 1621 ? 1.3 : 0, strav: false });
+    langa(mb, 0, 0, 1.5, 0.8, 0.85, VIT, VITL, TAK, { th: 0.75, fon: false }); langa(mb, 0.98, 0, 0.56, 0.62, 0.6, VIT, VITL, TAK, { th: 0.5, fon: false });
+    port(mb, -0.3, 0.43, 0.16, 0.34); fon(mb, 0.2, 0.32, 0.43, 0.06, 0.2); return 1.6;
+  });
+  // S:t Nicolai i Nyköping: "I början av 1400-talet vidgades kyrkan med sidoskepp på ömse sidor om långhuset, och samtidigt uppfördes ett nytt
+  // västtorn, det som ännu finnes kvar"; "På 1630-talet fick tornet en ny spira" (sv. Wikipedia, Sankt Nicolai kyrka, Nyköping, läst 2026-11-29).
+  // Hur tornet slutade före 1630-talet står inte: lågt tälttak. Bred kyrka för sidoskeppen.
+  const nykopingKyrka = medSkala((mb, Y) => tornkyrka(mb, { L: 1.5, H: 0.85, D: 1.05, c: VIT, lo: VITL, tak: TAK, tw: 0.52, th: 1.7, sp: Y >= 1630 ? 1.4 : 0, strav: false }));
+  // Kyrkor med eget klocktorn: där ritar bygge.js ingen klockstapel bredvid (Mora fick sin klockstapel först 1672, när tornet brunnit).
+  const TORN = { leksand: () => true, nykoping: () => true, hedemora: Y => Y >= 1523, mora: Y => Y >= 1581 };
   // Vadstena klosterkyrka (Blåkyrkan): lång hallkyrka av kalksten från trakten, utan torn, med ett ursprungligen mycket högrest tak
   // (sänkt 1781–1786; takryttaren kom först 1892–1898, så den är inte med). Rödtornet, tegeltornet med trappgavlar från 1400-talet,
   // var stadskyrkan S:t Pers torn; kyrkan revs 1829 och tornet blev kvar (sv. Wikipedia, Vadstena klosterkyrka, läst 2026-11-29).
@@ -207,7 +235,7 @@
     for (let k = 0; k < 5; k++) { const x = -1.3 + 0.25 + k * 0.48; fon(mb, x + 0.1, 0.22, 0.505, 0.08, 0.5); mb.box(x - 0.13, 0, 0.53, 0.09, 0.8, 0.07, c, { low: lo }); }
     port(mb, -1.0, 0.505, 0.18, 0.4);
     // S:t Pers kyrka med Rödtornet i väster, söder om klosterkyrkan
-    mb.push().move(-1.2, 0, 1.3); mb.box(0, 0, 0, 0.42, 1.55, 0.42, TEGEL, { low: TEGELL, noTop: true }); fon(mb, 0, 0.95, 0.215, 0.05); fon(mb, 0, 1.25, 0.215, 0.045);
+    mb.push().move(-1.2, 0, 1.3); mb.box(0, 0, 0, 0.42, 1.55, 0.42, TEGEL, { low: TEGELL, noTop: true }); fon(mb, 0, 0.95, 0.215, 0.05); klockor(mb, 0, 1.12, 0.21, 0.42);          // klockorna hängde i Rödtornet (docs/kanda.md)
     mb.gable(0, 1.55, 0, 0.42, 0.32, 0.42, TAK, { gable: TEGEL }); for (const s of [-1, 1]) trapp(mb, s * 0.21, 1.55, 0.42, 0.32, TEGEL); mb.pop();          // Rödtornet med trappgavlar
     langa(mb, -0.45, 1.3, 1.1, 0.62, 0.55, '#b4ad9e', STENL, TAK, { th: 0.5, fon: false }); port(mb, -0.6, 1.58, 0.14, 0.3);
     return 2.4;
@@ -401,7 +429,7 @@
     langa(mb, 0.15, 0, 2.1, 1.05, 0.9, c, lo, TAK, { th: 0.7, fon: false });
     for (let k = 0; k < 4; k++) fon(mb, -0.6 + k * 0.45, 0.55, 0.455, 0.07, 0.28);
     mb.cyl(1.2, 0, 0, 0.44, 0.44, 0.95, 10, c, { low: lo }); mb.cone(1.2, 0.95, 0, 0.48, 0.4, 10, TAK, { low: TAKL });
-    for (const z of [-0.36, 0.36]) { mb.box(-1.15, 0, z, 0.56, 2.1, 0.56, c, { low: lo, noTop: true }); fon(mb, -1.15, 1.5, z + 0.285, 0.08, 0.18); mb.hip(-1.15, 2.1, z, 0.58, 0.6, 0.58, TAK, 0.03); }
+    for (const z of [-0.36, 0.36]) { mb.box(-1.15, 0, z, 0.56, 2.1, 0.56, c, { low: lo, noTop: true }); if (z > 0) klockor(mb, -1.15, 1.55, z + 0.28, 0.56); else fon(mb, -1.15, 1.5, z + 0.285, 0.08, 0.18); mb.hip(-1.15, 2.1, z, 0.58, 0.6, 0.58, TAK, 0.03); }
     port(mb, -1.15, 0.645, 0.18, 0.36); return 2.7;
   }
   // Visby: Sankta Maria med sitt stora västtorn och två östtorn, och bit av ringmuren med sina fyrkantiga torn.
@@ -511,7 +539,7 @@
     langa(mb, 0, 0, 2.0, 1.0, 0.95, c, lo, TAK, { th: 0.8, fon: false }); langa(mb, 1.35, 0, 0.7, 0.85, 0.66, c, lo, TAK, { th: 0.57, fon: false });
     for (let k = 0; k < 4; k++) fon(mb, -0.7 + k * 0.45, 0.25, 0.48, 0.07, 0.45);
     mb.box(-1.25, 0, 0, 0.5, 1.2, 0.5, c, { low: lo, noTop: true }); mb.gable(-1.25, 1.2, 0, 0.5, 0.25, 0.5, TAK, { gable: c }); port(mb, -1.25, 0.255, 0.18, 0.38);          // mellanpartiet med porten
-    for (const z of [-0.42, 0.42]) { mb.box(-1.25, 0, z, 0.5, 1.75, 0.5, c, { low: lo, noTop: true }); fon(mb, -1.25, 1.3, z + 0.255, 0.07, 0.16); mb.hip(-1.25, 1.75, z, 0.52, 0.42, 0.52, TAK, 0.04); }
+    for (const z of [-0.42, 0.42]) { mb.box(-1.25, 0, z, 0.5, 1.75, 0.5, c, { low: lo, noTop: true }); if (z > 0) klockor(mb, -1.25, 1.28, z + 0.25, 0.5); else fon(mb, -1.25, 1.3, z + 0.255, 0.07, 0.16); mb.hip(-1.25, 1.75, z, 0.52, 0.42, 0.52, TAK, 0.04); }
     return 2.2;
   });
   const mariestadDom = medSkala((mb, Y) => tornkyrka(mb, { L: 1.8, H: 0.95, D: 0.95, c: VIT, lo: VITL, tak: TAK, tw: 0.56, th: 1.8, sp: 1.5, strav: false }));
@@ -569,7 +597,7 @@
   const BORG = { stockholm: treKronor, kalmar, staket, vasteras: vasterasSlott, uppsala: uppsalaSlott, abo: aboSlott, nykoping: nykopingshus, stegeborg, borgholm, orebro, viborg, vadstena: vadstenaSlott, kronoberg,
     reval: (mb, Y) => ordensborg(mb, Y, 2.4), narva: (mb, Y) => ordensborg(mb, Y, 2.7) };
   const DOM = { uppsala: uppsalaDom, vasteras: vasterasDom, stockholm: storkyrkan, abo: aboDom, strangnas: strangnasDom, linkoping: linkopingDom, danzig: danzigDom };
-  const KYRKA = { mora: moraKyrka, vadstena: blakyrkan };
+  const KYRKA = { mora: moraKyrka, vadstena: blakyrkan, leksand: (mb, Y) => leksandKyrka(mb, Y, 0.9), hedemora: (mb, Y) => hedemoraKyrka(mb, Y, 0.9), nykoping: (mb, Y) => nykopingKyrka(mb, Y, 0.9) };
 
   const K = V.Kanda = {
     plats: null, arTest: 0, _flagga: null, _ritad: {},
@@ -577,6 +605,7 @@
     borg(mb, sort, steg) { const f = BORG[K.plats] || (sort !== 'liten' && BORG[sort]); if (!f) return false; K._flagga = null; if (!K._tom) f(mb, ar(), steg); return true; },          // _tom: ett slott ritas en gång, inte en gång per steg
     dom(mb, torn, s) { const f = DOM[K.plats]; if (!f) return false; f(mb, ar(), s); return true; },
     kyrka(mb) { const f = KYRKA[K.plats]; if (!f) return false; f(mb, ar()); return true; },
+    torn(id) { const f = TORN[id]; return !!(f && f(ar())); },          // har kyrkan ett eget klocktorn det här året
     // För prov och skärmbilder: rita en ort direkt, oberoende av spelet.  V.Kanda.rita('stockholm', 'borg', 1590)
     rita(id, sort, Y, s) { const mb = new MB(), was = K.arTest; K.arTest = Y || 0; K.plats = id; try { (sort === 'dom' ? DOM : sort === 'kyrka' ? KYRKA : sort === 'ort' ? ORT : BORG)[id](mb, ar(), s || 1); } finally { K.arTest = was; K.plats = null; } return B.mesh(mb); },
     lista() { return { borg: Object.keys(BORG), dom: Object.keys(DOM), kyrka: Object.keys(KYRKA), ort: Object.keys(ORT) }; }
@@ -661,9 +690,26 @@
     K._egnaNamn = ut;
   };
   K._stallAr = {};
+  // Kyrkor i spelets egna orter som byggs om medan man spelar (Hedemoras torn från 1523 och spiran 1621, Moras torn 1581): basen ritar dem
+  // inte i sitt nät, utan de ritas här för sig på kyrkans plats och ritas om när året passerar ett av årtalen (förut stod basens kyrka kvar
+  // som den såg ut det år orten blev ens egen).
+  const OMBYGG = { hedemora: [1523, 1621], mora: [1581] };
+  K._basKyrka = {}; K._basKyrkaAr = {};
+  K.egenKyrka = function (t, x, z) {
+    const id = t && t.b && t.b.id; if (!OMBYGG[id] || !KYRKA[id]) return false;
+    const wx = t.p.x + x * B.K, wz = t.p.z + z * B.K; K._basKyrka[id] = { x: wx, y: V.Geo.groundAt(wx, wz), z: wz }; return true;
+  };
+  function basKyrkor() {
+    const W = V.Varld, Y = ar();
+    for (const id in K._basKyrka) {
+      const q = K._basKyrka[id], n = OMBYGG[id].filter(a => Y >= a).length, pa = !!K._ritad[id];
+      if (pa && K._basKyrkaAr[id] !== undefined && K._basKyrkaAr[id] !== n) W._dekor('baskyrka' + id, false);
+      W._dekor('baskyrka' + id, pa, () => { K._basKyrkaAr[id] = n; const mb = new MB(); K.plats = id; try { KYRKA[id](mb, Y); } finally { K.plats = null; } const m = B.mesh(mb); m.position.set(q.x, q.y, q.z); m.scale.setScalar(B.K); return m; });
+    }
+  }
   if (V.Varld && V.Varld.sync) {
     const syncFore = V.Varld.sync;
-    V.Varld.sync = function () { const r = syncFore.apply(this, arguments); try { K.stall(); K.egna(); } catch (e) { console.warn('kanda', e); } return r; };
+    V.Varld.sync = function () { const r = syncFore.apply(this, arguments); try { K.stall(); K.egna(); basKyrkor(); } catch (e) { console.warn('kanda', e); } return r; };
   }
   if (V.Varld && V.Varld.ortnamn) {
     const namnFore = V.Varld.ortnamn;

@@ -82,7 +82,8 @@
   // Klockstapel: fristående rödtjärat klocktorn av trä.
   function klockstapel(mb) {
     mb.box(0, 0, 0, 0.46, 0.5, 0.46, '#6a3526', { low: '#45231a', noTop: true }); mb.hip(0, 0.5, 0, 0.5, 0.22, 0.5, '#4a3e34', 0.06);
-    mb.box(0, 0.66, 0, 0.3, 0.42, 0.3, '#74392a', { low: '#55291e', noTop: true }); mb.box(0, 0.82, 0.151, 0.14, 0.16, 0.01, '#1e1814');
+    mb.box(0, 0.66, 0, 0.3, 0.42, 0.3, '#74392a', { low: '#55291e', noTop: true }); mb.box(0, 0.8, 0.151, 0.25, 0.22, 0.01, '#1e1814');
+    mb.klocka(-0.055, 1.0, 0.17, 0.062, true); mb.klocka(0.075, 1.0, 0.17, 0.045);          // den stora och den lilla klockan i ljudgluggen (js/klockor.js)
     mb.hip(0, 1.08, 0, 0.34, 0.2, 0.34, '#4a3e34', 0.06); mb.cone(0, 1.24, 0, 0.09, 0.5, 6, '#4a3e34', { low: '#3a3029' });
   }
   // Domkyrka i tegel. torn: antal västtorn.
@@ -94,7 +95,8 @@
     for (let k = 0; k < 5; k++) { const x = -0.9 + k * 0.45; mb.box(x, 0, 0.84, 0.1, 0.7, 0.1, '#8a4230', { low: '#663022' }); mb.box(x, 0, -0.84, 0.1, 0.7, 0.1, '#8a4230', { low: '#663022' }); fonster(mb, x + 0.22, 0.2, 0.805, 0.05, false); }
     mb.cyl(1.2, 0, 0, 0.46, 0.46, 1.0, 8, '#9c4c38', { low: '#733526' }); mb.cone(1.2, 1.0, 0, 0.5, 0.6, 8, '#52635f', { low: '#3f4d4a' });
     const tz = torn === 2 ? [-0.36, 0.36] : [0];
-    for (const z of tz) { mb.box(-1.42, 0, z, 0.62, 2.0, 0.62, '#a5523c', { low: '#733526', noTop: true }); mb.hip(-1.42, 2.0, z, 0.66, 0.3, 0.66, '#52635f', 0.04); mb.cone(-1.42, 2.2, z, 0.2, 1.0, 6, '#5e726d', { low: '#3f4d4a' }); fonster(mb, -1.42, 1.3, z + 0.312, 0.06, false); }
+    for (const z of tz) { if (z === tz[tz.length - 1]) { mb.box(-1.42, 1.48, z + 0.312, 0.4, 0.32, 0.01, '#1e1814'); mb.klocka(-1.5, 1.77, z + 0.33, 0.1, true); mb.klocka(-1.3, 1.77, z + 0.33, 0.07); }          // ljudgluggen åt söder med klockorna
+      mb.box(-1.42, 0, z, 0.62, 2.0, 0.62, '#a5523c', { low: '#733526', noTop: true }); mb.hip(-1.42, 2.0, z, 0.66, 0.3, 0.66, '#52635f', 0.04); mb.cone(-1.42, 2.2, z, 0.2, 1.0, 6, '#5e726d', { low: '#3f4d4a' }); fonster(mb, -1.42, 1.3, z + 0.312, 0.06, false); }
     dorr(mb, -1.42, torn === 2 ? 0.675 : 0.312, 0.4, 0.2);
     mb.pop();
   }
@@ -301,9 +303,9 @@
         hus(0.9, 1.6, 2, m => stuga(m, 0.95, 0.62, 0.34, tak(), { skorsten: 1, ljus: 1 })); hus(1.0, 1.8, 1, harbre, 0.45);
         if (b.kloster) { t.take(-0.3, -2.4, 1.3); put(-0.3, -2.4, 0, m => { kyrka(m); m.box(1.3, 0, 0.8, 1.2, 0.5, 0.5, '#e2dbc9', { low: '#bfb7a5', noTop: true }); m.gable(1.3, 0.5, 0.8, 1.2, 0.36, 0.5, TAK.span.c, { gable: '#e2dbc9' }); }); }
         if (b.borg) { put(bp[0], bp[1], 0, m => borg(m, b.borg, 0)); t.flag = [bp[0] - 0.1, 1.9, bp[1] - 0.2]; }
-        if (b.kyrka && !b.kloster) { t.take(-0.4, -2.0, 1.15); put(-0.4, -2.0, 0, kyrka); }          // sockenkyrkan står där från början
+        if (b.kyrka && !b.kloster) { t.take(-0.4, -2.0, 1.15); if (!(V.Kanda && V.Kanda.egenKyrka && V.Kanda.egenKyrka(t, -0.4, -2.0))) put(-0.4, -2.0, 0, kyrka); }          // sockenkyrkan står där från början (Moras torn 1581: kanda.js ritar den för sig)
       } else if (s === 1) {
-        if (b.kyrka && !b.kloster) { const k = t.find(1.4, 2.6, 0.42); if (k) put(k[0], k[1], 0, klockstapel); }
+        if (b.kyrka && !b.kloster && !(V.Kanda && V.Kanda.torn && V.Kanda.torn(b.id))) { const k = t.find(1.4, 2.6, 0.42); if (k) put(k[0], k[1], 0, klockstapel); }          // en kyrka med eget klocktorn (Leksand, Nyköping …) har ingen klockstapel bredvid
         if (b.dom) { const q = t.domPos || t.find(1.8, 2.8, 1.3) || [0, -2.5]; put(q[0], q[1], 0, m => domkyrka(m, 1, 0.7)); }
         hus(1.3, 2.4, 2, m => stuga(m, 0.9, 0.6, 0.32, tak(), { skorsten: 1 })); hus(1.4, 2.6, 1, lada, 0.75);
       } else if (s === 2) { hus(1.6, 3.0, 3, m => stuga(m, 0.9 + rnd() * 0.2, 0.6, 0.33, tak(), { skorsten: 1, ljus: 1 })); hus(1.4, 2.8, 2, harbre, 0.45); hus(0.9, 1.6, 1, stand, 0.4); }
@@ -331,7 +333,7 @@
         const lg = V.Stadsplan ? V.Stadsplan(b.id, t.p) || {} : {}, fri = q => { if (!q) return null; for (let r = 0; r < 1.8; r += 0.3) for (let v = 0; v < 6.283; v += r ? 0.6 / r : 7) { const x = q[0] + Math.cos(v) * r, z = q[1] + Math.sin(v) * r; if (t.ok(x, z, 0.6)) return [x, z]; } return null; };          // slottets och domkyrkans riktiga lägen i staden (orter.js)
         if (b.borg) { const bp = fri(lg.borg), bx = bp ? bp[0] : b.stor ? 2.6 : 2.4, bz = bp ? bp[1] : b.stor ? -2.2 : -1.5; t.borgPos = [bx, bz]; t.take(bx, bz, b.borg === 'stockholm' ? 2.2 : 1.6); put(bx, bz, 0, m => borg(m, b.borg, 0)); t.flag = [bx + (b.borg === 'stockholm' ? 0.2 : -0.1), b.borg === 'stockholm' ? 2.84 : b.borg === 'viborg' ? 3.0 : 2.1, bz + (b.borg === 'stockholm' ? -0.1 : -0.2)]; }
         if (b.dom) { const dp = fri(lg.dom), dx = dp ? dp[0] : b.stor ? -1.6 : -0.9, dz = dp ? dp[1] : -1.9; t.domPos = [dx, dz]; t.take(dx, dz, 1.5 * (b.stor ? 0.8 : 0.72)); put(dx, dz, 0, m => domkyrka(m, b.dom, b.stor ? 0.8 : 0.72)); }
-        else if (b.kyrka) { t.take(-0.6, -1.8, 1.1); put(-0.6, -1.8, 0, kyrka); }
+        else if (b.kyrka) { t.take(-0.6, -1.8, 1.1); if (!(V.Kanda && V.Kanda.egenKyrka && V.Kanda.egenKyrka(t, -0.6, -1.8))) put(-0.6, -1.8, 0, kyrka); }          // en kyrka som byggs om medan man spelar (Hedemoras torn 1523) ritar kanda.js för sig
         if (b.mynt) { t.take(1.4, -0.9, 0.7); put(1.4, -0.9, 0, m => { m.box(0, 0, 0, 0.9, 0.5, 0.7, '#9a948a', { low: '#6a655d', noTop: true }); m.gable(0, 0.5, 0, 0.9, 0.4, 0.7, TAK.tegel.c, { gable: '#9a948a' }); m.box(0.25, 0.5, 0, 0.18, 0.6, 0.18, '#7a746b'); dorr(m, -0.1, 0.356, 0.3, 0.14); }); addSmoke(t, 1.65, 1.2, -0.9, 'rok'); }
         if (b.hamn && t.p.hav && !b.ny) hamn(t, mb, b.stor ? 3 : 2);          // en nygrundad stad har ingen hamn förrän den byggs (Hamnen i D.BYGGNADER)
         t.torg(); husN(b.stor ? 11 : 6);
@@ -399,6 +401,6 @@
   V.Bygge = {
     K, material, Tomt, steg, flagga, fire, smoke, talt, eld, stallning, stapel, stuga, kyrka, borg, hytta,
     brygga, lada, mila, malm, gardsgard, dorr, fonster, harbre, TAK,          // till stadens byggnader som växer (husniva.js)
-    mesh(mb) { const m = new THREE.Mesh(mb.geometry(), material()); m.castShadow = true; m.receiveShadow = true; return m; }
+    mesh(mb) { const m = new THREE.Mesh(mb.geometry(), material()); m.castShadow = true; m.receiveShadow = true; if (mb.kl && V.Klockor) V.Klockor.hang(m, mb.kl, m.material); return m; }          // kyrkklockorna hänger i nätet (js/klockor.js)
   };
 })();

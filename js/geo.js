@@ -769,6 +769,13 @@
     [13.45,59.25, 13.47,59.33, 13.55,59.34, 13.58,59.29, 13.52,59.24],
     [13.70,58.78, 13.72,58.84, 13.80,58.85, 13.82,58.80, 13.76,58.77]
   ];
+  // Kusten där Natural Earth är för grov: rutnätets noder (1 = land, 0 = vatten) efter OpenStreetMaps kustlinje (natural=coastline, hämtad
+  // 2026-11-29), en nod är land om mer än hälften av rutan runt den är land. Kalø Vig på Jyllands östkust, där Gustav Eriksson satt fången
+  // 1518–1519 (Johannes 2026-11-29: "det ser inte ut som danmark ... så man inte gör den där stora viken"): Natural Earth fyllde hela viken med
+  // land, så filmen målade en rund vik runt borgen. i0, j0 = första nodens index; raderna går från norr (10,30–10,61 Ö, 56,33–56,17 N).
+  const KUST_RUTOR = [
+    { i0: 13, j0: 288, rader: ['111111111', '111111111', '111011111', '110000111', '110001111', '100001111', '000101110', '001111100', '000101100'] }
+  ];
   // Älvar som Natural Earth inte har med
   const EGNA_ALVAR = [
     { name: 'Norrström', w: 0.5, p: [18.03,59.33, 18.07,59.335, 18.12,59.33] },
@@ -868,6 +875,7 @@
     const land = new Uint8Array(NX * NZ);
     for (const p of NE_LAND) fillPoly(land, p, 1);
     for (const p of NE_HAL) fillPoly(land, p, 0);
+    for (const r of KUST_RUTOR) r.rader.forEach((s, dj) => { for (let di = 0; di < s.length; di++) land[(r.j0 + dj) * NX + r.i0 + di] = s[di] === '1' ? 1 : 0; });          // kusten efter OpenStreetMap där Natural Earth är för grov
     const lake0 = new Uint8Array(NX * NZ);
     for (const p of NE_SJO) { fillPoly(land, p, 0); fillPoly(lake0, p, 1); }
     for (const p of NE_SJOO.concat(EGNA_OAR)) { fillPoly(land, p, 1); fillPoly(lake0, p, 0); }          // öarna i sjöarna
@@ -911,6 +919,7 @@
     }
     for (let k = 0; k < land.length; k++) if (sjoRiktig[k] && land[k]) { land[k] = 0; sd[k] = -0.35; }
     for (let k = 0; k < land.length; k++) if (oRiktig[k] && !land[k]) { land[k] = 1; sd[k] = 0.45; }
+    for (const r of KUST_RUTOR) r.rader.forEach((s, dj) => { for (let di = 0; di < s.length; di++) { const k = (r.j0 + dj) * NX + r.i0 + di; if (s[di] === '1') { if (!land[k]) { land[k] = 1; sd[k] = 0.45; } } else if (land[k]) { land[k] = 0; sd[k] = -0.35; } } });          // och den står kvar efter utjämningen
 
     // 3. vad är sjö och vad är hav: allt vatten som inte når kartans kant är sött
     const fresh = new Uint8Array(NX * NZ), seen = new Uint8Array(NX * NZ), stack = [];

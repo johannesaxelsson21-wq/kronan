@@ -238,9 +238,9 @@
     mb.push().scale(k);
     mb.box(0, 0, 0, 1.3, 0.62, 0.62, vagg, { low: lag, noTop: true }); mb.gable(0, 0.62, 0, 1.3, 0.42, 0.62, tak, { over: 0.04, gable: vagg });
     mb.box(0.85, 0, 0, 0.42, 0.48, 0.5, vagg, { low: lag, noTop: true }); mb.gable(0.85, 0.48, 0, 0.42, 0.32, 0.5, tak, { over: 0.03, gable: vagg });
-    if (sort === 'tra') { mb.push().move(-1.1, 0, 0.5); mb.box(0, 0, 0, 0.34, 0.75, 0.34, '#5e4a38', { noTop: true }); mb.cone(0, 0.75, 0, 0.3, 0.42, 4, tak); mb.pop(); }          // klockstapeln
-    else if (sort === 'dom') for (const sz of [-0.2, 0.2]) { mb.box(-0.78, 0, sz, 0.3, 1.35, 0.3, vagg, { low: lag, noTop: true }); mb.cone(-0.78, 1.35, sz, 0.22, 0.55, 4, tak); }
-    else { mb.box(-0.8, 0, 0, 0.42, 1.15, 0.42, vagg, { low: lag, noTop: true }); mb.gable(-0.8, 1.15, 0, 0.42, 0.35, 0.42, tak, { gable: vagg }); }          // tegelkyrkans torn med sadeltak
+    if (sort === 'tra') { mb.push().move(-1.1, 0, 0.5); mb.box(0, 0, 0, 0.34, 0.75, 0.34, '#5e4a38', { noTop: true }); mb.cone(0, 0.75, 0, 0.3, 0.42, 4, tak); mb.box(0, 0.48, 0.171, 0.25, 0.22, 0.01, '#1e1814'); mb.klocka(-0.05, 0.68, 0.19, 0.055, true); mb.klocka(0.075, 0.68, 0.19, 0.04); mb.pop(); }          // klockstapeln, med klockorna i ljudgluggen (js/klockor.js)
+    else if (sort === 'dom') { for (const sz of [-0.2, 0.2]) { mb.box(-0.78, 0, sz, 0.3, 1.35, 0.3, vagg, { low: lag, noTop: true }); mb.cone(-0.78, 1.35, sz, 0.22, 0.55, 4, tak); } mb.box(-0.78, 1.02, 0.351, 0.22, 0.24, 0.01, '#1e1814'); mb.klocka(-0.83, 1.24, 0.37, 0.05, true); mb.klocka(-0.715, 1.24, 0.37, 0.035); }
+    else { mb.box(-0.8, 0, 0, 0.42, 1.15, 0.42, vagg, { low: lag, noTop: true }); mb.gable(-0.8, 1.15, 0, 0.42, 0.35, 0.42, tak, { gable: vagg }); mb.box(-0.8, 0.82, 0.211, 0.28, 0.25, 0.01, '#1e1814'); mb.klocka(-0.86, 1.05, 0.23, 0.065, true); mb.klocka(-0.715, 1.05, 0.23, 0.045); }          // tegelkyrkans torn med sadeltak och klockorna
     mb.pop();
   }
   function hus(p, n, seed, maxR) {
@@ -271,7 +271,7 @@
       if (it.typ === 'torg') { mb.push().move(it.x, y, it.z); mb.box(0, 0, 0, 1.0 + rnd() * 0.3, 0.03, 0.7 + rnd() * 0.2, '#9b8f78', { low: '#7d735f' }); mb.pop(); continue; }
       if (it.typ === 'bro') { mb.push().move(it.x, Math.max(0.05, y), it.z); mb.box(0, 0, 0, 0.32, 0.08, 1.4, '#6f5c49', { low: '#4f3f31' }); mb.pop(); continue; }
       mb.push().move(it.x, y, it.z).rotY(it.rot || 0);
-      if (it.typ === 'kyrka') kyrka(mb, it.sort);
+      if (it.typ === 'kyrka') { if (V.Klockor) V.Klockor.plats = id; kyrka(mb, it.sort); if (V.Klockor) V.Klockor.plats = null; }
       else if (it.typ === 'borg') { mb.scale(0.75); B.borg(mb, 'liten', 0); }
       else if (it.typ === 'ruin') { mb.box(0, 0, 0, 0.9, 0.32, 0.12, '#9a9384', { low: '#6f6a60' }); mb.box(-0.4, 0, 0.3, 0.12, 0.45, 0.6, '#9a9384', { low: '#6f6a60' }); }
       else if (it.typ === 'hytta') B.hytta(mb, 1);

@@ -66,16 +66,16 @@
       if (S.hus) for (const id in S.hus) if (S.hus[id]) W._husNiva(id, true);          // och stadens hus          // byggnaderna man har köpt (se D.BYGGNADER)
       // Åsunden finns i kartan sedan 2026-11-29 (geo.js EGNA_SJOAR): en riktig sjö med is på vintern, och här målas inget längre
       W._dekor('danskLager', f0 && S.nasta > idx('sUppsala'), () => lager(R.P.brunkeberg, 12));
-      W._dekor('danskFlotta', f0 && S.nasta > idx('sUppsala'), () => W._flotta('stockholm', 4, 'danmark'));
+      W._flottaDekor('danskFlotta', f0 && S.nasta > idx('sUppsala'), 'stockholm', 4, 'danmark');
       // belägringen av Stockholm, flottor som ligger kvar
       W._dekor('lager', S.nasta > idx('brunkeberg') && S.nasta <= idx('intag'), () => lager(R.P.brunkeberg, 9));
-      W._dekor('blockad', S.nasta > idx('blockad') && S.nasta <= idx('intag'), () => W._flotta('stockholm', 3, 'lubeck'));
-      W._dekor('lybska', S.nasta > idx('lubeck') && S.nasta <= idx('blockad'), () => W._flotta('soderkoping', 4, 'lubeck'));
+      W._flottaDekor('blockad', S.nasta > idx('blockad') && S.nasta <= idx('intag'), 'stockholm', 3, 'lubeck');
+      W._flottaDekor('lybska', S.nasta > idx('lubeck') && S.nasta <= idx('blockad'), 'soderkoping', 4, 'lubeck');
       W._dekor('salen', S.varld === 1, () => { const p = R.P.salen, mb = new V.MB(); B.stuga(mb, 0.95, 0.62, 0.34, 'torv', { skorsten: 1, ljus: 1 }); mb.push().move(1.4, 0, 0.6).rotY(0.5); B.stuga(mb, 1.1, 0.66, 0.38, 'span', {}); mb.pop(); mb.push().move(-1.3, 0, 0.9).rotY(-0.4); B.stuga(mb, 0.9, 0.6, 0.33, 'torv', { skorsten: 1 }); mb.pop(); const m = B.mesh(mb), x = p.x + 1.2, z = p.z - 1.1; m.position.set(x, Geo.groundAt(x, z), z); m.scale.setScalar(B.K); return m; });          // Sälen, där skidlöparna hann upp Gustav
       if (S.varld >= 2) W._orter();
       { const n = S.varld === 2 && G.skepp ? Math.min(6, G.skepp()) : 0; if (W._varvN !== n) { W._dekor('varvFlotta', false); W._varvN = n; } if (R.P.kalmar && R.P.kalmar.hav) W._dekor('varvFlotta', n > 0, () => W._flotta('kalmar', n, 'sverige')); }
       W._dekor('stapelSkepp', S.varld === 2 && G.varvMan() > 0, () => { const q = W.varvPlats(), sk = V.skepp('sverige'); sk.scale.setScalar(1.8); sk.position.set(q.x, Geo.groundAt(q.x, q.z) + 0.05, q.z); sk.rotation.y = q.ang; return sk; });          // skeppet på stapeln vid Björkenäs, tills det sjösätts          // Eriks skepp från Björkenäs ligger vid Kalmar
-      W._dekor('kravelen', S.nasta > idx('kravelen'), () => W._flotta('stockholm', 1, 'sverige', true));
+      W._flottaDekor('kravelen', S.nasta > idx('kravelen'), 'stockholm', 1, 'sverige', true);
       for (const b of D.BASER) if (S.bas[b.id] && !dekor['gard' + b.id]) { World.Paint.yard(R.P[b.id].x, R.P[b.id].z, tomt[b.id].R * 0.8); dekor['gard' + b.id] = 1; paintDirty = true; }
       for (const b of D.BASER) if (!S.bas[b.id] && finns(b) && !dekor['gard0' + b.id]) { World.Paint.yard(R.P[b.id].x, R.P[b.id].z, tomt[b.id].R * 0.55); dekor['gard0' + b.id] = 1; paintDirty = true; }
       W.rutt();
@@ -130,11 +130,25 @@
     varvPlats() { if (W._varvP) return W._varvP; const k = R.P.kalmar, h = k.hav || { x: k.x + 4, z: k.z }, ux = (h.x - k.x), uz = (h.z - k.z), L = Math.hypot(ux, uz) || 1;          // stranden norr om staden (Björkenäs), vänd mot vattnet
       let x = h.x + 3, z = h.z - 6; for (let n = 0; n < 200 && Geo.sdAt(x, z) < -0.2; n++) x -= 0.15;          // ute i vattnet norr om hamnen, sedan västerut till stranden
       return (W._varvP = { x, z, ang: Math.atan2(ux, uz) + 1.57 }); },
+    // Ett ledigt ställe för ett skepp (Johannes 2026-11-29: "det är kaos i hamnen här"): på vattnet, inte i en brygga, ett förtöjt skepp,
+    // en mur eller ett hus (Hinder.avst), och inte i ett annat skepp (tagna). Letar utåt i ringar från (x, z), först åt havet (ux, uz).
+    _skeppPlats(x, z, ux, uz, tagna, hind) {
+      const H = V.Hinder, fritt = (a, b) => Geo.sdAt(a, b) < -0.8 && hind.every(h => Math.hypot(a - h.x, b - h.z) >= h.r + 0.9) && tagna.every(q => Math.hypot(a - q[0], b - q[1]) >= 1.8) && (!H || !H.avst || H.avst(a, b) > 0.8);
+      if (fritt(x, z)) return [x, z];
+      const a0 = Math.atan2(uz, ux);
+      for (let r = 0.4; r < 16; r += 0.4) { const n = Math.max(8, Math.round(r * 5)); for (let i = 0; i <= n; i++) { const a = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 2 * Math.PI / n, qx = x + Math.cos(a) * r, qz = z + Math.sin(a) * r; if (fritt(qx, qz)) return [qx, qz]; } }
+      return [x, z];
+    },
+    // Skepp som ligger för ankar vid en plats: var och en på ett eget ställe på vattnet (_skeppPlats), i rad längs stranden, fören åt havet
     _flotta(plats, n, sort, stor) {
-      const g = new THREE.Group(), p = R.P[plats].hav; g.userData.skepp = [];
-      for (let k = 0; k < n; k++) { const s = V.skepp(sort, stor); s.scale.setScalar(2.1); let x = p.x + (k - (n - 1) / 2) * 1.5, z = p.z + (k % 2) * 1.2, t = 0; while (Geo.sdAt(x, z) > -0.9 && t++ < 12) { x += (p.x - R.P[plats].x) * 0.15; z += (p.z - R.P[plats].z) * 0.15; } s.position.set(x, 0.02, z); s.rotation.y = 0.6 + k; g.add(s); g.userData.skepp.push(s); }
+      const g = new THREE.Group(), P = R.P[plats], p = P.hav, L = Math.hypot(p.x - P.x, p.z - P.z) || 1, ux = (p.x - P.x) / L, uz = (p.z - P.z) / L, hind = W._skeppHinder(true), tagna = [];
+      g.userData.skepp = []; g.userData.hinderN = hind.length;
+      for (let k = 0; k < n; k++) { const s = V.skepp(sort, stor); s.scale.setScalar(2.1); let x = p.x + (k - (n - 1) / 2) * 1.9 * -uz + ux * 0.8, z = p.z + (k - (n - 1) / 2) * 1.9 * ux + uz * 0.8, t = 0; while (Geo.sdAt(x, z) > -0.9 && t++ < 12) { x += ux * 0.5; z += uz * 0.5; }
+        const q = W._skeppPlats(x, z, ux, uz, tagna, hind); tagna.push(q); s.position.set(q[0], 0.02, q[1]); s.rotation.y = Math.atan2(ux, uz) + (k % 2 ? 0.22 : -0.22); g.add(s); g.userData.skepp.push(s); }
       return g;
     },
+    // en flotta för ankar ställs om när något har byggts i vattnet (en ny brygga), så att den inte ligger i den
+    _flottaDekor(key, on, plats, n, sort, stor) { const d = dekor[key]; if (on && d && d.userData && d.userData.hinderN !== W._skeppHinder(true).length) W._dekor(key, false); W._dekor(key, on, () => W._flotta(plats, n, sort, stor)); },
     byggSteg(id, tyst) {
       const t = tomt[id], s = steg[id].length, mb = B.steg(t, s, World.Paint), m = B.mesh(mb); grp[id].add(m); steg[id].push(m); paintDirty = true;
       if (!tyst) W._pop(m, id);
@@ -280,7 +294,7 @@
     // Vägen som en förflyttning tar, från start till mål.
     vagFor(u) {
       const S = G.s; let pts = null, fran = u.fran, hem = null; const sjalv = u.slag === 'rid' || (u.slag === 'tag' && !!u.med);          // hjälten är själv med: då går tåget från platsen där han står
-      if (u.slag === 'flotta') return { pts: R.seaPath(fran, u.plats), fran, hem, sjalv: false };
+      if (u.slag === 'flotta') return { pts: W._sjoRunt(R.seaPath(fran, u.plats)), fran, hem, sjalv: false };          // runt skeppen vid bryggorna
       if (sjalv) fran = null; else if (!fran) fran = W.franId(u);
       if (sjalv) { W.sate(); hem = u.fran && R.P[u.fran] ? u.fran : W._sateId; const a = grafHar(hem) ? hem : sistaBas, full = R.path(a, R.P[u.plats] && grafHar(u.plats) ? u.plats : a); const mal = R.P[u.plats];          // med en egen start (Brännkyrka) samlas hären där
         if (u.slag === 'rid') {          // du rider dit själv, därifrån du är: vägen du är på fram till nästa plats, och vidare därifrån
@@ -420,6 +434,37 @@
       // inne i staden där man börjar eller slutar: där vägen går genom ett hus, en mur eller en borg tar man gatan runt (js/hinder.js)
       try { if (V.Hinder) { const n = p.length; if (V.Hinder.plats) { p[0] = V.Hinder.plats(p[0][0], p[0][1], 0.18) || p[0]; p[n - 1] = V.Hinder.plats(p[n - 1][0], p[n - 1][1], 0.18) || p[n - 1]; }          // start och mål på fri mark
         if (V.Hinder.laga) { p = V.Hinder.laga(p, 0.18, true) || p; p = V.Hinder.laga(p, 0.18, false) || p; } } } catch (e) { /* som den är */ }          // går det inte runt på land, så runt längs stranden
+      return p;
+    },
+    // Skeppen vid bryggorna och skutorna för ankar är fasta (Johannes 2026-11-29: "båten man skickar ut åkte rakt genom de andra båtarna
+    // som stod där, det ska den inte göra, den ska vara solid som husen och gubbarna"). Var de ligger: varje bit i vattnet av det man byggt
+    // (husniva.js: bryggor med förtöjda skepp, skutor för ankar) och flottorna som ligger för ankar vid en plats (userData.skepp).
+    _skeppHinder(baraByggda) {
+      const ut = [], c = new THREE.Vector3(), sk = new THREE.Vector3();
+      for (const id in W._byggda) { const o = W._byggda[id]; if (!o || !o.delar) continue;
+        for (const m of o.delar) { const g = m && m.geometry; if (!g || !m.visible) continue; if (!g.boundingSphere) g.computeBoundingSphere(); m.updateWorldMatrix(true, false);
+          c.copy(g.boundingSphere.center).applyMatrix4(m.matrixWorld); m.getWorldScale(sk); if (Geo.sdAt(c.x, c.z) < 0) ut.push({ x: c.x, z: c.z, r: g.boundingSphere.radius * sk.x }); } }
+      if (!baraByggda) for (const k in dekor) { const g = dekor[k]; if (g && g.visible !== false && g.userData && g.userData.skepp) for (const s of g.userData.skepp) { s.getWorldPosition(c); ut.push({ x: c.x, z: c.z, r: 0.9 }); } }
+      return ut;
+    },
+    // En flottas väg på vattnet runt dem: varje punkt som kommer för nära (skeppen seglar i två led, 0,75 åt var sida) flyttas ut till ett
+    // fritt ställe på vattnet, så nära den gamla riktningen som möjligt. Ligger flottan själv mitt bland bryggorna börjar den utanför dem.
+    _sjoRunt(pts) {
+      if (!pts || pts.length < 2) return pts; let H = []; try { H = W._skeppHinder(); } catch (e) { return pts; } if (!H.length) return pts;
+      const p = []; for (let k = 0; k < pts.length; k++) { if (k) { const a = pts[k - 1], b = pts[k], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.4); for (let j = 1; j < n; j++) p.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); } p.push([pts[k][0], pts[k][1]]); }
+      const vatten = (x, z) => Geo.sdAt(x, z) < -0.35, fri = (x, z) => H.every(h => Math.hypot(x - h.x, z - h.z) >= h.r + 1.2);
+      while (p.length > 2 && !fri(p[0][0], p[0][1])) p.shift(); while (p.length > 2 && !fri(p[p.length - 1][0], p[p.length - 1][1])) p.pop();          // hamnen mitt bland skeppen: flottan börjar och slutar strax utanför dem
+      for (let varv = 0; varv < 3; varv++) {
+        let flyttad = false;
+        for (const q of p) {
+          const h = H.find(o => Math.hypot(q[0] - o.x, q[1] - o.z) < o.r + 1.2); if (!h) continue;
+          const a0 = Math.atan2(q[1] - h.z, q[0] - h.x); let bast = null;
+          for (let s = 0; s <= 12 && !bast; s++) for (const sg of s ? [1, -1] : [1]) { const a = a0 + sg * s * 0.26; for (const rr of [h.r + 1.3, h.r + 1.8, h.r + 2.4]) { const x = h.x + Math.cos(a) * rr, z = h.z + Math.sin(a) * rr; if (vatten(x, z) && fri(x, z)) { bast = [x, z]; break; } } if (bast) break; }
+          if (bast) { q[0] = bast[0]; q[1] = bast[1]; flyttad = true; }
+        }
+        if (!flyttad) break;
+        for (let k = 1; k + 1 < p.length; k++) { const x = (p[k - 1][0] + p[k][0] * 2 + p[k + 1][0]) / 4, z = (p[k - 1][1] + p[k][1] * 2 + p[k + 1][1]) / 4; if (vatten(x, z)) { p[k][0] = x; p[k][1] = z; } }          // jämnare kurs
+      }
       return p;
     },
     // förbifarten målas som en väg på kartan, och sparas så att den finns kvar när spelet laddas
@@ -833,10 +878,10 @@
       vis.lager.forEach(c => { for (let k = 0; k < 8; k++) { const a = k * 0.8, d = 1.4 + (k % 3) * 0.35; vis.enh.push(Folk.add(c.x + Math.cos(a) * d, c.z + Math.sin(a) * d * 0.8, k % 3 ? 'bonde' : 'knekt', { pike: k % 2 === 0, ang: Math.atan2(p.x - c.x, p.z - c.z) })); } });
       const h = p.hav || { x: p.x + 4, z: p.z }, dx = h.x - p.x, dz = h.z - p.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
       const vatten = (x, z) => Geo.sdAt(x, z) < -0.9, plats = (x, z) => { for (let k = 0; k < 14 && !vatten(x, z); k++) { x += ux * 0.6; z += uz * 0.6; } return [x, z]; };
-      for (let k = 0; k < 4; k++) { const s = V.skepp('lubeck'); s.scale.setScalar(2.1); const qq = plats(h.x + (k - 1.5) * 1.6 * -uz, h.z + (k - 1.5) * 1.6 * ux); s.position.set(qq[0], 0.02, qq[1]); s.rotation.y = Math.atan2(ux, uz); scene.add(s); vis.skepp.push(s); }
+      const hind = W._skeppHinder(), tagna = []; for (let k = 0; k < 4; k++) { const s = V.skepp('lubeck'); s.scale.setScalar(2.1); const q0 = plats(h.x + (k - 1.5) * 1.9 * -uz, h.z + (k - 1.5) * 1.9 * ux), qq = W._skeppPlats(q0[0], q0[1], ux, uz, tagna, hind); tagna.push(qq); s.position.set(qq[0], 0.02, qq[1]); s.rotation.y = Math.atan2(ux, uz); scene.add(s); vis.skepp.push(s); }
       vis.fiende = []; vis.norby = 0; vis.norbyBort = 0; vis.norbyFran = []; vis.norbyMal = [];
       for (let k = 0; k < 3; k++) { const s = V.skepp('danmark'); s.scale.setScalar(2.1); let fx = h.x + ux * 14 + (k - 1) * 1.8 * -uz, fz = h.z + uz * 14 + (k - 1) * 1.8 * ux; for (let t = 0; t < 10 && !vatten(fx, fz); t++) { fx -= ux * 1.2; fz -= uz * 1.2; }
-        const mx = h.x + ux * 5.5 + (k - 1) * 1.6 * -uz, mz = h.z + uz * 5.5 + (k - 1) * 1.6 * ux; s.position.set(fx, 0.02, fz); s.rotation.y = Math.atan2(-ux, -uz); s.visible = false; scene.add(s); vis.fiende.push(s); vis.norbyFran.push([fx, fz]); vis.norbyMal.push(vatten(mx, mz) ? [mx, mz] : [fx, fz]); }
+        const m0 = [h.x + ux * 5.5 + (k - 1) * 1.9 * -uz, h.z + uz * 5.5 + (k - 1) * 1.9 * ux], mq = vatten(m0[0], m0[1]) ? W._skeppPlats(m0[0], m0[1], ux, uz, tagna, hind) : m0, mx = mq[0], mz = mq[1]; if (vatten(mx, mz)) tagna.push(mq); s.position.set(fx, 0.02, fz); s.rotation.y = Math.atan2(-ux, -uz); s.visible = false; scene.add(s); vis.fiende.push(s); vis.norbyFran.push([fx, fz]); vis.norbyMal.push(vatten(mx, mz) ? [mx, mz] : [fx, fz]); }
     },
     // Varje bild i Gustavs belägring
     _bel2(dt) {
