@@ -835,3 +835,4 @@ button { font-family: inherit; cursor: pointer; }
 /* Läs mer som en liten bokikon i rutans hörn (Johannes 2026-11-29: "en liten snygg ikon ... så inte skärmen täcks av Läs mer rutor") */
 #kort .kr-mer { width: 26px; height: 26px; padding: 0; justify-content: center; border-radius: 50%; gap: 0; }
 #kort .kr-mer svg { width: 16px; height: 16px; }
+#kort .kr-mer.hoger { float: right; margin: -2px 0 0 8px; }          /* bokikonen i rutor med den gamla uppställningen (kungens egenskaper) */

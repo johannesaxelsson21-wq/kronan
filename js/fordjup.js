@@ -440,6 +440,30 @@
       klipping: { fraga: 'Vad är en klipping?', text: [
         'En klipping är ett fyrkantigt mynt av silver. Man präglar en plåt och klipper sedan isär den i bitar, ett mynt i varje bit.',
         'Gustav Erikssons klippingar från 1521 har tre kronor tillsammans med Dalarnas märke och ett G för Gustav. Sådana mynt slås när det är bråttom och pengar behövs fort.'] },
+      // en.wikipedia, Stortorget: rådstugan "once north of the square", påbuden lästes upp därifrån två gånger om året; "The city hall was rebuilt following a fire in 1419";
+      // "Merchants, all burghers, dominated the assembly. The remaining citizens were entirely excluded from any influence"; "By 1400, the city had some 6,000 inhabitants".
+      // (Wikipedia säger också att rådet hade lika många svenskar och tyskar, men inte när; det utelämnas.)
+      radstugan: { fraga: 'Vad händer i rådstugan?', text: [
+        'Rådstugan står vid Stortorget mitt i Stockholm. Den byggdes upp igen efter en brand år 1419.',
+        'Här samlas stadens råd. Två gånger om året läses stadens påbud upp härifrån.',
+        'Rådet domineras av köpmännen. De andra borgarna har inget att säga till om.'] },
+      // Britannica, Västerås: "a market centre and a bishopric by the beginning of the Middle Ages", "a major export harbour for iron and copper from the Bergslagen
+      // mining region", "at the confluence of the Svartån River and Lake Mälar". Historiska museet, Järn- och kopparbrytning under medeltiden: "Iron was Sweden's most
+      // important export during the Middle Ages"; masugnar kallade hyttor; bergslag; Bergslagen "from northern Uppland across southern Dalarna, Gästrikland, Västmanland, and Värmland".
+      bergslagen: { fraga: 'Vad skeppas från Västerås?', text: [
+        'Västerås ligger där Svartån rinner ut i Mälaren. Staden har varit marknadsplats och biskopssäte sedan länge.',
+        'Härifrån skeppas järn och koppar från Bergslagen ut. Bergslagen sträcker sig från norra Uppland över södra Dalarna, Gästrikland, Västmanland och Värmland.',
+        'Järnet är rikets viktigaste vara att sälja utomlands. Malmen smälts i hyttor, och kring gruvorna har man slutit sig samman i bergslag.'] },
+      // en.wikipedia, Gävle: stad 1446 (Kristofer av Bayern), handeln växte på 1400-talet "when copper and iron began to be exported from the port";
+      // "Sten Sture forbade Gävle from pursuing international trade", staden fick bara handla med Stockholm och Åbo (hävdes först 1531, nämns inte här).
+      gavle: { fraga: 'Vad är det för hamn i Gävle?', text: [
+        'Gävle har varit stad sedan 1446. Under 1400-talet har staden vuxit tack vare hamnen och ån, och därifrån skeppas koppar och järn.',
+        'Men Gävle får inte handla med andra länder. Stadens skepp får bara segla till Stockholm och Åbo.'] },
+      // en.wikipedia, Turku Castle: "a bastion and administrative center", under 1400-talet "a key fortification in the eastern regions of the Kalmar Union" (turunlinna.fi);
+      // hövitsmännen "were selected from among commanders who enjoyed the ruler's confidence" och "collected taxes from the local population through their bailiffs".
+      aboslott: { fraga: 'Vad är Åbo slott?', text: [
+        'Åbo slott är Finlands stora fäste och platsen varifrån landet styrs.',
+        'Slottets hövitsman är en man som härskaren litar på. Genom sina fogdar tar han upp skatten i landet runt omkring.'] },
     },
     // Nyheter mellan stegen: visas som en egen berättelseruta efter stegets ruta (UI.klart). Nyckel = steget de kommer efter.
     // SBL Sten Sture d.y. (34642): kung Hans död 20 febr 1513, "S fick tidigt underrättelse om kungens död". SBL Kristian II (11768): hyllad som tronföljare i Danmark 1487
@@ -449,7 +473,8 @@
         text: 'Ett bud kommer från Danmark: kung Hans är död. Hans son Kristian har länge varit hyllad som tronföljare, och nu ska han bli kung i Danmark och Norge. Enligt freden 1509 ska Sverige ta Kristian till kung, eller betala skatt till Danmark varje år.' }
     },
     // stegets id -> rutorna som hör till steget, i den ordning de visas
-    hus: { bryggor: 'handeln', bryggor1: 'handeln', disting: 'disting', disting1: 'disting', hytta: 'hytta', silverhytta: 'silver', myntet: 'klipping' },          // byggnader med Läs mer i rutan över kortet (ui.js husKort)
+    eg: { bonder: 'radet', slotten: 'slotten', krigsfolk: 'knektar', forvaltning: 'pyhy', bergsbruk: 'salasilver' },          // kungens egenskaper med Läs mer: ämnet från steget där egenskapen kommer (ui.js)
+    hus: { bryggor: 'handeln', bryggor1: 'handeln', disting: 'disting', disting1: 'disting', hytta: 'hytta', silverhytta: 'silver', myntet: 'klipping', radstugaN: 'radstugan', vhamn: 'bergslagen', vhamn1: 'bergslagen', gavleHamn: 'gavle', garnison: 'aboslott', garnison1: 'aboslott' },          // byggnader med Läs mer i rutan över kortet (ui.js husKort)
     steg: {
       sVasteras: ['unionen'], sAllmoge: ['radet'], sStaket: ['hansdod', 'staket'], sVadla: ['kristian'],
       sAbo: ['slotten'], sRiv: ['anklagelsen'], sBrannkyrka: ['stenshar'], sTegel: ['staketborg'], sAsunden: ['bannet'], sUppsala: ['herrarna'], sStockholm: ['kristina'],
