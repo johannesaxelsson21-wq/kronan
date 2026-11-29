@@ -391,7 +391,7 @@
       UI._logga && UI._logga('<b>' + a.fraga + '</b> ' + a.text.join(' '));          // finns sedan kvar under Meddelanden
     },
     // Ligger punkten på skärmen under en av knapparna? Då ska ingen skylt stå där.
-    _skymd(sp) { for (const id of ['handl', 'hitta', 'akwrap', 'stadlista']) { const e = $(id); if (!e || !e.offsetParent) continue; const r = e.getBoundingClientRect(); if (sp.x > r.left - 12 && sp.x < r.right + 12 && sp.y > r.top - 14 && sp.y < r.bottom + 8) return true; } return false; },
+    _skymd(sp) { for (const id of ['handl', 'hitta', 'akwrap', 'stadlista']) { const e = $(id); if (!e || !e.offsetParent) continue; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || +cs.opacity < 0.1) continue; const r = e.getBoundingClientRect(); if (sp.x > r.left - 12 && sp.x < r.right + 12 && sp.y > r.top - 14 && sp.y < r.bottom + 8) return true; } return false; },
     // Stadens flik (förspelet): vilken stad den visar, och att byta
     stadNu(ids) { const S = G.s; ids = ids || Object.keys(S.bas).filter(id => S.bas[id] && G.BAS[id]); return S.stad && S.bas[S.stad] ? S.stad : ids.indexOf('stockholm') >= 0 ? 'stockholm' : ids[0]; },
     stadVald(id) { return flik === 'stad' && UI.stadNu() === id; },
