@@ -202,7 +202,7 @@
       UI.film.svart(0, 1.4); await vanta(1.6);
       text('Mitt på dagen stängs slottets portar.'); await vanta(1.2); L.spela('port'); Scene.shake(0.4); UI.film.svart(0.3, 1.5); await vanta(4.5);
       text('Gustav Trolle anklagar arton namngivna personer och Stockholms borgmästare och råd för kätteri.'); await vanta(7.5);
-      text('Kungens löfte om nåd gäller inte kättare. Nästa dag dömer fjorton kyrkomän dem.'); await vanta(8);
+      text('Kungens löfte om nåd gäller inte kättare. Nästa dag förklarar fjorton kyrkomän och rättslärda att det är kätteri.'); await vanta(8);
       // ---- Stortorget, 8 november ----
       UI.film.svart(1, 0.8); await vanta(0.9); hooks = []; rensa();
       const rad = []; for (let i = 0; i < 8; i++) { const u = stall(tx + (i - 3.5) * 0.42, tz - 0.25, 'borgare', i < 2 ? { col: '#6a2a7a', col2: '#f2eee2', ang: Math.PI, lean: 0.3 } : i < 5 ? { col: '#2f4f8a', ang: Math.PI, lean: 0.3 } : { ang: Math.PI, lean: 0.3 }); if (u) rad.push(u); }
@@ -214,19 +214,22 @@
       UI.film.svart(0.25, 1.6); await vanta(1.8);
       I.tar = () => L.spela('trumma');
       // Räkningen och namnen (Johannes 2026-11-29: "siffran ska gå upp och namnen ska rullas som förut", "skrev namnen på de som dog som man vet dog"):
-      // bödeln räknar till 82, och under talet rullar namnen på dem som man vet dog, grupp för grupp i den ordning som är belagd: biskoparna först, sedan
-      // rådsherrar, adelsmän, slottsfogdar, borgmästare, rådmän och borgare (8 november), tjänarna nästa dag (9 november). Namnen efter sv. Wikipedia,
-      // Stockholms blodbad (efter Lars Ericson Wolke m.fl.); Sven Joensson står där utan uppgift om vem han var och är inte med. Namnen rullar förbi flera åt
-      // gången, så inget namn knyts till ett bestämt tal och ingen dag till ett tal: bara biskoparna, som dog först.
+      // bödeln räknar till 82 (SBL Kristian II: "inalles 82 personer"), och under talet rullar namnen grupp för grupp, biskoparna först. Bara namn som SBL
+      // själv säger blev avrättade i blodbadet står med (kontrollerat 2026-11-29): biskoparna och "fem eller sex världsliga riksråd", "tre borgmästare o fjorton
+      // rådmän" (SBL Kristian II), Erik Johansson och Joakim Brahe (SBL Gustav I och Brahe), Erik Abrahamsson (SBL Leijonhufvud), Måns Gren (SBL, efter
+      // Olaus Petri), Erik Ryning (SBL Ryning), Erik och Eskil Nilsson (SBL Gyllenstierna och Roos), Erik Kuse (SBL) och rådmannen Anders Karlsson (SBL Ekeblad).
+      // Inte med: Bengt Gylta (bara hos Huitfeldt, inte i Olaus Petris lista, SBL Gylta), Kristiern Bengtsson ("torde", SBL Oxenstierna), och de borgmästare,
+      // rådmän och borgare vars namn bara finns i listan på sv. Wikipedia. Borgarna "rycktes från sitt arbete" (Grimberg efter Olaus Petri); tjänarna dog
+      // nästa dag (sv. Wikipedia efter Ericson Wolke). Namnen rullar förbi flera åt gången, så inget namn knyts till ett bestämt tal.
       const GRUPP = [
         ['Biskoparna', ['Mattias, biskop i Strängnäs', 'Vincent, biskop i Skara']],
-        ['Rikets råd', ['Erik Johansson, Gustav Erikssons far', 'Joakim Brahe, hans svåger', 'Erik Abrahamsson', 'Måns Gren', 'Erik Ryning', 'Kristiern Bengtsson', 'Bengt Gylta']],
-        ['Adelsmän', ['Erik Nilsson', 'Eskil Nilsson', 'Erik Knutsson', 'Olof Walram', 'Erland Esbjörnsson']],
-        ['Slottsfogdarna', ['Erik Kuse', 'Olof Björnsson', 'Måns Jonsson']],
-        ['Stockholms borgmästare', ['Jöns Gudmundsson', 'Anders Olofsson', 'Anders Henriksson']],
-        ['Rådmännen', ['Olof Hansson', 'Måns Budde', 'Baggans Björn', 'Anders Ruth', 'Anders Karlsson', 'Mickel Nilsson', 'Knut Öning', 'Erik Helsing', 'Peder Eriksson', 'Asmund', 'Mats Crona', 'Jakob Pedersson', 'Nils Bergsson', 'Heming Grönskalle']],
-        ['Borgare', ['Henrik Strobock', 'Lambrekt Båding', 'Hans Weser', 'Hans Vävare', 'Simon Skräddare', 'Långe Nils', 'Peder Staffansson', 'Påvel Skinnare', 'Gudmund Skinnare', 'Erik Smältare', 'Peder Budde', 'Anders Köttmånglare', 'Mats Tunnbindare', 'Nils Matsson', 'Lambrekt Bardaskär', 'Jorvald Bomunk', 'Lasse Hass']],
-        ['Nästa dag', ['Kettil Skrivare', 'och fler än trettio av herrarnas tjänare']]
+        ['Rikets råd', ['Erik Johansson, Gustav Erikssons far', 'Joakim Brahe, hans svåger', 'Erik Abrahamsson', 'Måns Gren', 'Erik Ryning']],
+        ['Riddarna', ['Erik och Eskil Nilsson, Kristina Gyllenstiernas bröder']],
+        ['Slottsfogden', ['Erik Kuse']],
+        ['Stockholms borgmästare', ['alla tre']],
+        ['Rådmännen', ['Anders Karlsson', 'och tretton till']],
+        ['Stadens borgare', ['många, hämtade från sitt arbete']],
+        ['Nästa dag', ['herrarnas tjänare']]
       ];
       const RULL = 44;          // sekunder: lika länge som bödeln räknar
       let lista = document.getElementById('film-namn');
