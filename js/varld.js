@@ -751,6 +751,18 @@
       if (!vis || !vis.noll || vis.of) return null; const mitt = l => { let x = 0, z = 0, n = 0; for (const e of l) if (e.vis !== false) { x += e.x; z += e.z; n++; } return n ? { x: x / n, z: z / n } : null; };
       const e = mitt(vis.enh), f = mitt(vis.fi); return e && f ? { e, f } : null;
     },
+    // Hären håller ihop när den tågar (Johannes 2026-11-29: "den splittras och de går runt hus, det ser B ut"). Där ett hus står för nära vägen
+    // går hela ledet ihop mot mitten, som en kolonn genom en gränd, i stället för att var och en går runt huset på egen hand.
+    // Svaret är hur bred leden får vara här (1 = full bredd). Samma för alla i ledet, och det ändras mjukt.
+    // En plats på vägen, d sträckan in. Före vägens början fortsätter den rakt bakåt, så att de sista leden inte står i en hög där vägen börjar.
+    _langs(d) { if (d >= 0) return R.along(vis.pts, d); const b = R.along(vis.pts, 0); return { x: b.x + Math.sin(b.ang) * d, z: b.z + Math.cos(b.ang) * d, ang: b.ang }; },
+    _kram(back, rad, dt, DK) {
+      const H = V.Hinder, kv = vis.kram || (vis.kram = []), k = kv[rad] || (kv[rad] = { s: 1, n: -1 });
+      if (k.n === vis.kramN) return k.s; k.n = vis.kramN; let mal = 1;
+      if (H && H.fri) { const w = ((vis.marschK || 4) - 1) / 2 * DK, cx = Math.cos(back.ang), cz = -Math.sin(back.ang), ok = f => H.fri(back.x + cx * w * f, back.z + cz * w * f, 0.16) && H.fri(back.x - cx * w * f, back.z - cz * w * f, 0.16);
+        mal = 0.15; for (const f of [1, 0.75, 0.5, 0.3]) if (ok(f)) { mal = f; break; } }
+      k.s += (mal - k.s) * Math.min(1, (dt || 0.016) * (mal < k.s ? 10 : 2.5)); return k.s;
+    },
     _slagNamn() {
       const ut = [], gy = (x, z) => Geo.groundAt(x, z), mitt = l => { let x = 0, z = 0, n = 0; for (const e of l) if (e.vis !== false && e.fall < 0.5) { x += e.x; z += e.z; n++; } return n ? { x: x / n, z: z / n } : null; };
       if (vis.of) { const a = G.s.aktivt, m = a && a.mom, o = m && vis.u.order[m.i], gy0 = (x, z) => Geo.groundAt(x, z);          // överfallet: bara ett namn, vid det man ska ta just nu
@@ -1003,8 +1015,9 @@
       if (vis.gustav) { Gu.slass = 0; Gu.stupad = false; Gu.place(lead.x - fx * 0.2 - Math.cos(lead.ang) * 1.0, lead.z - fz * 0.2 + Math.sin(lead.ang) * 1.0, lead.ang, gf < 1 ? 0.9 : 0, t, dt, false, false); }
       const flytta = (e, tx, tz, v) => { const dx = tx - e.jx, dz = tz - e.jz, d = Math.hypot(dx, dz), s = Math.min(d, v * dt); if (d > 1e-4) { e.jx += dx / d * s; e.jz += dz / d * s; e.ang = Math.atan2(dx, dz); } return d; };
       if (kamp) W._ofFas(a, u, K0);
+      vis.kramN = (vis.kramN || 0) + 1; const MK = vis.marschK = Math.min(vis.kol || 4, 4);          // på vägen går hären fyra i bredd, led efter led (Johannes 2026-11-29: "de ska hålla sig på vägen"). I slaget ställer de upp sig på bredden
       vis.enh.forEach((e, i) => {
-        const d0 = dist - e.rad * DR - bak0, back = R.along(vis.pts, Math.max(0, d0)); let x = back.x + Math.cos(back.ang) * e.kol * DK, z = back.z - Math.sin(back.ang) * e.kol * DK; e.ang = back.ang; e.gar = gf < 1; e.strid = false;
+        const mr = Math.floor(i / MK), mk = i % MK - (MK - 1) / 2, d0 = dist - mr * DR - bak0, back = W._langs(d0), kk = mk * DK * W._kram(back, mr, dt, DK); let x = back.x + Math.cos(back.ang) * kk, z = back.z - Math.sin(back.ang) * kk; e.ang = back.ang; e.gar = gf < 1; e.strid = false;
         e.vis = d0 > -0.25 || kamp;
         if (e.inneP) { if (e.ix === undefined) { e.ix = x; e.iz = z; } const dx = e.inneP.x - e.ix, dz = e.inneP.z - e.iz, d = Math.hypot(dx, dz);          // de går in i staden när raden säger det, framåtböjda (de ska överraska)
           if (d > 0.04) { const st = Math.min(d, 1.3 * dt); e.ix += dx / d * st; e.iz += dz / d * st; e.ang = Math.atan2(dx, dz); e.gar = true; e.lean = 0.3; } else { e.lean = 0; e.ang = Math.atan2(o.x - e.ix, o.z - e.iz); }
@@ -1041,8 +1054,9 @@
       if (vis.gustav) { const hf = kamp ? A - 0.55 - (a.kula ? 3.2 * Math.max(0, flykt - 0.15) : flykt * 2) : 0; Gu.slass = kamp && !fred && ps.narkamp && !flykt && !a.kula ? 1 : 0; Gu.stupad = !!a.kula; Gu.place(lead.x + fx * hf, lead.z + fz * hf, lead.ang, gf < 1 ? 0.9 : 0, t, dt, false, !!a.kula); }
       if (u.rader && kamp) { const nr = Math.min(u.rader.length - 1, Math.floor(kf * u.rader.length)); if (vis.radNr !== nr) { vis.radNr = nr; if (!V.tyst) V.UI.text(u.rader[nr], 4.5); } }          // ett slag där du inte är med: raderna säger vad som händer
       const bak0 = vis.gustav ? 0.95 : 0;
+      vis.kramN = (vis.kramN || 0) + 1; const MK = vis.marschK = Math.min(vis.kol || 4, 4);          // på vägen går hären fyra i bredd, led efter led (Johannes 2026-11-29: "de ska hålla sig på vägen"). I slaget ställer de upp sig på bredden
       vis.enh.forEach((e, i) => {
-        const d0 = dist - e.rad * DR - bak0, back = R.along(vis.pts, Math.max(0, d0)); let x = back.x + Math.cos(back.ang) * e.kol * DK, z = back.z - Math.sin(back.ang) * e.kol * DK, ang = back.ang;
+        const mr = Math.floor(i / MK), mk = i % MK - (MK - 1) / 2, d0 = dist - mr * DR - bak0, back = W._langs(d0), kk = mk * DK * W._kram(back, mr, dt, DK); let x = back.x + Math.cos(back.ang) * kk, z = back.z - Math.sin(back.ang) * kk, ang = back.ang;
         e.vis = d0 > -0.25 || kamp;          // de kommer fram led för led, inte i en hög
         if (kamp) {
           const fg = e.bk > (vis.bredd - 1) / 2 - vis.bredd / 3 ? ps.sida : 0, j = Math.sin(t * 11 + e.fas) * (e.br < 2 ? 0.05 : 0.015), fl = flykt * (2.5 + (i % 5) * 0.5 + (e.sparad ? 1.5 : 0)) + ps.flyO * (2.2 + (i % 5) * 0.3), fram = A + j - e.br * DR - fl + fg * 1.1, bx = lead.x + fx * fram + sx * (e.bk * DK + fg * 1.0), bz = lead.z + fz * fram + sz * (e.bk * DK + fg * 1.0);          // flanken: högra tredjedelen svänger runt fiendens sida
