@@ -312,6 +312,43 @@
         'Erik ska få kronan. Johan, Magnus och Karl får egna hertigdömen, som de styr nästan som kungar.',
         'Men i saker som rikets väl hänger på får ingen av dem bestämma ensam. Det ska ske med brödernas, rådets och ständernas samtycke.',
         'Blir bröderna osams ska några av rikets främsta män döma mellan dem, och ingen får vända sig till främmande furstar.'] },
+      // ---- Frågor om just det steget handlar om (Johannes 2026-11-29 kväll: "fördjupningar om det som det handlar om, sånt man vill veta för att få ännu mer kontext") ----
+      // SBL Svante Nilsson (34641): riksföreståndare från 28 jan 1504; marsk 1497; 1510 erövrade han Kalmar slott och Borgholm; rådet 1511 i Sthlm uppsade honom tro och lydnad,
+      // han hänvisade till allmogen (Dalarnas allmoge och Sthlms borgare); "försvagad av sjukdom"; möte i Arboga nyåret 1512; dog på Västerås slott på årets sista dag ("sannol").
+      svante: { fraga: 'Vem var Svante Nilsson?', text: [
+        'Svante Nilsson har styrt riket som riksföreståndare sedan 1504. Han var rikets marsk, och för två år sedan tog han Kalmar slott och Borgholm från danskarna.',
+        'Rådet har länge varit emot honom. I fjol sa det upp sin trohet mot honom, och då vände han sig till bönderna i Dalarna och borgarna i Stockholm.',
+        'Ett möte i Arboga vid nyår skulle avgöra striden. Men Svante var sjuk, och vid årsskiftet dog han på Västerås slott.'] },
+      // sv. Wikipedia, Erik Trolle (efter Nordisk familjebok): riksråd 1487, "sympatiserade till en början med unionskungen Hans, men gick efter dennes fall över till riksföreståndaren
+      // Svante Nilsson". SBL Sten Sture d.y.: rådet valde honom i Arboga; rådsförbundet ville fullfölja avtalet med kung Hans. (Valets datum skiljer sig mellan källorna och utelämnas.)
+      eriktrolle: { fraga: 'Vem är Erik Trolle?', text: [
+        'Erik Trolle har suttit i rikets råd i tjugofem år. Först höll han på kung Hans, men när Hans förlorade Sverige gick han över till Svante Nilsson.',
+        'Nu vill rådet ha honom som riksföreståndare. Med honom kan rådet hålla avtalet med Danmark och själv bestämma över riket.'] },
+      // sv. Wikipedia, Sten Kristiernsson (Oxenstierna): en av Sten Sture d.ä:s närmaste män, våldsaktioner mot kung Hans män, bannlyst 1504 på kung Hans begäran; hövitsman på
+      // Nyköpingshus flera gånger 1502–1516; 1511 lämnade han ett rådsmöte och försökte resa bönderna i Uppland mot Svante Nilsson; 1516 vägrade han hörsamma en kallelse till
+      // riksföreståndaren. SBL Sten Sture d.y.: "den gamle fribytaren"; "S misstänkte, att han hade besökt Gustav och Erik Trolle på Stäket". Inget om hur det går.
+      stenkristiernsson: { fraga: 'Vem är Sten Kristiernsson?', text: [
+        'Sten Kristiernsson är en gammal riddare och rådsherre, hövitsman på Nyköpings slott. En gång var han Sten Sture den äldres närmaste man, och han har varit bannlyst för sina våldsdåd mot kung Hans män.',
+        'Han har brutit med Sturarna förut. För fem år sedan försökte han resa bönderna i Uppland mot Svante Nilsson.',
+        'Nu vägrar han komma när Sten Sture kallar honom, och Sten misstänker att han har varit hos Gustav och Erik Trolle på Stäket.'] },
+      // sv. Wikipedia, Stockholms stadsmurar: den yngre muren uppförd under 1400- och 1500-talen, borgen Tre Kronor i norr. sv. Wikipedia, Belägringen av Stockholm: vid midsommar
+      // 1521 slog Gustavs här läger vid Brunkeberg; "den svenska hären mestadels bestod av bönder och ... avsaknaden av en flotta resulterade i att Stockholm inte kunde blockeras från havet".
+      stockholm1521: { fraga: 'Varför är Stockholm så svårt att ta?', text: [
+        'Stockholm ligger på en holme mellan Mälaren och havet. Runt staden går murar, och i norr ligger slottet Tre Kronor.',
+        'Gustavs här består mest av bönder. De kan stänga vägarna på land, men de kan inte storma murarna.',
+        'Och Gustav har inga skepp. Vägen från havet står öppen för danskarna.'] },
+      // sv. Wikipedia, Erik Fleming (efter SBL och Biografiskt lexikon för Finland): född 1487 på Qvidja i Egentliga Finland, tjänade i ungdomen utomlands, fogde i Norrfinland
+      // 1512–1520; 1522 i kampen mot Kristian II:s trupper i Finland och mot den danska flottan i sjöslaget vid Stockholm; 1523 ståthållare och hövitsman för Gustavs trupper i Finland.
+      fleming: { fraga: 'Vem leder kriget i Finland?', text: [
+        'Erik Fleming är en finsk adelsman från gården Qvidja nära Åbo. Han har tjänat i främmande land och varit fogde i norra Finland i många år.',
+        'Förra året stred han mot Kristians knektar i Finland, och han var med när Søren Norbys skepp drevs tillbaka utanför Stockholm.',
+        'Nu leder han Gustavs män i Finland.'] },
+      // sv. Wikipedia, Viborgs slott (efter Nordisk familjebok): grundat 1293 av Torgils Knutsson på en holme längst in i Viborgska viken; "under århundraden rikets förnämsta värn
+      // emot Ryssland", under senmedeltiden "rikets förnämsta fästning näst Stockholm"; Knut Jönsson Posse slog tillbaka ryssarnas stormning 30 nov 1495. Inget om 1556.
+      viborgslott: { fraga: 'Varför är Viborg så viktigt?', text: [
+        'Viborgs slott byggdes av Torgils Knutsson, som styrde riket för mer än tvåhundrafemtio år sedan. Det ligger på en holme längst in i Viborgska viken.',
+        'Slottet är rikets främsta värn mot Ryssland, och länge har det varit rikets starkaste fästning näst Stockholm.',
+        'För drygt sextio år sedan stormade ryssarna Viborg, men hövitsmannen Knut Posse slog tillbaka dem.'] },
       // ---- Gustav Vasa, resten av stegen (tillagt 2026-11-29, Johannes: "fördjupning på alla, så att man kan lära sig mer") ----
       // SBL Gustav I (13315): vid Sturehovet från 18 års ålder; deltog i försvaret av Sthlm 1517 och 1518; 2 okt 1518 i gisslan, danska flottan avseglade med dem;
       // nära ett års "internering" på Kalö, avvek och kom i sept 1519 till Lybeck, i maj 1520 över till Kalmar; vägrade infinna sig till kröningen, vilket räddade honom
@@ -538,12 +575,12 @@
     eg: { bonder: 'radet', slotten: 'slotten', krigsfolk: 'knektar', forvaltning: 'pyhy', bergsbruk: 'salasilver' },          // kungens egenskaper med Läs mer: ämnet från steget där egenskapen kommer (ui.js)
     hus: { bryggor: 'handeln', bryggor1: 'handeln', disting: 'disting', disting1: 'disting', hytta: 'hytta', silverhytta: 'silver', myntet: 'klipping', radstugaN: 'radstugan', vhamn: 'bergslagen', vhamn1: 'bergslagen', gavleHamn: 'gavle', garnison: 'aboslott', garnison1: 'aboslott' },          // byggnader med Läs mer i rutan över kortet (ui.js husKort)
     steg: {
-      sVasteras: ['unionen'], sAllmoge: ['radet'], sNykoping: ['hansdod'], sStaket: ['staket'], sVadla: ['vadla1517', 'kristian'],
+      sVasteras: ['svante', 'unionen'], sAllmoge: ['eriktrolle', 'radet'], sNykoping: ['stenkristiernsson', 'hansdod'], sStaket: ['staket'], sVadla: ['vadla1517', 'kristian'],
       sAbo: ['slotten'], sRiv: ['anklagelsen'], sBrannkyrka: ['kristian1518', 'stenshar'], sTegel: ['staketborg'], sAsunden: ['asunden1520', 'bannet'], sUppsala: ['uppsala1520', 'herrarna'], sStockholm: ['stockholm1520', 'kristina'],
-      budRattvik: ['dalkarlar'], vadstena: ['riksforestandare'], lubeck: ['lubeck'], blockad: ['stockholm1522', 'norby'], kalmar: ['kalmar1523', 'kristianfall'], strangnas: ['kungaval'], finland: ['finland'], malmo: ['skane'], betala1: ['skulden'], dal1: ['dalarna'], nt: ['nyalaran'], riksdag: ['kyrkan'], tuna: ['tuna1528', 'daljunkern'], klockor: ['klockorna'],
+      budRattvik: ['gustav'], vadstena: ['riksforestandare'], lubeck: ['lubeck'], blockad: ['stockholm1522', 'norby'], kalmar: ['kalmar1523', 'kristianfall'], strangnas: ['kungaval'], finland: ['fleming', 'finland'], malmo: ['skane'], betala1: ['skulden'], dal1: ['dalarna'], nt: ['nyalaran'], riksdag: ['kyrkan'], tuna: ['tuna1528', 'daljunkern'], klockor: ['klockorna'],
       kopparberget2: ['dalarna2'], grevefejden: ['bornholm1535', 'grevefejden'], pyhy: ['pyhy'],
-      orebro: ['arvrike'], arv: ['arvlag'], kisa: ['kisa1542', 'smaland'], viborg: ['ryssland'], hertigar: ['hertigar'], farval: ['testamentet'],
-      budLeksand: ['gustav'], kopparberget: ['falun1521', 'bergsman'], gavle: ['gavle'], hedemora: ['klipping'], brunnback: ['brunnback1521', 'slagheck'], vasteras: ['vasteras1521', 'didrik'], uppsala: ['uppsala1521', 'uppsala'], brunkeberg: ['trolle'],
+      orebro: ['arvrike'], arv: ['arvlag'], kisa: ['kisa1542', 'smaland'], viborg: ['viborgslott', 'ryssland'], hertigar: ['hertigar'], farval: ['testamentet'],
+      budLeksand: ['dalkarlar'], kopparberget: ['falun1521', 'bergsman'], gavle: ['gavle'], hedemora: ['klipping'], brunnback: ['brunnback1521', 'slagheck'], vasteras: ['vasteras1521', 'didrik'], uppsala: ['uppsala1521', 'uppsala'], brunkeberg: ['stockholm1521', 'trolle'],
       stegeborg: ['melen'], slotten: ['kriget'], intag: ['belagring'], mariefred: ['kartusianer'], kroning: ['kroningen'], vastgota: ['vastgota'], kravelen: ['flottan'], sala: ['salasilver'],
       gripsholm: ['gripsholm'], bibeln: ['bibeln'], kyrksilver: ['norman'], virserum: ['virserum1543', 'dacke'], fotfolk: ['knektar'], vadstenaslott: ['vadstena'], gardar: ['avelsgard'], helsingfors: ['helsingfors'], novgorod: ['ryskakriget']
     }
