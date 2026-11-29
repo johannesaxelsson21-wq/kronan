@@ -821,7 +821,8 @@
       UI = V.UI; L = V.Ljud; I.aktiv = true; I.spelade++; I.nu = namn; autoT = 0; I.scenFart = Math.min(6, +new URLSearchParams(location.search).get('snabb') || 1);
       if (V.Varld.popKlart) V.Varld.popKlart();
       if (V.Musik) V.Musik.spar(V.Musik.har(namn) ? namn : { staket: 'krig', gisslan: 'krig', vallen: 'krig', kalo: 'vinter', isen: 'vinter', kalmar: 'vinter' }[namn]);          // varje scen har sitt eget spår
-      const c = Scene.cam, hem = c.fly ? { x: c.fly.x1, z: c.fly.z1, d: c.fly.d1 } : { x: c.tx, z: c.tz, d: c.td }; c.locked = true;          // dit kameran var på väg: inte ett läge mitt i en inzoomning c.fly = null; c.fri = true; UI.visa(false); UI.dolj(); UI.textBort(); UI.film.pa(true); L.spela('klocka');
+      const c = Scene.cam, hem = c.fly ? { x: c.fly.x1, z: c.fly.z1, d: c.fly.d1 } : { x: c.tx, z: c.tz, d: c.td }; c.locked = true;          // dit kameran var på väg: inte ett läge mitt i en inzoomning
+      c.fly = null; c.fri = true; UI.visa(false); UI.dolj(); UI.textBort(); UI.film.pa(true); L.spela('klocka');          // på egen rad: stod den efter kommentaren ovan kördes den aldrig, och panelerna syntes över scenen utan svarta kanter (2026-11-29)
       const Bu = V.Bud, budSyns = Bu.g.visible; if (namn !== 'isen') Bu.g.visible = false; const Hj = V.Gustav, hjSyns = Hj.g.visible; if (V.Game.s.varld >= 2) Hj.g.visible = false; V.Varld.scenDolj(true);          // budet hör inte hemma i scenen (på isen är det hästen som drar släden)
       let felet = null; try { await I.scener[namn](); } catch (e) { console.error(e); felet = e; }
       I._slapp(); UI.film.knapp(null); I.tar = null; text(''); plats(''); await new Promise(r => setTimeout(r, 950));          // sista raden tonar bort innan rutan kommer (i riktig tid, också i snabbspolning)
