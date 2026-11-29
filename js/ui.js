@@ -714,6 +714,10 @@
         if (fore) fore(); const w = V.Varld && V.Varld.pos && (V.Varld.pos(u.plats) || ((g.bas || [])[0] && V.Varld.pos(g.bas[0])));
         if (w) { let d = 0; if (fick.mark >= 1) { const t = '+' + tal(fick.mark) + IK.mark; setTimeout(() => UI.flyt(w.x, w.y + 2.6, w.z, t, 'mark stor'), d); d += 500; } if (fick.man >= 1) { const t = '+' + tal(fick.man) + IK.man; setTimeout(() => UI.flyt(w.x, w.y + 2.6, w.z, t, 'man stor'), d); } }
       };
+      // En nyhet mellan stegen (js/fordjup.js, nyheter; Johannes 2026-11-29: kung Hans död 1513 ska synas i spelet): en egen berättelseruta direkt efter stegets ruta,
+      // med Läs mer till en fördjupning. Stegen och ekonomin påverkas inte.
+      const nyh = V.FORDJUP && V.FORDJUP.nyheter && V.FORDJUP.nyheter[u.id];
+      if (nyh && !V.tyst) { const sen = UI.efter; UI.efter = () => { UI.efter = sen; UI.berattar(nyh.plats, nyh.ar, nyh.text, [], nyh.fd ? () => UI.fordjup(nyh.fd) : null); UI._logga && UI._logga('<b>' + nyh.ar + '.</b> ' + nyh.text); }; }
     },
     // Rutan i början: vem du är, hur läget ser ut och vad du ska göra. Går att ta fram igen med frågetecknet.
     forklara(varld, igen) {

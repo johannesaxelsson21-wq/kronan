@@ -31,17 +31,24 @@
         'Den gamle ärkebiskopen Jakob Ulvsson har lämnat sitt ämbete till Gustav Trolle. Ärkebiskoparna har haft borgen Stäket och länet runt den. Men är länet kyrkans, eller är det rikets?',
         'Gustav Trolle har varit i Rom och blivit vigd där. Påven har gett honom brev på att Stäket är kyrkans, och rätt att hålla egna knektar.',
         'Sten Sture har lagt beslag på länet tills saken är avgjord. Ärkebiskopen kallar det ett rov från kyrkan, och han vill inte svära Sten trohet förrän Stäket erkänns som kyrkans.'] },
+      // Läs mer till nyheten februari 1513 (nyheter.sAllmoge nedan). SBL Kristian II (11768): f 2 juli 1481; ståthållare i Norge 1506–12, "där han i faderns anda med kraft
+      // hävdade kungamakten, i sin handelspolitik anknöt till holländarna o gynnade borgarståndet på aristokratins bekostnad", influerad av köpmansänkan från Amsterdam Sigbrit
+      // Willemsson; "ledde 11 ett omfattande härnadståg i västra Sverige, då Skara o Jönköping plundrades". Han är 31 år i februari 1513.
+      kristian1513: { fraga: 'Vem är Kristian?', text: [
+        'Kristian är trettioett år. Sedan 1506 har han styrt Norge åt sin far. Där har han hållit hårt på kungens makt och gynnat borgarna framför adeln.',
+        'Han vill hellre handla med holländarna än med de tyska städerna, och hans rådgivare är en köpmansänka från Amsterdam, Sigbrit.',
+        'Svenskarna känner honom redan. För två år sedan ledde han ett härtåg i västra Sverige, och Skara och Jönköping plundrades.'] },
       // Tillagt 2026-11-29 (Johannes: "kan man läsa nånstans att han dör och att Kristian blir kung?"). SBL Sten Sture d.y. (34642): kung Hans död 20 febr 1513;
       // delegaterna i Malmö 1513 "utverkade stillestånd på två år"; i Khvn sommaren 1515 tvingades Kristian "gå med på ytterligare stillestånd på två år";
       // efter mötena i Södertälje 1514 och Vadstena 1515 var S:s "ställning som rikets styresman ... nu erkänd av alla". Första steget efter 1513 är sStaket (1516).
       hansdod: { fraga: 'Vad har hänt sedan Sten blev riksföreståndare?', text: [
         'Kung Hans av Danmark dog i februari 1513. Hans son Kristian II är nu kung i Danmark och Norge.',
-        'Vid ett möte i Malmö samma år kom Sverige och Danmark överens om stillestånd i två år, och sedan om två år till. Men Kristian vill fortfarande bli kung i Sverige också.',
+        'Samma år kom Sverige och Danmark överens om stillestånd, och det har sedan förlängts. Men Kristian vill fortfarande bli kung i Sverige också.',
         'Här hemma har rådet till slut godtagit att Sten Sture styr riket.'] },
       // SBL Sten Sture d.y. (34642): kung Hans dog 20 febr 1513; i recessen i Malmö 1513 kallas Kristian "utvald konung till Sverige"; vid rådsmötet i Södertälje 1516
       // kallades han inte längre utvald kung till Sverige. data.js: Kristian vill ha riket tillbaka i unionen med sig själv som kung; danskarna undsätter ärkebiskopen.
       kristian: { fraga: 'Varför lägger sig Kristian II i?', text: [
-        'Kristian II är kung i Danmark och Norge sedan hans far kung Hans dog 1513. Han vill att Sverige ska tillbaka i unionen, med honom som kung.',
+        'Kristian II har varit kung i Danmark och Norge sedan 1513, då hans far kung Hans dog. Han vill att Sverige ska tillbaka i unionen, med honom som kung.',
         'I fredsavtalet från Malmö 1513 står Kristian som Sveriges utvalde kung. Men sedan förra året kallar rådet honom inte längre så.',
         'Ärkebiskopen och hans far Erik Trolle har förhandlat med honom i hemlighet.'] },
       // Tillagt 2026-11-29 (Johannes: "fördjupning på alla, så att man kan lära sig mer"): resten av förspelets steg.
@@ -399,6 +406,13 @@
         'Jakob Bagge har seglat med flottan uppför Neva mot fästningen Nöteborg, och samtidigt har en här gått fram till lands. Det gav ingenting.',
         'Ryssarna har inte lyckats bättre. Deras anfall mot Viborg och Nyslott i januari förra året slutade med att de flydde.',
         'Kungen har själv varit i Finland under kriget. Det kostar fruktansvärt mycket, och han är vred på livländarna och på sina söner Erik och Johan.'] }
+    },
+    // Nyheter mellan stegen: visas som en egen berättelseruta efter stegets ruta (UI.klart). Nyckel = steget de kommer efter.
+    // SBL Sten Sture d.y. (34642): kung Hans död 20 febr 1513, "S fick tidigt underrättelse om kungens död". SBL Kristian II (11768): hyllad som tronföljare i Danmark 1487
+    // och Norge 1489, vald till dansk och norsk kung sommaren 1513 (därför "ska bli", inte "är"). SBL Svante Nilsson (34641): freden 1509, Hans eller Kristian som kung eller tribut.
+    nyheter: {
+      sAllmoge: { plats: 'Köpenhamn', ar: 'Februari 1513', fd: 'kristian1513',
+        text: 'Ett bud kommer från Danmark: kung Hans är död. Hans son Kristian har länge varit hyllad som tronföljare, och nu ska han bli kung i Danmark och Norge. Enligt freden 1509 ska Sverige ta Kristian till kung, eller betala skatt till Danmark varje år.' }
     },
     // stegets id -> rutorna som hör till steget, i den ordning de visas
     steg: {

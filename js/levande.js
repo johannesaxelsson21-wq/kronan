@@ -42,6 +42,7 @@
         [1520, 8.4, 'rafsnas', { via: ['soderkoping', 'nykoping'], mer: 'Gustav Eriksson kommer till sin fars gård Räfsnäs i Södermanland, vid Mälaren. Där väntar han på vad som ska hända med Stockholm.' }]] },
       { id: 'kristian', namn: 'Kristian II', sort: 'kristian', sok: 'Kristian', kalla: 'sv. Wikipedia, Kristian II och Slaget vid Brännkyrka', stopp: [
         [1512, 1, 'kopenhamn', { mer: 'Kristian är son till kung Hans av Danmark och tronföljare i Danmark och Norge. Han vill ha Sverige tillbaka i unionen.' }],
+        [1513, 2.7, 'kopenhamn', { mer: 'Kung Hans är död, och Kristian ska bli kung i Danmark och Norge. Han vill ha Sverige tillbaka i unionen, med sig själv som kung.' }],          // SBL Kristian II: Hans d. 20 febr 1513, Kristian vald sommaren 1513
         [1518, 5.8, 'stockholm', { sjo: 'danmark', mer: 'Kristian II kommer själv med flotta och här och belägrar Stockholm från midsommar.' }],
         [1518, 9.5, 'kopenhamn', { sjo: 'danmark', mer: 'Belägringen har misslyckats. Kristian seglar hem till Köpenhamn med sex svenska gisslan ombord.' }],
         [1520, 5.5, 'stockholm', { sjo: 'danmark', mer: 'Kristian II kommer med sin flotta i slutet av maj, och Stockholm stängs in till lands och sjöss.' }]] },
