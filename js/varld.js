@@ -1042,8 +1042,10 @@
         m.x = m.bx; m.z = m.bz; m.gar = false; m.strid = false; if (!m.mal) m.ang = m.ang0 + Math.sin(t * 0.4 + m.fas) * 0.5; else m.ang = Math.atan2(vis.of.x - m.x, vis.of.z - m.z) + Math.PI; W._ajSteg(m, dt, 0, 0);          // vakterna står och ser sig omkring
       });
     },
+    _lugn(dt, a) { const m = a && a.lasa ? 1 : 0; vis.lugn = vis.lugn === undefined ? m : vis.lugn + (m - vis.lugn) * Math.min(1, dt * 1.5); return vis.lugn < 0.01 ? 0 : vis.lugn; },          // 1 medan inledningen före slaget läses: härarna står stilla
     _tag0(dt, t, a, u) {
       if (u.typ === 'overfall' && vis.of) return W._overfall(dt, t, a, u);
+      const lu = W._lugn(dt, a);
       const Gu = V.Gustav, f = Math.min(1, a.t / a.dur), strid = !!u.strid, K0 = a.k0 || G.KAMP, gf = strid ? Math.min(1, f / K0) : f, kamp = strid && f > K0, kf = strid ? Math.max(0, (f - K0) / (1 - K0)) : 0, forlust = u.strid === 'nederlag';
       const DR = 0.4, DK = 0.32, stopp = strid ? 0.9 : 1.8, dist = (vis.stopS !== undefined && strid ? vis.stopS : Math.max(0, vis.len - stopp)) * gf, lead = R.along(vis.pts, dist), fx = Math.sin(lead.ang), fz = Math.cos(lead.ang), sx = Math.cos(lead.ang), sz = -Math.sin(lead.ang);
       vis.ram = { sx, sz };          // åt vilket håll leden står (för ringen på slagfältet)
@@ -1061,12 +1063,13 @@
         const mr = Math.floor(i / MK), mk = i % MK - (MK - 1) / 2, d0 = dist - mr * DR - bak0, back = W._langs(d0), kk = mk * DK * W._kram(back, mr, dt, DK); let x = back.x + Math.cos(back.ang) * kk, z = back.z - Math.sin(back.ang) * kk, ang = back.ang;
         e.vis = d0 > -0.25 || kamp;          // de kommer fram led för led, inte i en hög
         if (kamp) {
-          const fg = e.bk > (vis.bredd - 1) / 2 - vis.bredd / 3 ? ps.sida : 0, j = Math.sin(t * 11 + e.fas) * (e.br < 2 ? 0.05 : 0.015), fl = flykt * (2.5 + (i % 5) * 0.5 + (e.sparad ? 1.5 : 0)) + ps.flyO * (2.2 + (i % 5) * 0.3), fram = A + j - e.br * DR - fl + fg * 1.1, bx = lead.x + fx * fram + sx * (e.bk * DK + fg * 1.0), bz = lead.z + fz * fram + sz * (e.bk * DK + fg * 1.0);          // flanken: högra tredjedelen svänger runt fiendens sida
+          const fg = e.bk > (vis.bredd - 1) / 2 - vis.bredd / 3 ? ps.sida : 0, j = Math.sin(t * 11 + e.fas) * (e.br < 2 ? 0.05 : 0.015) * (1 - lu), fl = flykt * (2.5 + (i % 5) * 0.5 + (e.sparad ? 1.5 : 0)) + ps.flyO * (2.2 + (i % 5) * 0.3), fram = A + j - e.br * DR - fl + fg * 1.1, bx = lead.x + fx * fram + sx * (e.bk * DK + fg * 1.0), bz = lead.z + fz * fram + sz * (e.bk * DK + fg * 1.0);          // flanken: högra tredjedelen svänger runt fiendens sida
           x += (bx - x) * ut; z += (bz - z) * ut; ang = (flykt > 0.05 || ps.flyO > 0.3) && e.fall < 0.3 ? lead.ang + Math.PI : lead.ang;
           if (forlust && !e.sparad && i % 3 === 0 && kf > 0.3 + (i % 9) * 0.05) e.fall = Math.min(1, e.fall + dt * 3);          // de som räddas (tryck på ringen vid de egna) faller inte
           if (e.fall > 0.3) { if (e.lx === undefined) { e.lx = e.x; e.lz = e.z; } x = e.lx; z = e.lz; }          // den som har fallit blir liggande där han föll
         }
         e.x = x; e.z = z; e.ang = ang; e.gar = e.fall < 0.3 && (gf < 1 || (kamp && (ut < 1 || flykt > 0 || ps.rorlig))); e.strid = kamp && !fred && ut > 0.8 && e.br < 3 && e.fall < 0.3 && !flykt && ps.narkamp;
+        if (lu) { e.gar = e.gar && lu < 0.5; e.strid = false; e.ang += Math.sin(t * 0.5 + e.fas) * 0.12 * lu; }          // i inledningen: still, ser sig lite omkring
       });
       if (vis.fana) { const e0 = vis.enh[0]; vis.fana.position.set(e0.x, Geo.groundAt(e0.x, e0.z) + 0.1, e0.z); }
       if (vis.fana2) { const m0 = vis.fi.find(q => !q.dod) || vis.fi[0]; if (!(vinst > 0.05)) vis.fana2.position.set(m0.x, Geo.groundAt(m0.x, m0.z) + 0.1, m0.z); vis.fana2.rotation.z = -Math.min(1.45, vinst * 2.5); }          // fiendens fana faller när slaget är vunnet
@@ -1082,8 +1085,9 @@
       vis.fi.forEach((m, i) => {
         if (m.dod || m.bunden) { if (m.lx === undefined) { m.lx = m.x; m.lz = m.z; } m.x = m.lx; m.z = m.lz; m.gar = false; m.strid = false;          // fälld av ett tryck: han faller och blir liggande. Tagen i ett överfall: han sitter kvar där han togs
           if (m.dod) { W._ajSteg(m, dt, fx, fz); if (!m.vant) m.fall = Math.min(1, m.fall + dt * 3.5); } else m.lean = Math.min(0.75, m.lean + dt * 3); return; }
-        const j = Math.sin(t * 11 + m.fas) * (m.br < 2 ? 0.05 : 0.015), fram = Bf + j + flykt * 1.6 - vinst * (2.2 + (i % 5) * 0.5) - ps.flyE * (2.2 + (i % 5) * 0.5);          // vinner de trycker de på när dina flyr, förlorar de drar de sig undan
+        const j = Math.sin(t * 11 + m.fas) * (m.br < 2 ? 0.05 : 0.015) * (1 - lu), fram = Bf + j + flykt * 1.6 - vinst * (2.2 + (i % 5) * 0.5) - ps.flyE * (2.2 + (i % 5) * 0.5);          // vinner de trycker de på när dina flyr, förlorar de drar de sig undan
         m.x = m.bx - fx * fram; m.z = m.bz - fz * fram; m.gar = m.fall < 0.3 && (ps.rorlig || vinst > 0.05 || flykt > 0); m.strid = !fred && m.br < 3 && m.fall < 0.3 && !vinst && ps.narkamp; m.ang = (vinst > 0.05 || ps.flyE > 0.3) && m.fall < 0.3 ? lead.ang : lead.ang + Math.PI;
+        if (lu) { m.gar = m.gar && lu < 0.5; m.strid = false; m.ang += Math.sin(t * 0.5 + m.fas) * 0.12 * lu; }
         W._ajSteg(m, dt, fx, fz);
         if (m.gett) m.lean += ((vinst > 0.05 ? 0 : 0.3) - m.lean) * Math.min(1, dt * 3);          // i ett samtal: de som har gett sig sänker vapnen, och går när det är avgjort
         if (!forlust && !fred && (u.order ? i % 8 === 0 && vinst > 0.2 : i % 3 === 0 && kf > 0.3 + (i % 9) * 0.05)) m.fall = Math.min(1, m.fall + dt * 3);          // med order fäller trycken dem, bara några faller av sig själva
@@ -1093,7 +1097,8 @@
       const S = G.s; if (!vis) return; const a = S.aktivt; if (!a) return;
       const u = vis.u, f = Math.min(1, a.t / a.dur), p = R.P[u.plats], strid = !!u.strid, K0 = G.KAMP, gf = strid ? Math.min(1, f / K0) : f, kamp = strid && f > K0, kf = strid ? Math.max(0, (f - K0) / (1 - K0)) : 0;
       if (vis.stot > 0) vis.stot = Math.max(0, vis.stot - dt * 2.5); else if (vis.stot < 0) vis.stot = Math.min(0, vis.stot + dt * 0.8);
-      if (vis.noll) return W._tag0(dt, t, a, u);          // förspelets fälttåg och slag har sin egen ordning
+      if (vis.noll) return W._tag0(dt, t, a, u);
+      const lu = W._lugn(dt, a);          // förspelets fälttåg och slag har sin egen ordning
       if (u.belagring === 2 && !a.val) W._bel2(dt);          // Gustav belägrar Stockholm 1522
       else if (u.belagring && !a.val) {          // Stockholm sommaren 1520: lägret på Brunkeberg och slottet skjuter på varandra medan månaderna går
         if (u.order) W._folj(p.x + 0.9, p.z - 0.2, 26);          // kameran står vid slottet medan staden försvaras
@@ -1111,8 +1116,8 @@
         if (vis.gustav) V.Gustav.place(lead.x, lead.z, lead.ang, gf < 1 ? 0.9 : 0, t, dt, false);
         vis.enh.forEach((e, i) => {
           const rad = e.rad || 0, back = R.along(vis.pts, Math.max(0, dist - rad * 0.36 - (vis.gustav ? 0.5 : 0))), kol = (e.kol || 0) * 0.3;
-          e.x = back.x + Math.cos(back.ang) * kol; e.z = back.z - Math.sin(back.ang) * kol; e.ang = back.ang; e.gar = gf < 1 || kamp; e.strid = kamp && e.fall < 0.3; e.skidar = u.slag === 'bud' && S.varld === 1 && (World.snowAt(e.x, e.z) > 0.45 || World.iceAt(e.x, e.z));
-          if (kamp && u.strid !== 'pilar' && u.strid !== 'kanoner') { const j = Math.sin(t * 11 + e.fas) * 0.12; const fram = 0.5 * kf + j + 0.3 * (vis.stot || 0); e.x += Math.sin(back.ang) * fram; e.z += Math.cos(back.ang) * fram; if (u.strid === 'nederlag' && kf > 0.35 + (i % 7) * 0.08) { e.fall = Math.min(1, e.fall + dt * 3); e.gar = false; } }
+          e.x = back.x + Math.cos(back.ang) * kol; e.z = back.z - Math.sin(back.ang) * kol; e.ang = back.ang + Math.sin(t * 0.5 + e.fas) * 0.12 * lu; e.gar = (gf < 1 || kamp) && lu < 0.5; e.strid = kamp && e.fall < 0.3 && !lu; e.skidar = u.slag === 'bud' && S.varld === 1 && (World.snowAt(e.x, e.z) > 0.45 || World.iceAt(e.x, e.z));
+          if (kamp && u.strid !== 'pilar' && u.strid !== 'kanoner') { const j = Math.sin(t * 11 + e.fas) * 0.12 * (1 - lu); const fram = 0.5 * kf + j + 0.3 * (vis.stot || 0); e.x += Math.sin(back.ang) * fram; e.z += Math.cos(back.ang) * fram; if (u.strid === 'nederlag' && kf > 0.35 + (i % 7) * 0.08) { e.fall = Math.min(1, e.fall + dt * 3); e.gar = false; } }
         });
         if (vis.fana) { const e0 = vis.enh[0]; vis.fana.position.set(e0.x, Geo.groundAt(e0.x, e0.z) + 0.1, e0.z); }
         if (kamp) {
@@ -1120,11 +1125,11 @@
           if (W._kampT > 0.09) { W._kampT = 0; const e = vis.enh[Math.floor(Math.random() * vis.enh.length)], m = vis.fi.length ? vis.fi[Math.floor(Math.random() * vis.fi.length)] : null;
             if (u.strid === 'kanoner') { if (Math.random() < 0.12) { Fx.krut(e.x, Geo.groundAt(e.x, e.z) + 0.25, e.z); Scene.shake(0.2); V.Ljud && V.Ljud.spela('kanon'); } }
             else if (m) { if (u.strid === 'pilar' || Math.random() < 0.5) { Fx.pil(e.x, Geo.groundAt(e.x, e.z) + 0.35, e.z, m.x, 0.2, m.z); if (u.strid !== 'pilar' && u.strid !== 'nederlag') { /* bara vi skjuter */ } } if (u.strid !== 'pilar') Fx.damm((e.x + m.x) / 2, Geo.groundAt(e.x, e.z), (e.z + m.z) / 2, 1); } }
-          vis.fi.forEach((m, i) => { m.strid = u.strid !== 'kanoner' && m.fall < 0.3;
-            if (u.strid === 'pilar') { m.gar = true; const fly = Math.max(0, kf - 0.25 - (i % 5) * 0.05) * 3.2; m.x = m.bx + Math.sin(lead.ang) * fly; m.z = m.bz + Math.cos(lead.ang) * fly; m.ang = lead.ang + (fly > 0 ? 0 : Math.PI); if (kf > 0.4 && i % 4 === 0) m.fall = Math.min(1, m.fall + dt * 2); }
+          vis.fi.forEach((m, i) => { m.strid = u.strid !== 'kanoner' && m.fall < 0.3 && !lu;
+            if (u.strid === 'pilar') { m.gar = lu < 0.5; const fly = Math.max(0, kf - 0.25 - (i % 5) * 0.05) * 3.2; m.x = m.bx + Math.sin(lead.ang) * fly; m.z = m.bz + Math.cos(lead.ang) * fly; m.ang = lead.ang + (fly > 0 ? 0 : Math.PI); if (kf > 0.4 && i % 4 === 0) m.fall = Math.min(1, m.fall + dt * 2); }
             else if (u.strid === 'kanoner') { if (kf > 0.55) m.lean = Math.min(0.9, m.lean + dt * 1.5); }
-            else if (u.strid === 'nederlag') { m.gar = true; const j = Math.sin(t * 11 + m.fas) * 0.1; m.x = m.bx - Math.sin(lead.ang) * (0.4 * kf + j); m.z = m.bz - Math.cos(lead.ang) * (0.4 * kf + j); }
-            else { m.gar = true; const j = Math.sin(t * 11 + m.fas) * 0.1; m.x = m.bx - Math.sin(lead.ang) * (0.3 * kf + j); m.z = m.bz - Math.cos(lead.ang) * (0.3 * kf + j); if (kf > 0.3 + (i % 6) * 0.1) { m.fall = Math.min(1, m.fall + dt * 3); m.gar = false; } }
+            else if (u.strid === 'nederlag') { m.gar = lu < 0.5; const j = Math.sin(t * 11 + m.fas) * 0.1 * (1 - lu); m.x = m.bx - Math.sin(lead.ang) * (0.4 * kf + j); m.z = m.bz - Math.cos(lead.ang) * (0.4 * kf + j); }
+            else { m.gar = lu < 0.5; const j = Math.sin(t * 11 + m.fas) * 0.1 * (1 - lu); m.x = m.bx - Math.sin(lead.ang) * (0.3 * kf + j); m.z = m.bz - Math.cos(lead.ang) * (0.3 * kf + j); if (kf > 0.3 + (i % 6) * 0.1) { m.fall = Math.min(1, m.fall + dt * 3); m.gar = false; } }
           });
         }
       } else if (u.slag === 'flotta') {
