@@ -133,10 +133,11 @@
   // Grunden står i docs/historia.md: talet på kyrkbacken i Mora, breven i kungens registratur, mönstringen i Romfartuna 1521.
   // Vad den runda knappen heter inför varje steg: det man gör just då för att komma dit (docs/historia.md).
   // Trycket ger samma sak hela tiden (mark och män). Det är namnet som följer historien. Steg som inte står här: se UI.gorOrd.
+  // Knappen lånar aldrig stegets eget ord: heter steget Skicka bud skickar knappen inget bud (Johannes 2026-11-29). Under ordet står vad trycket ger (UI.akGer).
   const GOR = {
-    sVasteras: 'Skicka<br>bud', sAbo: 'Skicka<br>bud', sAllmoge: 'Vinn<br>bönderna', sStaket: 'Kalla<br>män', sVadla: 'Kalla<br>män', sRiv: 'Kalla till<br>möte',
-    sBrannkyrka: 'Kalla<br>män', sTegel: 'Bär<br>tegel', sAsunden: 'Kalla<br>män', sUppsala: 'Skriv till<br>bönderna', sStockholm: 'Mana<br>försvaret',
-    budRattvik: 'Skicka<br>bud', budLeksand: 'Skicka<br>bud', kopparberget: 'Samla<br>dalkarlar', gavle: 'Skicka<br>bud', hedemora: 'Slå<br>mynt',
+    sVasteras: 'Samla<br>mark', sAbo: 'Samla<br>mark', sAllmoge: 'Vinn<br>bönderna', sStaket: 'Kalla<br>män', sVadla: 'Kalla<br>män', sRiv: 'Samla<br>mark',
+    sBrannkyrka: 'Kalla<br>män', sTegel: 'Kalla<br>män', sAsunden: 'Kalla<br>män', sUppsala: 'Skriv till<br>bönderna', sStockholm: 'Mana<br>försvaret',
+    budRattvik: 'Samla<br>män', budLeksand: 'Samla<br>män', kopparberget: 'Samla<br>dalkarlar', gavle: 'Samla<br>män', hedemora: 'Slå<br>mynt',
     brunnback: 'Kalla<br>män', vasteras: 'Kalla<br>män', uppsala: 'Kalla<br>män', brunkeberg: 'Kalla<br>män', vadstena: 'Skriv<br>brev', stegeborg: 'Kalla<br>män', slotten: 'Kalla<br>män',
     lubeck: 'Skriv till<br>Lübeck', blockad: 'Håll<br>belägringen', kalmar: 'Kalla<br>män', strangnas: 'Kalla till<br>riksdag', intag: 'Kalla<br>män', finland: 'Rusta<br>skepp',
     nt: 'Tryck<br>böcker', riksdag: 'Kalla till<br>riksdag', tuna: 'Kalla<br>soldater', kravelen: 'Bygg<br>skepp', kopparberget2: 'Kalla<br>soldater', sala: 'Bryt<br>silver',

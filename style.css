@@ -56,6 +56,7 @@ button { font-family: inherit; cursor: pointer; }
 #ak:active { transform: scale(0.95); }
 #ak-txt { position: relative; text-shadow: 0 2px 2px #000; }
 #ak-hint { font-size: 9.5px; color: #e9dcc0; margin-top: 3px; letter-spacing: 0.12em; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+#fullx svg { width: 13px; height: 13px; vertical-align: -2px; }
 #fullx { position: relative; display: block; height: 14px; margin-top: 1px; font-size: 12.5px; letter-spacing: 0.02em; color: var(--guld2); text-shadow: 0 1px 2px #000; pointer-events: none; }
 #handl { display: flex; gap: 6px; flex: none; align-self: flex-end; padding: 7px 8px 6px; background: linear-gradient(180deg, rgba(60, 46, 33, 0.97), rgba(43, 32, 23, 0.97)); border: 1px solid #1a130d; box-shadow: 0 0 0 1px rgba(201, 162, 74, 0.5) inset, 0 3px 12px rgba(0, 0, 0, 0.5); border-radius: 8px; }
 #handl:empty { display: none; }

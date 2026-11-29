@@ -139,7 +139,8 @@
           let h = ''; for (const r of ['man', 'mark']) if (k[r] > 0) { const ok = S.res[r] >= k[r]; h += '<span class="chip' + (ok ? ' ok' : '') + '">' + IK[r] + tal(k[r]) + (r === 'man' ? (u.slag === 'bygg' ? ' dagsverken' : ' män') : ' mark') + '</span>'; }
           if (u.lan) h = '<span class="chip ok">' + IK.skuld + 'på kredit</span>'; if (!h) h = '<span class="chip ok">' + IK.krona + 'ditt ord' + '</span>';
           const ok = G.kanSkicka(); box.className = ok ? 'redo' : ''; UI._uppKost(h); $('upp-fyll').style.width = G.framsteg(u) * 100 + '%';
-          $('upp-knapp').style.display = ''; $('upp-knapp').textContent = u.titel.split(' ')[0]; $('upp-knapp').disabled = !ok;
+          $('upp-knapp').style.display = ''; $('upp-knapp').disabled = !ok;
+          { const kt = /^Skicka bud/.test(u.titel) ? 'Skicka budet' : u.titel.split(' ')[0]; if ($('upp-knapp').textContent !== kt) $('upp-knapp').textContent = kt; }          // vad som fattas står inte på knappen: det ser man själv på priset och mätaren (Johannes 2026-11-29)
         }
       }
       if (kortNu && kortNu.row === $('upp-kost') && !UI._kostKort()) kortNu = null;          // steget har börjat: rutan om priset går bort
@@ -219,7 +220,7 @@
       { const slag = G.skede() === 'strid' && !!(G.uppdrag() || {}).order; if (root.classList.contains('slag') !== slag) root.classList.toggle('slag', slag); if (root.classList.contains('forspel') !== (S.varld === 0)) root.classList.toggle('forspel', S.varld === 0); }
       // farten
       const ring = $('ak-ring'), C = 2 * Math.PI * 54; ring.style.strokeDasharray = C; const mm = S.aktivt && S.aktivt.mom, pl = mm && !mm.svar && mm.typ !== 'vanta' && u && u.order ? G._plan(u).mom[mm.i] : null; $('akwrap').classList.toggle('vantar', !!pl && S.varld === 0); const hm = pl ? Math.min(1, (mm.n || 0) / Math.max(4, pl.langd * G.ORDER.tps)) : null; ring.style.strokeDashoffset = C * (1 - (hm !== null ? hm : S.fart)); $('akwrap').classList.toggle('hugg', hm !== null);          // i ett hugg visar ringen hur många hugg som tog          // i förspelets slag trycker man på ringen, inte på knappen
-      $('akwrap').classList.toggle('full', S.full && hm === null); $('fullx').textContent = hm !== null ? 'kraft ' + Math.round(hm * 100) + ' %' : S.full ? 'fart ×' + G.fullX() : ''; $('akwrap').classList.toggle('kraft', hm !== null && hm >= 0.5);          // i ett slag: hur hårt dina män går på
+      $('akwrap').classList.toggle('full', S.full && hm === null); { const fx = hm !== null ? 'kraft ' + Math.round(hm * 100) + ' %' : S.full ? 'fart ×' + G.fullX() : G.skede() ? '' : UI.akGer(); if (UI._fx !== fx) { UI._fx = fx; $('fullx').innerHTML = fx; } } $('akwrap').classList.toggle('kraft', hm !== null && hm >= 0.5);          // i ett slag: hur hårt dina män går på
       // rutan med berättelsen och textraderna ligger strax ovanför konsolen
       const h = $('konsol').offsetHeight + 22; $('berattar').style.bottom = h + 'px'; $('text').style.bottom = (h + 28) + 'px';          // ovanför knappen Hitta mig
       V.Scene.lyft = (innerWidth < 720 || innerHeight < 520) && root.classList.contains('spel') ? (h - 22) / 2 : 0;          // se scene.js: bilden lyfts så att mitten hamnar ovanför konsolen
@@ -533,7 +534,9 @@
       if (caption && performance.now() > capT) { caption.classList.add('bort'); const c = caption; caption = null; setTimeout(() => c.remove(), 900); }
     },
     // Vad den runda knappen heter annars: det man gör inför nästa steg i historien (D.GOR). Som kung tar man upp skatt när inget annat står.
-    gorOrd(u) { const S = G.s; return (u && D.GOR[u.id]) || (S.varld === 1 && S.titel === 'Kung' ? 'Ta upp<br>skatt' : 'Skicka<br>bud'); },
+    gorOrd(u) { const S = G.s; return (u && D.GOR[u.id]) || (S.varld === 1 && S.titel === 'Kung' ? 'Ta upp<br>skatt' : 'Samla<br>mark'); },
+    // vad ett tryck på den runda knappen ger just nu (G.tryck): mark, män eller båda, som små mynt och gubbar under ordet
+    akGer() { const S = G.s, h = []; if (S.las.mark) h.push('+' + IK.mark); if (Object.keys(S.bas).some(id => G.BAS[id] && G.BAS[id].ger === 'man')) h.push('+' + IK.man); return h.join(' '); },
     // Vad den runda knappen heter medan striden pågår: [ordet på knappen, raden under]. På vägen dit heter den som vanligt.
     drivOrd(u, sk) {
       if (sk !== 'strid') return null;
@@ -707,7 +710,7 @@
     // Rutan i början: vem du är, hur läget ser ut och vad du ska göra. Går att ta fram igen med frågetecknet.
     forklara(varld, igen) {
       // Kort: vem du är, målet, och tre bilder för hur man spelar. Resten visar pekbubblorna i spelet (Johannes 2026-11-27).
-      const M = V.MED || {}, knapp = varld >= 2 ? 'Rid' : 'Bud';
+      const M = V.MED || {}, knapp = varld >= 2 ? 'Rid' : 'Samla';
       const hur = [['<span class="knapp">' + knapp + '</span>', 'Tryck', 'den runda knappen'], [M[varld === 1 ? 'man' : 'mark'], varld === 1 ? 'Män' : 'Mark', varld === 1 ? 'samla folk' : 'rikets pengar'], [M[varld === 1 ? 'bygd' : 'stad'], 'Bygg ut', KLICKA + ' på en ' + (varld === 1 ? 'by' : 'stad')], [M.krona, 'Nästa steg', 'när du har råd']];
       const text = varld >= 2
         ? D.VARLDAR[varld].startText
@@ -780,10 +783,12 @@
       if (!spel) { e.innerHTML = ''; tips.nu = null; document.querySelectorAll('.peka-mal').forEach(x => x.classList.remove('peka-mal')); return; }
       const forst = (D.VARLDAR[S.varld] || D.VARLDAR[1]).hem, synlig = sel => { const m = document.querySelector(sel); return !!(m && m.offsetParent); };
       const steg = [
-        ['ak', '#ak', 'Tryck här. Varje tryck ger mark och fyller ringen runt knappen.' + (V.pek ? '' : ' Mellanslag går också, ett tryck i taget.'), S.tryck < 5, S.tryck >= 5],
+        ['ak', '#ak', 'Tryck här. Varje tryck ger ' + (S.varld === 1 ? 'män' : 'mark') + ' och fyller ringen runt knappen.' + (V.pek ? '' : ' Mellanslag går också, ett tryck i taget.'), S.tryck < 5, S.tryck >= 5],
         ['full', '#ak', 'Fortsätt trycka. När ringen är full går alla mätare dubbelt så fort en stund.', S.tryck >= 5 && !S.full && S.nasta < 2, S.full],
-        ['kop', '#baser .bas:not(.skatt)', 'Bygg ut ' + G.BAS[forst].namn + ' här, eller ' + KLICKA + ' på den på kartan.', G.kanKopa(forst) && S.bas[forst] === 1, S.bas[forst] > 1],
-        ['upp', '#uppdrag', 'Nästa steg i historien. Tryck på knappen när du har råd.', S.nasta === 0 && G.kanSkicka(), S.nasta > 0 || !!S.aktivt],
+        ['kop', '#baser .bas:not(.skatt)', G.BAS[forst].namn + ' ger ' + (G.BAS[forst].ger === 'man' ? 'män' : 'mark') + ' av sig själv. Bygg ut ' + (S.varld === 1 ? 'byn' : 'staden') + ' här, så ger den mer.', G.kanKopa(forst) && S.bas[forst] === 1, S.bas[forst] > 1],
+        ['upp', '#uppdrag', S.varld === 0 && S.nasta === 0 ? 'Nu räcker marken. Tryck här, så rider budet till Västerås.' : 'Nästa steg i historien. Tryck här när du har råd.', S.nasta === 0 && G.kanSkicka(), S.nasta > 0 || !!S.aktivt],
+        ['ort2', '#stadlista .sl-rad[data-id="vasteras"]', 'Västerås slott hålls nu åt dig. Varje ort ger dig mark eller män, och du kan bygga ut dem alla.', S.varld === 0 && S.nasta === 1 && !S.aktivt && !!S.bas.vasteras, S.nasta > 1 || (S.bas.vasteras || 0) > 1],
+        ['lasmer', '#upp-mer', 'Läs mer berättar vad som händer och varför.', S.varld === 0 && S.nasta === 1 && !S.aktivt && !!T.ort2 && !!(G.uppdrag() || {}).mer, S.nasta > 1],
         ['driv', '#ak', 'Striden har börjat. Tryck så anfaller dina män.', !!G.skede(), !!(S.aktivt && S.aktivt.slag >= 3)],
         ['dags', '#baser .sida:not(.dold) .bas.dags', 'Ett stort bygge. Det kostar mark, och dina män gör dagsverken på det.', !!document.querySelector('#baser .sida:not(.dold) .bas.dags'), S.dagsN > 0],
         ['byggFlik', '#flik-stad', 'Under Stockholm kan du bygga ett hus för knektar. Sedan blir mark till män.', G.kanBygga('knektar') && !synlig('#bygg-knektar'), !!(S.bygg && S.bygg.knektar) || synlig('#bygg-knektar')],
@@ -804,7 +809,7 @@
       if (tips.nu && nyttSteg && tips.nu.slice(0, 5) !== 'nytt:' && tips.nu !== 'pek') { tips.nu = null; tips.malSel = null; e.innerHTML = ''; }          // en ny sak går före ett vanligt tips, som kommer tillbaka efteråt (annars kan förspelets nya saker fastna bakom det)
       if (tips.nu === 'stadByt' && performance.now() - tips.t0 > 6000) { tips.nu = null; e.innerHTML = ''; }          // flik-tipset visas en gång, en kort stund (Johannes 2026-11-28: "nu blir man bara irriterad")
       if (!tips.nu) { const s = steg.find(q => !T[q[0]] && q[3] && synlig(q[1])); if (s) { tips.nu = s[0]; tips.t0 = performance.now(); if (s[0] === 'stadByt') T.stadByt = 1; e.innerHTML = '<div class="tip' + (s[5] ? ' nytt' : '') + (s[6] ? ' ' + s[6] : '') + '">' + (s[5] ? '<span class="tip-ny">Nytt</span>' : '') + s[2] + '</div>'; UI._logga(s[7] !== undefined ? s[7] : s[2]);
-        const x = e.querySelector('.lar-x'); if (x) x.addEventListener('pointerdown', ev => { ev.stopPropagation(); if (s[0].slice(0, 5) === 'nytt:') UI._nyttBort(); else T[s[0]] = 1; tips.nu = null; tips.malSel = null; e.innerHTML = ''; document.querySelectorAll('.peka-mal').forEach(m => m.classList.remove('peka-mal')); }); } }          // rutan som förklarar stängs med krysset, eller när man trycker på kortet
+        const x = e.querySelector('.lar-x') && e.querySelector('.tip.lar'); if (x) { x.style.cursor = 'pointer'; x.addEventListener('pointerdown', ev => { ev.stopPropagation(); if (s[0].slice(0, 5) === 'nytt:') UI._nyttBort(); else T[s[0]] = 1; tips.nu = null; tips.malSel = null; e.innerHTML = ''; document.querySelectorAll('.peka-mal').forEach(m => m.classList.remove('peka-mal')); }); } } }          // rutan som förklarar stängs när man trycker var som helst på den (Johannes 2026-11-29), eller när man trycker på kortet
       { const s = tips.nu && steg.find(q => q[0] === tips.nu), pm = s && s[6] ? document.querySelector(s[1]) : null; document.querySelectorAll('.peka-mal').forEach(x => { if (x !== pm) x.classList.remove('peka-mal'); }); if (pm && !pm.classList.contains('peka-mal')) pm.classList.add('peka-mal'); }          // det man ska trycka på lyser lugnt
       if (tips.nu && nyttSteg && !nyttSteg[6] && tips.nu === nyttSteg[0]) { const m0 = document.querySelector(nyttSteg[1]); document.querySelectorAll('.glod-ny').forEach(x => { if (x !== m0) x.classList.remove('glod-ny'); }); if (m0) m0.classList.add('glod-ny'); } else document.querySelectorAll('.glod-ny').forEach(x => x.classList.remove('glod-ny'));
       if (tips.nu) {            // håll rutan ovanför det den pekar på
