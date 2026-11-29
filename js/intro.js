@@ -188,7 +188,7 @@
   // Blodbadet utan bilder: samma rader och samma räkning på svart. Används bara om blodbad() går sönder (se I.film). Raderna ska vara desamma som i blodbad().
   async function blodbadText() {
     hooks = []; waits = []; rensa(); I.tar = null; UI.film.svart(1, 0.4); text(''); plats(''); await vanta(0.8);
-    const R2 = [['Stockholm, 4 november 1520', 'Kristian II kröns till Sveriges kung i Storkyrkan. Ärkebiskop Gustav Trolle kröner honom.'], [null, 'Kungen har lovat nåd för allt som har skett mot honom. Festen på slottet pågår i tre dagar.'],
+    const R2 = [['Stockholm, 4 november 1520', 'Kristian II, 39 år, kröns till Sveriges kung i Storkyrkan. Ärkebiskop Gustav Trolle kröner honom.'], [null, 'Kungen har lovat nåd för allt som har skett mot honom. Festen på slottet pågår i tre dagar.'],
       ['Slottet, 7 november', 'Mitt på dagen stängs slottets portar.'], [null, 'Gustav Trolle anklagar arton namngivna personer och Stockholms borgmästare och råd för kätteri.'],
       [null, 'Kungens löfte om nåd gäller inte kättare. Nästa dag förklarar fjorton kyrkomän och rättslärda att det är kätteri.'], ['Stortorget, 8 november', 'Avrättningarna börjar mitt på dagen. De pågår i två dagar.'], [null, 'Bödeln räknar de döda.']];
     for (const [p, r] of R2) { if (I.hoppar) return; if (p) plats(p); text(r); await vanta(7.5); }
@@ -210,7 +210,7 @@
       for (const s of [-1, 1]) for (let j = 0; j < 2; j++) stall(tx + s * (1.25 + j * 0.3), tz - 0.35, 'dansk', { pike: true, ang: Math.PI });
       Scene.cam.lut = 56; Scene.jump(tx, tz + 1.3, filmD(15)); plats('Stockholm, 4 november 1520');
       UI.film.svart(0, 1.6); await vanta(1.8);
-      text('Kristian II kröns till Sveriges kung i Storkyrkan. Ärkebiskop Gustav Trolle kröner honom.'); [0, 1, 2, 3, 4, 5].forEach(k => setTimeout(() => L.klockton && L.klockton(k % 2 ? 294 : 392, undefined, 0.14), k * 700));
+      text('Kristian II, 39 år, kröns till Sveriges kung i Storkyrkan. Ärkebiskop Gustav Trolle kröner honom.'); [0, 1, 2, 3, 4, 5].forEach(k => setTimeout(() => L.klockton && L.klockton(k % 2 ? 294 : 392, undefined, 0.14), k * 700));
       await vanta(8); text('Kungen har lovat nåd för allt som har skett mot honom. Festen på slottet pågår i tre dagar.'); await vanta(8);
       // ---- slottet, 7 november ----
       UI.film.svart(1, 0.8); await vanta(0.9); hooks = []; rensa(); ta();
@@ -459,7 +459,7 @@
         await akFard(pts, 0, R.length(pts) - 0.9, 0.7, 'Skicka', 'Tryck för att skicka ut dem', { kd: innerWidth < innerHeight ? 31 : 27, sikt: [forst.x, forst.z], ljud: 'vag', satt: a => { bat.position.set(a.x, 0.02 + Math.sin(tid * 2) * 0.02, a.z); bat.rotation.y = a.ang; } });
         UI.film.knapp(null); I.tar = null; Scene.scene.remove(bat); L.spela('nej'); text('När de sex är ombord hissar Kristian segel.');
         hooks.push(dt => { d = Math.min(26, d + dt * 1.5); const c = Scene.cam, f = Math.min(1, dt * 1.2); c.tx += (forst.x - c.tx) * f; c.tz += (forst.z + 2 - c.tz) * f; c.td = 36; });
-        await vanta(6); text('Det blir inget möte. De sex förs till Danmark som fångar. En av dem är den unge Gustav Eriksson.'); await vanta(8.5);
+        await vanta(6); text('Det blir inget möte. De sex förs till Danmark som fångar. En av dem är Gustav Eriksson, 22 år.'); await vanta(8.5);
       },
       // Midsommar 1523. Stockholm har gett upp efter två års belägring, och den nyvalde kungen rider in längs landsvägen söderifrån till torget.
       async intag() {
@@ -618,7 +618,7 @@
         const hylla = k => { const rad = rader[(k - 1) % rader.length] || []; rad.forEach((u, i) => setTimeout(() => { u.y = 0.1; setTimeout(() => { u.y = 0; }, 170); }, i * 50)); L.spela('sorl'); if (k === 2) text(''); };
         const n = await tryckN('Rösta', rader.length, hylla, 20); for (let k = n + 1; k <= rader.length; k++) hylla(k);
         await vanta(1); ge.klad && ge.klad('Kung'); Fx.guld(g.x, Geo.groundAt(g.x, g.z) + 0.7, g.z, 50, 0.5); L.spela('klart'); L.klockton && [0, 1, 2, 3].forEach(k => setTimeout(() => L.klockton(k % 2 ? 294 : 392, undefined, 0.14), k * 650));
-        text('Den 6 juni 1523 väljs Gustav Eriksson till Sveriges kung.'); await vanta(7); tillbaka();
+        text('Den 6 juni 1523 väljs Gustav Eriksson, 27 år, till Sveriges kung.'); await vanta(7); tillbaka();
       },
       // 1526. Nya testamentet trycks på svenska i Stockholm. Man drar själv pressen, ark för ark.
       async nt() {

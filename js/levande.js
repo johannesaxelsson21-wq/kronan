@@ -26,6 +26,9 @@
   const KALLA = 'sv. Wikipedia';
 
   // Personerna, per värld. stopp: [år, månad, plats, { sjo: flagga på skeppet, via: [platser på vägen], mer: vad personen gör där }].
+  // fots: 1 = går till fots dit (annars rider personen över land).
+  // med: [person, plats] = reser ombord hos någon annan: syns inte och reser inte vidare förrän den personen är framme vid platsen. Är platsen samma som stoppets
+  // står han där när de kommer fram, utan en egen resa (2026-11-29: Gustav Eriksson var vid Kalø innan Kristians skepp med gisslan hade kommit till Danmark).
   // sok = namnet som texterna introducerar personen med; före det syns hen inte (kand = känd från start). Plats null = personen lämnar kartan. Datumen följer historien. Namnskyltarna säger bara vem det är, aldrig vad som ska hända.
   const FIG = {
     0: [
@@ -34,12 +37,12 @@
         [1514, 6, 'stockholm', { mer: 'Gustav Eriksson tjänar vid Sten Stures hov i Stockholm, som många unga adelsmän.' }],
         [1518, 7.4, 'brannkyrka', { via: ['nykoping'], mer: 'Gustav Eriksson rider med Sten Stures här. Vid Brännkyrka bär han rikets fana.' }],
         [1518, 8.6, 'stockholm', { mer: 'Kristian II vill förhandla och kräver gisslan. Gustav Eriksson är en av de sex unga männen som skickas ut till honom.' }],
-        [1518, 9.6, 'kopenhamn', { sjo: 'danmark', mer: 'Kristian håller inte sitt ord. Han seglar hem till Danmark med gisslan ombord, och Gustav Eriksson är fånge.' }],
-        [1518, 10.6, 'kalo', { sjo: 'danmark', mer: 'Gustav Eriksson hålls fången på Kalø slott på Jylland, hos Erik Banér, en släkting till honom.' }],
+        [1518, 9.5, 'kopenhamn', { sjo: 'danmark', med: ['kristian', 'kopenhamn'], mer: 'Kristian håller inte sitt ord. Han seglar hem till Danmark med gisslan ombord, och Gustav Eriksson är fånge.' }],
+        [1518, 10.6, 'kalo', { sjo: 'danmark', med: ['kristian', 'kopenhamn'], mer: 'Gustav Eriksson hålls fången på Kalø slott på Jylland, hos Erik Banér, en släkting till honom.' }],
         [1519, 9.3, 'lubeck', { mer: 'Gustav Eriksson rymmer från Kalø. Han är klädd som oxdrivare. Han tar sig söderut till den fria staden Lübeck.' }],
         [1520, 5.95, 'kalmar', { sjo: 'lubeck', mer: 'Med ett lybskt skepp kommer Gustav Eriksson hem. Den 31 maj går han i land vid Stensö strax söder om Kalmar.' }],
-        [1520, 6.8, 'smaland', { mer: 'Kalmar vill inte resa sig. Gustav Eriksson tar sig upp genom Småland och söker stöd hos bönderna, men få lyssnar.' }],
-        [1520, 8.4, 'rafsnas', { via: ['soderkoping', 'nykoping'], mer: 'Gustav Eriksson kommer till sin fars gård Räfsnäs i Södermanland, vid Mälaren. Där väntar han på vad som ska hända med Stockholm.' }]] },
+        [1520, 6.8, 'smaland', { fots: 1, mer: 'Kalmar vill inte resa sig. Gustav Eriksson tar sig upp genom Småland och söker stöd hos bönderna, men få lyssnar.' }],
+        [1520, 8.4, 'rafsnas', { fots: 1, via: ['soderkoping', 'nykoping'], mer: 'Gustav Eriksson kommer till sin fars gård Räfsnäs i Södermanland, vid Mälaren. Där väntar han på vad som ska hända med Stockholm.' }]] },
       { id: 'kristian', namn: 'Kristian II', sort: 'kristian', sok: 'Kristian', kalla: 'sv. Wikipedia, Kristian II och Slaget vid Brännkyrka', stopp: [
         [1512, 1, 'kopenhamn', { mer: 'Kristian är son till kung Hans av Danmark och tronföljare i Danmark och Norge. Han vill ha Sverige tillbaka i unionen.' }],
         [1513, 2.7, 'kopenhamn', { mer: 'Kung Hans är död, och Kristian ska bli kung i Danmark och Norge. Han vill ha Sverige tillbaka i unionen, med sig själv som kung.' }],          // SBL Kristian II: Hans d. 20 febr 1513, Kristian vald sommaren 1513
@@ -354,7 +357,7 @@
           f.skeppen = [];
         }
         else if (d.kvinna) f.u = V.Folk.add(0, 0, 'kvinna', { col: d.kvinna[0], col2: d.kvinna[1], sc: 1.3, vis: false });
-        else { const h = Object.create(V.Gustav); h.init(sc, d.sort); h.utanRing = true; h.kanSkida = d.sort === 'gustav'; h.g.scale.setScalar(1.4 * 1.06); h.g.visible = false; f.h = h; }
+        else { const h = Object.create(V.Gustav); h.init(sc, d.sort); h.utanRing = true; h.kanSkida = false;          /* ingen åker skidor på kartan: snön där följer årstiden som visas, inte personens datum (Gustav åkte skidor till Räfsnäs i augusti 1520, 2026-11-29) */ h.g.scale.setScalar(1.4 * 1.06); h.g.visible = false; f.h = h; }
         figs.push(f);
       }
     },
@@ -371,22 +374,29 @@
     },
     // hur långt personen har kommit: det sista stoppet vars datum har passerat (-1 = inte ännu)
     _mal(f, nu) { let k = -1; f.d.stopp.forEach((s, i) => { if (dat(s) <= nu + 1e-6) k = i; }); return k; },
+    // är personen id framme vid plats (det sista stoppet där före stoppet nx)? Finns personen inte i världen, eller syns hen inte alls (inte introducerad), räknas det som framme.
+    _framme(med, nx) { const g = figs.find(q => q.d.id === med[0]); if (!g || g.k === undefined) return !g; let idx = -1; g.d.stopp.forEach((s, i) => { if (s[2] === med[1] && dat(s) <= dat(nx) + 1e-6) idx = i; }); return idx < 0 || g.k < 0 || g.k >= idx; },
     update(dt, t) {
       if (!scene || !figs.length) return;
-      const S = V.Game.s, nu = datumNu(), dold = !!(V.Intro && (V.Intro.aktiv || V.Intro.ifilm)) || S.slut || V.Game.skede() === 'strid';
+      const S = V.Game.s, nu = datumNu(), film = !!(V.Intro && (V.Intro.aktiv || V.Intro.ifilm)), dold = film || S.slut || V.Game.skede() === 'strid';
+      // Medan en film går står resorna still och ingen ger sig av, så att man ser resan på kartan efteråt (Gustav Erikssons flykt från Kalø till Lübeck efter filmen om den).
       for (const f of figs) {
         const st = f.d.stopp, intro = !L._introducerad(f.d, S.nasta), mal = (f.d.ej && S.hjalte === f.d.ej) || intro ? -1 : L._mal(f, nu);          // efter: personen syns först när steget med hans egen introduktion är klart 
         if (f.k === undefined || mal < f.k) { f.k = mal; f.leg = null; f.vandra = null; f.pos = mal >= 0 && st[mal][2] ? punkt(st[mal][2]) : null; }      // vid start: personen står på sin plats
         else if (!f.leg && mal - f.k > 1) { f.k = mal - 1; f.vandra = null; f.pos = st[f.k][2] ? punkt(st[f.k][2]) : null; }          // tiden har hoppat: bara den sista resan syns
-        if (!f.leg && f.k < mal) {          // dags att resa vidare till nästa stopp
+        f.ombord = false;
+        if (!f.leg && f.k < mal && !film) {          // dags att resa vidare till nästa stopp
           const nx = st[f.k + 1], o = nx[3] || {};
-          if (!nx[2]) { f.k++; f.pos = null; }
+          if (o.med && !L._framme(o.med, nx)) f.ombord = true;          // ombord hos någon annan som inte är framme än: syns inte
+          else if (o.med && o.med[1] === nx[2]) { f.k++; f.pos = punkt(nx[2]); f.vandra = null; }          // kom fram med dem
+          else if (!nx[2]) { f.k++; f.pos = null; }
           else if (f.k < 0 || !f.pos) { f.k++; f.pos = punkt(nx[2]); }
-          else { const fr = st[f.k][2], pts = vag(fr, nx[2], o.sjo, o.via); pts.unshift([f.pos.x, f.pos.z]); f.leg = { pts, len: V.Rike.length(pts), d: 0, sjo: o.sjo }; f.vandra = null; }
+          else { const fr = st[f.k][2], pts = vag(fr, nx[2], o.sjo, o.via); pts.unshift([f.pos.x, f.pos.z]); f.leg = { pts, len: V.Rike.length(pts), d: 0, sjo: o.sjo, fots: !o.sjo && !!o.fots }; f.vandra = null; }
         }
-        let x, z, ang = 0, fart = 0, sjo = false, fots = true, syns = !!f.pos && !dold;
+        let x, z, ang = 0, fart = 0, sjo = false, fots = true, syns = !!f.pos && !dold && !f.ombord;
         if (f.leg) {
-          const lg = f.leg; lg.d += dt * (lg.sjo ? 3.2 : 2.4); const a = V.Rike.along(lg.pts, Math.min(lg.d, lg.len)); x = a.x; z = a.z; ang = a.ang; fart = 0.55; sjo = !!lg.sjo; fots = false; f.pos = { x, z }; syns = !dold;
+          // farten: till sjöss 2,0, till häst 1,5 och till fots 0,9 enheter i sekunden. Förut 3,2 och 2,4: resorna gick så fort att man inte hann se dem (Johannes 2026-11-29).
+          const lg = f.leg; if (!film) lg.d += dt * (lg.sjo ? 2.0 : lg.fots ? 0.9 : 1.5); const a = V.Rike.along(lg.pts, Math.min(lg.d, lg.len)); x = a.x; z = a.z; ang = a.ang; fart = lg.fots ? 0.45 : 0.55; sjo = !!lg.sjo; fots = !!lg.fots; f.pos = { x, z }; syns = !dold;
           if (lg.d >= lg.len) { f.leg = null; f.k++; f.pos = punkt(st[f.k][2]); f.vandra = null; }
         } else if (f.pos && (f.d.har || f.d.flotta)) { x = f.pos.x; z = f.pos.z; ang = f.vila === undefined ? 0 : f.vila; }          // en här ligger i läger, en flotta för ankar
         else if (f.pos) {          // går runt i staden, stannar en stund, går vidare

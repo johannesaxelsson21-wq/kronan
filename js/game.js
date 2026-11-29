@@ -408,8 +408,9 @@
 
     // ---- tidens gång --------------------------------------------------------------------------
     // Kalendern rör sig mot nästa uppdrags datum i takt med att man närmar sig det.
+    // I förspelet börjar den där scenen efter steget slutade (efterMan, som årstiden på kartan i main.js): efter Stäket hösten 1519, då Gustav Eriksson har rymt till Lübeck.
     datum() {
-      const prev = S.nasta > 0 ? D.UPPDRAG[S.nasta - 1] : { ar: D.VARLDAR[S.varld].ar0, man: D.VARLDAR[S.varld].man0 || 1 }, next = D.UPPDRAG[S.nasta] || prev, akt = S.aktivt ? D.UPPDRAG.find(u => u.id === S.aktivt.id) : null;
+      const p0 = S.nasta > 0 ? D.UPPDRAG[S.nasta - 1] : null, prev = p0 ? (S.varld === 0 && p0.efterMan ? { ar: p0.ar, man: p0.efterMan } : p0) : { ar: D.VARLDAR[S.varld].ar0, man: D.VARLDAR[S.varld].man0 || 1 }, next = D.UPPDRAG[S.nasta] || prev, akt = S.aktivt ? D.UPPDRAG.find(u => u.id === S.aktivt.id) : null;
       if (akt) return { ar: akt.ar, man: akt.man };
       const tot = (next.ar - prev.ar) * 12 + (next.man - prev.man), f = Math.max(S.datum, G.framsteg(next) * 0.92); S.datum = f;
       const m = (prev.ar * 12 + prev.man - 1) + Math.max(0, tot) * f;
