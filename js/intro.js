@@ -246,7 +246,7 @@
       await vanta(0.3); fall(rad[0]); await vanta(3.2); fall(rad[1]);          // biskoparna dog först
       for (let i = 2; i < rad.length; i++) { await vanta(2.6); fall(rad[i]); }
       await raknar; lista.style.opacity = 0;
-      await vanta(0.8); text('Åttiotvå, räknar bödeln.'); await vanta(6); UI.film.tal(null);
+      text(''); await vanta(6.5); UI.film.tal(null);          // talet står ensamt kvar: 82 syns bara i räkningen, aldrig i en text (Johannes 2026-11-29)
       I.tar = null;
       // ---- Södermalm, 10 november ----
       UI.film.svart(1, 0.8); await vanta(0.9); hooks = []; rensa();
