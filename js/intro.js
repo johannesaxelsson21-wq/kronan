@@ -218,7 +218,12 @@
       await vanta(3); bort(rad[0]); await vanta(2.4); bort(rad[1]); await vanta(3);
       text('Sedan adelsmän, bland dem Gustav Erikssons far Erik Johansson. Borgmästare och rådmän hängs.');
       for (let i = 2; i < rad.length; i++) { await vanta(1.6); bort(rad[i]); }
-      await vanta(2.5); text('Nästa dag fortsätter det. Bödeln räknar till 82 döda.'); await vanta(7.5);
+      await vanta(2.5); text('Nästa dag fortsätter det.'); await vanta(5);
+      // Räkningen (Johannes 2026-11-29: "den dramatiska räkningen ... lägg tillbaka den"): bödelns egen räkning till 82, när de döda redan har fallit.
+      // Inget tal knyts till ett namn eller en dag, för det är inte belagt i vilken ordning de dog eller hur många som dog varje dag. Ett tryck ger ett dovt slag.
+      text('Bödeln räknar de döda.');
+      for (let n = 1; n <= 82; n++) { UI.film.tal(n); if (n <= 12 || n % 4 === 0) L.spela('klocka'); await vanta(n <= 3 ? 1.1 : n <= 12 ? 0.5 : n <= 40 ? 0.18 : 0.11); }
+      await vanta(0.8); text('Åttiotvå, räknar bödeln.'); await vanta(5); UI.film.tal(null);
       I.tar = null;
       // ---- Södermalm, 10 november ----
       UI.film.svart(1, 0.8); await vanta(0.9); hooks = []; rensa();
@@ -230,7 +235,7 @@
       UI.film.svart(0.2, 1.6); await vanta(1.8);
       text('Kropparna bränns på Södermalm. Också Sten Stures kropp grävs upp och kastas på bålet.'); await vanta(8.5);
       UI.film.svart(1, 1.6); text(''); plats(''); await vanta(2);
-    } finally { hooks = []; rensa(); ta(); I.tar = null; Scene.cam.lut = 0; }
+    } finally { hooks = []; rensa(); ta(); I.tar = null; Scene.cam.lut = 0; if (UI.film.tal) UI.film.tal(null); }
   }
   const I = V.Intro = {
     ifilm: false, hoppar: false,
