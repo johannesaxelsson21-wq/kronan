@@ -394,6 +394,9 @@
     // Läs mer om ett steg: varför det händer. Spelet står still medan rutan är uppe.
     // händelserutans Läs mer: vad som hände, varför och vad det betydde (js/djup.js)
     djupInfo(u) { UI.ruta('<h2>' + u.titel + '</h2><p class="mal">' + (UI.vagText(u) || UI.platsnamn(u.plats)) + ', ' + u.ar + '</p><p>' + V.DJUP[u.id] + '</p>' + '<button class="stang">Stäng</button>', false); UI._paus = true; UI._fdIn(u, () => UI.djupInfo(u)); UI._sidKnapp($('ruta')); },
+    inledMer(u) { const F = V.FORDJUP, l = (F && F.steg[u.id] || []).filter(id => F.amnen[id]); if (!l.length) return UI.merInfo(u);
+      const r = UI.ruta('<div class="fd-lin">Fördjupning</div><h2>' + u.titel + '</h2>' + l.map(id => '<h3>' + F.amnen[id].fraga + '</h3>' + F.amnen[id].text.map(p => '<p>' + p + '</p>').join('')).join('') + '<button class="stang">Stäng</button>', false); UI._paus = true;
+      try { if (V.Levande && V.Levande.lanka) V.Levande.lanka(r.querySelector('.ruta-in')); } catch (e) { /* utan länkar */ } },          // slagets inledning: allt man vet före slaget, utan att upprepa kortet
     merInfo(u) { UI.ruta('<h2>' + u.titel + '</h2><p class="mal">' + (UI.vagText(u) || UI.platsnamn(u.plats)) + ', ' + u.ar + '</p><p>' + u.mer + '</p>' + '<button class="stang">Stäng</button>', false); UI._paus = true; UI._fdIn(u, () => UI.merInfo(u)); UI._sidKnapp($('ruta')); },
     // Fördjupningen, stegens tredje nivå (Johannes 2026-11-28): under Läs mer står frågor som förklarar varför läget är som det är (js/fordjup.js).
     // Ett tryck på en fråga öppnar en ruta i samma stil, och Tillbaka går till Läs mer igen. Frågorna sätts in efter att namnen i rutan har länkats

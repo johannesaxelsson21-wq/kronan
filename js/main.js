@@ -34,13 +34,14 @@
   function slagInled(u, a) {
     const il = u.inled, M = () => Varld.slagMitt && Varld.slagMitt(), kam = (p, d) => { Varld._inledMal = p ? { x: p.x, z: p.z + 0.6, d } : null; };
     const over = () => { const m = M(); if (m) kam({ x: (m.e.x + m.f.x) / 2, z: (m.e.z + m.f.z) / 2 }, 26); };
-    a.lasa = 1; inled = { u, steg: 1, tid: [] }; over(); V.Ljud.spela('trumma');
+    a.lasa = 1; inled = { u, steg: 1, tid: [] }; if (!u.flottaIn) over(); V.Ljud.spela('trumma');
     const klar = () => { inled.tid.forEach(clearTimeout); inled = null; Varld._inledMal = null; a.lasa = 0; UI.textBort(); V.Ljud.spela('horn'); };
     const mal = () => { if (!inled || inled.steg >= 3) return; inled.steg = 3; inled.tid.forEach(clearTimeout); UI.textBort(); over();
       UI.efter = klar; UI.berattar('Ditt mål', '', '<b>' + il.mal + '</b><br>' + slagHur(u), [], null); const kn = document.querySelector('#berattar button'); if (kn) kn.innerHTML = il.knapp + ' <svg viewBox="0 0 14 14"><path d="M3 2l8 5-8 5z"/></svg>'; };
     const upp = () => { if (!inled) return; inled.steg = 2; inled.t0 = performance.now(); const m = M(); if (!m) return mal(); const t = (f, ms) => inled.tid.push(setTimeout(f, ms));
       kam(m.f, 15); t(() => kam(m.e, 15), 4200); t(mal, 8600); };
-    UI.efter = upp; UI.berattar(il.plats || UI.platsnamn(u.plats), il.datum, u.mer, [], () => UI.merInfo(u));
+    const titel = () => { if (!inled) return; inled.steg = 1; over(); UI.efter = upp; UI.berattar(il.plats || UI.platsnamn(u.plats), il.datum, u.mer, [], () => (UI.inledMer || UI.merInfo)(u)); };
+    if (u.flottaIn && Varld.flottaVisa && Varld.flottaVisa(titel)) inled.steg = 0; else titel();          // först ser man fiendens flotta komma och männen gå i land, utan text
     inled.vidare = () => { if (inled && inled.steg === 2) mal(); };
   }
   function handelse(typ, d) {
@@ -198,6 +199,7 @@
     UI.onTestSteg = (v, n) => { byter = true; const lj = G.s.ljud, mu = G.s.musik; G.ny(); G.s.ljud = lj; G.s.musik = mu; G.nyVarld(v); G.s.hopp = { v, n }; skriv(); laddaOm(); };          // testläget: precis före steg n i värld v. Hoppet görs när sidan har laddats om (se boot)
     UI.onIgen = arv => { byter = true; G.s.arv += arv; G.s.varv++; const s = G.ny(true); s.intro = true; s.introV = 2; skriv(); laddaOm(); };
     Scene.onClick = (e, g) => {
+      if (inled && inled.steg === 0) { Varld.flottaKlar && Varld.flottaKlar(); return; }
       if (inled && inled.steg === 2) { if (performance.now() - inled.t0 > 700) inled.vidare(); return; }          /* samma tryck som stängde rutan räknas inte */
       { const a = G.s.aktivt, b = a && a.lasa && document.getElementById('berattar'), kn = b && b.style.display !== 'none' && b.querySelector('button'); if (kn) { kn.click(); return; } }          // rutan före slaget försvinner när man trycker på slagfältet, som den säger (Johannes 2026-11-29)
       if (spelar && G.skede() === 'strid' && (G.uppdrag() || {}).order) { const tr = Varld.slagKlick(e.clientX, e.clientY);          /* kameran ligger kvar där den är när man trycker på fienden (Johannes 2026-11-28) */ if (tr === 'traff') { tryck(false, 'ring'); return; } if (tr === 'ring') { tryck(false, 'ring'); return; } if (tr === 'miss') return; tryck(false, 'karta'); return; }          // slagen 2026-11-28: man trycker direkt på fienden (belägringarna har kvar sina ringar)          // ett tryck på ringen räknas, annars inte          // i ett slag i förspelet är varje tryck på kartan en order

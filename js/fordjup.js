@@ -69,6 +69,11 @@
       // SBL Sten Sture d.y. (34642): S hade inga militära resurser; förläningspolitiken "hade gynnat läntagarna men missgynnat honom själv"; han efterskänkte skatt
       // till "strategiskt viktiga landskapsmenigheter, som Dalarna"; "inga möjligheter att värva utländska knektar"; "smärre förband av tränade knektar samverka med
       // spontant uppbådad allmoge. Det fungerade vid försvaret av Sthlm 1517". Inget om hur det går 1518.
+      kristian1518: { fraga: 'Hur kom Kristian till Stockholm?', text: [
+        'Den 6 juni seglar Kristian II mot Stockholm med en ny här. Vid midsommar är de framme.',
+        'Först slår hären läger på Norrmalm, på Brunkebergsåsen norr om staden. Sedan flyttar de lägret till Södermalm, där det är lättare att försvara sig.',
+        'Två gånger försöker de storma staden. Båda gångerna misslyckas det, och Stockholm håller.',
+        'Sten Sture är utanför staden. Där samlar han en här för att bryta belägringen.'] },
       stenshar: { fraga: 'Vem slåss för Sten Sture?', text: [
         'Sten Sture har inte pengar att hyra utländska knektar. Herrarna som har slotten och länen får behålla mycket av inkomsterna, och bygder som är viktiga för honom, som Dalarna, har fått skatten efterskänkt.',
         'I stället gör han som Sturarna före honom: en mindre skara tränade knektar slåss tillsammans med bönder som kallas samman när fienden kommer.',
@@ -473,7 +478,7 @@
     hus: { bryggor: 'handeln', bryggor1: 'handeln', disting: 'disting', disting1: 'disting', hytta: 'hytta', silverhytta: 'silver', myntet: 'klipping', radstugaN: 'radstugan', vhamn: 'bergslagen', vhamn1: 'bergslagen', gavleHamn: 'gavle', garnison: 'aboslott', garnison1: 'aboslott' },          // byggnader med Läs mer i rutan över kortet (ui.js husKort)
     steg: {
       sVasteras: ['unionen'], sAllmoge: ['radet'], sNykoping: ['hansdod'], sStaket: ['staket'], sVadla: ['kristian'],
-      sAbo: ['slotten'], sRiv: ['anklagelsen'], sBrannkyrka: ['stenshar'], sTegel: ['staketborg'], sAsunden: ['bannet'], sUppsala: ['herrarna'], sStockholm: ['kristina'],
+      sAbo: ['slotten'], sRiv: ['anklagelsen'], sBrannkyrka: ['kristian1518', 'stenshar'], sTegel: ['staketborg'], sAsunden: ['bannet'], sUppsala: ['herrarna'], sStockholm: ['kristina'],
       budRattvik: ['dalkarlar'], vadstena: ['riksforestandare'], lubeck: ['lubeck'], blockad: ['norby'], kalmar: ['kristianfall'], strangnas: ['kungaval'], finland: ['finland'], malmo: ['skane'], betala1: ['skulden'], dal1: ['dalarna'], nt: ['nyalaran'], riksdag: ['kyrkan'], tuna: ['daljunkern'], klockor: ['klockorna'],
       kopparberget2: ['dalarna2'], grevefejden: ['grevefejden'], pyhy: ['pyhy'],
       orebro: ['arvrike'], arv: ['arvlag'], kisa: ['smaland'], viborg: ['ryssland'], hertigar: ['hertigar'], farval: ['testamentet'],

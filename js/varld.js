@@ -452,7 +452,7 @@
     },
     _slutVis() {
       if (!vis) return; V.Gustav.slass = 0; V.Gustav.stupad = false; W._foljVis = null;
-      V.slagZon = null; (vis.flSkepp || []).forEach(s => scene.remove(s)); vis.enh.forEach(e => Folk.remove(e)); vis.fi.forEach(e => Folk.remove(e)); vis.skepp.forEach(s => scene.remove(s)); (vis.fiende || []).forEach(s => scene.remove(s)); (vis.lagerM || []).forEach(m => scene.remove(m));
+      V.slagZon = null; (vis.flSkepp || []).forEach(s => scene.remove(s)); if (vis.flIn) { vis.flIn.skepp.forEach(s => scene.remove(s)); vis.flIn.folk.forEach(m => Folk.remove(m)); } vis.enh.forEach(e => Folk.remove(e)); vis.fi.forEach(e => Folk.remove(e)); vis.skepp.forEach(s => scene.remove(s)); (vis.fiende || []).forEach(s => scene.remove(s)); (vis.lagerM || []).forEach(m => scene.remove(m));
       if (vis.fana) scene.remove(vis.fana); if (vis.fana2) scene.remove(vis.fana2); if (vis.stallning) scene.remove(vis.stallning); vis = null;
     },
     vis() { return vis; },
@@ -952,6 +952,7 @@
       if (m && !u.typ && /dansk|rantzau/i.test(u.fiende || 'Danskarna')) { const ff = B.flagga('danmark'); ff.scale.setScalar(0.8); scene.add(ff); vis.fana2 = ff; }          // fiendens fana, som faller när slaget är vunnet
       if (u.typ === 'overfall' && m) W._overfallStart(u, pts);
       if (m && u.tillSkepp) W._skeppStart();
+      if (m && u.flottaIn) W._flottaStart();
     },
     // Fiendens skepp vid stranden bakom deras led (Johannes 2026-11-29: "hit sprang danskarna, till sina skepp, men jag såg inga skepp?"). Närmaste vatten bakom dem.
     _skeppStart() {
@@ -963,6 +964,27 @@
       for (let k = 0; k < 3; k++) { const s = V.skepp('danmark'); s.scale.setScalar(2.1); const x = cx + ux * (bast.r + 1.3 + (k % 2) * 0.9) + px * (k - 1) * 2.0, z = cz + uz * (bast.r + 1.3 + (k % 2) * 0.9) + pz * (k - 1) * 2.0; s.position.set(x, 0.02, z); s.rotation.y = bast.a + 1.5708; s.userData.p0 = [x, z]; scene.add(s); vis.flSkepp.push(s); }
     },
     // Efter slaget: de som lever går ner till stranden och ombord, sedan seglar skeppen ut.
+    // Fiendens flotta kommer in och lägger till vid Södermalm, männen går i land till lägret. Visas en gång före slagets titelkort (main.js slagInled).
+    _flottaStart() {
+      const st = R.P.stockholm, bk = R.P.brannkyrka; if (!st || !bk) return; const L = Math.hypot(bk.x - st.x, bk.z - st.z) || 1, dx = (bk.x - st.x) / L, dz = (bk.z - st.z) / L, R0 = (tomt.stockholm ? tomt.stockholm.R : 8) + 1.5;
+      let c = null; for (let d = R0; d < R0 + 10 && !c; d += 0.6) { const x = st.x + dx * d, z = st.z + dz * d; if (Geo.sdAt(x, z) > 1.0) c = { x, z }; } if (!c) return;          // Södermalm: första fasta mark söder om staden
+      const vatten = (x, z) => Geo.sdAt(x, z) < -0.9; let best = null;
+      for (let r = 1.5; r <= 9 && !best; r += 0.5) for (let k = 0; k < 24 && !best; k++) { const a = k / 24 * 6.2832, ux = Math.sin(a), uz = Math.cos(a), wx = c.x + ux * r, wz = c.z + uz * r; if (!vatten(wx, wz)) continue; let fri = true; for (let q = 0.5; q <= 14 && fri; q += 0.7) fri = vatten(wx + ux * q, wz + uz * q); if (fri) best = { wx, wz, ux, uz, r }; }
+      if (!best) return; const f = vis.flIn = { c, w: { x: best.wx, z: best.wz }, ux: best.ux, uz: best.uz, strand: { x: c.x + best.ux * (best.r - 0.7), z: c.z + best.uz * (best.r - 0.7) }, t: -1, skepp: [], folk: [] };
+      const px = -best.uz, pz = best.ux; for (let k = 0; k < 4; k++) { const s = V.skepp('danmark'); s.scale.setScalar(2.1); s.userData.ank = [f.w.x + best.ux * (0.6 + (k % 2) * 1.4) + px * (k - 1.5) * 1.9, f.w.z + best.uz * (0.6 + (k % 2) * 1.4) + pz * (k - 1.5) * 1.9]; s.visible = false; scene.add(s); f.skepp.push(s); }
+      f.lager = lager(c, 8); f.lager.visible = false; scene.add(f.lager); vis.lagerM = (vis.lagerM || []).concat([f.lager]);
+    },
+    flottaVisa(klar) { const f = vis && vis.flIn; if (!f || f.t >= 0) return false; f.t = 0; f.klar = klar; f.skepp.forEach(s => { s.visible = true; }); return true; },
+    flottaKlar() { const f = vis && vis.flIn; if (f && f.t >= 0 && f.t < 11) f.t = 11; },
+    _flottaGa(dt, t) {
+      const f = vis.flIn; if (!f || f.t < 0) return; if (f.t < 11) f.t = Math.min(11, f.t + dt); const T = f.t, ez = x => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+      const k = ez(Math.min(1, T / 6)), ut = 16 * (1 - k); f.skepp.forEach((s, i) => { const a = s.userData.ank; s.position.set(a[0] + f.ux * (ut + i * 0.8 * (1 - k)), 0.02 + Math.sin(t * 1.3 + i) * 0.03, a[1] + f.uz * (ut + i * 0.8 * (1 - k))); s.rotation.y = Math.atan2(-f.ux, -f.uz) + (Math.PI / 2) * Math.max(0, (k - 0.85) / 0.15); s.rotation.z = Math.sin(t * 1.1 + i * 2) * 0.04; });          // de seglar in och vänder bredsidan mot land
+      if (T > 5.5 && !f.folk.length) for (let i = 0; i < 14; i++) { const m = Folk.add(f.strand.x, f.strand.z, 'dansk', { pike: i % 2 === 0 }); m.iSlag = 1; f.folk.push(m); }
+      f.folk.forEach((m, i) => { const q = Math.max(0, Math.min(1, (T - 5.6 - i * 0.22) / 3.2)), a = i * 2.4, d = 0.8 + (i % 3) * 0.5, tx = f.c.x + Math.cos(a) * d, tz = f.c.z + Math.sin(a) * d * 0.8; m.x = f.strand.x + (tx - f.strand.x) * q; m.z = f.strand.z + (tz - f.strand.z) * q; m.vis = T > 5.6 + i * 0.22; m.gar = q > 0 && q < 1; m.ang = q < 1 ? Math.atan2(tx - f.strand.x, tz - f.strand.z) : Math.atan2(R.P.stockholm.x - m.x, R.P.stockholm.z - m.z); });
+      if (T > 7) f.lager.visible = true;
+      if (T < 11) { const sk = f.skepp[1], q = Math.max(0, Math.min(1, (T - 5) / 2.5)), x = sk.position.x + (f.c.x - sk.position.x) * q, z = sk.position.z + (f.c.z - sk.position.z) * q; W._inledMal = { x, z: z + 0.6, d: 30 - 6 * q }; }
+      else if (f.klar) { const kl = f.klar; f.klar = null; f.skepp.forEach(s => { const a = s.userData.ank; s.position.set(a[0], 0.02, a[1]); }); f.folk.forEach(m => { m.vis = true; m.gar = false; }); f.lager.visible = true; W._inledMal = null; kl(); }
+    },
     _tillSkepp(m, i, flyT) {
       const h = vis.hamn, k = Math.max(0, Math.min(1, (flyT - 0.4 - (i % 9) * 0.3) / 5.5)); if (m.sx === undefined) { m.sx = m.x; m.sz = m.z; }
       const tx = h.x + (i % 5 - 2) * 0.25 * -h.uz, tz = h.z + (i % 5 - 2) * 0.25 * h.ux; m.x = m.sx + (tx - m.sx) * k; m.z = m.sz + (tz - m.sz) * k; m.ang = Math.atan2(tx - m.sx, tz - m.sz); m.gar = k > 0 && k < 1; m.strid = false; m.vis = k < 1;
@@ -1125,7 +1147,7 @@
     },
     _tag0(dt, t, a, u) {
       if (u.typ === 'overfall' && vis.of) return W._overfall(dt, t, a, u);
-      const lu = W._lugn(dt, a);
+      const lu = W._lugn(dt, a); if (vis.flIn) W._flottaGa(dt, t);
       const Gu = V.Gustav, f = Math.min(1, a.t / a.dur), strid = !!u.strid, K0 = a.k0 || G.KAMP, gf = strid ? Math.min(1, f / K0) : f, kamp = strid && f > K0, kf = strid ? Math.max(0, (f - K0) / (1 - K0)) : 0, forlust = u.strid === 'nederlag';
       // utan slag stannar täten en femtedel av vägen före målet, högst 1,8: på korta vägar (Stockholm–Stäket 3,6) gick den förut bara halva vägen och de bakre leden syntes knappt (2026-11-29)
       const DR = 0.4, DK = 0.32, stopp = strid ? 0.9 : Math.min(1.8, vis.len * 0.2), dist = (vis.stopS !== undefined && strid ? vis.stopS : Math.max(0, vis.len - stopp)) * gf, lead = R.along(vis.pts, dist), fx = Math.sin(lead.ang), fz = Math.cos(lead.ang), sx = Math.cos(lead.ang), sz = -Math.sin(lead.ang);
