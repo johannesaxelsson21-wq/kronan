@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const V = window.VASA, Geo = V.Geo, World = V.World, Scene = V.Scene, G = V.Game, UI = V.UI, Varld = V.Varld, R = V.Rike, D = V.DATA, q = new URLSearchParams(location.search);
-  const SPAR = 'kronan_v1';
+  const SPAR = /[?&]prov=/.test(location.search) ? 'kronan_prov' : 'kronan_v1';          // en testversion (?prov=resa) sparar för sig, så att den vanliga sparningen inte skrivs över
   let spelar = false, arstid = 0, last = 0, uiAcc = 0, sparAcc = 0, frames = 0, snabb = +q.get('snabb') || 1, byter = false;
 
   // Läget före steget som pågår (Johannes 2026-11-28: "om man startat ett q och det buggar" ska man komma tillbaka dit, med resurserna kvar).

@@ -8,6 +8,15 @@
   const vanta = s => new Promise(r => waits.push({ t: s, r }));
   // Filmernas kamera står längre ut (Johannes 2026-11-28: "Alla cutscenes nu var väldigt inzoomade"): avståndet blir en och en halv gång så långt, högst spelets vanliga utsikt (30).
   const filmD = d => Math.max(d, Math.min(30, d * 1.5));
+  // Testversionen av Gustavs resa från Räfsnäs (Johannes 2026-11-29: "jag måste ju se det först och testspela det"): alla sex förslagen på en gång, bara med
+  // ?prov=resa. Den vanliga sidan och ?granskning är som förut tills han har valt. Sägnerna efter docs/historia.md (flykten) och, för hölasset, "History of
+  // Sweden" på runeberg.org (hisweden, s. 110–111) och sv. Wikipedia, Isala: Sven Elfsson döljer honom i ett lass, knektarna sticker i det med spjut och
+  // sårar honom i benet, blodet droppar i snön och Sven skär sin häst i foten och pekar på den när de frågar.
+  const PROV = /[?&]prov=resa(&|$)/.test(location.search), PRF = {};
+  function provFig(id, sort) { if (!PRF[id]) PRF[id] = figur(sort); PRF[id].g.visible = true; return PRF[id]; }
+  function provDolj() { for (const id in PRF) PRF[id].g.visible = false; }
+  function utanRyttare(h, x, z, ang, fart, dt) { h.place(x, z, ang, fart, tid, dt, false, false); const d = h.g.userData; if (d.kropp) d.kropp.visible = false; if (d.ring) d.ring.visible = false; }
+  const musikIgen = () => { if (V.Musik) V.Musik.satt(V.Game.s.ljud !== false && V.Game.s.musik !== false); };
   const text = t => UI.film.text(t), plats = t => UI.film.plats(t);
   function gubbar(n, cx, cz, slag, rad) { const list = []; for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, d = 0.5 + Math.random() * (rad || 2); const u = Folk.add(cx + Math.cos(a) * d, cz + Math.sin(a) * d * 0.8, slag); list.push(u); temp.push(u); } return list; }
   let skyltar = [], stader = [];          // stader: städer byggda för en scen (filmstad.js), rivs i rensa()
@@ -301,9 +310,18 @@
       hooks = []; rensa(); regn = false; const raf = R.P.rafsnas; Scene.setSeason(0.87); Scene.jump(raf.x, raf.z + 1.5, filmD(20));
       V.Gustav.place(raf.x, raf.z, 2.2, 0, 0, 1, false); V.Gustav.g.visible = true; Scene.flyTo(raf.x, raf.z + 1, filmD(16), 14);
       // Filmen fortsätter där förspelet slutade: han kom hem över havet i maj. Den berättar inte om gisslan och Lübeck en gång till.
-      UI.film.svart(0.2, 2.5); plats('Räfsnäs vid Mälaren, november 1520'); await vanta(2.2); text('Gustav Eriksson kom hem över havet i maj. Nu är han på sin fars gård Räfsnäs.');
-      await vanta(7); text('Hit når budet från Stockholm. Hans far är en av de döda, och kungens män letar efter honom.');
-      await vanta(7.5);
+      if (PROV) {          // förslag 1: budet kommer i bild, och han står stilla en stund innan han flyr
+        const vg = R.path('rafsnas', 'strangnas').slice().reverse(), Lv = R.length(vg), bud = provFig('bud', 'bud'); let bd = Math.max(0, Lv - 10);
+        hooks.push(dt => { bd = Math.min(Lv - 1.2, bd + dt * 1.5); const a = R.along(vg, bd); bud.place(a.x, a.z, a.ang, bd < Lv - 1.25 ? 1 : 0, tid, dt, false); });
+        UI.film.svart(0.2, 2.5); plats('Räfsnäs vid Mälaren, november 1520'); await vanta(2.2); text('Sedan i maj är Gustav Eriksson hemma i Sverige. Nu är han på sin fars gård Räfsnäs.');
+        await vanta(5); text('En ryttare kommer från Stockholm.'); L.spela('hov'); setTimeout(() => L.spela('hov'), 400); await vanta(5);
+        text('Hans far är halshuggen på Stortorget. Kungens män letar efter honom.'); L.spela('nej'); Scene.flyTo(raf.x, raf.z + 0.7, filmD(10), 5); await vanta(7);
+        text(''); L.vindstyrka(0.12); await vanta(2.5); L.vindstyrka(0.05);
+      } else {
+        UI.film.svart(0.2, 2.5); plats('Räfsnäs vid Mälaren, november 1520'); await vanta(2.2); text('Gustav Eriksson kom hem över havet i maj. Nu är han på sin fars gård Räfsnäs.');
+        await vanta(7); text('Hit når budet från Stockholm. Hans far är en av de döda, och kungens män letar efter honom.');
+        await vanta(7.5);
+      }
       // Flykten är det första spelaren gör själv i Gustavs värld: till häst från Räfsnäs, sedan på skidor genom Dalarna till Sälen.
       // Två stopp på vägen där något händer (Rankhyttan och Isala), talet i Mora, och skidlöparna vid Sälen (Johannes 2026-11-26).
       // Det som hände på vägen är till stor del sägen (docs/historia.md). Johannes 2026-11-29 ville ha den här versionen tillbaka ("Jag vill ha den som förut"),
@@ -325,27 +343,70 @@
       await akFard(ben1, 0, R.length(ben1), 1.05, 'Åk', 'Tryck för att åka', { rader: [[0.3, 'Dalarna, november 1520', 'På vägen måste han gömma sig och byta kläder.']] });
       UI.film.knapp(null); I.tar = null; let st = stanna(ben1); plats('Rankhyttan'); text('Han tar tjänst som dräng på en gård och tröskar säd.');
       await tryckN('Tröska', 4, () => { L.spela('trumma'); Fx.damm(rank.x + 1.1, Geo.groundAt(rank.x + 1.1, rank.z) + 0.1, rank.z - 0.2, 4); }, 12);
-      text('Någon känner igen honom. Han måste vidare.'); await vanta(4.5); hooks = [];
+      if (PROV) {          // förslag 2: kragen under bondtröjan
+        Scene.flyTo(st.x, st.z + 0.6, filmD(9), 3); text('En piga ser en fin krage under hans bondtröja. Så klär sig ingen dräng.'); L.spela('oh'); await vanta(6.5);
+        text('Bergsmannen vågar inte ha honom kvar. Han måste vidare.'); await vanta(5); hooks = [];
+      } else { text('Någon känner igen honom. Han måste vidare.'); await vanta(4.5); hooks = []; }
       // andra benet: till Isala, där en bonde gömmer honom när kungens män kommer
       await akFard(ben2, 0, R.length(ben2), 1.05, 'Åk', 'Tryck för att åka');
+      if (PROV) {          // förslag 3: hölasset
+        UI.film.knapp(null); I.tar = null; st = stanna(ben2); plats('Isala'); Scene.flyTo(isala.x + 0.4, isala.z + 2.6, filmD(8), 2.5);          // nära släden
+        const ang = 1.571, sx = isala.x + 0.4, sz = isala.z + 1.9, fx = Math.sin(ang), fz2 = Math.cos(ang), mb = new V.MB();
+        mb.box(0, 0.06, 0, 0.36, 0.05, 0.8, '#6a4a2a'); mb.box(-0.15, 0.02, 0, 0.035, 0.04, 0.9, '#4a3420'); mb.box(0.15, 0.02, 0, 0.035, 0.04, 0.9, '#4a3420'); mb.blob(0, 0.2, -0.02, 0.21, 0.15, 0.38, '#c9b46a');
+        const las = B.mesh(mb); las.position.set(sx, Geo.groundAt(sx, sz), sz); las.rotation.y = ang; las.scale.setScalar(K); Scene.scene.add(las); tempM.push(las);
+        const hast = provFig('hast', 'bud'), hx = sx + fx * 0.95, hz = sz + fz2 * 0.95, sven = Folk.add(sx - fz2 * 0.55, sz + fx * 0.55, 'bonde', { ang: ang, col: '#6a5a44' }); temp.push(sven);
+        let lx = 0; const lassH = dt => { const x = lx; las.position.set(sx + fx * x, Geo.groundAt(sx + fx * x, sz + fz2 * x), sz + fz2 * x); utanRyttare(hast, hx + fx * x, hz + fz2 * x, ang, 0, dt); sven.x = sx - fz2 * 0.55 + fx * x; sven.z = sz + fx * 0.55 + fz2 * x; };
+        hooks.push(lassH); skylt('Sven Elfsson', () => sven, 1.05);
+        text('Kungens män letar efter honom. Bonden Sven Elfsson gömmer honom i ett hölass på sin släde.');
+        await tryckN('Göm dig', 1, () => { L.spela('port'); }, 10); hooks = [lassH]; V.Gustav.g.visible = false;
+        const knekt = [0, 1, 2].map(k => { const u = Folk.add(sx - 5 - k * 0.5, sz + 0.5 - k * 0.45, 'dansk', { pike: true, gar: true, ang }); temp.push(u); return { u, mx: sx - 0.75 - (k % 2) * 0.25, mz: sz - 0.55 + k * 0.5 }; });
+        let stick = 0; const knektH = dt => { stick = Math.max(0, stick - dt * 3); knekt.forEach((q, k) => { const dx = q.mx - q.u.x, dz = q.mz - q.u.z, d = Math.hypot(dx, dz); if (d > 0.05) { const s = Math.min(d, dt * 1.6); q.u.x += dx / d * s; q.u.z += dz / d * s; q.u.gar = true; } else { q.u.gar = false; q.u.ang = Math.atan2(sx - q.u.x, sz - q.u.z); } q.u.lean = (k === 1 ? stick : stick * 0.6) * 0.5; }); };
+        hooks.push(knektH); text(''); await vanta(4);
+        text('Knektarna stannar släden och sticker sina spjut i höet.');
+        await tryckN('Håll dig stilla', 3, n => { stick = 1; L.spela('svard'); if (n === 3) L.spela('aj'); }, 12);
+        const blod = new V.MB(); for (let k = 0; k < 6; k++) blod.blob(-0.05 + (k % 3) * 0.06, 0.005, 0.25 + k * 0.07, 0.025, 0.004, 0.025, '#8a1010'); const bm = B.mesh(blod); bm.position.copy(las.position); bm.rotation.y = ang; bm.scale.setScalar(K); Scene.scene.add(bm); tempM.push(bm);
+        text('Ett spjut träffar honom i benet. Han ger inte ett ljud ifrån sig.'); await vanta(5);
+        text('Knektarna låter Sven köra vidare. Men blodet droppar i snön.'); hooks.push(dt => { if (lx < 2.2) lx += dt * 0.5; }); await vanta(5);
+        text('Sven skär sin häst i foten. När knektarna frågar om blodet pekar han på hästen.'); L.spela('oh'); await vanta(6);
+        text('De får fara vidare.'); hooks.push(dt => knekt.forEach(q => { q.u.gar = true; q.u.ang = -ang; q.u.x -= dt * 1.2; })); await vanta(3.5);
+        hooks = []; knekt.forEach(q => Folk.remove(q.u)); Folk.remove(sven); temp = temp.filter(u => u !== sven && !knekt.some(q => q.u === u)); provDolj(); text('');
+      } else {
       UI.film.knapp(null); I.tar = null; st = stanna(ben2); plats('Isala'); text('Kungens män kommer. En bonde gömmer honom i sin lada.');
       await tryckN('Göm dig', 1, () => { L.spela('port'); }, 10); hooks = []; V.Gustav.g.visible = false;
       { const ryttare = [0, 1, 2].map(k => { const u = Folk.add(st.x - 4.5 - k * 0.6, st.z + 1.6 + (k % 2) * 0.3, 'dansk', { pike: true, gar: true, ang: 1.571 }); temp.push(u); return u; });
         hooks.push(dt => ryttare.forEach(u => { u.x += dt * 1.5; })); text(''); await vanta(5.5); text('De går förbi.'); await vanta(2.5); hooks = []; ryttare.forEach(u => Folk.remove(u)); temp = temp.filter(u => ryttare.indexOf(u) < 0); }
+      }
       V.Gustav.g.visible = true;
       // tredje benet: till Mora, där han talar till männen
       const hopen = []; for (let k = 0; k < 18; k++) { const a = 0.5 + k / 18 * 2.2, d = 1.0 + (k % 3) * 0.42, u = Folk.add(mora.x + Math.cos(a) * d * 1.3, fz + 0.5 + Math.sin(a) * d * 0.6, 'bonde', { ang: 0 }); hopen.push(u); temp.push(u); }
       await akFard(ben3, 0, R.length(ben3), 1.05, 'Åk', 'Tryck för att åka', { rader: [[R.length(ben3) - 12, 'Mora, julen 1520', '']] });
       UI.film.knapp(null); I.tar = null; hooks.push(dt => V.Gustav.place(talplats[0], talplats[1], Math.PI, 0, tid, dt, false)); plats('Mora, julen 1520'); text('Han talar till männen i Mora.');
       await tryckN('Tala', 5, n => { L.spela('sorl'); hopen.forEach((u, i) => { if (i % 3 === n % 3) { u.y = 0.08; setTimeout(() => { u.y = 0; }, 160); } }); }, 16);
-      L.spela('nej'); text('Männen tvekar. De vill inte ha ett uppror till.');
-      hooks.push(dt => hopen.forEach((u, i) => { u.gar = true; u.ang = 2.2 + i * 0.12; u.x += Math.sin(u.ang) * 0.6 * dt; u.z += Math.cos(u.ang) * 0.6 * dt; }));
-      await vanta(5.5); hooks = []; hopen.forEach(u => Folk.remove(u)); temp = temp.filter(u => hopen.indexOf(u) < 0);
+      if (PROV) {          // förslag 4: männen går en i taget, tills han står ensam i snön
+        L.spela('nej'); text('Männen tvekar. De vill inte ha ett uppror till.'); const t0 = tid;
+        hooks.push(dt => hopen.forEach((u, i) => { if (tid - t0 < 1.5 + i * 0.4) return; u.gar = true; u.ang = 2.2 + i * 0.12; u.x += Math.sin(u.ang) * 0.55 * dt; u.z += Math.cos(u.ang) * 0.55 * dt; }));
+        await vanta(5); text('En efter en vänder de sig om och går hem.'); await vanta(5);
+        hooks = [dt => V.Gustav.place(talplats[0], talplats[1], Math.PI, 0, tid, dt, false)]; hopen.forEach(u => Folk.remove(u)); temp = temp.filter(u => hopen.indexOf(u) < 0);
+        L.vindstyrka(0.22); Scene.flyTo(talplats[0], talplats[1] + 0.7, filmD(11), 4); text('Till slut står han ensam i snön.'); await vanta(6); hooks = [];
+      } else {
+        L.spela('nej'); text('Männen tvekar. De vill inte ha ett uppror till.');
+        hooks.push(dt => hopen.forEach((u, i) => { u.gar = true; u.ang = 2.2 + i * 0.12; u.x += Math.sin(u.ang) * 0.6 * dt; u.z += Math.cos(u.ang) * 0.6 * dt; }));
+        await vanta(5.5); hooks = []; hopen.forEach(u => Folk.remove(u)); temp = temp.filter(u => hopen.indexOf(u) < 0);
+      }
       // sista benet: västerut mot Norge. Vid Sälen hinner två skidlöpare från Mora upp honom.
       const jag = [0, 1].map(k => { const u = Folk.add(talplats[0], talplats[1] - 400, 'bonde', { gar: true, skidar: true, lean: 0.25, col: k ? '#7a6a55' : '#6a5f52' }); temp.push(u); return { u, d: -1 }; });
+      if (PROV) {          // förslag 5: ensam och tyst, bara vinden. Långt bakom honom två prickar som kommer närmare, och då kommer musiken tillbaka
+        const D0 = L4 * 0.4, D1 = L4 - 1.5; let syns = false; if (V.Musik) V.Musik.satt(false); L.vindstyrka(0.24);
+        hooks.push(dt => { if (!aka || aka.d < D0) return; if (!syns) { syns = true; musikIgen(); if (V.Musik) V.Musik.spar('isen'); L.vindstyrka(0.11); }
+          const bak = 1.6 + 15 * Math.max(0, 1 - (aka.d - D0) / (D1 - D0)); jag.forEach((j, k) => { j.d = Math.max(0, aka.d - bak - k * 1.1); const a = R.along(ben4, j.d); j.u.x = a.x + k * 0.3; j.u.z = a.z; j.u.ang = a.ang; }); });
+        skylt('Sälen', () => ({ x: salen.x + 0.6, z: salen.z - 0.6 }), 1.5);
+        await akFard(ben4, 0, D1, 1.05, 'Åk', 'Tryck för att åka', { rader: [[0.5, '', 'Han ger upp och åker västerut, mot Norge. Ensam.'], [D0 + 1, '', 'Långt bakom honom syns två prickar i snön.'], [L4 - 12, 'Sälen', 'Två skidlöpare från Mora. De kommer närmare.']] });
+        musikIgen();
+      } else {
       hooks.push(dt => { if (!aka || aka.d < L4 - 17) return; jag.forEach((j, k) => { if (j.d < 0) j.d = aka.d - 11 - k * 1.2; j.d = Math.min(L4 - 2.4 - k * 0.7, j.d + 4.4 * dt); const a = R.along(ben4, j.d); j.u.x = a.x + k * 0.3; j.u.z = a.z; j.u.ang = a.ang; }); });
       skylt('Sälen', () => ({ x: salen.x + 0.6, z: salen.z - 0.6 }), 1.5);          // byn syns med namn redan när han åker dit
       await akFard(ben4, 0, L4 - 1.5, 1.05, 'Åk', 'Tryck för att åka', { rader: [[0.5, '', 'Han ger upp och åker västerut, mot Norge.'], [L4 - 12, 'Sälen', 'Bakom honom kommer två skidlöpare från Mora.']] });
+      }
       UI.film.knapp(null); I.tar = null;
       await new Promise(res => hooks.push(dt => { let klara = 0; jag.forEach((j, k) => { const mal = L4 - 2.4 - k * 0.7; if (j.d < 0) j.d = L4 - 12 - k * 1.2; j.d = Math.min(mal, j.d + 6 * dt); const a = R.along(ben4, j.d); j.u.x = a.x + k * 0.3; j.u.z = a.z; j.u.ang = a.ang; if (j.d >= mal) { klara++; j.u.gar = false; j.u.lean = 0; } }); if (klara === 2) { hooks = []; res(); } }));
       { const ga = R.along(ben4, L4 - 1.5); hooks.push(dt => V.Gustav.place(ga.x, ga.z, ga.ang + Math.PI, 0, tid, dt, false)); Scene.flyTo(ga.x, ga.z + 1, filmD(15), 2); }          // han vänder sig om mot dem
@@ -363,8 +424,17 @@
       const jubel = []; for (let k = 0; k < 24; k++) { const a = 0.3 + k / 24 * 2.6, d = 1.5 + (k % 4) * 0.45, u = Folk.add(mora.x + Math.cos(a) * d * 1.3, fz + 0.4 + Math.sin(a) * d * 0.7, 'bonde', { ang: Math.PI, pike: k % 3 === 0 }); jubel.push(u); temp.push(u); }
       hooks.push(() => jubel.forEach((u, i) => { u.y = Math.abs(Math.sin(tid * 7 + i)) * 0.09; }));
       UI.film.svart(0, 2); plats('Mora, januari 1521'); Scene.flyTo(mora.x, fz + 1, filmD(17), 6); await vanta(1.5);
+      if (PROV) {          // förslag 6: männen höjer vapnen och ropar när han väljs
+        provDolj(); musikIgen(); if (V.Musik) V.Musik.spar('vinter');
+        for (let k = 0; k < 16; k++) { const a = 0.15 + k / 16 * 2.85, d = 3.4 + (k % 3) * 0.4, u = Folk.add(mora.x + Math.cos(a) * d * 1.3, fz + 0.4 + Math.sin(a) * d * 0.7, 'bonde', { ang: Math.PI, pike: k % 2 === 0 }); jubel.push(u); temp.push(u); }
+        jubel.forEach((u, i) => { if (i % 3) u.pike = true; });
+        text('Dalkarlarna väljer honom till sin hövitsman.'); L.spela('klart'); Fx.guld(mora.x, mora.y + 0.4, fz, 80, 2.5); await vanta(4.5);
+        let n = 0; hooks.push(dt => { jubel.forEach((u, i) => { u.y = Math.abs(Math.sin(tid * 9 + i * 0.7)) * 0.17; }); if ((n += dt) > 0.6) { n = 0; L.spela('sorl'); } });
+        L.spela('horn'); text('De höjer sina vapen och ropar.'); await vanta(6.5); text(''); plats('');
+      } else {
       text('Dalkarlarna väljer honom till sin ledare.'); L.spela('klart'); Fx.guld(mora.x, mora.y + 0.4, fz, 80, 2.5);
       await vanta(6.5); text(''); plats('');
+      }
       I.slut(klar);
     },
     // ---- små scener mitt i spelet -----------------------------------------------------------------
