@@ -264,7 +264,7 @@
     // Slagets ögonblick i tid: när vart och ett börjar och hur länge det varar. slut = när det sista är över (efter kanonkulan: när han är buren ur striden).
     _plan(u) {
       if (u._plan) return u._plan; const O = G.ORDER, mom = []; let t = u.inled ? O.inledBorjan : O.borjan, kula = false;          // efter inledningen går leden mot varandra en stund innan första ordern (Johannes 2026-11-29)
-      for (const o of u.order) { const typ = o.hand === 'kula' ? 'kula' : o.hugg ? 'hugg' : o.vanta ? 'vanta' : 'order', langd = typ === 'kula' ? 0 : typ === 'hugg' ? O.hugg : typ === 'vanta' ? o.vanta : O.langd; mom.push({ typ, start: t, langd }); if (typ === 'kula') { kula = true; t += O.efterKula; break; } t += langd + (u.belagring || u.inled ? 2.5 : O.mellan); }          // belägringen i lugnare takt
+      for (const o of u.order) { const typ = o.hand === 'kula' ? 'kula' : o.hugg ? 'hugg' : o.vanta ? 'vanta' : 'order', langd = typ === 'kula' ? 0 : typ === 'hugg' ? O.hugg : typ === 'vanta' ? o.vanta : O.langd; mom.push({ typ, start: t, langd }); if (typ === 'kula') { kula = true; t += O.efterKula; break; } t += langd + 2.5; }          // lugnare: tid att se vad ordern ledde till (Johannes 2026-11-29)          // belägringen i lugnare takt
       return (u._plan = { mom, slut: t, kula });
     },
     slagTid(u) { const P = G._plan(u); return P.slut + (u.strid === 'nederlag' && !P.kula ? 6 : 3); },          // och en stund efteråt: de som vann trycker på, de som förlorade flyr
