@@ -39,7 +39,7 @@
     const mal = () => { if (!inled || inled.steg >= 3) return; inled.steg = 3; inled.tid.forEach(clearTimeout); UI.textBort(); over();
       UI.efter = klar; UI.berattar('Ditt mål', '', '<b>' + il.mal + '</b><br>' + slagHur(u), [], null); const kn = document.querySelector('#berattar button'); if (kn) kn.innerHTML = il.knapp + ' <svg viewBox="0 0 14 14"><path d="M3 2l8 5-8 5z"/></svg>'; };
     const upp = () => { if (!inled) return; inled.steg = 2; inled.t0 = performance.now(); const m = M(); if (!m) return mal(); const t = (f, ms) => inled.tid.push(setTimeout(f, ms));
-      kam(m.f, 15); t(() => kam(m.e, 15), 4200); t(mal, 8600); };
+      kam(m.f, 15); t(() => kam(m.e, 15), 3400); t(mal, 6800); };
     const titel = () => { if (!inled) return; inled.steg = 1; over(); UI.efter = upp; UI.berattar(il.plats || UI.platsnamn(u.plats), il.datum, u.mer, [], () => (UI.inledMer || UI.merInfo)(u)); };
     if (u.flottaIn && Varld.flottaVisa && Varld.flottaVisa(titel)) inled.steg = 0; else titel();          // först ser man fiendens flotta komma och männen gå i land, utan text
     inled.vidare = () => { if (inled && inled.steg === 2) mal(); };

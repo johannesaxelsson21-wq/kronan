@@ -1135,8 +1135,8 @@
       // Februari 1520. Sten Sture körs hem i släde över Mälarens is och dör på vägen.
       async isen() {
         const a0 = R.P.strangnas, a1 = R.P.stockholm, rak = [[a0.x, a0.z], [a1.x, a1.z]], l0 = R.length(rak), Bu = V.Bud, sk = Bu.g.scale.x; Scene.setSeason(0.09); V.Gustav.g.visible = false;
-        let skift = 0; for (let f = 0.28; f <= 0.76; f += 0.04) { const a = R.along(rak, l0 * f); let s = 0; while (s < 5 && Geo.sdAt(a.x, a.z - s) > -1.4) s += 0.4; skift = Math.max(skift, s); }          // ut på öppen is, norr om stranden
-        const p0 = R.along(rak, l0 * 0.28), p1 = R.along(rak, l0 * 0.76), pts = [[p0.x, p0.z - skift], [p1.x, p1.z - skift]], d0 = 0, d1 = R.length(pts);
+        let skift = 0; for (let f = 0.16; f <= 0.84; f += 0.04) { const a = R.along(rak, l0 * f); let s = 0; while (s < 5 && Geo.sdAt(a.x, a.z - s) > -1.4) s += 0.4; skift = Math.max(skift, s); }          // ut på öppen is, norr om stranden
+        const p0 = R.along(rak, l0 * 0.16), p1 = R.along(rak, l0 * 0.84), pts = [[p0.x, p0.z - skift], [p1.x, p1.z - skift]], d1 = R.length(pts), d0 = 0, dIn = d1 * 0.18, dUt = d1 * 0.82;
         const sl = slade(); sl.scale.setScalar(sk); Scene.scene.add(sl); tempM.push(sl); skylt('Sten Sture', () => ({ x: sl.position.x, z: sl.position.z, gy: sl.position.y }), 0.95);
         const lagg = (a, v, t, dt) => {
           if (aka) { aka.ork = Math.max(0.3, 1 - (aka.d - d0) / (d1 - d0) * 0.85); aka.fartX = 0.8 * aka.ork; if (aka.ork <= 0.3) aka.d1 = aka.d; }          // hästen går tyngre och tyngre, och till sist står släden still
@@ -1144,10 +1144,11 @@
           const bx = a.x - Math.sin(a.ang) * 1.15 * sk, bz = a.z - Math.cos(a.ang) * 1.15 * sk; sl.position.set(bx, Math.max(0.02, Geo.groundAt(bx, bz)) + 0.01, bz); sl.rotation.y = a.ang;
         };
         const s = R.along(pts, d0); Bu.ang = s.ang; lagg(s, 0, tid, 0.016); Scene.jump(s.x, s.z + 1.5, filmD(19)); plats('Mälarens is, februari 1520');
-        let slut = s; hooks.push(dt => { if (!aka) lagg(slut, 0, tid, dt); });
+        let dS = d0; const sakta = (dt, fart) => { dS = Math.min(d1, dS + dt * fart); const a = R.along(pts, dS); lagg(a, dS < d1 ? 0.5 : 0, tid, dt); Scene.cam && (Scene.cam.tx = a.x, Scene.cam.tz = a.z + 1.5); };          // hästen går hela tiden, i skritt
+        hooks.push(dt => { if (!aka) sakta(dt, dIn / 9.5); });
         await vanta(2); text('En kanonkula har träffat Sten Sture i benet. Hans här är slagen, och han körs hem mot Stockholm i släde.'); await vanta(7.5);
-        hooks = []; await akFard(pts, d0, d1, 1, 'Kör', 'Tryck för att köra', { kd: 18, ljud: 'hov', satt: lagg });
-        UI.film.knapp(null); I.tar = null; slut = { x: Bu.x, z: Bu.z, ang: Bu.ang }; hooks.push(dt => lagg(slut, 0, tid, dt));
+        hooks = []; await akFard(pts, dS, dUt, 1, 'Kör', 'Tryck för att köra', { kd: 18, ljud: 'hov', satt: lagg });
+        UI.film.knapp(null); I.tar = null; dS = Bu.x !== undefined ? Math.max(dS, dUt) : dS; hooks.push(dt => sakta(dt, (d1 - dUt) / 14));
         L.spela('klocka'); text('Den 3 februari dör Sten Sture på isen.'); await vanta(7);
         text('På Stockholms slott tar hans hustru Kristina Gyllenstierna befälet.'); await vanta(7);
       },
