@@ -146,13 +146,20 @@
   }
   // Trädet gungar som en fjäder (world.js, PETA_TRAD: trycket står precis på stammen), grannarna svajar lite,
   // och det yr ut några löv eller barr ur kronan, eller snö på vintern, med ett prassel.
+  // Ett tryck i snön (Johannes 2026-11-30: "När man trycker i snön så ska de vara tydligare än vad det är nu att snön yr omkring, nu är de bara
+  // några små bollar som kommer upp"): ett moln av snödamm som pyser upp och driver undan, och flingor som kastas upp och dalar ner igen.
+  function snoYr(x, z, y, stor) {
+    const Fx = V.Fx; if (!Fx) return; const k0 = stor || 1, vx0 = 0.3, vz0 = 0.1;          // en svag vind tar molnet åt sidan
+    for (let k = 0; k < Math.round(20 * k0); k++) { const a = Math.random() * 6.283, s = slump(0.4, 1.2); Fx.spawn({ x: x + Math.cos(a) * 0.08, y: y + 0.05, z: z + Math.sin(a) * 0.08, vx: Math.cos(a) * s + vx0, vy: slump(0.25, 0.65), vz: Math.sin(a) * s + vz0, g: 0.04, drag: 2.0, size: slump(0.28, 0.46) * k0, grow: 0.9, r: 0.72, gr: 0.8, b: 0.94, a: 0.62, max: slump(1.4, 2.2) }); }          // snödammet: blågrått som snö i skugga, annars syns det inte mot snön
+    for (let k = 0; k < Math.round(55 * k0); k++) { const a = Math.random() * 6.283, s = slump(0.25, 1.2); Fx.spawn({ x, y: y + 0.04, z, vx: Math.cos(a) * s + vx0 * 0.6, vy: slump(0.9, 1.9), vz: Math.sin(a) * s + vz0 * 0.6, g: 1.5, drag: 1.3, size: slump(0.06, 0.11), r: k % 3 ? 1 : 0.86, gr: k % 3 ? 1 : 0.9, b: 1, a: 1, max: slump(1.3, 2.1), golv: 1 }); }          // flingorna, några i skugga
+  }
   function trad(t) {
     stot(t.x, t.z, 1.3);
     const Fx = V.Fx, L = V.Ljud, lov = t.sort === 'bjork' || t.sort === 'ek', topp = t.y + t.sk * 0.95;
     if (Fx) {
       const sno = World.snowAt ? World.snowAt(t.x, t.z) : 0, host = U.uAutumn.value, kal = U.uBare.value;
       const ut = (n, c, sz, extra) => { for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, s = slump(0.35, 0.8), f = typeof c === 'function' ? c(k) : c; Fx.spawn(Object.assign({ x: t.x + Math.cos(a) * 0.12, y: topp + slump(-0.15, 0.1), z: t.z + Math.sin(a) * 0.12, vx: Math.cos(a) * s, vy: slump(0.35, 0.75), vz: Math.sin(a) * s, g: 0.9, drag: 1.7, size: sz, r: f[0], gr: f[1], b: f[2], a: 1, max: slump(1.3, 1.9), golv: 1 }, extra)); } };
-      if (sno > 0.35 && (!lov || kal > 0.5)) ut(18, [0.95, 0.97, 1], slump(0.06, 0.09), { a: 0.9 });          // snön yr ur kronan
+      if (sno > 0.35 && (!lov || kal > 0.5)) { ut(30, [0.95, 0.97, 1], slump(0.06, 0.1), { a: 0.95 }); snoYr(t.x, t.z, topp - 0.1, 0.7); }          // snön yr ur kronan, med ett moln av snödamm
       else if (lov && kal < 0.6) ut(host > 0.3 ? 9 : 8, k => host > 0.3 ? [[0.86, 0.6, 0.12], [0.78, 0.32, 0.08], [0.9, 0.74, 0.2]][k % 3] : [[0.46, 0.7, 0.24], [0.58, 0.78, 0.3]][k % 2], 0.085);          // löv: gula och röda på hösten, gröna annars
       else if (!lov) ut(8, k => [[0.34, 0.6, 0.32], [0.46, 0.68, 0.34]][k % 2], 0.07);          // barr och små kvistar
     }
@@ -199,7 +206,7 @@
       const t = tradVid(sx, sy, g); if (t) { trad(t); return 'trad'; }
       if (f) { flagga(f.m); return 'flagga'; }          // nära en flagga, och inget annat träffades
       if (vatten(g.x, g.z)) { plask(g.x, g.z); return 'vatten'; }
-      stot(g.x, g.z, 1.3); return 'mark';          // bredvid träden: de närmaste svajar lite
+      stot(g.x, g.z, 1.3); if (World.snowAt && World.snowAt(g.x, g.z) > 0.35) snoYr(g.x, g.z, Geo.groundAt(g.x, g.z)); return 'mark';          // bredvid träden: de närmaste svajar lite; i snön yr det
     },
     _ringar: ringar, _flaggor: flaggor
   };

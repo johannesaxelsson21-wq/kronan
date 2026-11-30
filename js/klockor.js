@@ -87,22 +87,29 @@
   // Tonen: den stora klockan djup, den lilla en kvint högre; varje kyrka lite egen (efter platsens namn)
   function ton(k) { let h = 0; for (const c of (k.plats || 'x')) h = (h * 31 + c.charCodeAt(0)) % 997; const f = 174 * (1 + (h % 13 - 6) * 0.012); return k.stor ? f : f * 1.5; }
   // Ett tryck sätter klockan i gungning (Johannes 2026-11-30: "Gör så att klockorna låter när de slår ihop, och att de dinglar och ringer ett
-  // tag när man har tryckt på dom, i 5 sec eller nåt"). Den svänger fram och tillbaka och stannar sakta på ungefär fem sekunder, och varje
-  // gång den vänder slår kläppen i klockan: då ringer den, svagare för varje slag (se slag() och steg()). Trycker man igen svänger den mer.
-  const VARV = 5.0;          // svängens vinkelfart: ett slag ungefär var 0,6 sekund
+  // tag", och samma dag: "de ringer dubbelt så fort ... de ska låta som kyrkklockor när man trycker, man ska också kunna spamma på dom ... så de
+  // reagerar med hur man trycker"). Klockan svänger i en långsam takt, ett slag ungefär var 1,3 sekund, och stannar sakta. Varje tryck ger ett
+  // slag direkt och mer fart åt svängen, så att den ringer mer och längre ju mer man trycker. Mellan trycken slår kläppen i varje vändläge.
+  const VARV = 2.5;          // svängens vinkelfart: ett slag ungefär var 1,26 sekund i vändlägena
   KL.ring = function (k) {
-    const L = V.Ljud; if (L && L.vakna) L.vakna();          // ljudet vaknar på trycket; första slaget kommer en kort stund efter
+    const L = V.Ljud, nu = performance.now() / 1000; if (L && L.vakna) L.vakna();
     if (k.sv < 0.01) { k.svT = 0; k.slagN = -1; }          // stod den still börjar svängen från mitten
-    k.sv = Math.min(0.75, k.sv + 0.5);
+    k.sv = Math.min(1.0, k.sv + 0.32);
+    if (!k.slagT || nu - k.slagT > 0.22) slag(k, nu);          // trycket slår an klockan direkt
     const sys = KL.lista.find(o => o !== k && o.rot === k.rot && !o.ute && o.stor !== k.stor);          // den andra klockan i samma torn ringer med, lite efter
-    if (sys && sys.sv < 0.01) setTimeout(() => { if (sys.sv < 0.01) { sys.svT = 0; sys.slagN = -1; } sys.sv = Math.min(0.5, sys.sv + 0.32); }, 380);
+    if (sys && sys.sv < 0.01) setTimeout(() => { if (sys.sv < 0.01) { sys.svT = 0; sys.slagN = -1; } sys.sv = Math.min(0.6, sys.sv + 0.3); slag(sys, performance.now() / 1000); }, 650);
   };
-  // kläppen slår i klockan: tonen efter hur hårt (hur långt klockan svänger)
-  function slag(k) {
-    const L = V.Ljud, kraft = Math.min(1, k.sv / 0.45); if (!L || !L.klockton || kraft < 0.12) return;
-    L.klockton(ton(k), undefined, (k.stor ? 0.24 : 0.16) * (0.15 + 0.85 * kraft), k.stor ? 4.2 : 3.0);
+  // Kyrkklockans klang: en kyrkklocka har en djup brumton (en oktav under), grundtonen, en liten ters, en kvint och nominalen (en oktav över),
+  // som klingar av olika länge. Tonen efter hur hårt kläppen slår (hur långt klockan svänger).
+  function klang(f, vol, dur) {
+    const L = V.Ljud; if (!L || !L.ton) return;
+    for (const [r, a, d] of [[0.5, 0.75, 1.3], [1, 0.55, 1], [1.2, 0.42, 0.85], [1.5, 0.3, 0.7], [2, 0.7, 0.75], [2.5, 0.18, 0.5], [3, 0.2, 0.45], [4, 0.1, 0.3]]) L.ton(f * r, undefined, dur * d, 'sine', vol * a);
+    L.ton(f * 5.4, undefined, 0.09, 'triangle', vol * 0.18);          // anslaget
   }
-
+  function slag(k, nu) {
+    const kraft = Math.min(1, k.sv / 0.5); if (kraft < 0.1) return; k.slagT = nu || performance.now() / 1000;
+    klang(ton(k), (k.stor ? 0.11 : 0.075) * (0.25 + 0.75 * kraft), k.stor ? 5.0 : 3.6);
+  }
   // ---- varje bildruta: svängen, och de tagna klockorna som tas ned ----------------------------------
   let sistT = performance.now(), rensT = 0;
   function steg() {
@@ -122,8 +129,8 @@
       if (k.ute >= 1) { k.pivot.visible = false; continue; }
       k.pivot.visible = true; k.mesh.position.y = -k.ute * 2.4; k.mesh.scale.setScalar(k.r * (1 - k.ute * 0.6));
       if (k.sv > 0.004) {
-        k.svT += dt; k.sv *= Math.exp(-dt * 0.45); const fas = k.svT * VARV; k.sw.rotation.z = Math.sin(fas) * k.sv;
-        const n = Math.floor((fas - Math.PI / 2) / Math.PI); if (n >= 0 && n !== k.slagN) { k.slagN = n; slag(k); }          // i vändläget slår kläppen
+        k.svT += dt; k.sv *= Math.exp(-dt * 0.32); const fas = k.svT * VARV; k.sw.rotation.z = Math.sin(fas) * Math.min(0.8, k.sv);
+        const n = Math.floor((fas - Math.PI / 2) / Math.PI), nu = performance.now() / 1000; if (n >= 0 && n !== k.slagN) { k.slagN = n; if (!k.slagT || nu - k.slagT > 0.8) slag(k, nu); }          // i vändläget slår kläppen (inte strax efter ett tryck)
       }
       else if (k.sv) { k.sv = 0; k.sw.rotation.z = 0; }
     }

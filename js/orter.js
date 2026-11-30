@@ -95,7 +95,7 @@
     ['nykoping', null, null, [[ST, 2, 'Nyköping']]], ['soderkoping', null, null, [[ST, 2, 'Söderköping']]], ['linkoping', null, null, [[ST, 2, 'Linköping']]],
     ['vadstena', null, null, [[ST, 2, 'Vadstena']]], ['skara', null, null, [[ST, 2, 'Skara']]], ['jonkoping', null, null, [[ST, 2, 'Jönköping']]],
     ['enkoping', null, null, [[ST, 2, 'Enköping']]], ['hedemora', null, null, [[ST, 2, 'Hedemora']]], ['gavle', null, null, [[ST, 2, 'Gävle']]],
-    ['sala', null, null, [[ST, 1, 'Sala'], [1624, 2]]], ['kalmar', null, null, [[ST, 2, 'Kalmar']]], ['visby', null, null, [[ST, 2, 'Visby']]],
+    ['sala', null, null, [[ST, 1, 'Sala'], [1624, 2]]], ['kalmar', null, null, [[ST, 2, 'Kalmar']]], ['visby', null, null, [[ST, 3, 'Visby']]],
     ['halmstad', null, null, [[ST, 2, 'Halmstad']]], ['varberg', null, null, [[ST, 2, 'Varberg']]], ['falkenberg', null, null, [[ST, 2, 'Falkenberg']]],
     ['malmo', null, null, [[ST, 3, 'Malmö']]], ['kopenhamn', null, null, [[ST, 3, 'Köpenhamn']]], ['abo', null, null, [[ST, 2, 'Åbo']]],
     ['borga', null, null, [[ST, 2, 'Borgå']]], ['raumo', null, null, [[ST, 2, 'Raumo']]], ['ulvsby', null, null, [[ST, 2, 'Ulvsby'], [1558, 1]]],
@@ -156,7 +156,9 @@
     // spelets egna platser, som de ser ut innan spelet bygger dem
     stockholm: { f: 'o', x: ['borg'] }, uppsala: { k: 'dom' }, vasteras: { k: 'dom', x: ['borg'] }, orebro: { x: ['borg'] }, strangnas: { k: 'dom' }, linkoping: { k: 'dom' }, skara: { k: 'dom' },
     kalmar: { x: ['borg'] }, halmstad: { f: 'a', x: ['hamn'] }, varberg: { x: ['borg'] }, falkenberg: { f: 'a' }, lund: { k: 'dom' }, abo: { k: 'dom', x: ['borg'] },
-    borga: { f: 'a' }, raumo: { x: [['kloster', 1538], 'hamn'] }, ulvsby: { f: 'a' }
+    borga: { f: 'a' }, raumo: { x: [['kloster', 1538], 'hamn'] }, ulvsby: { f: 'a' },
+    // Visby (Johannes 2026-11-30: "Visby har ingen ringmur? Det måste den ju ha"): ringmuren med torn, Visborg från 1411 och kyrkoruinerna från 1530-talet (docs/orter.md)
+    visby: { x: ['ringmur', 'hamn', ['visborg', 1679, 1411], ['ruiner', 9999, 1530]] }
   };
   // det som står vid orten just det året: ['kloster', 1527] = till 1527, ['borg', 1677, 1521] = från 1521 till 1677
   function xNu(d) { const Y = arNu(); return (d.x || []).filter(e => typeof e === 'string' || (Y < e[1] && Y >= (e[2] || 0))).map(e => typeof e === 'string' ? e : e[0]); }
@@ -219,6 +221,9 @@
     ext.forEach((e, i) => {
       const sida = i % 2 ? 1 : -1, x = sida * (R * 0.75 + rnd() * 0.4), z = e === 'hamn' ? -1.15 : 0.6 + rnd() * 1.2;
       if (e === 'mur') ut.push({ typ: 'mur', rx: R * 1.05, rz: R * 0.75 + 0.6 });
+      else if (e === 'ringmur') ut.push({ typ: 'ringmur', rx: R * 1.08, rz: R * 0.8 + 0.6 });
+      else if (e === 'visborg') ut.push({ typ: 'visborg', x: 0, z: 0 });
+      else if (e === 'ruiner') { ut.push({ typ: 'ruin', x: -R * 0.55, z: 1.5, rot: 0.3 }); ut.push({ typ: 'ruin', x: R * 0.6, z: 1.1, rot: -0.2 }); }
       else if (e === 'hamn') ut.push({ typ: 'hamn', x: (rnd() - 0.5) * L0, z: -1.25 });
       else ut.push({ typ: e, x, z, rot: rnd() * 6.283 });
     });
@@ -251,12 +256,47 @@
     else { mb.box(-0.8, 0, 0, 0.42, 1.15, 0.42, vagg, { low: lag, noTop: true }); mb.gable(-0.8, 1.15, 0, 0.42, 0.35, 0.42, tak, { gable: vagg }); mb.box(-0.8, 0.82, 0.211, 0.28, 0.25, 0.01, '#1e1814'); mb.klocka(-0.86, 1.05, 0.23, 0.065, true); mb.klocka(-0.715, 1.05, 0.23, 0.045); }          // tegelkyrkans torn med sadeltak och klockorna
     mb.pop();
   }
+  // Visby ringmur (sv. Wikipedia, Visby ringmur, läst 2026-11-30): byggd från 1270- och 1280-talen, höjd på 1350-talet "med tre till fyra meter"
+  // och "upp till elva meter hög"; 3,4 km lång med "29 marktorn och 22 eller 23 sadeltorn". Portar: Norderport, Österport, Söderport med flera;
+  // mot havet sjömuren (strandmuren). Ringen följer stranden där den annars skulle gå ut i vattnet. Marktornen står ute från muren, sadeltornen
+  // sitter på den. Hur tornen slutade på 1500-talet står inte, så de har platta krön. Portarna åt norr, öster och söder.
+  function ringmur(mb, it, varld, torr, Y, rot) {
+    const N = 32, KALK = '#c9c1ad', KALKL = '#8f8876', pt = [];
+    for (let k = 0; k < N; k++) { const a = k / N * 6.283; let f = 1; while (f > 0.45 && !torr(Math.cos(a) * it.rx * f, Math.sin(a) * it.rz * f, 0.25)) f -= 0.06; pt.push([Math.cos(a) * it.rx * f, Math.sin(a) * it.rz * f, f > 0.45]); }
+    const c = Math.cos(rot), s = Math.sin(rot), lok = (dx, dz) => [dx * c - dz * s, dx * s + dz * c];          // en riktning i världen (dx, dz) i stadens egna mått
+    const portar = [[0, -1], [1, 0], [0, 1]].map(d => { const l = lok(d[0], d[1]); let b = 0, bd = -2; pt.forEach((q, k) => { const L = Math.hypot(q[0], q[1]) || 1, v = (q[0] * l[0] + q[1] * l[1]) / L; if (v > bd) { bd = v; b = k; } }); return b; });
+    const torn = (x, z, w, h, ute) => { mb.push().move(x, Y(x, z), z); mb.box(0, 0, 0, w, h, w, KALK, { low: KALKL }); for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) mb.box(sx * w * 0.36, h, sz * w * 0.36, w * 0.22, 0.06, w * 0.22, KALK, { low: KALKL }); mb.pop(); };
+    for (let k = 0; k < N; k++) {
+      const a = pt[k], b = pt[(k + 1) % N]; if (!a[2] || !b[2] || portar.indexOf(k) >= 0) continue;
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]), mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+      mb.push().move(mx, Y(mx, mz), mz).rotY(Math.atan2(-(b[1] - a[1]), b[0] - a[0])); mb.box(0, 0, 0, L + 0.04, 0.42, 0.13, KALK, { low: KALKL }); for (let q = -L / 2 + 0.08; q < L / 2; q += 0.16) mb.box(q, 0.42, 0, 0.08, 0.05, 0.13, KALK, { low: KALKL }); mb.pop();
+    }
+    pt.forEach((q, k) => { if (!q[2]) return; const port = portar.indexOf(k) >= 0 || portar.indexOf((k + N - 1) % N) >= 0, L = Math.hypot(q[0], q[1]) || 1, ox = q[0] / L * 0.1, oz = q[1] / L * 0.1;
+      if (port) torn(q[0], q[1], 0.3, 0.95);          // porttornen
+      else if (k % 2 === 0) torn(q[0] + ox, q[1] + oz, 0.24, 0.8);          // marktorn, ute från muren
+      else torn(q[0], q[1], 0.17, 0.62); });          // sadeltorn på muren
+  }
+  // Visborg (sv. Wikipedia, Visborgs slott, läst 2026-11-30): grundstenen lagd 1 augusti 1411, i ringmurens sydvästra hörn vid hamnen,
+  // "byggd som en oregelbunden fyrkant", med tornen längs södra muren (Segeltornet över hamnen, Smale Henrik, Kikut, Mynttornet) och Blacken i
+  // mitten; riven och sprängd 1679. Tornens form står inte: platta krön som ringmurens.
+  function visborg(mb, rm, torr, Y, rot) {
+    if (!rm) return; const c = Math.cos(rot), s = Math.sin(rot), l = [(-0.707) * c - 0.707 * s, (-0.707) * s + 0.707 * c];          // sydväst i stadens mått
+    let x = l[0] * rm.rx * 0.82, z = l[1] * rm.rz * 0.82; for (let f = 0.82; f > 0.3 && !torr(x, z, 0.4); f -= 0.06) { x = l[0] * rm.rx * f; z = l[1] * rm.rz * f; }
+    const KALK = '#c3bba6', KALKL = '#8a8371', sx = [(1) * c - 0 * s, (1) * s + 0 * c], sz = [0 * c - 1 * s, 0 * s + 1 * c];          // söder i stadens mått: sz
+    mb.push().move(x, Y(x, z), z).rotY(Math.atan2(sz[0], sz[1]));
+    const mur = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0); mb.push().move((x0 + x1) / 2, 0, (z0 + z1) / 2).rotY(Math.atan2(-(z1 - z0), x1 - x0)); mb.box(0, 0, 0, L, 0.5, 0.14, KALK, { low: KALKL }); mb.pop(); };
+    const hor = [[-0.75, -0.55], [0.8, -0.6], [0.7, 0.62], [-0.8, 0.55]]; hor.forEach((q, i) => { const r = hor[(i + 1) % 4]; mur(q[0], q[1], r[0], r[1]); });          // oregelbunden fyrkant
+    for (const [tx, tz] of [[-0.75, 0.58], [-0.25, 0.6], [0.25, 0.62], [0.7, 0.62]]) { mb.box(tx, 0, tz, 0.26, 0.95, 0.26, KALK, { low: KALKL }); mb.box(tx, 0.95, tz, 0.3, 0.06, 0.3, KALK, { low: KALKL }); }          // tornen längs södra muren
+    mb.box(0, 0, -0.05, 0.36, 1.25, 0.36, KALK, { low: KALKL }); mb.box(0, 1.25, -0.05, 0.4, 0.07, 0.4, KALK, { low: KALKL });          // Blacken i mitten
+    mb.box(-0.1, 0, -0.35, 0.9, 0.45, 0.32, KALK, { low: KALKL, noTop: true }); mb.gable(-0.1, 0.45, -0.35, 0.9, 0.22, 0.32, '#4a3e34', { gable: KALK });          // en länga inne på borggården
+    mb.pop();
+  }
   function hus(p, n, seed, maxR) {
     const B = V.Bygge, G = V.Geo, mb = new V.MB();
     let sk = B.K * SKALA; const id = p.st[0], start = p.st[3][0][0] === ST ? ST : (p.st[3].find(f => f[1] >= 2) || [0])[0];
     const planerad = !p.egen && start >= 1580, dansk = (p.lat < 56.95 && p.lon < 16.3) || (p.lon < 12.5 && p.lat < 57.55);          // Skåne, Blekinge, Halland och Danmark
     const plan = stadsplan(id, n, planerad), d = STAD[id] || {}, rnd = slump(id + 'h');
-    { let ext = 0.5; for (const it of plan.ut) ext = Math.max(ext, it.typ === 'mur' ? Math.max(it.rx, it.rz) : Math.hypot(it.x || 0, it.z || 0) + 0.5); if (maxR && ext * sk > maxR) sk = maxR / ext; p._r = ext * sk; }          // ingen stad flyter ihop med grannen; p._r = hur långt ut husen når (världens mått), för vägarna förbi (varld.js)
+    { let ext = 0.5; for (const it of plan.ut) ext = Math.max(ext, it.typ === 'mur' || it.typ === 'ringmur' ? Math.max(it.rx, it.rz) + 0.3 : Math.hypot(it.x || 0, it.z || 0) + 0.5); if (maxR && ext * sk > maxR) sk = maxR / ext; p._r = ext * sk; }          // ingen stad flyter ihop med grannen; p._r = hur långt ut husen når (världens mått), för vägarna förbi (varld.js)
     let u = landRiktning(p.x, p.z, seed);
     if (plan.f === 'a' || xNu(d).indexOf('a') >= 0) { const ar = aRiktning(p.x, p.z); if (ar) u = plan.f === 'a' ? [-ar[1], ar[0]] : u; }          // ån: gatorna längs ån
     const rot = Math.atan2(u[0], u[1]), c = Math.cos(rot), s = Math.sin(rot), y0 = G.groundAt(p.x, p.z);
@@ -270,7 +310,9 @@
     for (const it of plan.ut) {
       if (kandaHar && (it.typ === 'borg' || (it.typ === 'kyrka' && kandaKyrka && !it.extra))) continue;
       if (it.typ === 'hus' && Math.hypot(it.x, it.z) * sk < 1.0) continue;          // mitt i staden står personerna i historien: inga hus där som skymmer dem
-      if (kp && it.typ !== 'mur') { const w = varld(it.x || 0, it.z || 0); if (Math.hypot(w[0] - kp[0], w[1] - kp[1]) < 1.35) continue; }
+      if (kp && it.typ !== 'mur' && it.typ !== 'ringmur' && it.typ !== 'visborg') { const w = varld(it.x || 0, it.z || 0); if (Math.hypot(w[0] - kp[0], w[1] - kp[1]) < 1.35) continue; }
+      if (it.typ === 'ringmur') { ringmur(mb, it, varld, torr, Y, rot); continue; }
+      if (it.typ === 'visborg') { visborg(mb, plan.ut.find(q => q.typ === 'ringmur'), torr, Y, rot); continue; }
       if (it.typ === 'mur') { for (let k = 0; k < 28; k++) { if (k % 7 === 3) continue; const a0 = k / 28 * 6.283, a1 = (k + 1) / 28 * 6.283, x0 = Math.cos(a0) * it.rx, z0 = Math.sin(a0) * it.rz, x1 = Math.cos(a1) * it.rx, z1 = Math.sin(a1) * it.rz; if (!torr((x0 + x1) / 2, (z0 + z1) / 2, 0.2)) continue; const L = Math.hypot(x1 - x0, z1 - z0); mb.push().move((x0 + x1) / 2, Y((x0 + x1) / 2, (z0 + z1) / 2), (z0 + z1) / 2).rotY(Math.atan2(-(z1 - z0), x1 - x0)); mb.box(0, 0, 0, L + 0.05, 0.3, 0.12, dansk ? '#7a8a55' : '#a49c8c', { low: dansk ? '#5c6a3e' : '#7d776a' }); mb.pop(); } continue; }
       if (it.typ === 'kanal') { mb.box(it.x, Y(it.x, it.z) + 0.005, it.z, it.w, 0.02, 0.28, '#4f7f9a', { low: '#3c6178' }); continue; }
       if (it.typ === 'hamn') { for (let k = -1; k <= 1; k++) { const x = it.x + k * 0.9; if (torr(x, it.z + 0.5) && !torr(x, it.z - 0.4)) { mb.box(x, 0, it.z - 0.15, 0.14, 0.05, 0.9, '#7b6650'); mb.push().move(x + 0.3, Y(x + 0.3, it.z + 0.45), it.z + 0.45); B.stuga(mb, 0.42, 0.34, 0.24, 'span', { vagg: '#8a3b2a', vaggLag: '#5e2a1f', gavel: '#8a3b2a' }); mb.pop(); } } continue; }

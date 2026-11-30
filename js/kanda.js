@@ -436,7 +436,7 @@
   function visby(mb, Y) {
     tornkyrka(mb, { L: 1.6, H: 0.9, D: 0.9, c: '#cfc8b5', lo: KALKL, tak: TAK, tw: 0.62, th: 1.7, sp: 1.0 });
     for (const z of [-0.35, 0.35]) { mb.box(1.15, 0, z, 0.32, 1.35, 0.32, '#cfc8b5', { low: KALKL, noTop: true }); mb.cone(1.15, 1.35, z, 0.22, 0.55, 4, TAK, { low: TAKL }); }
-    mur(mb, -2.2, -1.3, 2.0, -1.3, 0.6, KALK, KALKL); for (const x of [-1.6, -0.2, 1.2]) fyr(mb, x, -1.3, 0.36, 0.95, KALK, KALKL);
+          // ringmuren ritas runt hela staden (orter.js ringmur)
     return 2.8;
   }
   // Älvsborg på Klippan vid Göta älvs mynning, älven i norr. Efter Göteborgs stadsmuseum, Gamla Älvsborg i nytt ljus (arkeologisk rapport
