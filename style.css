@@ -681,7 +681,7 @@ button { font-family: inherit; cursor: pointer; }
 
 /* Slagen 2026-11-28 (Johannes: "Inga ringar i eventen, man ska bara trycka på motståndaren"): ingen rund knapp och ingen ring medan striden pågår */
 #ui.slag #akwrap { opacity: 0; pointer-events: none !important; }
-#ui.slag #slag-mal { display: none !important; }
+#ui.slag:not(.belag) #slag-mal { display: none !important; }          /* belägringarna har kvar sin ring: där finns ingen fiende att trycka på i brevet (Johannes 2026-11-30) */
 
 /* ---- Berättelsen före 1512 och titelskärmen (js/titel.js) ------------------------------------------ */
 /* Cinzel: romerska versaler, SIL Open Font License (font/OFL.txt) */
