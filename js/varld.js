@@ -619,7 +619,7 @@
       // rök ur skorstenar och hyttor, gnistor ur eldar
       smokeAcc += dt; if (smokeAcc > 0.22) { smokeAcc = 0; const c = Scene.cam; for (const s of B.smoke) { if (Math.abs(s.x - c.x) > c.d * 1.2 + 10 || Math.abs(s.z - c.z) > c.d + 10) continue; if (!S.bas[s.bas] && s.slag !== 'eld') { if (Math.random() < 0.5) continue; } if (s.slag === 'eld') Fx.gnista(s.x, s.y, s.z); else if (Math.random() < 0.7) Fx.rok(s.x, s.y, s.z, false); }
         for (const u in S.uppror) if (S.uppror[u]) for (const id of D.UPPROR[u].baser) if (S.bas[id]) { const p = R.P[id]; Fx.rok(p.x + (Math.random() - 0.5) * 2, p.y + 0.4, p.z + (Math.random() - 0.5) * 2, true); } }
-      W._brander(dt); W._flaggor(dt); W._byteNu();
+      W._brander(dt); W._flaggor(dt); W._byteNu(); W._harjNu();
       for (const k in dekor) { const g = dekor[k]; if (g && g.userData && Array.isArray(g.userData.skepp)) g.userData.skepp.forEach((s, i) => { s.position.y = 0.02 + Math.sin(t * 1.3 + i) * 0.025; s.rotation.z = Math.sin(t * 1.1 + i * 2) * 0.04; }); }
     },
     // ---- flaggbytet (Johannes 2026-11-30: "att den svenska tas ner och den danska hissas, så man ser mer när städer byter ägare") ----
@@ -670,6 +670,7 @@
     ortHandelse(namn) {
       const S = G.s, ut = { nu: null, efter: [] }; if (!S) return ut;
       for (const id in W.BRANDER) { const b = W.BRANDER[id], o = b.orter.find(q => q[2] === namn); if (!o) continue; const x = o[3] || {}; if (W.brinner(id)) ut.nu = x.nu || b.nu; else if (b.skett && b.skett(S)) ut.efter.push(x.efter || b.efter); }
+      for (const id in W.HARJ) { const e = W.HARJ[id]; if (!e.brand && e.plats === namn && S.varld === 0 && S.harj && S.harj[id]) ut.efter.push(e.efter); }          // härjningar utan brand (Borgholm)
       for (const h of W.HANDELSER) if (h.plats === namn && S.varld === h.varld && S.nasta > idx(h.efter) && (!h.tills || S.nasta <= idx(h.tills))) ut.efter.push(h.text);
       for (const id in W.BYTEN) { const e = W.BYTEN[id]; if (e.plats !== namn || S.varld !== e.varld || !(S.byten && S.byten[id]) || !e.efter) continue; const d = G.datum(); if (!e.tills || d.ar + (d.man - 1) / 12 < e.tills) ut.efter.push(e.efter); }
       return ut;
@@ -695,6 +696,41 @@
         UI.efter = () => { UI.efter = sen; W._foljPaus = 0; Scene.cam.user = performance.now(); if (sen) sen(); };          // sedan styr man fritt därifrån
       }, 900)), 700));
     },
+    // Danskarnas härjningar som sker live (Johannes 2026-11-30: "allt ont danskarna gör mot sverige, att man ser var de är med skeppen live, vilka städer de plundrar och
+    // bränner"). Den danska flottan i levande.js (fDansk0) har stopp med harj: id. När skeppen kommer fram på kartan flyger kameran dit, orten brinner en stund (W.tand) och
+    // en ruta säger vad som händer. Sedan står orten brandskadad (BRANDER med S.harj) och ortens ruta säger vad som hände. Underlag: /mnt/project-files/historikerradet/danska-harjningar.md.
+    HARJ: {
+      // Västerviks kommun (Flyttningen och dansken anfaller): danskarna brände stad och borg (Stegeholm) 1517, borgare som sökt skydd i borgen brann inne eller drunknade;
+      // de som överlevde flyttade staden längre in i viken. Dödstalet är omstritt (kommunen omkring 140, andra upp till 200), därför ingen siffra. SBL Sten Sture d.y. (34642):
+      // "En dansk eskader härjade längs Östersjökusten" 1517. Månaden (maj) står bara i en. Wikipedia, därför bara året i rutan.
+      vastervik1517: { lon: 16.64, lat: 57.76, plats: 'Västervik', ar: '1517', brand: 1, sek: 150,
+        text: 'Danska skepp kommer till Västervik. Staden och borgen Stegeholm bränns. Borgare som har sökt skydd i borgen brinner inne eller drunknar. Hela sommaren härjar den danska flottan längs kusten, och Sten Sture har inga skepp att sätta emot.',
+        efter: 'År 1517 brände danskarna staden och borgen Stegeholm. De som överlevde flyttade staden längre in i viken.' },
+      // DBL Søren Norby: Norby tog Borgholms slott i augusti 1519; ett svenskt försök att ta tillbaka det misslyckades (en. Wikipedia). Ingen brand.
+      borgholm1519: { lon: 16.65, lat: 56.88, plats: 'Borgholm', ar: 'Augusti 1519',
+        text: 'Søren Norby, Kristians man på Gotland, seglar till Öland och tar Borgholms slott. Nu har danskarna ett fäste mitt framför Kalmar.',
+        efter: 'I augusti 1519 tog Søren Norby slottet åt Kristian II.' }
+    },
+    harjar(id, tyst) {
+      const S = G.s, e = W.HARJ[id]; if (!e || S.varld !== 0) return; S.harj = S.harj || {}; if (S.harj[id]) return; S.harj[id] = 1;
+      if (tyst || V.tyst || S.slut) return;
+      if (e.brand) W.tand(e.lon, e.lat, e.sek || 120);
+      W._harjKo = { id, e, t: performance.now() };
+    },
+    // som flaggbytet: väntar tills ingen ruta, film eller strid är framme; sedan kameran och rutan
+    _harjNu() {
+      const k = W._harjKo, UI = V.UI; if (!k || k.gar || W._byteKo) return;
+      if (V.Intro && (V.Intro.aktiv || V.Intro.ifilm)) return; if (G.skede() === 'strid' || (UI.berattarUppe && UI.berattarUppe()) || (UI.pausar && UI.pausar())) return;
+      if (performance.now() - k.t > 90000 || G.s.aktivt) { W._harjKo = null; return; }          // för sent: orten står ändå bränd på kartan
+      k.gar = true; const w = Geo.toWorld(k.e.lon, k.e.lat);
+      const framme = fn => { let t = 0; const kk = () => { if (Scene.cam.fly && ++t < 300) { setTimeout(kk, 100); return; } fn(); }; setTimeout(kk, 300); };
+      W._foljer = null; Scene.cam.user = performance.now(); W._foljPaus = Infinity; Scene.flyTo(w[0], w[1] + 1.2, 15, 2.6);
+      framme(() => setTimeout(() => {
+        W._harjKo = null; const sen = UI.efter;
+        UI.berattar(k.e.plats, k.e.ar, k.e.text, [], k.e.fd && UI.fordjup ? () => UI.fordjup(k.e.fd) : null); UI._logga && UI._logga('<b>' + k.e.ar + '.</b> ' + k.e.text);
+        UI.efter = () => { UI.efter = sen; W._foljPaus = 0; Scene.cam.user = performance.now(); if (sen) sen(); };
+      }, k.e.brand ? 2200 : 900));
+    },
     // Bränder på kartan. Varje rad är en händelse: orterna som brinner [lon, lat, namn] och när de brinner (nar). Fler härjningar läggs till som nya rader, och
     // W.tand(lon, lat, sek) tänder en brand som slocknar av sig själv (för härjningar som ska ske live medan man spelar).
     // vg1520: Västergötland efter Åsunden (Johannes 2026-11-30: "brände danskarna de städerna? om de gjorde det så vill jag ha med det i spelet"). Källor i fordjup.js,
@@ -707,6 +743,9 @@
         nu: 'Staden brinner. Otto Krumpens danska här har satt eld på den.', efter: 'I början av 1520 brände Otto Krumpens danska här staden.',
         nar: S => S.varld === 0 && S.nasta === idx('sUppsala') && W._fore(1520, 3.5), skett: S => S.varld === 0 && S.nasta > idx('sAsunden'),
         skadad: S => S.varld === 0 && S.nasta >= idx('sUppsala'), ryker: S => S.varld === 0 && S.nasta === idx('sUppsala') },          // skadorna står resten av förspelet; röken stiger tills bönderna har gått mot Uppsala          // bara förspelet än så länge (Johannes 2026-11-30: introt först)
+      // Västervik efter de danska skeppen 1517 (HARJ ovan): brinner bara live (W.tand), står sedan brandskadad resten av förspelet.
+      vastervik1517: { orter: [[16.64, 57.76, 'Västervik']], efter: 'År 1517 brände danskarna staden och borgen Stegeholm. De som överlevde flyttade staden längre in i viken.',
+        nar: S => false, skett: S => S.varld === 0 && !!(S.harj && S.harj.vastervik1517), skadad: S => S.varld === 0 && !!(S.harj && S.harj.vastervik1517) },
     },
     _fore(ar, man) { const k = V.kalender && V.kalender(); return !k || k.ar < ar || (k.ar === ar && k.man < man); },          // före den månaden i spelets kalender
     _brP: {}, _tanda: [],

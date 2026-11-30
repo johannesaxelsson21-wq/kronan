@@ -459,6 +459,7 @@
     if (vid(15.21, 59.275, 0.03)) return Y < 1520 ? SV : Y < DAG(1522, 5, 1) ? INGEN : SV;          // Örebro: slottet tas i början av 1522
     if (vid(11.907, 57.69, 0.02)) return Y < 1519 ? INGEN : Y < 1523.47 ? DKO : Y < DAG(1563, 9, 5) ? SV : Y < DAG(1570, 12, 14) ? DKO : Y < DAG(1612, 5, 23) ? INGEN : Y < DAG(1619, 2, 1) ? DKO : SV;          // Älvsborg: bränd 1502, dansk från 1519 tills danskarna bränner den 1523 (Göteborgs stadsmuseum 2011), danskt 4 september 1563 till lösen (återlämnandet står inte i källan), igen maj 1612 till januari 1619
     if (vid(12.25, 57.11, 0.04)) return Y < DAG(1565, 8, 29) ? DK : Y < DAG(1569, 11, 14) ? SV : Y < DAG(1645, 8, 14) ? DK : SV;          // Varberg: svenskt 28 augusti 1565 till 13 november 1569
+    if (vid(16.65, 56.88, 0.03) && mellan(DAG(1519, 8, 1), 1521)) return DKO;          // Borgholm: Søren Norby tar slottet i augusti 1519 (DBL Søren Norby)
     if (lon > 16.5 && lon < 17.2 && lat > 56.2 && lat < 57.4) return mellan(1611, DAG(1611, 10, 8)) ? INGEN : Y < 1520 || Y >= 1523.47 ? SV : INGEN;          // Öland: Borgholm danskt 1611 till 7 oktober
     if (vid(16.04, 56.25, 0.03) && mellan(1611, 1612)) return INGEN;          // Kristianopel 1611
     if (id === 'ivangorod' || vid(28.6, 59.38, 0.04) || vid(29.03, 59.71, 0.04)) return mellan(1582, 1590) ? SV : Y < 1478 ? INGEN : Y < 1581 ? RY : Y < 1596 ? INGEN : Y < 1611 ? RY : INGEN;          // Ivangorod, Jama, Koporje: svenska från hösten 1581; 1590–1595 står inte säkert i källan

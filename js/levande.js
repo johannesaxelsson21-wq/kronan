@@ -7,7 +7,7 @@
 
   // Orter som texterna nämner men som inte är egna platser i spelet: [longitud, latitud, namn]. Namn null = ingen skylt (en punkt till sjöss).
   const ORT = {
-    kalo: [10.48, 56.29, 'Kalø'], jonkoping: [14.16, 57.78, 'Jönköping'], nydala: [14.43, 57.28, 'Nydala kloster'], asunden: [13.33, 57.70, 'Åsunden'],
+    kalo: [10.48, 56.29, 'Kalø'], vastervik: [16.64, 57.76, 'Västervik'], borgholm: [16.65, 56.88, 'Borgholm'], jonkoping: [14.16, 57.78, 'Jönköping'], nydala: [14.43, 57.28, 'Nydala kloster'], asunden: [13.33, 57.70, 'Åsunden'],
     enkoping: [17.08, 59.64, 'Enköping'], romfartuna: [16.53, 59.72, 'Romfartuna'], dalaro: [18.40, 59.13, 'Dalarö'], falkenberg: [12.49, 56.90, 'Falkenberg'],
     bohus: [11.99, 57.86, 'Bohus'], hova: [14.21, 58.86, 'Hova'], aspeboda: [15.46, 60.58, 'Aspeboda'], rankhyttan: [15.57, 60.51, 'Rankhyttan'],
     vissefjarda: [15.58, 56.53, 'Vissefjärda'], borga: [25.66, 60.39, 'Borgå'], ekenas: [23.43, 59.97, 'Ekenäs'], raumo: [21.51, 61.13, 'Raumo'], ulvsby: [21.88, 61.43, 'Ulvsby'],
@@ -220,7 +220,17 @@
         [1520, 3, 'strangnas', { mer: 'Hären går mot Mälardalen.' }],
         // byter: hären tar orten, och flaggan byts (Varld.ortByter). Den 6 mars 1520 hyllar rådsherrarna Kristian i Uppsala (SBL Kristian II, sv. Wikipedia). Johannes 2026-11-30.
         [1520, 3.17, 'uppsala', { byter: ['uppsala', 'danmark'], mer: 'Danskarna håller Uppsala. Här har rådsherrarna svurit Kristian trohet. På långfredagen kommer bönderna mot dem.' }],
-        [1520, 5, 'stockholm', { mer: 'Hären belägrar Stockholm hela sommaren. Kristina Gyllenstierna håller staden.' }]] }
+        [1520, 5, 'stockholm', { mer: 'Hären belägrar Stockholm hela sommaren. Kristina Gyllenstierna håller staden.' }]] },
+      // Den danska flottan i förspelet (Johannes 2026-11-30: man ska se live var danskarna är med skeppen och vilka städer de plundrar och bränner). Underlag:
+      // /mnt/project-files/historikerradet/danska-harjningar.md. DBL Søren Norby: länsman på Gotland (Visborg) från april 1517, tog Borgholm i augusti 1519.
+      // Västerviks kommun: Västervik och Stegeholm brändes 1517. SBL Sten Sture d.y.: eskadern härjade längs Östersjökusten 1517; 1518–19 fanns inget samlat försvar mot flottan.
+      // SKBL Anna Bielke: hon försvarade Kalmar slott mot danskarna 1520; att Norbys skepp låg utanför Kalmar står hos Geijer (troligt). Inga andra orter: inget belägg.
+      { id: 'fDansk0', namn: 'Danska flottan', steg: 'sStaket', flotta: 1, skepp: 3, flagga: 'danmark', alias: ['danska flottan', 'danska skepp', 'Norbys skepp'], kalla: 'DBL Søren Norby, Västerviks kommun och SBL Sten Sture d.y.', stopp: [
+        [1517, 4, 'visby', { mer: 'Søren Norby håller Gotland åt Kristian II. Från Visby ger sig hans skepp ut på Östersjön.' }],
+        [1517, 5.2, 'vastervik', { sjo: 'danmark', harj: 'vastervik1517', mer: 'Danska skepp har kommit till Västervik. Staden och borgen Stegeholm brinner.' }],
+        [1517, 6.6, 'visby', { sjo: 'danmark', mer: 'Skeppen har härjat längs kusten och är tillbaka i Visby.' }],
+        [1519, 7.6, 'borgholm', { sjo: 'danmark', harj: 'borgholm1519', mer: 'Søren Norby har tagit Borgholms slott på Öland.' }],
+        [1520, 1.8, 'kalmar', { sjo: 'danmark', mer: 'Danska skepp ligger utanför Kalmar. Anna Bielke håller slottet mot dem.' }]] }
     ],
     1: [
       { id: 'hDansk1', namn: 'Danska hären', steg: 'brunnback', har: { n: 8, slag: 'dansk' }, flagga: 'danmark', alias: ['danska hären', 'danskarna'], kalla: 'sv. Wikipedia, Befrielsekriget', stopp: [
@@ -414,7 +424,7 @@
           else { const m = (v.vag && v.vag[v.vi]) || [v.tx, v.tz], dx = m[0] - v.x, dz = m[1] - v.z, l = Math.hypot(dx, dz); if (l < 0.05) { if (v.vag && v.vi < v.vag.length - 1) v.vi++; else { v.vag = null; v.vila = 2 + Math.random() * 5; } } else { const s = Math.min(l, dt * 0.45); v.x += dx / l * s; v.z += dz / l * s; v.ang = Math.atan2(dx, dz); fart = 0.3; } }
           x = v.x; z = v.z; ang = v.ang; f.pos = { x, z };
         }
-        if (f.kSett !== f.k) { f.kSett = f.k; const o = f.k >= 0 && st[f.k][3]; if (o && o.byter && V.Varld && V.Varld.ortByter) V.Varld.ortByter(o.byter[0], o.byter[1], f.kom !== f.k); }          // en ort byter ägare när hären kommer dit
+        if (f.kSett !== f.k) { f.kSett = f.k; const o = f.k >= 0 && st[f.k][3]; if (o && o.byter && V.Varld && V.Varld.ortByter) V.Varld.ortByter(o.byter[0], o.byter[1], f.kom !== f.k); if (o && o.harj && V.Varld && V.Varld.harjar) V.Varld.harjar(o.harj, f.kom !== f.k); }          // harj: danskarna härjar orten när skeppen kommer dit (varld.js HARJ)          // en ort byter ägare när hären kommer dit
         f.okand = false;
         if (!syns && !dold && !f.leg && f.k > 0 && !st[f.k][2] && (st[f.k][3] || {}).okand) { for (let i = f.k - 1; i >= 0; i--) if (st[i][2]) { const p = punkt(st[i][2]); if (p) { x = p.x; z = p.z; f.okand = true; } break; } }          // ingen vet var personen är: skylten står där hen sågs sist
         if (f.us) { if (!L._har(f, x, z, ang, syns, sjo, t)) syns = false; const ak = f.d.flotta && !f.leg && f.ankar && f.ankar[0]; f.syns = syns; f.sx = ak ? ak.x : x; f.sz = ak ? ak.z : z; f.till = ak ? 2.6 : 2.4; if (f.leg) f.vila = ang; continue; }
