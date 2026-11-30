@@ -567,6 +567,11 @@
     // SBL Sten Sture d.y. (34642): kung Hans död 20 febr 1513, "S fick tidigt underrättelse om kungens död". SBL Kristian II (11768): hyllad som tronföljare i Danmark 1487
     // och Norge 1489, vald till dansk och norsk kung sommaren 1513 (därför "ska bli", inte "är"). SBL Svante Nilsson (34641): freden 1509, Hans eller Kristian som kung eller tribut.
     nyheter: {
+      // Vad som händer med Gustav Trolle efter riksmötet (Johannes 2026-11-30: spelet ska berätta det). sv. Wikipedia, Stäkets rivning: "Ärkebiskopen tvingades kapitulera
+      // före årsskiftet 1518 och fängslades"; sv. Wikipedia, Gustav Trolle: "tillfångatogs Trolle och avsattes". SBL Sten Sture d.y. (34642): riksmötet nov 1517 dömde honom
+      // från ämbetet, Stäket skulle rivas. Var han hölls fången skiljer sig mellan källorna (Västerås slott resp. Stockholm), därför nämns ingen plats.
+      sRiv: { plats: 'Stäket', ar: 'December 1517',
+        text: 'Innan året är slut ger Gustav Trolle upp, och Stäket är Sten Stures. Ärkebiskopen förs bort som fånge. Han är inte längre ärkebiskop, och hans borg ska rivas.' },
       sAbo: { plats: 'Danmark', ar: 'Februari 1513', fd: 'kristian1513',
         text: 'Ett bud kommer från Danmark: kung Hans är död. Hans son Kristian har länge varit hyllad som tronföljare, och nu ska han bli kung i Danmark och Norge. Enligt freden 1509 ska Sverige ta Kristian till kung, eller betala skatt till Danmark varje år.' }
     },

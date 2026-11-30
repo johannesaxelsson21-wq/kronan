@@ -54,7 +54,9 @@
         // (34642): Sten Cristiernsson hade besökt Gustav och Erik Trolle på Stäket innan Sten Sture tog Nyköping och fick hans bekännelse, och ärkebiskopen vägrade
         // uppge Stäkets slott. Förut red han från Uppsala till Stäket medan Sten Sture tågade dit.
         [1516, 1, 'staket', { mer: 'Gustav Trolle är ny ärkebiskop i Uppsala, kyrkans högste man i Sverige. Han sitter på ärkebiskopens borg Stäket vid Mälaren och vägrar lämna den. Han håller på unionen och Danmarks kung.' }],
-        [1517, 12, 'stockholm', { mer: 'Gustav Trolle är avsatt och hålls fången.' }],
+        // 2026-11-30: han gick förut fritt omkring i Stockholm 1518–1519. sv. Wikipedia, Stäkets rivning: 'Ärkebiskopen tvingades kapitulera före årsskiftet 1518 och fängslades';
+        // var han satt skiljer sig mellan källorna (Västerås slott resp. Stockholm), så han syns inte på kartan förrän han är fri igen 1520.
+        [1517, 12.4, null, {}],
         [1520, 3, 'uppsala', { via: ['brunkeberg'], mer: 'Sten Sture är död. Gustav Trolle är fri, och Kristian vill ha honom tillbaka som ärkebiskop.' }]] },
       { id: 'kristina', namn: 'Kristina Gyllenstierna', kvinna: ['#7a2a3a', '#f2eee2'], ej: 'kristina', sok: 'Kristina', kalla: 'sv. Wikipedia, Kristina Nilsdotter (Gyllenstierna)', stopp: [
         [1512, 1, 'stockholm', { mer: 'Kristina Gyllenstierna är gift med Sten Sture och bor på Stockholms slott.' }]] }
