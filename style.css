@@ -551,6 +551,7 @@ button { font-family: inherit; cursor: pointer; }
 #berattar .ber-mer:hover { background: linear-gradient(180deg, #fbf0cf, #e6cf94); color: #2b1c08; }
 .ber-mer { padding: 4px 12px; color: #2b1c08; background: linear-gradient(180deg, #fbf0cf, #e3cc8e); border: 1px solid #8a6a1f; border-radius: 14px; }
 .vem.annan { display: inline-flex; align-items: center; gap: 4px; }
+.vem.annan.okand { opacity: 0.72; border-style: dashed; }          /* ingen vet var personen är (levande.js, okand) */
 .vem-bok { width: 14px; height: 14px; flex: none; }
 
 /* raderna om det som händer: pergament i stället för svart, och de som pekar på något går att trycka på (Johannes 2026-11-28) */

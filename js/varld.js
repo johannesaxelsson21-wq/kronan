@@ -45,14 +45,14 @@
         let sort = null;
         if (L) sort = G.stoppad(b.id) === 'dagtingan' ? 'danmark' : 'sverige';
         else if (finns(b) && b.borg) {
-          if (S.varld === 0) sort = b.id === 'uppsala' ? (S.hjalte === 'kristina' ? 'danmark' : null) : 'sverige';
+          if (S.varld === 0) sort = b.id === 'uppsala' ? ((S.byten && S.byten.uppsala) || S.nasta > idx('sUppsala') ? 'danmark' : 'sverige') : 'sverige';          // Uppsala (Johannes 2026-11-30): svenskt tills Otto Krumpens här kommer dit i mars 1520 (W.ortByter), sedan danskt
           else if (S.varld === 1) {          // Gustavs värld: varje slott är danskt tills det steg där det faller (docs/historia.md); Uppsala och Nyköping utan belagt datum får ingen flagga
             const t = { vasteras: 'slotten', kalmar: 'kalmar', stockholm: 'intag', abo: 'finland', viborg: 'finland' }[b.id];
             sort = t ? (S.nasta <= idx(t) ? 'danmark' : 'sverige') : null;
           }
           else sort = (D.VARLDAR[S.varld].utanFlagga || []).indexOf(b.id) >= 0 ? null : 'sverige';          // Eriks värld: riket är svenskt, Reval ännu inte
         }
-        if ((flagga[b.id] && flagga[b.id].sort) !== sort && steg[b.id].length) {
+        if ((flagga[b.id] && flagga[b.id].sort) !== sort && steg[b.id].length && !(flagga[b.id] && flagga[b.id].byte)) {          // inte mitt i ett flaggbyte (W.flaggByt)
           if (flagga[b.id] && flagga[b.id].m) grp[b.id].remove(flagga[b.id].m);
           flagga[b.id] = { sort, m: null };
           if (sort) { const m = B.flagga(sort), f = tomt[b.id].flag; if (f) { m.position.set(f[0], f[1] - 0.3, f[2]); } else { const q = tomt[b.id].find(0.8, 2.2, 0.2) || [-1.2, 0.9]; m.position.set(q[0], tomt[b.id].y(q[0], q[1]), q[1]); m.scale.setScalar(1.25); } grp[b.id].add(m); flagga[b.id].m = m; }
@@ -618,16 +618,79 @@
       // rök ur skorstenar och hyttor, gnistor ur eldar
       smokeAcc += dt; if (smokeAcc > 0.22) { smokeAcc = 0; const c = Scene.cam; for (const s of B.smoke) { if (Math.abs(s.x - c.x) > c.d * 1.2 + 10 || Math.abs(s.z - c.z) > c.d + 10) continue; if (!S.bas[s.bas] && s.slag !== 'eld') { if (Math.random() < 0.5) continue; } if (s.slag === 'eld') Fx.gnista(s.x, s.y, s.z); else if (Math.random() < 0.7) Fx.rok(s.x, s.y, s.z, false); }
         for (const u in S.uppror) if (S.uppror[u]) for (const id of D.UPPROR[u].baser) if (S.bas[id]) { const p = R.P[id]; Fx.rok(p.x + (Math.random() - 0.5) * 2, p.y + 0.4, p.z + (Math.random() - 0.5) * 2, true); } }
-      W._brander(dt);
+      W._brander(dt); W._flaggor(dt); W._byteNu();
       for (const k in dekor) { const g = dekor[k]; if (g && g.userData && Array.isArray(g.userData.skepp)) g.userData.skepp.forEach((s, i) => { s.position.y = 0.02 + Math.sin(t * 1.3 + i) * 0.025; s.rotation.z = Math.sin(t * 1.1 + i * 2) * 0.04; }); }
+    },
+    // ---- flaggbytet (Johannes 2026-11-30: "att den svenska tas ner och den danska hissas, så man ser mer när städer byter ägare") ----
+    // Den gamla duken hissas ner längs stången, och den nya hissas upp. anim = false: flaggan byts direkt (sparfil, tidshopp). Bara städerna i spelet (baserna).
+    flaggByt(id, sort, anim, klar) {
+      const f = flagga[id], gr = grp[id];
+      if (!anim || !f || !f.m || !f.sort || !sort || !gr || f.byte) { W.sync(true); if (klar) klar(); return; }
+      const gm = f.m, g = new THREE.Group(), mb = new V.MB(); mb.cyl(0, 0, 0, 0.022, 0.016, 1.0, 5, '#5a4838');
+      const st = B.mesh(mb), duk = B.flagga(f.sort, true); st.castShadow = false;
+      g.position.copy(gm.position); g.scale.copy(gm.scale); g.rotation.copy(gm.rotation); g.add(st); g.add(duk);
+      gr.remove(gm); if (gm.geometry) gm.geometry.dispose(); gr.add(g);
+      f.m = g; f.byte = { t: 0, duk, g, till: sort, klar }; f.sort = sort;
+    },
+    _flaggor(dt) {
+      const NER = 2.4, PAUS = 0.9, UPP = 2.8, DJUP = 0.58, mjuk = x => x < 0.5 ? 2 * x * x : 1 - Math.pow(2 - 2 * x, 2) / 2;
+      for (const id in flagga) {
+        const f = flagga[id], b = f.byte; if (!b) continue; b.t += dt;
+        const byt = () => { b.g.remove(b.duk); b.duk.geometry.dispose(); b.duk = B.flagga(b.till, true); b.duk.position.y = -DJUP; b.g.add(b.duk); b.bytt = true; if (V.Ljud) V.Ljud.spela('klocka'); };
+        if (b.t < NER) b.duk.position.y = -DJUP * mjuk(b.t / NER);          // ner
+        else if (b.t < NER + PAUS) { if (!b.bytt) byt(); }          // nere: den nya duken knyts fast
+        else if (b.t < NER + PAUS + UPP) { if (!b.bytt) byt(); b.duk.position.y = -DJUP * (1 - mjuk((b.t - NER - PAUS) / UPP)); }          // upp
+        else { const gr = b.g.parent, m = B.flagga(b.till); m.position.copy(b.g.position); m.scale.copy(b.g.scale); m.rotation.copy(b.g.rotation); if (gr) { gr.remove(b.g); gr.add(m); } b.g.traverse(o => o.geometry && o.geometry.dispose()); f.m = m; f.byte = null; if (b.klar) b.klar(); }
+      }
+    },
+    // En ort byter ägare när en här kommer dit på kartan (levande.js, stopp med byter: [ort, flagga]). tyst = personen kom inte dit på kartan (sparfil, tidshopp): flaggan byts direkt.
+    // Uppsala i mars 1520 (Johannes 2026-11-30, valet "Uppsala när danskarna kommer dit"): kameran flyger dit, flaggan byts, och sedan kommer rutan med Läs mer.
+    BYTEN: {
+      uppsala: { varld: 0, steg: 'sUppsala', plats: 'Uppsala', ar: 'Mars 1520', fd: 'uppsala1520',
+        // sv. Wikipedia och SBL Kristian II: Stens här skingras efter Åsunden; riksrådet förhandlar med Otto Krumpen i Uppsala och hyllar Kristian den 6 mars mot löfte om amnesti
+        efter: 'Den 6 mars 1520 svor rådsherrarna här Kristian trohet.', tills: 1520.27,          // till långfredagsslaget den 6 april (då tar ortfakta.js rad över)
+        text: 'Med Sten Sture död finns ingen som håller ihop motståndet, och hans här har skingrats. I Uppsala möter rådsherrarna Otto Krumpen. Den 6 mars svär de Kristian trohet, och han lovar att alla ska få förlåtelse. Men Kristina håller Stockholm, och bönderna ger inte upp.' }
+    },
+    // Vad som händer i en ort just nu (nu) och vad som har hänt där (efter). Ortens ruta läser det (ortfakta.js, namnfakta.js), så att rutan och kartan alltid säger samma sak.
+    ortHandelse(namn) {
+      const S = G.s, ut = { nu: null, efter: [] }; if (!S) return ut;
+      for (const id in W.BRANDER) { const b = W.BRANDER[id], o = b.orter.find(q => q[2] === namn); if (!o) continue; const x = o[3] || {}; if (W.brinner(id)) ut.nu = x.nu || b.nu; else if (b.skett && b.skett(S)) ut.efter.push(x.efter || b.efter); }
+      for (const id in W.BYTEN) { const e = W.BYTEN[id]; if (e.plats !== namn || S.varld !== e.varld || !(S.byten && S.byten[id]) || !e.efter) continue; const d = G.datum(); if (!e.tills || d.ar + (d.man - 1) / 12 < e.tills) ut.efter.push(e.efter); }
+      return ut;
+    },
+    flaggaNu(id) { const f = flagga[id]; return f ? f.sort || null : null; },          // flaggan som står på en av spelets städer just nu
+    ortByter(id, sort, tyst) {
+      const S = G.s, e = W.BYTEN[id]; S.byten = S.byten || {}; if (S.byten[id] === sort) return; S.byten[id] = sort;
+      const visas = !tyst && !V.tyst && e && S.varld === e.varld && S.nasta === idx(e.steg) && !S.aktivt && !S.slut;
+      if (!visas) { W.flaggByt(id, sort, !tyst && !V.tyst); return; }
+      W._byteKo = { id, sort, e, t: performance.now() };
+    },
+    // väntar tills ingen ruta, film eller strid är framme; sedan kameran, flaggan och rutan
+    _byteNu() {
+      const k = W._byteKo, UI = V.UI; if (!k || k.gar) return;
+      if (V.Intro && (V.Intro.aktiv || V.Intro.ifilm)) return; if (G.skede() === 'strid' || (UI.berattarUppe && UI.berattarUppe()) || (UI.pausar && UI.pausar())) return;
+      if (performance.now() - k.t > 120000 || G.s.aktivt) { W._byteKo = null; W.flaggByt(k.id, k.sort, true); return; }          // steget har redan börjat: bara flaggan
+      k.gar = true; const f = flagga[k.id], P = R.P[k.id], fp = f && f.m ? f.m.getWorldPosition(new THREE.Vector3()) : { x: P.x, z: P.z };
+      const framme = fn => { let t = 0; const kk = () => { if (Scene.cam.fly && ++t < 300) { setTimeout(kk, 100); return; } fn(); }; setTimeout(kk, 300); };          // när kameran har landat
+      W._foljer = null; Scene.cam.user = performance.now(); W._foljPaus = Infinity; Scene.flyTo(fp.x, fp.z + 1.2, 15, 2.6);          // kameran släpper all följning (som vid bränderna)
+      framme(() => setTimeout(() => W.flaggByt(k.id, k.sort, true, () => setTimeout(() => {
+        W._byteKo = null; const sen = UI.efter;
+        UI.berattar(k.e.plats, k.e.ar, k.e.text, [], k.e.fd && UI.fordjup ? () => UI.fordjup(k.e.fd) : null); UI._logga && UI._logga('<b>' + k.e.ar + '.</b> ' + k.e.text);
+        UI.efter = () => { UI.efter = sen; W._foljPaus = 0; Scene.cam.user = performance.now(); if (sen) sen(); };          // sedan styr man fritt därifrån
+      }, 900)), 700));
     },
     // Bränder på kartan. Varje rad är en händelse: orterna som brinner [lon, lat, namn] och när de brinner (nar). Fler härjningar läggs till som nya rader, och
     // W.tand(lon, lat, sek) tänder en brand som slocknar av sig själv (för härjningar som ska ske live medan man spelar).
     // vg1520: Västergötland efter Åsunden (Johannes 2026-11-30: "brände danskarna de städerna? om de gjorde det så vill jag ha med det i spelet"). Källor i fordjup.js,
     // nyheter.sAsunden. Alla fyra brinner samtidigt, eftersom ordningen och dagarna inte är kända. Röken syns från slaget tills det blir vår (steget mot Uppsala).
     BRANDER: {
-      vg1520: { orter: [[13.42, 57.79, 'Bogesund'], [13.55, 58.17, 'Falköping'], [13.85, 58.39, 'Skövde'], [13.44, 58.39, 'Skara']],          // Bogesund som i data.js, de andra som i orter.js
-        nar: S => S.varld === 0 && S.nasta === idx('sUppsala') && W._fore(1520, 3.5) },
+      // nu = raden överst i ortens ruta medan det brinner, efter = det som står i ortens historia sedan (Johannes 2026-11-30: "All text om orterna ska uppdateras med
+      // vad som händer i dom hela tiden under historien"). Per ort: [lon, lat, namn, { nu, efter }]. Skövde: bara delar av staden (RAÄ), Bogesund: arkivet brann (fordjup.js).
+      vg1520: { orter: [[13.42, 57.79, 'Bogesund', { efter: 'I början av 1520 brände Otto Krumpens danska här staden, och stadens arkiv brann upp.' }], [13.55, 58.17, 'Falköping'],
+          [13.85, 58.39, 'Skövde', { del: 0.45, nu: 'Delar av staden brinner. Otto Krumpens danska här har satt eld på den.', efter: 'I början av 1520 brände Otto Krumpens danska här delar av staden.' }], [13.44, 58.39, 'Skara']],          // Bogesund som i data.js, de andra som i orter.js
+        nu: 'Staden brinner. Otto Krumpens danska här har satt eld på den.', efter: 'I början av 1520 brände Otto Krumpens danska här staden.',
+        nar: S => S.varld === 0 && S.nasta === idx('sUppsala') && W._fore(1520, 3.5), skett: S => S.varld === 0 && S.nasta > idx('sAsunden'),
+        skadad: S => S.varld === 0 && S.nasta >= idx('sUppsala'), ryker: S => S.varld === 0 && S.nasta === idx('sUppsala') },          // skadorna står resten av förspelet; röken stiger tills bönderna har gått mot Uppsala          // bara förspelet än så länge (Johannes 2026-11-30: introt först)
     },
     _fore(ar, man) { const k = V.kalender && V.kalender(); return !k || k.ar < ar || (k.ar === ar && k.man < man); },          // före den månaden i spelets kalender
     _brP: {}, _tanda: [],
@@ -635,11 +698,19 @@
     brinner(id) { const b = W.BRANDER[id]; return !!b && !G.s.slut && !!b.nar(G.s); },
     tand(lon, lat, sek) { const w = Geo.toWorld(lon, lat); W._tanda.push({ x: w[0], z: w[1], y: Geo.groundAt(w[0], w[1]), slut: performance.now() + (sek || 60) * 1000 }); },
     // Kamerans väg i en nyhet om bränder: först den första orten, sedan mitt emellan de andra.
+    // Brandskadorna (Johannes 2026-11-30, valet "Ja, som förslaget"): när elden har slocknat står staden svartbränd, med rasade hus där bara skorstenen står kvar,
+    // aska på marken och tunn rök. Ingen källa säger när städerna byggdes upp igen, så de står så resten av förspelet (skadad). del = bara den delen av husen (Skövde).
+    // orter.js ritar husen (hus) och ritar om när brandNyckel ändras.
+    brandSkada(lon, lat) { const S = G.s; for (const id in W.BRANDER) { const b = W.BRANDER[id]; if (!b.skadad || !b.skadad(S) || W.brinner(id)) continue; const o = b.orter.find(q => Math.abs(q[0] - lon) < 0.04 && Math.abs(q[1] - lat) < 0.04); if (o) return (o[3] && o[3].del) || 1; } return 0; },
+    brandNyckel() { const S = G.s; let k = ''; for (const id in W.BRANDER) { const b = W.BRANDER[id]; k += W.brinner(id) ? 'b' : b.skadad && b.skadad(S) ? 's' : '-'; } return k; },
     brandVy(id) { if (!W.brinner(id)) return null; const P = W._brandP(id), n = P.length > 1 ? P.slice(1) : P; return [P[0], { x: n.reduce((a, p) => a + p.x, 0) / n.length, z: n.reduce((a, p) => a + p.z, 0) / n.length }]; },
     _brander(dt) {
       W._brAcc = (W._brAcc || 0) + dt; if (W._brAcc < 0.08) return; W._brAcc = 0; const c = Scene.cam, r = Math.random, nu = performance.now();
       if (W._tanda.length) W._tanda = W._tanda.filter(p => p.slut > nu);
       const P = W._tanda.slice(); for (const id in W.BRANDER) if (W.brinner(id)) P.push(...W._brandP(id));
+      for (const id in W.BRANDER) { const b = W.BRANDER[id]; if (W.brinner(id) || !b.ryker || !b.ryker(G.s)) continue;          // efter branden: tunn grå rök ur ruinerna
+        for (const p of W._brandP(id)) { if (Math.abs(p.x - c.x) > c.d * 1.4 + 12 || Math.abs(p.z - c.z) > c.d * 1.2 + 12 || r() > 0.35) continue; const a = r() * 6.283, d = 0.3 + r() * 1.3, x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d * 0.8, y = Geo.groundAt(x, z);
+          Fx.spawn({ x, y: y + 0.3, z, vx: 0.08 + r() * 0.06, vy: 0.45 + r() * 0.25, vz: (r() - 0.5) * 0.05, size: 0.22, grow: 0.3, r: 0.42, gr: 0.4, b: 0.39, a: 0.3, max: 3 + r() }); } }
       for (const p of P) {
         if (Math.abs(p.x - c.x) > c.d * 1.4 + 12 || Math.abs(p.z - c.z) > c.d * 1.2 + 12) continue;
         for (let k = 0; k < 3; k++) {          // det brinner på flera ställen bland husen samtidigt

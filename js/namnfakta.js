@@ -203,10 +203,13 @@
   function forsta(t) { const m = (t || '').split(/(?<=\.)\s+/); return m[0] || ''; }
   function lage(namn) {
     const G = V.Game, D = V.DATA, S = G && G.s; if (!S || !D.UPPDRAG) return [];
-    const id = platsId(namn); if (!id) return [];
-    const steg = D.UPPDRAG, ut = []; let senast = -1, kvar = null;
+    const W = V.Varld, h = W && W.ortHandelse ? W.ortHandelse(namn) : null;          // det som händer i orten just nu, till exempel en brand (varld.js)
+    const id = platsId(namn); if (!id) return h && h.nu ? [h.nu] : [];
+    const steg = D.UPPDRAG, ut = h && h.nu ? [h.nu] : []; let senast = -1, kvar = null;
     steg.forEach((u, i) => { if (u.plats !== id) return; if (i < S.nasta) { senast = i; } else if (kvar === null) kvar = i; });
+    const fl = S.varld === 0 && W && W.flaggaNu ? W.flaggaNu(id) : null;          // förspelet: samma som flaggan på spelets stad (Uppsala blir danskt när hären kommer dit)
     if (S.bas && S.bas[id]) ut.push('Du håller ' + namn + '.');
+    else if (fl === 'danmark') ut.push('Danskarna håller ' + namn + '.');
     else if (V.Agare) { const a = V.Agare(id); if (a[1]) ut.push((a[0] === 'ryssland' ? 'Ryssarna' : 'Danskarna') + ' håller ' + namn + '.'); }          // samma regel som flaggan på orten (orter.js), bara det källorna säger
     if (senast >= 0 && S.nasta - senast <= 6) { const u = steg[senast], k = forsta(u.kronika || u.efter || ''); if (k) ut.push(k); }
     if (kvar !== null && kvar === S.nasta) { const u = steg[kvar]; ut.push((S.aktivt ? 'Just nu: ' : 'Härnäst: ') + u.titel.charAt(0).toLowerCase() + u.titel.slice(1) + '.'); }

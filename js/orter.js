@@ -303,6 +303,7 @@
     const varld = (x, z) => [p.x + (x * c + z * s) * sk, p.z + (-x * s + z * c) * sk], torr = (x, z, m) => { const w = varld(x, z); return G.sdAt(w[0], w[1]) > (m || 0.35) && G.riverAt(w[0], w[1]) > 0.25; };
     const Y = (x, z) => { const w = varld(x, z); return (G.groundAt(w[0], w[1]) - y0) / sk; };
     const roof = () => dansk ? 'tegel' : rnd() < 0.3 ? 'torv' : 'span';
+    const brand = V.Varld && V.Varld.brandSkada ? V.Varld.brandSkada(p.lon, p.lat) : 0, brs = slump(id + 'brand');          // brandskadad (varld.js brandSkada): andelen hus som har brunnit
     // en känd byggnad från kanda.js (Lunds domkyrka, Kärnan, Malmöhus ...) står strax norr om staden: då ritas inte stadens egen kyrka eller borg, och platsen hålls fri
     const kl = V.Kanda && V.Kanda.lista ? V.Kanda.lista() : null, kandaHar = kl && ['borg', 'dom', 'kyrka', 'ort'].some(k => kl[k].indexOf(id) >= 0);
     const kandaKyrka = kl && (kl.dom.indexOf(id) >= 0 || kl.kyrka.indexOf(id) >= 0 || KANDA_KYRKA[id]);
@@ -327,12 +328,33 @@
       else if (it.typ === 'hytta') B.hytta(mb, 1);
       else if (it.typ === 'kloster') { B.stuga(mb, 1.5, 0.55, 0.4, dansk ? 'tegel' : 'span', { vagg: '#e2dbc9', vaggLag: '#bfb7a5', gavel: '#e2dbc9' }); }
       else if (it.typ === 'kvarnar') for (let k = 0; k < 3; k++) { mb.push().move(k * 0.6, 0, 0); B.stuga(mb, 0.45, 0.4, 0.3, 'span', {}); mb.pop(); }
-      else { const sz = 0.8 + rnd() * 0.3, hog = !dansk && n >= 2 && rnd() < 0.18, opt = { skorsten: rnd() < 0.6 ? 1 : 0, ljus: rnd() < 0.4 };
+      else { const sz = 0.8 + rnd() * 0.3, hog = !dansk && n >= 2 && rnd() < 0.18, opt = { skorsten: rnd() < 0.6 ? 1 : 0, ljus: rnd() < 0.4 }, br = brs();
         if (dansk) { opt.vagg = rnd() < 0.5 ? '#d6ccb4' : '#cbbfa2'; opt.vaggLag = '#9c907a'; opt.gavel = opt.vagg; }
-        B.stuga(mb, 0.58 * sz, 0.5 * (0.9 + rnd() * 0.25), (hog ? 0.56 : 0.34) * (0.9 + rnd() * 0.2), roof(), opt); }
+        const d0 = 0.5 * (0.9 + rnd() * 0.25), h0 = (hog ? 0.56 : 0.34) * (0.9 + rnd() * 0.2), tak = roof();          // samma slumptal som förut, så att husen som står kvar ser ut som före branden
+        if (brand && br < brand) brandHus(mb, 0.58 * sz, d0, h0, br < brand * 0.5, brs); else B.stuga(mb, 0.58 * sz, d0, h0, tak, opt); }
       mb.pop();
     }
     const m = B.mesh(mb); m.scale.setScalar(sk); m.rotation.y = rot; return m;
+  }
+  // Ett hus som har brunnit (Johannes 2026-11-30): svartbränt, eller rasat till låga förkolnade rester där bara skorstenen av sten står kvar. Grå aska runt omkring,
+  // utan snö på (elden har smält den). Samma mått som stugan (bygge.js stuga).
+  function brandHus(mb, w, d, h, rasat, rnd) {
+    const SOT = '#2c241e', SOT2 = '#181310', STEN = '#7d776e', o0 = { snowTop: 0 };
+    const sot = (x, y, z, bw, bh, bd) => mb.box(x, y, z, bw, bh, bd, SOT, { low: SOT2, snowTop: 0 });
+    mb.box(0, 0.004, 0, w + 0.4 + rnd() * 0.2, 0.012, d + 0.4 + rnd() * 0.2, '#4b4741', { low: '#3d3a35', snowTop: 0 });          // aska
+    mb.box(0, 0.016, 0, w + 0.08, 0.05, d + 0.08, STEN, { low: '#5a5650', snowTop: 0 });          // grunden av sten
+    if (rasat) {
+      sot(-w / 2 + 0.04, 0.066, 0, 0.07, h * (0.25 + rnd() * 0.2), d * 0.85);          // väggrester
+      sot(0.04, 0.066, d / 2 - 0.04, w * (0.5 + rnd() * 0.3), h * (0.15 + rnd() * 0.15), 0.07);
+      for (let k = 0; k < 3; k++) { mb.push().move(-w * 0.15 + k * w * 0.15, 0.066 + k * 0.03, (rnd() - 0.5) * d * 0.4).rotY((rnd() - 0.5) * 1.2); mb.box(0, 0, 0, w * (0.3 + rnd() * 0.15), 0.04, 0.05, SOT2, o0); mb.pop(); }          // nedfallna stockar, inom grunden
+    } else {          // väggarna och gavlarna står, men taket har brunnit bort: bara några förkolnade takbjälkar är kvar
+      mb.box(0, 0.066, 0, w, h, d, SOT, { low: SOT2, noTop: true });
+      const y = 0.066 + h, th = d * 0.5;
+      for (const sx of [-1, 1]) mb.tri([sx * w / 2, y, sx * d / 2], [sx * w / 2, y, -sx * d / 2], [sx * w / 2, y + th - 0.01, 0], '#241d18', 0);          // gavlarna
+      for (let k = 0; k < 2; k++) { const x = (k ? 0.25 : -0.15) * w; mb.box(x, y - 0.02, -d / 4, 0.04, 0.04, d / 2 + 0.06, SOT2, o0); mb.box(x, y - 0.02 + (rnd() < 0.5 ? 0.06 : 0), d / 4, 0.04, 0.04, d / 2 + 0.06, SOT2, o0); }          // takbjälkar
+      mb.box(-w / 2, y + th - 0.04, 0, w * (0.4 + rnd() * 0.3), 0.04, 0.04, SOT2, o0);          // en bit av nocken
+    }
+    mb.box(w * 0.22, 0.066, 0, 0.13, h + d * 0.35, 0.13, STEN, { low: '#5a5650', snowTop: 0 });          // skorstenen av sten står kvar
   }
   // orter som spelet själv ritar hus för: egna baser och orterna i den här världens steg (Varld._orter)
   function spelRitar() {
@@ -344,7 +366,7 @@
   let husNyckel = '', ritade = [];
   function rita() {
     if (!scene || !V.Bygge || !V.MB) return;
-    const ar = arNu(), nyckel = ar + ':' + Object.keys(V.Game.s.bas).length + ':' + V.Game.s.varld + ':' + V.Game.s.nasta; if (nyckel === husNyckel && grupp) return; husNyckel = nyckel; ritatAr = ar;          // stegen byter ägare på orterna, och därmed flaggorna
+    const ar = arNu(), nyckel = ar + ':' + Object.keys(V.Game.s.bas).length + ':' + V.Game.s.varld + ':' + V.Game.s.nasta + ':' + (V.Varld && V.Varld.brandNyckel ? V.Varld.brandNyckel() : ''); if (nyckel === husNyckel && grupp) return; husNyckel = nyckel; ritatAr = ar;          // stegen byter ägare på orterna, och därmed flaggorna
     if (grupp) scene.remove(grupp); grupp = new THREE.Group(); grupp.name = 'orter';
     const ritas = spelRitar();
     // grannarna: mina städer och spelets egna (som är stora, ungefär 5 enheter i radie)

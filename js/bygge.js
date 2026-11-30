@@ -4,7 +4,7 @@
   'use strict';
   const V = window.VASA, Geo = V.Geo, MB = V.MB, U = V.U;
 
-  const TAK = { torv: { c: '#587a38', r: '#6c8f45' }, span: { c: '#4a3e34', r: '#5c4d40' }, tegel: { c: '#a04a30', r: '#b55a3a' }, halm: { c: '#b39a58', r: '#c7ae68' }, bly: { c: '#5e6f6c', r: '#74868a' } };
+  const TAK = { torv: { c: '#587a38', r: '#6c8f45' }, span: { c: '#4a3e34', r: '#5c4d40' }, tegel: { c: '#a04a30', r: '#b55a3a' }, halm: { c: '#b39a58', r: '#c7ae68' }, bly: { c: '#5e6f6c', r: '#74868a' }, brant: { c: '#231c17', r: '#151110' } };          // brant = förkolnat tak (orter.js brandHus)
   const PUTS = ['#d9cfb6', '#c9a56c', '#b85f44', '#e3dccb', '#a9785a', '#cdb58a'];
   const K = 1.4;          // husen ritas större än de står: kraftiga proportioner
 
@@ -426,8 +426,9 @@
   }
 
   // ---- flaggor: tre kronor, Dannebrogen, Lübecks vitt och rött ---------------------------------
-  function flagga(sort) {
-    const mb = new MB(); mb.cyl(0, 0, 0, 0.022, 0.016, 1.0, 5, '#5a4838');
+  // utanStang: bara duken (flaggbytet i varld.js: duken hissas ner och upp längs en egen stång)
+  function flagga(sort, utanStang) {
+    const mb = new MB(); if (!utanStang) mb.cyl(0, 0, 0, 0.022, 0.016, 1.0, 5, '#5a4838');
     mb.kind = 4;
     const duk1 = (c, y0, y1, x0, x1, off) => { for (const s of [1, -1]) { const z = s * (0.004 + (off ? off * 2.5 : 0)), A = [x0, y0, z], B = [x1, y0, z], C = [x1, y1, z], Dd = [x0, y1, z], col = V.col(c), n = s; const i0 = mb._v(A[0], A[1], A[2], 0, 0, n, col, x0 / 0.55), i1 = mb._v(B[0], B[1], B[2], 0, 0, n, col, x1 / 0.55), i2 = mb._v(C[0], C[1], C[2], 0, 0, n, col, x1 / 0.55), i3 = mb._v(Dd[0], Dd[1], Dd[2], 0, 0, n, col, x0 / 0.55); if (s > 0) mb.i.push(i0, i1, i2, i0, i2, i3); else mb.i.push(i0, i2, i1, i0, i3, i2); } };
     const duk = (c, y0, y1, x0, x1, off) => { const n = Math.max(1, Math.ceil((x1 - x0) / 0.05)); for (let k = 0; k < n; k++) duk1(c, y0, y1, x0 + (x1 - x0) * k / n, x0 + (x1 - x0) * (k + 1) / n, off); };          // smala remsor: hela duken böljer

@@ -14,6 +14,7 @@
     vilnius: [25.28, 54.69, 'Vilnius'], warnemunde: [12.08, 54.17, 'Warnemünde'], mon: [12.35, 54.95, 'Mön'], bukow: [11.7, 54.12, 'Bukow'], storakarlso: [17.97, 57.29, 'Stora Karlsö'],
     odensala: [17.83, 59.66, 'Odensala'], bjorkenas: [16.33, 56.71, 'Björkenäs'], hapsal: [23.54, 58.94, 'Hapsal'], jamburg: [28.6, 59.38, 'Jamburg'], koporje: [29.03, 59.71, 'Koporje'],
     plussa: [28.3, 59.12, 'Plussa'], ivangorod: [28.24, 59.37, 'Ivangorod'], kastelholm: [19.98, 60.23, 'Kastelholm'], varfruberga: [16.93, 59.37, 'Vårfruberga'],
+    eksjo: [14.97, 57.67, 'Eksjö'],          // som i orter.js
     kattegatt: [11.5, 57.3, null], oresund: [12.75, 55.95, null]
   };
   // Namn på platser i spelet som inte är baser (baserna har sina egna namn)
@@ -40,9 +41,13 @@
         [1518, 9.5, 'kopenhamn', { sjo: 'danmark', med: ['kristian', 'kopenhamn'], mer: 'Kristian håller inte sitt ord. Han seglar hem till Danmark med gisslan ombord, och Gustav Eriksson är fånge.' }],
         [1518, 10.6, 'kalo', { sjo: 'danmark', med: ['kristian', 'kopenhamn'], mer: 'Gustav Eriksson hålls fången på Kalø slott på Jylland, hos Erik Banér, en släkting till honom.' }],
         [1519, 9.3, 'lubeck', { mer: 'Gustav Eriksson rymmer från Kalø. Han är klädd som oxdrivare. Han tar sig söderut till den fria staden Lübeck.' }],
-        [1520, 5.95, 'kalmar', { sjo: 'lubeck', mer: 'Med ett lybskt skepp kommer Gustav Eriksson hem. Den 31 maj går han i land vid Stensö strax söder om Kalmar.' }],
-        [1520, 6.8, 'smaland', { fots: 1, mer: 'Kalmar vill inte resa sig. Gustav Eriksson tar sig upp genom Småland och söker stöd hos bönderna, men få lyssnar.' }],
-        [1520, 8.4, 'rafsnas', { fots: 1, via: ['soderkoping', 'nykoping'], mer: 'Gustav Eriksson kommer till sin fars gård Räfsnäs i Södermanland, vid Mälaren. Där väntar han på vad som ska hända med Stockholm.' }]] },
+        // 2026-11-30 (Johannes valde "Ja, som förslaget"): SBL Gustav I (13315) och sv. Wikipedia, Gustav Vasa. Anna Eriksdotter (Bielke) på Kalmar slott tar emot honom väl.
+        // Vad han gör under sommaren är oklart (Peder Svarts berättelse om knektarna i Kalmar håller inte, eftersom Kalmar ger upp först tre månader senare), så han syns
+        // inte på kartan då: okand = skylten står kvar där han sågs sist och säger att ingen vet var han är. När freden kommer i september är han i Eksjötrakten.
+        // Sedan Tärnö hos Joakim Brahe, Räfsnäs och Mariefred i oktober–november: efter förspelet, vars kalender slutar när Stockholm ger upp (filmen om Räfsnäs tar vid).
+        [1520, 5.95, 'kalmar', { sjo: 'lubeck', mer: 'Med ett lybskt skepp kommer Gustav Eriksson hem. Den 31 maj går han i land vid Stensö strax söder om Kalmar. Anna Bielke, som håller Kalmar slott, tar emot honom väl.' }],
+        [1520, 6.3, null, { okand: 1, mer: 'Ingen vet säkert var Gustav Eriksson är under sommaren 1520. Källorna säger inte vad han gör.' }],
+        [1520, 9.15, 'eksjo', { mer: 'Gustav Eriksson är i trakten kring Eksjö i Småland när han får höra om freden i Stockholm.' }]] },
       { id: 'kristian', namn: 'Kristian II', sort: 'kristian', sok: 'Kristian', kalla: 'sv. Wikipedia, Kristian II och Slaget vid Brännkyrka', stopp: [
         [1512, 1, 'kopenhamn', { mer: 'Kristian är son till kung Hans av Danmark och tronföljare i Danmark och Norge. Han vill ha Sverige tillbaka i unionen.' }],
         [1513, 2.7, 'kopenhamn', { mer: 'Kung Hans är död, och Kristian ska bli kung i Danmark och Norge. Han vill ha Sverige tillbaka i unionen, med sig själv som kung.' }],          // SBL Kristian II: Hans d. 20 febr 1513, Kristian vald sommaren 1513
@@ -212,8 +217,9 @@
         [1519, 12, 'halmstad', { sjo: 'danmark', mer: 'En stor här av legoknektar samlas i Halland, under Otto Krumpen.' }],
         [1520, 1.4, 'bogesund', { mer: 'Hären går över gränsen in i Västergötland. Vid Åsunden väntar Sten Stures folk.' }],
         [1520, 2.2, 'tiveden', { mer: 'Danskarna tar sig igenom skogarna i Tiveden, där svenskarna har fällt träd över vägen.' }],
-        [1520, 3, 'strangnas', { mer: 'Hären går mot Mälardalen, och rådsherrarna i Uppsala förhandlar med Otto Krumpen.' }],
-        [1520, 4, 'uppsala', { mer: 'Danskarna står vid Uppsala. På långfredagen kommer bönderna mot dem.' }],
+        [1520, 3, 'strangnas', { mer: 'Hären går mot Mälardalen.' }],
+        // byter: hären tar orten, och flaggan byts (Varld.ortByter). Den 6 mars 1520 hyllar rådsherrarna Kristian i Uppsala (SBL Kristian II, sv. Wikipedia). Johannes 2026-11-30.
+        [1520, 3.17, 'uppsala', { byter: ['uppsala', 'danmark'], mer: 'Danskarna håller Uppsala. Här har rådsherrarna svurit Kristian trohet. På långfredagen kommer bönderna mot dem.' }],
         [1520, 5, 'stockholm', { mer: 'Hären belägrar Stockholm hela sommaren. Kristina Gyllenstierna håller staden.' }]] }
     ],
     1: [
@@ -399,7 +405,7 @@
         if (f.leg) {
           // farten: till sjöss 2,0, till häst 1,5 och till fots 0,9 enheter i sekunden. Förut 3,2 och 2,4: resorna gick så fort att man inte hann se dem (Johannes 2026-11-29).
           const lg = f.leg; if (!film) lg.d += dt * (lg.sjo ? 2.0 : lg.fots ? 0.9 : 1.5); const a = V.Rike.along(lg.pts, Math.min(lg.d, lg.len)); x = a.x; z = a.z; ang = a.ang; fart = lg.fots ? 0.45 : 0.55; sjo = !!lg.sjo; fots = !!lg.fots; f.pos = { x, z }; syns = !dold;
-          if (lg.d >= lg.len) { f.leg = null; f.k++; f.pos = punkt(st[f.k][2]); f.vandra = null; }
+          if (lg.d >= lg.len) { f.leg = null; f.k++; f.kom = f.k; f.pos = punkt(st[f.k][2]); f.vandra = null; }          // kom = kom dit på kartan
         } else if (f.pos && (f.d.har || f.d.flotta)) { x = f.pos.x; z = f.pos.z; ang = f.vila === undefined ? 0 : f.vila; }          // en här ligger i läger, en flotta för ankar
         else if (f.pos) {          // går runt i staden, stannar en stund, går vidare
           const Hi = V.Hinder, q0 = !f.vandra && Hi ? Hi.plats(f.pos.x, f.pos.z, 0.25) : [f.pos.x, f.pos.z];          // inte i ett hus (js/hinder.js)
@@ -408,6 +414,9 @@
           else { const m = (v.vag && v.vag[v.vi]) || [v.tx, v.tz], dx = m[0] - v.x, dz = m[1] - v.z, l = Math.hypot(dx, dz); if (l < 0.05) { if (v.vag && v.vi < v.vag.length - 1) v.vi++; else { v.vag = null; v.vila = 2 + Math.random() * 5; } } else { const s = Math.min(l, dt * 0.45); v.x += dx / l * s; v.z += dz / l * s; v.ang = Math.atan2(dx, dz); fart = 0.3; } }
           x = v.x; z = v.z; ang = v.ang; f.pos = { x, z };
         }
+        if (f.kSett !== f.k) { f.kSett = f.k; const o = f.k >= 0 && st[f.k][3]; if (o && o.byter && V.Varld && V.Varld.ortByter) V.Varld.ortByter(o.byter[0], o.byter[1], f.kom !== f.k); }          // en ort byter ägare när hären kommer dit
+        f.okand = false;
+        if (!syns && !dold && !f.leg && f.k > 0 && !st[f.k][2] && (st[f.k][3] || {}).okand) { for (let i = f.k - 1; i >= 0; i--) if (st[i][2]) { const p = punkt(st[i][2]); if (p) { x = p.x; z = p.z; f.okand = true; } break; } }          // ingen vet var personen är: skylten står där hen sågs sist
         if (f.us) { if (!L._har(f, x, z, ang, syns, sjo, t)) syns = false; const ak = f.d.flotta && !f.leg && f.ankar && f.ankar[0]; f.syns = syns; f.sx = ak ? ak.x : x; f.sz = ak ? ak.z : z; f.till = ak ? 2.6 : 2.4; if (f.leg) f.vila = ang; continue; }
         if (f.h) { if (syns) f.h.place(x, z, ang, fart, t, dt, sjo, fots); else f.h.g.visible = false; }
         if (f.u) { f.u.vis = syns && !sjo; if (syns) { f.u.x = x; f.u.z = z; f.u.ang = ang; f.u.gar = fart > 0; } }
@@ -506,15 +515,16 @@
       for (const f of figs) {
         let e = taggEl[f.d.id];
         // boken i skylten visar att man kan trycka och läsa mer
-        if (!e) { e = taggEl[f.d.id] = document.createElement('div'); e.className = 'vem annan'; e.innerHTML = f.d.namn + '<svg class="vem-bok" viewBox="0 0 24 24"><path d="M4 4.5h7c1 0 1 .6 1 1.2V20c0-.7-.4-1.2-1-1.2H4zM20 4.5h-7c-1 0-1 .6-1 1.2V20c0-.7.4-1.2 1-1.2h7z" fill="#fff3d6" stroke="#5a4634" stroke-width="1.6" stroke-linejoin="round"/></svg>'; box.appendChild(e); e.addEventListener('click', ev => { ev.stopPropagation(); L.mer(f); }); }
-        let syns = spel && f.syns;
+        if (!e) { e = taggEl[f.d.id] = document.createElement('div'); e.className = 'vem annan'; e.dataset.fig = f.d.id; e.innerHTML = f.d.namn + '<svg class="vem-bok" viewBox="0 0 24 24"><path d="M4 4.5h7c1 0 1 .6 1 1.2V20c0-.7-.4-1.2-1-1.2H4zM20 4.5h-7c-1 0-1 .6-1 1.2V20c0-.7.4-1.2 1-1.2h7z" fill="#fff3d6" stroke="#5a4634" stroke-width="1.6" stroke-linejoin="round"/></svg>'; box.appendChild(e); e.addEventListener('click', ev => { ev.stopPropagation(); L.mer(f); }); }
+        const ok = !f.syns && !!f.okand; if (e._ok !== ok) { e._ok = ok; e.firstChild.nodeValue = f.d.namn + (ok ? ' ?' : ''); e.classList.toggle('okand', ok); }          // okänt var: frågetecken
+        let syns = spel && (f.syns || ok);
         if (syns) { const sp = V.Scene.screenPoint(f.sx, V.Geo.groundAt(f.sx, f.sz) + f.till, f.sz); syns = !sp.behind && sp.y > 50 && sp.y < golv && sp.x > 10 && sp.x < innerWidth - 10 && !V.UI._skymd(sp); if (syns) { let y = sp.y - 8; const bw = f.d.namn.length * 7.6 + 18; for (let k = 0; k < 4; k++) { const krock = satta.find(r => Math.abs(r.x - sp.x) < (r.w + bw) / 2 && Math.abs(r.y - y) < 21); if (!krock) break; y = krock.y - 22; } satta.push({ x: sp.x, y, w: bw }); e.style.transform = 'translate(' + Math.round(sp.x) + 'px,' + Math.round(y) + 'px) translate(-50%, -100%)'; } }
         e.style.display = syns ? 'flex' : 'none';
       }
     },
     mer(f) {
       const st = f.d.stopp, s = f.leg ? st[f.k + 1] : st[Math.max(0, f.k)], o = (s && s[3]) || {}, d = V.Game.datum();
-      const var_ = f.leg ? 'På väg till ' + platsNamn(s[2]) : platsNamn(s[2]);
+      const var_ = f.leg ? 'På väg till ' + platsNamn(s[2]) : s && !s[2] && o.okand ? 'Okänt var' : platsNamn(s[2]);
       V.UI.ruta('<h2>' + f.d.namn + '</h2><p class="mal">' + var_ + ', ' + d.ar + '</p><p>' + (o.mer || '') + '</p><button class="stang">Stäng</button>', false); V.UI._paus = true;
     },
     // ortsskyltarna: platser som den här världens texter nämner, och platser där personerna är, som inte redan har ett namn på kartan

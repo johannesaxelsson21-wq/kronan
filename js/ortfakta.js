@@ -325,7 +325,9 @@
   }
   function egenId(namn) { const G = V.Game; if (!G || !G.BAS || !G.s) return null; for (const id in G.BAS) if (G.BAS[id].namn === namn && G.s.bas[id]) return id; return null; }
   function visa(namn, el) {
-    stang(); const t = text(namn), id = egenId(namn); if (!t && !id) return;
+    stang(); let t = text(namn); const id = egenId(namn);
+    try { const h = V.Varld && V.Varld.ortHandelse ? V.Varld.ortHandelse(namn) : null; if (h && h.efter.length) t = (t ? t + ' ' : '') + h.efter.join(' '); } catch (e) { /* som förut */ }          // det som har hänt i orten (bränder, ägarbyten)
+    if (!t && !id) return;
     ruta = document.createElement('div'); ruta.className = 'ortfakta';
     ruta.innerHTML = '<b></b><p class="lage"></p><div></div>';
     ruta.querySelector('b').textContent = namn + ', ' + ar(); ruta.querySelector('div').textContent = t || '';
