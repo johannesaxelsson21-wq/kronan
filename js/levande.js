@@ -38,8 +38,8 @@
         [1514, 6, 'stockholm', { mer: 'Gustav Eriksson tjänar vid Sten Stures hov i Stockholm, som många unga adelsmän.' }],
         [1518, 7.4, 'brannkyrka', { via: ['nykoping'], mer: 'Gustav Eriksson rider med Sten Stures här. Vid Brännkyrka bär han rikets fana.' }],
         [1518, 8.6, 'stockholm', { mer: 'Kristian II vill förhandla och kräver gisslan. Gustav Eriksson är en av de sex unga männen som skickas ut till honom.' }],
-        [1518, 9.5, 'kopenhamn', { sjo: 'danmark', med: ['kristian', 'kopenhamn'], mer: 'Kristian håller inte sitt ord. Han seglar hem till Danmark med gisslan ombord, och Gustav Eriksson är fånge.' }],
-        [1518, 10.6, 'kalo', { sjo: 'danmark', med: ['kristian', 'kopenhamn'], mer: 'Gustav Eriksson hålls fången på Kalø slott på Jylland, hos Erik Banér, en släkting till honom.' }],
+        [1518, 10.2, 'kopenhamn', { sjo: 'danmark', med: ['kristian', 'kopenhamn'], mer: 'Kristian håller inte sitt ord. Han seglar hem till Danmark med gisslan ombord, och Gustav Eriksson är fånge.' }],
+        [1518, 10.8, 'kalo', { sjo: 'danmark', med: ['kristian', 'kopenhamn'], mer: 'Gustav Eriksson hålls fången på Kalø slott på Jylland, hos Erik Banér, en släkting till honom.' }],
         [1519, 9.3, 'lubeck', { mer: 'Gustav Eriksson rymmer från Kalø. Han är klädd som oxdrivare. Han tar sig söderut till den fria staden Lübeck.' }],
         // 2026-11-30 (Johannes valde "Ja, som förslaget"): SBL Gustav I (13315) och sv. Wikipedia, Gustav Vasa. Anna Eriksdotter (Bielke) på Kalmar slott tar emot honom väl.
         // Vad han gör under sommaren är oklart (Peder Svarts berättelse om knektarna i Kalmar håller inte, eftersom Kalmar ger upp först tre månader senare), så han syns
@@ -51,8 +51,8 @@
       { id: 'kristian', namn: 'Kristian II', sort: 'kristian', sok: 'Kristian', kalla: 'sv. Wikipedia, Kristian II och Slaget vid Brännkyrka', stopp: [
         [1512, 1, 'kopenhamn', { mer: 'Kristian är son till kung Hans av Danmark och tronföljare i Danmark och Norge. Han vill ha Sverige tillbaka i unionen.' }],
         [1513, 2.7, 'kopenhamn', { mer: 'Kung Hans är död, och Kristian ska bli kung i Danmark och Norge. Han vill ha Sverige tillbaka i unionen, med sig själv som kung.' }],          // SBL Kristian II: Hans d. 20 febr 1513, Kristian vald sommaren 1513
-        [1518, 5.8, 'stockholm', { sjo: 'danmark', mer: 'Kristian II kommer själv med flotta och här och belägrar Stockholm från midsommar.' }],
-        [1518, 9.5, 'kopenhamn', { sjo: 'danmark', mer: 'Belägringen har misslyckats. Kristian seglar hem till Köpenhamn med sex svenska gisslan ombord.' }],
+        [1518, 6.75, 'stockholm', { sjo: 'danmark', mer: 'Kristian II kommer själv med flotta och här och belägrar Stockholm från midsommar.' }],
+        [1518, 10.2, 'kopenhamn', { sjo: 'danmark', mer: 'Belägringen har misslyckats. Kristian seglar hem till Köpenhamn med sex svenska gisslan ombord.' }],
         [1520, 5.5, 'stockholm', { sjo: 'danmark', mer: 'Kristian II kommer med sin flotta i slutet av maj, och Stockholm stängs in till lands och sjöss.' }]] },
       { id: 'trolle', namn: 'Gustav Trolle', sort: 'trolle', sok: 'Gustav Trolle', kalla: 'sv. Wikipedia, Gustav Trolle och Almarestäkets borg', stopp: [
         // Han syns först i steget om Stäket och sitter då redan på borgen (Johannes 2026-11-29: "Trolle ska väl redan vara där inne?"). SBL, Sten Sture d.y.
@@ -207,13 +207,17 @@
         [1611, 9.2, 'kalmar', { mer: 'Danskarna håller Kalmar och Öland.' }]] }
     ],
     0: [
+      // Datum (Johannes 2026-11-30: år och ordning måste stämma): en. Wikipedia Dano-Swedish War (1512–1520), efter Sundberg 2002: flottan seglar från Köpenhamn i maj 1517,
+      // bränner Västervik och Stegeholm på vägen, är vid Stockholm 3 augusti (Vädla). Västerviks kommun: flottan var på väg mot Stockholm. 1518: avsegling 6 juni, framme
+      // vid midsommar, Brännkyrka 27 juli (sv. Wikipedia), hem i början av oktober med gisslan. SBL Sten Sture d.y.: "En dansk eskader härjade längs Östersjökusten".
       { id: 'hDansk0', namn: 'Danska hären', steg: 'sVadla', har: { n: 9, slag: 'dansk' }, skepp: 4, flagga: 'danmark', alias: ['danska hären', 'danskarna', 'Kristians här'], kalla: 'sv. Wikipedia, Slaget vid Vädla, Slaget vid Brännkyrka och Slaget på Åsundens is', stopp: [
         [1517, 5, 'kopenhamn', { mer: 'Kristian II rustar en här och en flotta i Köpenhamn. De ska hjälpa ärkebiskopen Gustav Trolle.' }],
-        [1517, 6.8, 'vadla', { sjo: 'danmark', mer: 'Den danska hären har gått i land vid Vädla, nära Stockholm.' }],
-        [1517, 8.5, 'kopenhamn', { sjo: 'danmark', mer: 'Efter Vädla seglar danskarna hem till Köpenhamn.' }],
+        [1517, 5.8, 'vastervik', { sjo: 'danmark', harj: 'vastervik1517', mer: 'På väg mot Stockholm går danskarna i land vid Västervik. Staden och borgen Stegeholm brinner.' }],
+        [1517, 8.1, 'vadla', { sjo: 'danmark', mer: 'Den danska hären har gått i land vid Vädla, nära Stockholm.' }],
+        [1517, 8.6, 'kopenhamn', { sjo: 'danmark', mer: 'Efter Vädla seglar danskarna hem till Köpenhamn.' }],
         [1518, 6, 'kopenhamn', { mer: 'Kristian II samlar en ny och större här, och leder den själv.' }],
-        [1518, 7.5, 'brannkyrka', { sjo: 'danmark', mer: 'Danskarna har gått i land söder om Stockholm och vill belägra staden.' }],
-        [1518, 9.6, 'kopenhamn', { sjo: 'danmark', mer: 'Efter Brännkyrka seglar hären hem igen.' }],
+        [1518, 6.75, 'brannkyrka', { sjo: 'danmark', mer: 'Danskarna har kommit till Stockholm vid midsommar och vill belägra staden.' }],
+        [1518, 10.1, 'kopenhamn', { sjo: 'danmark', mer: 'Efter Brännkyrka seglar hären hem igen.' }],
         [1519, 12, 'halmstad', { sjo: 'danmark', mer: 'En stor här av legoknektar samlas i Halland, under Otto Krumpen.' }],
         [1520, 1.4, 'bogesund', { mer: 'Hären går över gränsen in i Västergötland. Vid Åsunden väntar Sten Stures folk.' }],
         [1520, 2.2, 'tiveden', { mer: 'Danskarna tar sig igenom skogarna i Tiveden, där svenskarna har fällt träd över vägen.' }],
@@ -227,10 +231,8 @@
       // SKBL Anna Bielke: hon försvarade Kalmar slott mot danskarna 1520; att Norbys skepp låg utanför Kalmar står hos Geijer (troligt). Inga andra orter: inget belägg.
       { id: 'fDansk0', namn: 'Danska flottan', steg: 'sStaket', flotta: 1, skepp: 3, flagga: 'danmark', alias: ['danska flottan', 'danska skepp', 'Norbys skepp'], kalla: 'DBL Søren Norby, Västerviks kommun och SBL Sten Sture d.y.', stopp: [
         [1517, 4, 'visby', { mer: 'Søren Norby håller Gotland åt Kristian II. Från Visby ger sig hans skepp ut på Östersjön.' }],
-        [1517, 5.2, 'vastervik', { sjo: 'danmark', harj: 'vastervik1517', mer: 'Danska skepp har kommit till Västervik. Staden och borgen Stegeholm brinner.' }],
-        [1517, 6.6, 'visby', { sjo: 'danmark', mer: 'Skeppen har härjat längs kusten och är tillbaka i Visby.' }],
         [1519, 7.6, 'borgholm', { sjo: 'danmark', harj: 'borgholm1519', mer: 'Søren Norby har tagit Borgholms slott på Öland.' }],
-        [1520, 1.8, 'kalmar', { sjo: 'danmark', mer: 'Danska skepp ligger utanför Kalmar. Anna Bielke håller slottet mot dem.' }]] }
+        [1520, 2.5, 'kalmar', { sjo: 'danmark', mer: 'Danska skepp ligger utanför Kalmar. Anna Bielke håller slottet mot dem.' }]] }
     ],
     1: [
       { id: 'hDansk1', namn: 'Danska hären', steg: 'brunnback', har: { n: 8, slag: 'dansk' }, flagga: 'danmark', alias: ['danska hären', 'danskarna'], kalla: 'sv. Wikipedia, Befrielsekriget', stopp: [
