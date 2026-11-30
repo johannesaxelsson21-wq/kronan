@@ -100,10 +100,19 @@
       uppsala1520: { fraga: 'Vad har hänt sedan Åsunden?', text: [
         'Vid Åsunden studsade en kanonkula upp från isen och träffade Sten Sture strax ovanför knät. Samma skott dödade hans häst. Han fördes i släde mot Stockholm.',
         'I Strängnäs bad han biskop Matthias att medla mellan honom och Gustav Trolle, och Gustav Trolle svarade att han var villig att försonas och svära Sten trohet. Det vet vi bara från en krönika som skrevs senare. Den 3 februari dog Sten Sture på Mälarens is.',
-        'Otto Krumpens här har bränt Bogesund, Falköping, Skövde och Skara i Västergötland.',
+        'Otto Krumpens här har bränt Bogesund och Falköping i Västergötland. Samma år brinner också Skövde och Skara.',
         'Hans änka Kristina Gyllenstierna tar befälet på Stockholms slott. Hon håller också Västerås, Kalmar, Nyköping och Finland, och hon skriver till allmogen i Södermanland och Rekarne.',
         'Den 6 mars hyllar de flesta herrarna Kristian i Uppsala. Danskarna under Otto Krumpen håller staden.',
         'Men bönderna ger inte upp. I Västerås samlas bönder och bergsmän med stöd från Dalarna och Stockholm, och i början av april tågar de mot Uppsala.'] },
+      // Fördjupning till nyhetsrutan efter Åsunden (nyheter.sAsunden.fd). Källor i kommentaren vid nyheter.sAsunden.
+      brander1520: { fraga: 'Hur illa brinner städerna?', text: [
+        'Bogesund bränns ner av danskarna, och stadens arkiv brinner upp.',
+        'Falköping bränns också av danskarna. Branden räknas som en av de tre stora bränderna i stadens äldre historia.',
+        'I Skövde brinner delar av staden.',
+        'En anteckning från samma år, som finns i Jönköpings rådhusarkiv, säger att Skara, Skövde och Falköping brändes ner.',
+        'Ingen källa berättar hur många hus som brann, om någon dog eller i vilken ordning städerna brann.',
+        'Bönderna på landet får betala brandskatt: pengar till hären för att den inte ska bränna deras gårdar. Den gäller socknarna, inte städerna.',
+        'Bogesund och Falköping bränns av danskarna en gång till, 1566.'] },
       stockholm1520: { fraga: 'Hur stängs Stockholm in?', text: [
         'Efter Sten Stures död tar Kristian själv befälet över kriget.',
         'Kalmar håller länge emot, men Søren Norby tar staden efter en lång belägring. Sedan seglar han till Stockholm.',
@@ -600,6 +609,22 @@
     // SBL Sten Sture d.y. (34642): kung Hans död 20 febr 1513, "S fick tidigt underrättelse om kungens död". SBL Kristian II (11768): hyllad som tronföljare i Danmark 1487
     // och Norge 1489, vald till dansk och norsk kung sommaren 1513 (därför "ska bli", inte "är"). SBL Svante Nilsson (34641): freden 1509, Hans eller Kristian som kung eller tribut.
     nyheter: {
+      // Västergötland bränns efter Åsunden (Johannes 2026-11-30: "brände danskarna de städerna? om de gjorde det så vill jag ha med det i spelet").
+      // sv. Wikipedia, Slaget på Åsundens is: "Detta innebar att vägen upp mot Mälardalen i princip stod öppen. Krumpens här brandskattade de västgötska socknarna och brände
+      // Bogesund (nuvarande Ulricehamn), Falköping, Skövde och Skara." sv. Wikipedia, Skövde: "År 1520 ... En av de danska härarna drog genom Västergötland och brände ner
+      // Skövde, Falköping, Skara och Bogesund (Ulricehamn)." sv. Wikipedia, Falköping: plundrades och brändes av danska trupper två gånger under 1500-talet. Brandskatt:
+      // pengar som en här kräver av en bygd för att inte bränna den (sv. Wikipedia, Brandskattning); den gällde socknarna, städerna brändes. Ingen källa säger att städerna
+      // vägrade betala, och inget om hur många hus som brann eller om döda: det sägs inte. Populär Historia 1/1994 ("Kamp om makt slutade i nederlag"): "Bogesund brändes ner,
+      // också stadens arkiv blev lågornas rov"; "Enligt en samtida notis i Jönköpings rådhusarkiv brändes också Skara, Skövde och Falköping ner". sv. Wikipedia, Sten Sture den
+      // yngres krig mot Danmark (Huldén 2008, s. 223): "Bogesund, Falköping, Skövde och Skara brändes". Ordningen och dagarna är inte kända.
+      // Kontrollerat 2026-11-30: Bohusläns museum rapport 2006:43 s. 7 (Bogesund): "Staden brändes av danskarna både vid detta tillfälle och år 1566". S:t Olofs kyrkas
+      // byggnadshistoria s. 9 (Falköping): "1520 och 1566 bränns staden av danskarna". RAÄ Medeltidsstaden 27 Falköping s. 8: "de tre stora bränderna 1520, 1566 och 1769".
+      // RAÄ Medeltidsstaden 28 Skövde s. 10: "Delar av stadens bebyggelse har enligt skriftligt källmaterial brandhärjats åren 1520, 1566" (säger inte av vem). Skara har
+      // bara Jönköpingsnotisen (Populär Historia) och Huldén; påståendet att Skara bara plundrades 1520 finns inte i källan det hänvisade till. Därför säger texten bara att
+      // danskarna bränner Bogesund och Falköping och att Skövde och Skara brinner samma år (Johannes valde "Alla fyra, försiktig text" 2026-11-30).
+      // brand: bränderna i varld.js BRANDER som kameran visar först, rutan kommer sedan, rutan kommer sedan (ui.js, varld.js _brander). Johannes valde detta 2026-11-30 ("Ruta och rök på kartan").
+      sAsunden: { plats: 'Västergötland', ar: 'Vintern 1520', brand: 'vg1520', fd: 'brander1520',
+        text: 'Kristians här drar vidare norrut och bränner Bogesund och Falköping. Samma år brinner också Skövde och Skara. Bönderna runt omkring måste betala för att slippa få sina gårdar brända.' },
       // Vad som händer med Gustav Trolle efter riksmötet (Johannes 2026-11-30: spelet ska berätta det). sv. Wikipedia, Stäkets rivning: "Ärkebiskopen tvingades kapitulera
       // före årsskiftet 1518 och fängslades"; sv. Wikipedia, Gustav Trolle: "tillfångatogs Trolle och avsattes". SBL Sten Sture d.y. (34642): riksmötet nov 1517 dömde honom
       // från ämbetet, Stäket skulle rivas. Var han hölls fången skiljer sig mellan källorna (Västerås slott resp. Stockholm), därför nämns ingen plats.

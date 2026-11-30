@@ -618,7 +618,37 @@
       // rök ur skorstenar och hyttor, gnistor ur eldar
       smokeAcc += dt; if (smokeAcc > 0.22) { smokeAcc = 0; const c = Scene.cam; for (const s of B.smoke) { if (Math.abs(s.x - c.x) > c.d * 1.2 + 10 || Math.abs(s.z - c.z) > c.d + 10) continue; if (!S.bas[s.bas] && s.slag !== 'eld') { if (Math.random() < 0.5) continue; } if (s.slag === 'eld') Fx.gnista(s.x, s.y, s.z); else if (Math.random() < 0.7) Fx.rok(s.x, s.y, s.z, false); }
         for (const u in S.uppror) if (S.uppror[u]) for (const id of D.UPPROR[u].baser) if (S.bas[id]) { const p = R.P[id]; Fx.rok(p.x + (Math.random() - 0.5) * 2, p.y + 0.4, p.z + (Math.random() - 0.5) * 2, true); } }
+      W._brander(dt);
       for (const k in dekor) { const g = dekor[k]; if (g && g.userData && Array.isArray(g.userData.skepp)) g.userData.skepp.forEach((s, i) => { s.position.y = 0.02 + Math.sin(t * 1.3 + i) * 0.025; s.rotation.z = Math.sin(t * 1.1 + i * 2) * 0.04; }); }
+    },
+    // Bränder på kartan. Varje rad är en händelse: orterna som brinner [lon, lat, namn] och när de brinner (nar). Fler härjningar läggs till som nya rader, och
+    // W.tand(lon, lat, sek) tänder en brand som slocknar av sig själv (för härjningar som ska ske live medan man spelar).
+    // vg1520: Västergötland efter Åsunden (Johannes 2026-11-30: "brände danskarna de städerna? om de gjorde det så vill jag ha med det i spelet"). Källor i fordjup.js,
+    // nyheter.sAsunden. Alla fyra brinner samtidigt, eftersom ordningen och dagarna inte är kända. Röken syns från slaget tills det blir vår (steget mot Uppsala).
+    BRANDER: {
+      vg1520: { orter: [[13.42, 57.79, 'Bogesund'], [13.55, 58.17, 'Falköping'], [13.85, 58.39, 'Skövde'], [13.44, 58.39, 'Skara']],          // Bogesund som i data.js, de andra som i orter.js
+        nar: S => S.varld === 0 && S.nasta === idx('sUppsala') && W._fore(1520, 3.5) },
+    },
+    _fore(ar, man) { const k = V.kalender && V.kalender(); return !k || k.ar < ar || (k.ar === ar && k.man < man); },          // före den månaden i spelets kalender
+    _brP: {}, _tanda: [],
+    _brandP(id) { return W._brP[id] || (W._brP[id] = W.BRANDER[id].orter.map(q => { const w = Geo.toWorld(q[0], q[1]); return { x: w[0], z: w[1], y: Geo.groundAt(w[0], w[1]), namn: q[2] }; })); },
+    brinner(id) { const b = W.BRANDER[id]; return !!b && !G.s.slut && !!b.nar(G.s); },
+    tand(lon, lat, sek) { const w = Geo.toWorld(lon, lat); W._tanda.push({ x: w[0], z: w[1], y: Geo.groundAt(w[0], w[1]), slut: performance.now() + (sek || 60) * 1000 }); },
+    // Kamerans väg i en nyhet om bränder: först den första orten, sedan mitt emellan de andra.
+    brandVy(id) { if (!W.brinner(id)) return null; const P = W._brandP(id), n = P.length > 1 ? P.slice(1) : P; return [P[0], { x: n.reduce((a, p) => a + p.x, 0) / n.length, z: n.reduce((a, p) => a + p.z, 0) / n.length }]; },
+    _brander(dt) {
+      W._brAcc = (W._brAcc || 0) + dt; if (W._brAcc < 0.08) return; W._brAcc = 0; const c = Scene.cam, r = Math.random, nu = performance.now();
+      if (W._tanda.length) W._tanda = W._tanda.filter(p => p.slut > nu);
+      const P = W._tanda.slice(); for (const id in W.BRANDER) if (W.brinner(id)) P.push(...W._brandP(id));
+      for (const p of P) {
+        if (Math.abs(p.x - c.x) > c.d * 1.4 + 12 || Math.abs(p.z - c.z) > c.d * 1.2 + 12) continue;
+        for (let k = 0; k < 3; k++) {          // det brinner på flera ställen bland husen samtidigt
+          const a = r() * 6.283, d = 0.2 + r() * 1.5, x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d * 0.8, y = Geo.groundAt(x, z);
+          Fx.spawn({ x, y: y + 0.25, z, vx: (r() - 0.5) * 0.15, vy: 0.7 + r() * 0.6, vz: (r() - 0.5) * 0.15, size: 0.8 + r() * 0.6, grow: -1.1, r: 1, gr: 0.22 + r() * 0.35, b: 0.04, a: 1, max: 0.5 + r() * 0.35 });          // lågor, röda till gula
+          if (k < 2) Fx.spawn({ x, y: y + 0.9, z, vx: 0.16 + r() * 0.1, vy: 1.2 + r() * 0.5, vz: (r() - 0.5) * 0.08, size: 0.3, grow: 0.42, r: 0.11, gr: 0.1, b: 0.1, a: 0.5, max: 3.8 + r() * 1.2 });          // svart rök som stiger högt och driver med vinden
+          if (r() < 0.5) Fx.gnista(x, y + 0.4, z);
+        }
+      }
     },
     // Vem som rider rundan mellan platserna: du själv (Johannes 2026-11-26: "det var roligare när man åkte runt mellan städerna").
     // Som Kristina är du instängd i Stockholm, och då är det ett bud som rider ut med dina brev.

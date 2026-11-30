@@ -762,7 +762,16 @@
       // En nyhet mellan stegen (js/fordjup.js, nyheter; Johannes 2026-11-29: kung Hans död 1513 ska synas i spelet): en egen berättelseruta direkt efter stegets ruta,
       // med Läs mer till en fördjupning. Stegen och ekonomin påverkas inte.
       const nyh = V.FORDJUP && V.FORDJUP.nyheter && V.FORDJUP.nyheter[u.id];
-      if (nyh && !V.tyst) { const sen = UI.efter; UI.efter = () => { UI.efter = sen; UI.berattar(nyh.plats, nyh.ar, nyh.text, [], nyh.fd ? () => UI.fordjup(nyh.fd) : null); UI._logga && UI._logga('<b>' + nyh.ar + '.</b> ' + nyh.text); }; }
+      if (nyh && !V.tyst) { const sen = UI.efter; UI.efter = () => {
+        UI.efter = sen; const visa = () => { UI.berattar(nyh.plats, nyh.ar, nyh.text, [], nyh.fd ? () => UI.fordjup(nyh.fd) : null); UI._logga && UI._logga('<b>' + nyh.ar + '.</b> ' + nyh.text); };
+        // Se först, läs sen (Johannes 2026-11-29): kameran flyger dit det brinner, och rutan kommer när man har sett röken. Efteråt flyger den hem igen.
+        const W = V.Varld, m = nyh.brand && W && W.brandVy && W.brandVy(nyh.brand);
+        if (!m) { visa(); return; }
+        const framme = f => { let t = 0; const k = () => { if (V.Scene.cam.fly && ++t < 300) { setTimeout(k, 100); return; } f(); }; setTimeout(k, 300); };          // när kameran har landat
+        W._foljPaus = performance.now() + 90000; V.Scene.flyTo(m[0].x, m[0].z + 2, 30, 2.4);          // först Bogesund
+        framme(() => setTimeout(() => { V.Scene.flyTo(m[1].x, m[1].z + 12, 44, 3.2); framme(() => setTimeout(visa, 1400)); }, 1800));          // sedan norrut över de andra städerna, och rutan kommer under dem
+        UI.efter = () => { UI.efter = sen; if (sen) sen(); W._foljPaus = 0; const h = W.gustavVid(); V.Scene.flyTo(h.x, h.z + 1.5, 34, 2.4); };
+      }; }
     },
     // Rutan i början: vem du är, hur läget ser ut och vad du ska göra. Går att ta fram igen med frågetecknet.
     forklara(varld, igen) {
