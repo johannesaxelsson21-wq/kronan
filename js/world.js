@@ -6,12 +6,13 @@
 
   // Gläntorna (V.Varld.fri): upp till FRI_N kapslar, en sträcka med en bredd (x1, z1, x2, z2 i uFri, radien i uFriR). Positiv radie: trädet kliver åt sidan,
   // ut mot kanten, och blir lite mindre ju längre in det stod. Negativ radie: trädet krymper bort. Samma kod i trädens färg, skuggor och djupbilden (efterbild.js).
-  const FRI_N = 12, FRI_DEKL = 'uniform vec4 uFri[' + FRI_N + ']; uniform float uFriR[' + FRI_N + '];',
+  // FRI_N = hur många gläntor man lämnar in åt gången; skuggan får FRI_GPU platser, så att spåren där någon har gått (fri() nedan) ryms med.
+  const FRI_N = 12, FRI_GPU = 24, FRI_DEKL = 'uniform vec4 uFri[' + FRI_GPU + ']; uniform float uFriR[' + FRI_GPU + '];',
     FRI_GLSL = '{ vec2 fip = instanceMatrix[3].xz; float fri = 1.0; vec2 friU = vec2(0.0);\n' +
-      ' for (int i = 0; i < ' + FRI_N + '; i++) { float fr = uFriR[i]; if (fr == 0.0) break; vec4 fq = uFri[i]; vec2 pa = fip - fq.xy, ba = fq.zw - fq.xy; vec2 fv = pa - ba * clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0); float fd = length(fv);\n' +
+      ' for (int i = 0; i < ' + FRI_GPU + '; i++) { float fr = uFriR[i]; if (fr == 0.0) break; vec4 fq = uFri[i]; vec2 pa = fip - fq.xy, ba = fq.zw - fq.xy; vec2 fv = pa - ba * clamp(dot(pa, ba) / max(dot(ba, ba), 0.0001), 0.0, 1.0); float fd = length(fv);\n' +
       '  if (fr < 0.0) fri = min(fri, smoothstep(-fr * 0.5, -fr, fd));\n' +
       '  else if (fd < fr) { float fk = 1.0 - fd / fr; vec2 fp = (fd > 0.001 ? fv / fd : vec2(0.7071)) * (fr - fd) * 0.85; if (dot(fp, fp) > dot(friU, friU)) friU = fp; fri = min(fri, 1.0 - 0.55 * fk); } }\n' +
-      ' transformed *= fri;\n' +
+      ' transformed.y -= (1.0 - fri) * 1.25; transformed.xz *= 0.6 + 0.4 * fri;\n' +
       ' if (dot(friU, friU) > 0.0) { vec3 fo = vec3(friU.x, 0.0, friU.y); vec3 c0 = instanceMatrix[0].xyz, c1 = instanceMatrix[1].xyz, c2 = instanceMatrix[2].xyz; transformed += vec3(dot(c0, fo) / dot(c0, c0), dot(c1, fo) / dot(c1, c1), dot(c2, fo) / dot(c2, c2)); } }';
   // Ett tryck på kartan (js/peta.js, Johannes 2026-11-29: "trycka på saker i kartvärlden och få en reaktion"): träden kring trycket svajar till,
   // de närmaste först och mest, och flaggorna fladdrar. uPeta = (x, z, när, radie), upp till PETA_N tryck på en gång. Samma kod i trädens färg,
@@ -33,7 +34,7 @@
 
   // Gemensamma värden som alla färgprogram läser (tid, årstid, sol).
   const U = V.U = {
-    uFri: { value: Array.from({ length: FRI_N }, () => new THREE.Vector4()) }, uFriR: { value: new Float32Array(FRI_N) },          // gläntor kring dem som rör sig, så att ingen går genom ett träd (se FRI_GLSL)
+    uFri: { value: Array.from({ length: FRI_GPU }, () => new THREE.Vector4()) }, uFriR: { value: new Float32Array(FRI_GPU) },          // gläntor kring dem som rör sig, så att ingen går genom ett träd (se FRI_GLSL)
     uPeta: { value: Array.from({ length: PETA_N }, () => new THREE.Vector4()) },          // tryck på kartan som får träd och flaggor att röra sig (se PETA_TRAD)
     uTime: { value: 0 }, uSnow: { value: 0 }, uGreen: { value: 1 }, uAutumn: { value: 0 }, uBare: { value: 0 }, uIce: { value: 0 }, uCloud: { value: 1 },
     uCropCol: { value: v3('#7fae3a') }, uCropAmt: { value: 1 }, uMap: { value: new THREE.Vector2(Geo.W, Geo.H) }, uParch: { value: v3('#e6d7b8') },
@@ -178,8 +179,11 @@
           col = mix(col, snowC, snow);
           float riv = smoothstep(0.3, 0.55, paint.r);
           vec3 rc = cRiver * (0.8 + 0.35 * vnoise(p * 3.0 + vec2(uTime * 0.4, uTime * 0.15)));
-          rc = mix(rc, mix(cSnow, cIce, 0.5) * (0.95 + 0.06 * n3), smoothstep(0.55, 0.8, s));
-          col = mix(col, col * 0.72, smoothstep(0.08, 0.3, paint.r) * (1.0 - snow * 0.7));      // strandbrink
+          // istäcket på älvarna och de smala sjöarna (Åsunden): blåaktig is med strimmor av snö, så att man ser att det är is och inte mark (Johannes 2026-11-30)
+          float strimma = smoothstep(0.55, 0.85, vnoise(p * vec2(1.6, 5.0) + 3.0)) * 0.3;
+          vec3 isC = mix(mix(cIce, cRiver, 0.62) * (0.9 + 0.12 * n3), cSnow * 0.97, strimma);
+          rc = mix(rc, isC, smoothstep(0.55, 0.8, s));
+          col = mix(col, col * 0.72, smoothstep(0.08, 0.3, paint.r) * (1.0 - snow * 0.35));      // strandbrink, också med snö
           col = mix(col, rc, riv);
           float cl = smoothstep(0.5, 0.75, fbm(p * 0.017 + uTime * vec2(0.011, 0.005)));
           col *= 1.0 - 0.28 * cl * uCloud;
@@ -370,7 +374,24 @@
       return ut;
     },
     traNara(x, z, r) { let b = null; for (const t of this.traden(x, z, r)) if (!b || t.d < b.d) b = t; return b; },
-    fri(lista) { const v = U.uFri.value, r = U.uFriR.value; for (let k = 0; k < FRI_N; k++) { const q = lista[k]; if (q) { v[k].set(q[0], q[1], q[2], q[3]); r[k] = q[4]; } else { v[k].set(0, 0, 0, 0); r[k] = 0; } } },          // q = [x1, z1, x2, z2, radie], en punkt har x2 = x1 och z2 = z1
+    // q = [x1, z1, x2, z2, radie], en punkt har x2 = x1 och z2 = z1. Gläntorna följer figurerna mjukt (Johannes 2026-11-30: "träden ... blir små
+    // och stora väldigt snabbt ibland när man går nära, gör att om man gått där så är de nere i marken lite och sen poppar upp"): trädet sjunker
+    // ner i marken i stället för att krympa (FRI_GLSL), en ny glänta sjunker in på en kvarts sekund i stället för på en gång, där någon har gått
+    // ligger ett spår kvar (en kapsel längs vägen) som släpper träden sakta på två sekunder, och en glänta som försvinner släpper också sakta.
+    fri(lista) {
+      const nu = performance.now() / 1000, F = this._friSpar || (this._friSpar = { akt: [], spar: [], t: nu }), dt = Math.max(0, Math.min(0.1, nu - F.t)), SLAPP = 2.0; F.t = nu;
+      const akt = [];
+      for (const q of lista) { if (!q) continue; const mx = (q[0] + q[2]) / 2, mz = (q[1] + q[3]) / 2, punkt = q[0] === q[2] && q[1] === q[3];
+        let b = null, bd = 1.2; for (const p of F.akt) { if (p.tagen || Math.sign(p.q[4]) !== Math.sign(q[4])) continue; const d = Math.hypot(p.mx - mx, p.mz - mz); if (d < bd) { bd = d; b = p; } }
+        const n = { q, mx, mz, s: b ? Math.min(1, b.s + dt / 0.25) : 0.1, ank: b ? b.ank : [mx, mz] }; if (b) b.tagen = true;
+        if (punkt && Math.hypot(n.ank[0] - mx, n.ank[1] - mz) > 0.7) { F.spar.push({ q: [n.ank[0], n.ank[1], mx, mz, q[4]], t: nu }); n.ank = [mx, mz]; }          // spåret efter den som gick
+        akt.push(n); }
+      for (const p of F.akt) if (!p.tagen && p.s > 0.05) F.spar.push({ q: [p.q[0], p.q[1], p.q[2], p.q[3], p.q[4] * p.s], t: nu });          // gläntan som försvann
+      F.akt = akt; F.spar = F.spar.filter(o => nu - o.t < SLAPP).slice(-48);
+      const ut = akt.map(n => [n.q[0], n.q[1], n.q[2], n.q[3], n.q[4] * n.s]);
+      for (let i = F.spar.length - 1; i >= 0 && ut.length < FRI_GPU; i--) { const o = F.spar[i], s = 1 - (nu - o.t) / SLAPP; ut.push([o.q[0], o.q[1], o.q[2], o.q[3], o.q[4] * s]); }
+      const v = U.uFri.value, r = U.uFriR.value, ut2 = ut.filter(q => q[4]); for (let k = 0; k < FRI_GPU; k++) { const q = ut2[k]; if (q && q[4]) { v[k].set(q[0], q[1], q[2], q[3]); r[k] = q[4]; } else { v[k].set(0, 0, 0, 0); r[k] = 0; } }
+    },
     build(scene, clear, roads) {
       Geo.init(); Paint.init();
       for (const r of Geo.G.rivers) Paint.river(r.pts, r.w);

@@ -5,7 +5,7 @@
   const V = window.VASA, Geo = V.Geo, D = V.DATA, G = V.Game, R = V.Rike, B = V.Bygge, Folk = V.Folk, Fx = V.Fx, World = V.World, Scene = V.Scene;
   const tomt = {}, grp = {}, steg = {}, flagga = {}, pops = [], vandrare = {}, hop = [], dekor = {};
   // Åsunden (geo.js EGNA_ALVAR) är bredare än älvarna, så träden hålls borta längs hela sjön med gläntor (2026-11-29). Samma mittlinje och bredd som där.
-  if (R && R.clearings) { const c0 = R.clearings; R.clearings = function () { const c = c0.apply(this, arguments); try { for (const [w, L] of [[0.55, [13.403,57.799, 13.388,57.775, 13.385,57.755]], [0.85, [13.385,57.755, 13.386,57.738, 13.387,57.722, 13.385,57.705]], [0.6, [13.385,57.705, 13.365,57.696, 13.345,57.690, 13.330,57.684]]]) for (let k = 0; k + 3 < L.length; k += 2) { const a = Geo.toWorld(L[k], L[k + 1]), b = Geo.toWorld(L[k + 2], L[k + 3]); for (let s = 0; s < 1; s += 0.2) c.push({ x: a[0] + (b[0] - a[0]) * s, z: a[1] + (b[1] - a[1]) * s, r: w * 0.75 }); } } catch (e) { /* kartan inte klar */ } return c; }; }
+  if (R && R.clearings) { const c0 = R.clearings; R.clearings = function () { const c = c0.apply(this, arguments); try { for (const [w, L] of [[0.65, [13.403,57.799, 13.388,57.775, 13.385,57.755]], [1.0, [13.385,57.755, 13.386,57.738, 13.387,57.722, 13.385,57.705]], [0.71, [13.385,57.705, 13.365,57.696, 13.345,57.690, 13.330,57.684]]]) for (let k = 0; k + 3 < L.length; k += 2) { const a = Geo.toWorld(L[k], L[k + 1]), b = Geo.toWorld(L[k + 2], L[k + 3]); for (let s = 0; s < 1; s += 0.2) c.push({ x: a[0] + (b[0] - a[0]) * s, z: a[1] + (b[1] - a[1]) * s, r: w * 0.85 }); } } catch (e) { /* kartan inte klar */ } return c; }; }
   let scene, route = [], gseg = 0, gd = 0, lopare = [], vis = null, sistaBas = 'mora', smokeAcc = 0, paintDirty = false, pre = null, skattVis = null;
   // de sista 'max' enheterna av en väg (skattetruppen går inte genom halva riket)
   function svans(pts, max) { let d = 0; for (let k = pts.length - 1; k > 0; k--) { d += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); if (d >= max) return pts.slice(k - 1); } return pts; }
@@ -505,6 +505,7 @@
     },
     _slutVis() {
       if (!vis) return; V.Gustav.slass = 0; V.Gustav.stupad = false; W._foljVis = null;
+      if (vis.isMark && V.Filmstad) { V.Filmstad.aterMark(vis.isMark); paintDirty = true; } if (vis.isFri && W.friExtra) W.friExtra = W.friExtra.filter(q => vis.isFri.indexOf(q) < 0);          // isen tillbaka som sjön är
       V.slagZon = null; Scene.cam.maxD = 560; (vis.flSkepp || []).forEach(s => scene.remove(s)); if (vis.flIn) { vis.flIn.skepp.forEach(s => scene.remove(s)); vis.flIn.folk.forEach(m => Folk.remove(m)); } vis.enh.forEach(e => Folk.remove(e)); vis.fi.forEach(e => Folk.remove(e)); vis.skepp.forEach(s => scene.remove(s)); (vis.fiende || []).forEach(s => scene.remove(s)); (vis.lagerM || []).forEach(m => scene.remove(m));
       if (vis.fana) scene.remove(vis.fana); if (vis.fana2) scene.remove(vis.fana2); if (vis.stallning) scene.remove(vis.stallning); vis = null;
     },
@@ -1005,6 +1006,7 @@
       for (let k = 0; k < n; k++) { const e = Folk.add(pts[0][0], pts[0][1], u.egnaSlag || (S.sold > 0 && k % 5 === 0 ? 'knekt' : 'bonde'), { pike: k % 2 === 0, rad: Math.floor(k / vis.kol), kol: k % vis.kol - (vis.kol - 1) / 2, gar: true }); e.br = platser[k][0]; e.bk = platser[k][1]; vis.enh.push(e); }
       const f = B.flagga(S.titel === 'Kung' || S.varld === 0 ? 'sverige' : 'vasa'); f.scale.setScalar(0.8); scene.add(f); vis.fana = f;
       vis.stopS = W._slagPlats(u, pts, n, m);          // slagfältet ligger där inga hus står (Johannes 2026-11-28: "Fighten sker i husen")
+      W._isBred(u);          // Åsunden: isen syns bredare där danskarna kommer
       if (m) { const e = R.along(vis.pts, vis.stopS), fx = Math.sin(e.ang), fz = Math.cos(e.ang), sx = Math.cos(e.ang), sz = -Math.sin(e.ang), g0 = 2.2 + (u.strid === 'pilar' ? 0.6 : 0);          // mitt emot där de egna stannar och åt samma håll, så att leden står rakt mot varandra (2026-11-28: förut kunde de hamna snett i varandra där vägen svänger). Vid Brunnbäck står de på andra stranden
         for (let k = 0; k < m; k++) { const r = Math.floor(k / vis.bredd), c = k % vis.bredd - (vis.bredd - 1) / 2, x = e.x + fx * (g0 + r * 0.4) + sx * c * 0.32, z = e.z + fz * (g0 + r * 0.4) + sz * c * 0.32, q = Folk.add(x, z, u.fiendeSlag || 'dansk', { pike: k % 2 === 0, ang: e.ang + Math.PI }); q.bx = x; q.bz = z; q.br = r; vis.fi.push(q); } }
       // Slagen 2026-11-28 (Johannes: "varje klick är att man dödar en motståndare"): de riktiga antalen, en figur för ungefär fyrtio man där inget annat står (u.antal)
@@ -1094,6 +1096,14 @@
     },
     _ledigt(U, x, z, marg) { const C = U.C, g = Math.ceil((marg || 0) / C); const gx = Math.floor(x / C), gz = Math.floor(z / C); for (let a = -g; a <= g; a++) for (let c = -g; c <= g; c++) if (U.has((gx + a) + ',' + (gz + c))) return false; return true; },
     // Var längs vägen slaget ska stå: så nära målet som möjligt där varken de egna leden, gapet eller fiendens led står i ett hus. Svaret är sträckan längs vägen där de egnas främsta led stannar.
+    // Isen på Åsunden under slaget 1520 (Johannes 2026-11-30: "Gör blå is med lite snödrev"): sjön är 2,4 km bred, men leden är ritade mycket
+    // större, så isen målas bredare längs vägen danskarna kommer över isen (vis.isVag) och tas bort efter slaget. Träden där sjunker undan.
+    _isBred(u) {
+      if (!u.paIs || !vis || !vis.isVag) return; const v = vis.isVag, Fs = V.Filmstad, P = World.Paint; if (!Fs || !P) return;
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; v.forEach(q => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); });
+      vis.isMark = Fs.sparaMark((x0 + x1) / 2, (z0 + z1) / 2, Math.max(x1 - x0, z1 - z0) / 2 + 3); P.river(v, 2.6); P.commit(); paintDirty = true;
+      vis.isFri = v.map(q => [q[0], q[1], 1.9]); W.friExtra = (W.friExtra || []).concat(vis.isFri);
+    },
     _slagPlats(u, pts, n, m) {
       W._U = null; const len = R.length(pts), s0 = Math.max(0, len - 0.9); if (!u.strid || u.slag === 'flotta') return s0;
       const end = R.along(pts, len), U = W._upptaget(end.x, end.z, 28); if (!U.size && !u.tillSkepp && !u.paIs) return s0; W._U = U; if (u.typ === 'overfall') return s0;          // överfallet har sin egen uppställning (_overfallStart)

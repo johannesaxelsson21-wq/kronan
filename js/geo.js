@@ -786,9 +786,10 @@
     // vatten?" Förut målade varld.js dit en stor rund sjö kring vägen in mot Bogesund, ett steg före slaget). Den är smal, under en ruta bred, så den ritas som
     // älvarna: mittlinjen och bredden efter sjöns kontur i OpenStreetMap (Åsunden, Ulricehamn), förenklad, från Bogesund söderut; mitten 57,70 N 13,35 Ö och
     // ytan 32,7 km² (sv. Wikipedia, Åsunden, Västergötland). Bredast i mitten. Vatten på sommaren, is på vintern; varld.js håller den fri från träd.
-    { name: 'Åsunden', w: 0.55, p: [13.403,57.799, 13.388,57.775, 13.385,57.755] },
-    { name: 'Åsunden', w: 0.85, p: [13.385,57.755, 13.386,57.738, 13.387,57.722, 13.385,57.705] },
-    { name: 'Åsunden', w: 0.6, p: [13.385,57.705, 13.365,57.696, 13.345,57.690, 13.330,57.684] }
+    // Bredden 2026-11-30 (Johannes: sjön syntes knappt): bredderna 0,55/0,85/0,6 gav 27,6 km², nu 1,18 gånger bredare så att ytan blir 32,7 km² som i verkligheten.
+    { name: 'Åsunden', w: 0.65, p: [13.403,57.799, 13.388,57.775, 13.385,57.755] },
+    { name: 'Åsunden', w: 1.0, p: [13.385,57.755, 13.386,57.738, 13.387,57.722, 13.385,57.705] },
+    { name: 'Åsunden', w: 0.71, p: [13.385,57.705, 13.365,57.696, 13.345,57.690, 13.330,57.684] }
   ];
 
   // Landskap som styr höjd, kupering, skog och åker: [lon, lat, radie i grader, värde]
