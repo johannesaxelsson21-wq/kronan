@@ -26,11 +26,14 @@
         'Som sin far söker han stöd hos bönderna och borgarna, och hos fogdarna och häradshövdingarna som har lovat honom trohet.'] },
       // SBL Sten Sture d.y. (34642): Jakob Ulvsson avträdde till förmån för Gustav Trolle; frågan om Stäkets län var kronans eller kyrkans; Trolle utverkade i Rom bullor
       // om kyrkans äganderätt och rätt att hålla väpnade knektar, och vigdes där; S belade länet med kvarstad; Trolle kallade det "ett rov från kyrkan" och ställde som villkor
-      // för en trohetsförsäkran att S erkände kyrkans äganderätt.
+      // för en trohetsförsäkran att S erkände kyrkans äganderätt. 2026-11-30 (Johannes: det som inte är med ska in i texterna, inte som nya steg): "Jakob Ulvsson sökte medla
+      // men S föredrog att i spetsen för en skara honom trogna rådsmedlemmar uppsöka ärkebiskopen i Uppsala domkyrka. Vid mötet vidhöll Gustav Trolle sin ståndpunkt medan
+      // S krävde trohetsförsäkringar" (före rådsmötet i Södertälje sommaren 1516).
       staket: { fraga: 'Vad gäller striden om Stäket?', text: [
         'Den gamle ärkebiskopen Jakob Ulvsson har lämnat sitt ämbete till Gustav Trolle. Ärkebiskoparna har haft borgen Stäket och länet runt den. Men är länet kyrkans, eller är det rikets?',
         'Gustav Trolle har varit i Rom och blivit vigd där. Påven har gett honom brev på att Stäket är kyrkans, och rätt att hålla egna knektar.',
-        'Sten Sture har lagt beslag på länet tills saken är avgjord. Ärkebiskopen kallar det ett rov från kyrkan, och han vill inte svära Sten trohet förrän Stäket erkänns som kyrkans.'] },
+        'Sten Sture har lagt beslag på länet tills saken är avgjord. Ärkebiskopen kallar det ett rov från kyrkan, och han vill inte svära Sten trohet förrän Stäket erkänns som kyrkans.',
+        'Den gamle ärkebiskopen Jakob försökte medla. Men Sten Sture gick i stället med flera av rådets herrar till Gustav Trolle i Uppsala domkyrka och krävde att han skulle svära honom trohet. Ärkebiskopen stod fast vid sitt.'] },
       // Läs mer till nyheten februari 1513 (nyheter.sAbo nedan). SBL Kristian II (11768): f 2 juli 1481; ståthållare i Norge 1506–12, "där han i faderns anda med kraft
       // hävdade kungamakten, i sin handelspolitik anknöt till holländarna o gynnade borgarståndet på aristokratins bekostnad", influerad av köpmansänkan från Amsterdam Sigbrit
       // Willemsson; "ledde 11 ett omfattande härnadståg i västra Sverige, då Skara o Jönköping plundrades". Han är 31 år i februari 1513.
@@ -47,10 +50,13 @@
         'Här hemma har rådet till slut godtagit att Sten Sture styr riket.'] },
       // SBL Sten Sture d.y. (34642): kung Hans dog 20 febr 1513; i recessen i Malmö 1513 kallas Kristian "utvald konung till Sverige"; vid rådsmötet i Södertälje 1516
       // kallades han inte längre utvald kung till Sverige. data.js: Kristian vill ha riket tillbaka i unionen med sig själv som kung; danskarna undsätter ärkebiskopen.
+      // 2026-11-30: "Inför angreppet på Sverige 1517 hade han fått ärkebiskop Birger i Lund att bannlysa S för behandlingen av Gustav Trolle, något S satt sig över";
+      // "En dansk eskader härjade längs Östersjökusten och en dansk häravdelning gick till angrepp på Sthlm" (SBL 34642).
       kristian: { fraga: 'Varför lägger sig Kristian II i?', text: [
         'Kristian II har varit kung i Danmark och Norge sedan 1513, då hans far kung Hans dog. Han vill att Sverige ska tillbaka i unionen, med honom som kung.',
         'I fredsavtalet från Malmö 1513 står Kristian som Sveriges utvalde kung. Men sedan förra året kallar rådet honom inte längre så.',
-        'Ärkebiskopen och hans far Erik Trolle har förhandlat med honom i hemlighet.'] },
+        'Ärkebiskopen och hans far Erik Trolle har förhandlat med honom i hemlighet.',
+        'Inför anfallet har Kristian fått ärkebiskop Birger i Lund att bannlysa Sten Sture för hur han behandlar Gustav Trolle. Sten bryr sig inte om det. Danska skepp härjar längs Östersjökusten.'] },
       // Tillagt 2026-11-29 (Johannes: "fördjupning på alla, så att man kan lära sig mer"): resten av förspelets steg.
       // SBL Sten Sture d.y. (34642): slottsloven på alla slott i riket utom ett var ställd på S, "ett verk av Svante Nilsson"; slottshövitsmännen hans främsta
       // stödgrupp; fatabursorganisationen med häradshövdingar och fogdar; rådet förbjöd bönderna att leverera skatt till slotten. sv. Wikipedia, Slottslän.
@@ -79,13 +85,22 @@
         'I maj seglar den danska flottan från Köpenhamn mot Stockholm. Den 3 augusti är den framme, och soldaterna går i land på Djurgårdslandet vid Gärdet, strax intill staden.',
         'De ska undsätta ärkebiskopen Gustav Trolle. Sedan förra året sitter han instängd i sin borg Stäket i Mälaren, och Sten Stures män belägrar den.',
         'Vägen till borgen går förbi Stockholm. Sten Sture går ut från staden med sina ryttare för att möta danskarna innan de når fram.'] },
+      // 2026-11-30: SBL 34642: S hade "inga möjligheter att värva utländska knektar. Inför slutuppgörelsen med Kristian 1519 bortföll möjligheten helt sedan kungen förmått
+      // hansestäderna att förbjuda svenska värvningar."
       asunden1520: { fraga: 'Varför anfaller Kristian nu?', text: [
         'Det hänger ihop med Stäket. Hösten 1517 avsatte riksmötet ärkebiskopen Gustav Trolle och beslöt att hans borg skulle rivas. Nu är den riven. Men enligt kyrkans lag får bara påven avsätta en ärkebiskop.',
         'Därför har kyrkan lyst bann över Sten Sture och hans män, och hela Sverige ligger under interdikt. Kristian kan säga att han går i krig för kyrkans sak.',
-        'Han har hyrt vältränade knektar i Nordtyskland. Mitt i vintern går hans här under Otto Krumpen från Halland in i Västergötland, upp genom Ätrans dal.',
+        'Han har hyrt vältränade knektar i Nordtyskland. Sten Sture kan inte göra detsamma. Han har inte pengar till det, och Kristian har fått de tyska hansestäderna att förbjuda svenskarna att värva knektar hos dem.',
+        'Mitt i vintern går Kristians här under Otto Krumpen från Halland in i Västergötland, upp genom Ätrans dal.',
         'Sten Sture rider till Västergötland för att leda försvaret. Hans här samlas vid Bogesund, på norra stranden av den frusna sjön Åsunden.'] },
+      // 2026-11-30: sv. Wikipedia, Slaget på Åsundens is: "en kanonkula som studsade upp från isen och träffade honom strax ovanför ena knäet, skottet dödade också hans häst";
+      // "Krumpens här brandskattade de västgötska socknarna och brände Bogesund (nuvarande Ulricehamn), Falköping, Skövde och Skara". SBL 34642: "I Strängnäs sammanträffade S
+      // – enligt vad Olaus Petri berättar i sin krönika – med biskop Matthias och bad denne medla mellan honom och ärkebiskop Gustav. Denne sade sig då vara villig till
+      // försoning och redo att svära S trohet." Bara en källa, skriven senare: det sägs i texten.
       uppsala1520: { fraga: 'Vad har hänt sedan Åsunden?', text: [
-        'Vid Åsunden träffades Sten Sture av en kanonkula i benet. Den 3 februari dör han i en släde på Mälarens is, på väg till Stockholm.',
+        'Vid Åsunden studsade en kanonkula upp från isen och träffade Sten Sture strax ovanför knät. Samma skott dödade hans häst. Han fördes i släde mot Stockholm.',
+        'I Strängnäs bad han biskop Matthias att medla mellan honom och Gustav Trolle, och Gustav Trolle svarade att han var villig att försonas och svära Sten trohet. Det vet vi bara från en krönika som skrevs senare. Den 3 februari dog Sten Sture på Mälarens is.',
+        'Otto Krumpens här har bränt Bogesund, Falköping, Skövde och Skara i Västergötland.',
         'Hans änka Kristina Gyllenstierna tar befälet på Stockholms slott. Hon håller också Västerås, Kalmar, Nyköping och Finland, och hon skriver till allmogen i Södermanland och Rekarne.',
         'Den 6 mars hyllar de flesta herrarna Kristian i Uppsala. Danskarna under Otto Krumpen håller staden.',
         'Men bönderna ger inte upp. I Västerås samlas bönder och bergsmän med stöd från Dalarna och Stockholm, och i början av april tågar de mot Uppsala.'] },
@@ -142,6 +157,15 @@
       // sv. Wikipedia, Almarestäkets borg: vid vattenleden mellan Stockholm och Uppsala; "ständig dragkamp mellan kungen och kyrkan om vem som fick styra över borgen";
       // nedbränd natten till 11 nov 1434 på order av Erik av Pommern och Hans Kröpelin för att Engelbrekts trupper inte skulle erövra den (Karlskrönikan); 1440 fick
       // ärkebiskop Nils Ragvaldsson bygga en ny borg, färdig omkring tio år senare; teglet fraktat till Stockholm 1519. Borgens ålder (källan säger både 1100- och 1300-tal) utelämnas.
+      // 2026-11-30 (Johannes: det som inte är med ska in i texterna). SBL 34642: "Påven hade gett sin avlatskommissarie i Tyskland Johannes Angelus Arcimboldus i uppdrag att
+      // medla fred mellan Sverige och Danmark. Han kom till Sverige hösten 1518 och S stödde helhjärtat hans insamlingsverksamhet. Någon nytta hade han emellertid inte av honom,
+      // ty då Arcimboldus på våren 1519 lämnade Sverige och for till Danmark sökte Kristian fängsla honom och han fick hals över huvud fly tillbaka till Sverige. Kvar i Lund
+      // lämnade han hela sitt bagage med de i Sverige insamlade medlen, vilka Kristian lade beslag på." sv. Wikipedia, Avlat: "efterskänkandet av timliga (jordiska) straff som uppkommit till följd av synd".
+      arcimboldus: { fraga: 'Vem är påvens sändebud?', text: [
+        'Hösten 1518 kom Johannes Angelus Arcimboldus till Sverige. Påven har skickat honom för att medla fred mellan Sverige och Danmark.',
+        'Han samlar också in pengar till kyrkan genom att sälja avlat, brev som lovar att man ska slippa en del av straffet för sina synder. Sten Sture hjälpte honom gärna med insamlingen.',
+        'I våras for Arcimboldus till Danmark. Där försökte Kristian fängsla honom, och han fick fly hals över huvud tillbaka till Sverige. Allt han hade samlat in i Sverige blev kvar i Lund, och Kristian tog det.',
+        'Sten Sture fick ingen nytta av honom.'] },
       staketborg: { fraga: 'Varför är Stäket så viktigt?', text: [
         'Stäket ligger vid ett smalt sund i Mälaren, där vattenvägen mellan Stockholm och Uppsala går fram. Den som har borgen kan stänga leden.',
         'Länge har kungar och kyrka dragits om vem som ska ha den. När Engelbrekts här drog fram brände kungens män den gamla borgen, så att Engelbrekt inte skulle få den.',
@@ -151,7 +175,7 @@
       // stöd"; Kristian "hade värvat vältränade knektar i Nordtyskland och skapat en imponerande invasionsarmé". sv. Wikipedia, Bannlysning och Interdikt.
       bannet: { fraga: 'Vad betyder det att vara bannlyst?', text: [
         'Den som är bannlyst är utesluten ur kyrkans gemenskap. Ett interdikt är ännu mer: kyrkan förbjuder gudstjänster och sakrament i ett helt land.',
-        'Gustav Trolle har klagat hos påven. På påvens uppdrag har ärkebiskopen i Lund och en dansk biskop lyst bann över Sten Sture och många av hans män, och hela Sverige har lagts under interdikt.',
+        'Gustav Trolle har klagat hos påven. På påvens uppdrag har ärkebiskopen i Lund och en dansk biskop lyst bann över Sten Sture och många av hans män, och hela Sverige har lagts under interdikt. Ärkebiskopen i Lund har bannlyst Sten en gång förut, 1517, men då brydde sig Sten inte om det.',
         'Nu kan Kristian säga att han har kyrkan på sin sida. Han har hyrt vältränade knektar i Nordtyskland till sin här.'] },
       // SBL Kristina Nilsdotter (13412): "ett antal sv riksråd 6 mars 1520 i Uppsala erkänt Kristian som kung"; hon fortsatte försvaret av Stockholm och "uppmuntrade
       // motståndet i landsorten". SBL Sten Sture d.y. (34642): "Kristina Nilsdotter sökte få någon av rådet att överta riksföreståndarskapet, men förgäves. Riksrådet var nu
@@ -558,6 +582,15 @@
         'Slottets hövitsman är en man som härskaren litar på. Genom sina fogdar tar han upp skatten i landet runt omkring.'] },
       // Viborg i förspelet (1512, ersätter Åbo efter granskningen 2026-11-30). Slottets historia som viborgslott ovan (sv. Wikipedia, Viborgs slott, efter Nordisk familjebok),
       // men räknat från 1512: 1293 = drygt tvåhundra år, 1495 = sjutton år. SBL Sten Sture d.y. (34642): rådet gav Viborg och S:t Olofsborg åt Nils Bosson (Grip), en motståndare till Sten.
+      // 2026-11-30 (Johannes: det som inte är med ska in i texterna). SBL 34642: S "fick dock betala ett högt pris för ämbetet"; "När valet kungjordes i Sthlm sades det
+      // emellertid att det gjorts av rådet ensamt"; S erkände "rådets krav om att alla 'riksvårdande ärenden' skulle avgöras i rådet"; "S måste också erkänna kyrkans rätt
+      // till fria val av sina ämbetsinnehavare" – Hemming Gadh vald 1500 men inte konfirmerad av påven, höll sig kvar som electus med stöd av Svante och S, nu valde
+      // domkapitlet "sin kandidat: Hans Brask". Hemming Gadh ledde 1510 förhandlingarna med hanseaterna, där S var med, och "anses ha haft betydelse för S ända fram till
+      // dess att han fördes till Danmark". Gadhs ålder och Brasks år utelämnas.
+      valpriset: { fraga: 'Vad fick Sten Sture betala för att bli vald?', text: [
+        'Sten Sture är vald till riksföreståndare, men det har kostat. Han har sagt att folket i riket måste få vara med och välja. Ändå kungörs det att rådet ensamt har valt honom.',
+        'Han har också gått med på att alla viktiga frågor ska avgöras i rådet, och att kyrkan själv får välja sina biskopar.',
+        'Det sista drabbar Hemming Gadh, en av Stens närmaste rådgivare. Han valdes till biskop i Linköping för länge sedan, men påven har aldrig godkänt honom. Svante Nilsson och Sten har hållit honom kvar. Nu väljer domkapitlet i Linköping sin egen man, Hans Brask.'] },
       viborgstod: { fraga: 'Varför vill Sten Sture ha Viborg?', text: [
         'Viborgs slott ligger på en holme längst in i Viborgska viken. Det byggdes av Torgils Knutsson, som styrde riket för drygt tvåhundra år sedan.',
         'Slottet är rikets främsta värn mot Ryssland, och länge har det varit rikets starkaste fästning näst Stockholm. För sjutton år sedan stormade ryssarna Viborg, men hövitsmannen Knut Posse slog tillbaka dem.',
@@ -581,7 +614,7 @@
     hus: { bryggor: 'handeln', bryggor1: 'handeln', disting: 'disting', disting1: 'disting', hytta: 'hytta', silverhytta: 'silver', myntet: 'klipping', radstugaN: 'radstugan', vhamn: 'bergslagen', vhamn1: 'bergslagen', gavleHamn: 'gavle', garnison: 'viborgstod', garnison1: 'aboslott' },          // byggnader med Läs mer i rutan över kortet (ui.js husKort)
     steg: {
       sVasteras: ['svante', 'unionen', 'slotten'], sAllmoge: ['eriktrolle', 'radet'], sNykoping: ['stenkristiernsson', 'hansdod'], sStaket: ['staket'], sVadla: ['vadla1517', 'kristian'],
-      sAbo: ['viborgstod'], sRiv: ['anklagelsen'], sBrannkyrka: ['kristian1518', 'stenshar'], sTegel: ['staketborg'], sAsunden: ['asunden1520', 'bannet'], sUppsala: ['uppsala1520', 'herrarna'], sStockholm: ['stockholm1520', 'kristina'],
+      sAbo: ['valpriset', 'viborgstod'], sRiv: ['anklagelsen'], sBrannkyrka: ['kristian1518', 'stenshar'], sTegel: ['staketborg', 'arcimboldus'], sAsunden: ['asunden1520', 'bannet'], sUppsala: ['uppsala1520', 'herrarna'], sStockholm: ['stockholm1520', 'kristina'],
       budRattvik: ['gustav'], vadstena: ['riksforestandare'], lubeck: ['lubeck'], blockad: ['stockholm1522', 'norby'], kalmar: ['kalmar1523', 'kristianfall'], strangnas: ['kungaval'], finland: ['fleming', 'finland'], malmo: ['skane'], betala1: ['skulden'], dal1: ['dalarna'], nt: ['nyalaran'], riksdag: ['kyrkan'], tuna: ['tuna1528', 'daljunkern'], klockor: ['klockorna'],
       kopparberget2: ['dalarna2'], grevefejden: ['bornholm1535', 'grevefejden'], pyhy: ['pyhy'],
       orebro: ['arvrike'], arv: ['arvlag'], kisa: ['kisa1542', 'smaland'], viborg: ['viborgslott', 'ryssland'], hertigar: ['hertigar'], farval: ['testamentet'],
