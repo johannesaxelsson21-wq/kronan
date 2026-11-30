@@ -1426,9 +1426,9 @@
         if (!forlust && !fred && (u.order ? i % 8 === 0 && vinst > 0.2 : i % 3 === 0 && kf > 0.3 + (i % 9) * 0.05)) m.fall = Math.min(1, m.fall + dt * 3);          // med order fäller trycken dem, bara några faller av sig själva
       });
     },
+    slagNu() { return !!(vis && (vis.u.strid || vis.u.belagring)); },          // pågår ett slag eller en belägring (Hitta mig tar då tillbaka kameran dit)
     _uppdrag(dt, t) {
       const S = G.s; if (!vis) return; const a = S.aktivt; if (!a) return;
-      if (vis.u.strid || vis.u.belagring) { const c = Scene.cam; c.maxD = 48; if (c.td > 48) c.td = 48; }          // under slag och belägring stannar kameran nära, så figurerna syns (Johannes 2026-11-29)
       const u = vis.u, f = Math.min(1, a.t / a.dur), p = R.P[u.plats], strid = !!u.strid, K0 = G.KAMP, gf = strid ? Math.min(1, f / K0) : f, kamp = strid && f > K0, kf = strid ? Math.max(0, (f - K0) / (1 - K0)) : 0;
       if (vis.stot > 0) vis.stot = Math.max(0, vis.stot - dt * 2.5); else if (vis.stot < 0) vis.stot = Math.min(0, vis.stot + dt * 0.8);
       if (vis.noll) return W._tag0(dt, t, a, u);

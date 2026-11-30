@@ -19,8 +19,8 @@
   const musikIgen = () => { if (V.Musik) V.Musik.satt(V.Game.s.ljud !== false && V.Game.s.musik !== false); };
   const text = (t, sagen) => UI.film.text(t, sagen), plats = t => UI.film.plats(t);
   function gubbar(n, cx, cz, slag, rad) { const list = []; for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, d = 0.5 + Math.random() * (rad || 2); const u = Folk.add(cx + Math.cos(a) * d, cz + Math.sin(a) * d * 0.8, slag); list.push(u); temp.push(u); } return list; }
-  let skyltar = [], stader = [];          // stader: städer byggda för en scen (filmstad.js), rivs i rensa()
-  function rensa() { stader.forEach(s => s.bort()); stader = []; temp.forEach(u => Folk.remove(u)); temp = []; tempM.forEach(m => Scene.scene.remove(m)); tempM = []; skyltar.forEach(s => s.e.remove()); skyltar = []; }
+  let skyltar = [], stader = [], dolda = [];          // dolda: världens figurer som inte ska synas i en scen (danskarna i Uppsala under isen 1520), tillbaka i rensa()          // stader: städer byggda för en scen (filmstad.js), rivs i rensa()
+  function rensa() { dolda.forEach(u => { u.vis = true; }); dolda = []; stader.forEach(s => s.bort()); stader = []; temp.forEach(u => Folk.remove(u)); temp = []; tempM.forEach(m => Scene.scene.remove(m)); tempM = []; skyltar.forEach(s => s.e.remove()); skyltar = []; }
   // En namnskylt över någon i en scen, så att man ser vem det är. var_() ger platsen ({ x, z }) varje bildruta, h är höjden över marken.
   function skylt(t, var_, h) {
     const e = document.createElement('div'), film = document.getElementById('film'); e.className = 'filmnamn'; e.textContent = t; e.style.display = 'none'; film.insertBefore(e, document.getElementById('film-svart'));
@@ -1150,8 +1150,13 @@
       // Februari 1520. Sten Sture körs hem i släde över Mälarens is och dör på vägen.
       async isen() {
         const a0 = R.P.strangnas, a1 = R.P.stockholm, rak = [[a0.x, a0.z], [a1.x, a1.z]], l0 = R.length(rak), Bu = V.Bud, sk = Bu.g.scale.x; Scene.setSeason(0.09); V.Gustav.g.visible = false;
-        let skift = 0; for (let f = 0.16; f <= 0.84; f += 0.04) { const a = R.along(rak, l0 * f); let s = 0; while (s < 5 && Geo.sdAt(a.x, a.z - s) > -1.4) s += 0.4; skift = Math.max(skift, s); }          // ut på öppen is, norr om stranden
-        const p0 = R.along(rak, l0 * 0.16), p1 = R.along(rak, l0 * 0.84), pts = [[p0.x, p0.z - skift], [p1.x, p1.z - skift]], d1 = R.length(pts), d0 = 0, dIn = d1 * 0.18, dUt = d1 * 0.82;
+        Folk.units.forEach(u => { if (u.slag === 'dansk' && u.vis !== false) { u.vis = false; dolda.push(u); } });          // danskarna som väntar i Uppsala inför april syns inte i februari (Johannes 2026-11-30)
+        // Han dör på Björkfjärden (SBL), halvvägs mot Stockholm: släden kommer aldrig fram (Johannes 2026-11-30). Varje punkt läggs ute på öppen is.
+        const bj = Geo.place(17.55, 59.33), fb = Math.max(0.3, Math.min(0.7, ((bj.x - a0.x) * (a1.x - a0.x) + (bj.z - a0.z) * (a1.z - a0.z)) / (l0 * l0))), pts = [];
+        for (let f = 0.05; f <= fb + 1e-6; f += 0.025) { const a = R.along(rak, l0 * f); let q = null; for (let d = 0; d <= 7 && !q; d += 0.3) for (const sg of d ? [-1, 1] : [1]) if (!q && Geo.sdAt(a.x, a.z + sg * d) < -1.3) q = [a.x, a.z + sg * d]; if (q) pts.push(q); }
+        if (pts.length < 2) pts.push([a0.x, a0.z - 2], [bj.x, bj.z - 2]);
+        for (let k = 0; k < 2; k++) for (let i = 1; i + 1 < pts.length; i++) { const x = (pts[i - 1][0] + pts[i][0] * 2 + pts[i + 1][0]) / 4, z = (pts[i - 1][1] + pts[i][1] * 2 + pts[i + 1][1]) / 4; if (Geo.sdAt(x, z) < -1.0) pts[i] = [x, z]; }          // mjuka svängar, kvar på isen
+        const d1 = R.length(pts), d0 = 0, dIn = d1 * 0.2, dUt = d1 * 0.8;
         const sl = slade(); sl.scale.setScalar(sk); Scene.scene.add(sl); tempM.push(sl); skylt('Sten Sture', () => ({ x: sl.position.x, z: sl.position.z, gy: sl.position.y }), 0.95);
         const lagg = (a, v, t, dt) => {
           if (aka) { aka.ork = Math.max(0.3, 1 - (aka.d - d0) / (d1 - d0) * 0.85); aka.fartX = 0.8 * aka.ork; if (aka.ork <= 0.3) aka.d1 = aka.d; }          // hästen går tyngre och tyngre, och till sist står släden still
@@ -1160,11 +1165,12 @@
         };
         const s = R.along(pts, d0); Bu.ang = s.ang; lagg(s, 0, tid, 0.016); Scene.jump(s.x, s.z + 1.5, filmD(19)); plats('Mälarens is, februari 1520');
         let dS = d0; const sakta = (dt, fart) => { dS = Math.min(d1, dS + dt * fart); const a = R.along(pts, dS); lagg(a, dS < d1 ? 0.5 : 0, tid, dt); Scene.cam && (Scene.cam.tx = a.x, Scene.cam.tz = a.z + 1.5); };          // hästen går hela tiden, i skritt
-        hooks.push(dt => { if (!aka) sakta(dt, dIn / 9.5); });
-        await vanta(2); text('En kanonkula har träffat Sten Sture i benet. Hans här är slagen, och han körs hem mot Stockholm i släde.'); await vanta(7.5);
-        hooks = []; await akFard(pts, dS, dUt, 1, 'Kör', 'Tryck för att köra', { kd: 18, ljud: 'hov', satt: lagg });
-        UI.film.knapp(null); I.tar = null; dS = Bu.x !== undefined ? Math.max(dS, dUt) : dS; hooks.push(dt => sakta(dt, (d1 - dUt) / 14));
-        L.spela('klocka'); text('Den 3 februari dör Sten Sture på isen.'); await vanta(7);
+        hooks.push(dt => { if (!aka) sakta(dt, dIn / 12); });
+        await vanta(2); text('En kanonkula har träffat Sten Sture i benet. Hans här är slagen, och han körs hem mot Stockholm i släde.'); await vanta(10);
+        hooks = []; await akFard(pts, dS, dUt, 0.4, 'Kör', 'Tryck för att köra', { kd: 15, ljud: 'hov', satt: lagg });
+        UI.film.knapp(null); I.tar = null; dS = Bu.x !== undefined ? Math.max(dS, dUt) : dS; { const v0 = Math.max(0, d1 - dS) / 7; hooks.push(dt => sakta(dt, v0)); }
+        await vanta(7); hooks = []; { const a = R.along(pts, dS); lagg(a, 0, tid, 0.016); Scene.flyTo(a.x - 4, a.z + 1.1, filmD(12), 2.5); }          // nära släden, med Stockholm utanför bild          // släden står still ute på fjärden
+        L.spela('klocka'); text('Den 3 februari dör Sten Sture på isen, på Björkfjärden.'); await vanta(7);
         text('På Stockholms slott tar hans hustru Kristina Gyllenstierna befälet.'); await vanta(7);
       },
       // Sommaren 1520. Kristina Gyllenstierna håller Stockholm och står själv på vallen. Sedan kommer brevet om nåd.

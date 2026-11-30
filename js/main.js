@@ -192,7 +192,9 @@
     const p = q.has('lon') ? Geo.place(+q.get('lon'), +q.get('lat')) : hemma(); Scene.jump(p.x, p.z + 1.5, +q.get('d') || 30);
     if ((hoppat || hoppFusk) && !q.has('lon')) forsok('testhoppet', () => { const w = Varld.gustavVid(); Scene.jump(w.x, w.z + 1.5, 30); });          // efter ett testhopp: där hjälten är
     UI.onTryck = tryck; UI.onSkicka = () => Varld.skicka(); UI.onSkatt = () => G.skatt();
-    UI.onHitta = () => { const w = Varld.gustavVid(); Scene.cam.user = performance.now(); Varld._foljMig = Scene.cam.user; Scene.flyTo(w.x, w.z + 1.2, UTSIKT, 0.9); Varld.foljHjalten(); };          // knappen Hitta mig
+    UI.hittaLage = () => { const slag = Varld.slagNu && Varld.slagNu(), c = Scene.cam, m = slag ? Varld._foljVis : Varld.gustavVid(); return { text: slag ? 'Till slaget' : 'Hitta mig', langt: !!m && (Math.hypot(c.tx - m.x, c.tz - m.z) > 9 || c.td > (slag ? 55 : 90)) }; };          // knappen säger vart den tar en, och lyser när man är långt från det som händer (Johannes 2026-11-30)
+    UI.onHitta = () => { if (Varld.slagNu && Varld.slagNu()) { Scene.cam.user = 0; Varld._foljMig = 0; Scene.cam.td = Math.min(Scene.cam.td, 30); return; }          // under ett slag får man zooma ut fritt (Johannes 2026-11-30); Hitta mig tar en tillbaka till slaget
+      const w = Varld.gustavVid(); Scene.cam.user = performance.now(); Varld._foljMig = Scene.cam.user; Scene.flyTo(w.x, w.z + 1.2, UTSIKT, 0.9); Varld.foljHjalten(); };          // knappen Hitta mig
     UI.onVisaBas = id => { const w = Varld.pos(id); Scene.flyTo(w.x, w.z + 1.2, Math.min(Scene.cam.d, 30), 0.9); Varld.foljPlats(id); };          // förspelet: kameran stannar vid staden
     UI.onBorjaOm = () => { byter = true; try { localStorage.removeItem(SPAR); } catch (e) { /* inget */ } laddaOm(); };
     UI.onVidare = arv => { byter = true; G.s.arv += arv; G.s.varv++; G.nyVarld(G.s.varld + 1); skriv(); laddaOm(); };          // nästa regents värld, med arvet
