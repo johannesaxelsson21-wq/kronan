@@ -392,6 +392,9 @@
       else if (ljud) { L.ton(118, t0, 0.1, 'sine', 0.1, 68); L.sus(t0, 0.06, 650, 280, 0.035, 1.0); }          // ett dovt dunk i marken
       return 'mark';          // bredvid träden: de närmaste svajar lite; i snön yr det
     },
+    // ett och samma tryck körs bara en gång, vem som än frågar först (main.js frågar för att folket ska gå före staden, Johannes 2026-11-30)
+    tryckE(e) { if (P._e !== e) { P._e = e; P._r = null; try { P._r = P.tryck(e.clientX, e.clientY); } catch (err) { console.warn('peta', err); } } return P._r; },
+    traffNagon(e) { return /^(gubbe|hjalte|flagga|klocka|sak|brasa)$/.test(P.tryckE(e) || ''); },
     _ringar: ringar, _flaggor: flaggor, _isKnack: (x, z) => isKnack(x, z), _bollar: bollar
   };
   // ringarna på vattnet vidgas och bleknar, och gamla tryck stängs av (efter fem sekunder rör de ingenting)
@@ -415,6 +418,6 @@
     cv.addEventListener('pointerdown', e => { ned = e.isPrimary ? { x: e.clientX, y: e.clientY } : null; });
     cv.addEventListener('pointermove', e => { if (ned && e.isPrimary && Math.hypot(e.clientX - ned.x, e.clientY - ned.y) > 6) ned = null; });
     cv.addEventListener('pointercancel', () => { ned = null; });
-    cv.addEventListener('pointerup', e => { const d = ned; ned = null; if (!d || !e.isPrimary || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return; try { P.tryck(e.clientX, e.clientY); } catch (err) { console.warn('peta', err); } });
+    cv.addEventListener('pointerup', e => { const d = ned; ned = null; if (!d || !e.isPrimary || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return; P.tryckE(e); });
   }
 })();

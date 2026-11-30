@@ -250,8 +250,33 @@
       if (r.typ === 'niga') { lT = 0.16 * sin(PI * clamp((a - 0.25) / 1.1, 0, 1)); P.hopp = -0.05 * sin(PI * clamp((a - 0.25) / 1.1, 0, 1)) * w; }
       if (r.typ === 'peka') { yT = star ? clamp(mot, -2.0, 2.0) * 0.45 : y0; hT = clamp(runt(mot - yT), -1.0, 1.0) * 0.4; lT = 0.06;
         const b0 = P.bR || 0; P.R[0] = lerp(b0 > 0.001 ? P.R[0] : -1.6, -1.6, w); P.R[1] = lerp(b0 > 0.001 ? P.R[1] : 0.25, 0.25, w); P.R[2] = lerp(b0 > 0.001 ? P.R[2] : 1.0, 1.0, w); P.bR = b0 + (1 - b0) * w; }
+      if (r.fiende) {          // kronans fiender (Johannes 2026-11-30: "inte så fredligt inställda")
+        const arm = (A, x, y, z, bk) => { const b0 = P[bk] || 0; A[0] = lerp(b0 > 0.001 ? A[0] : x, x, w); A[1] = lerp(b0 > 0.001 ? A[1] : y, y, w); A[2] = lerp(b0 > 0.001 ? A[2] : z, z, w); P[bk] = b0 + (1 - b0) * w; };
+        if (r.typ === 'hota') { arm(P.R, -2.45 + 0.4 * sin(a * 15), 0.85, 0.97, 'bR'); lT = 0.1; P.stance = Math.max(P.stance || 0, w); }          // vapnet upp mot en, och det skakar
+        else if (r.typ === 'forsvar') { arm(P.R, -1.35, 0.12, 1.0, 'bR'); arm(P.L, -1.15, -0.12, 0.95, 'bL'); lT = 0.16; P.stance = Math.max(P.stance || 0, w); }          // sänker piken, foten bakåt
+        else if (r.typ === 'nave') { arm(P.R, -1.95 + 0.45 * sin(a * 16), 0.9, 0.85, 'bR'); arm(P.L, -0.5, -0.5, 0.9, 'bL'); lT = 0.08; if (a < 1.1) P.hopp = 0.03 * Math.abs(sin(a * PI * 2.6)) * w; }          // knuten näve och stampar
+        else if (r.typ === 'hana') { const v = clamp((a - 1.0) / 0.5, 0, 1); arm(P.L, -1.3 + 0.35 * sin(a * 12) * (1 - v), -0.6, 0.92, 'bL'); if (star) yT = lerp(clamp(mot, -2.0, 2.0) * 0.9, runt(mot + PI) * 0.75, ease(v)); hT = clamp(runt(mot - yT), -1.0, 1.0) * (1 - v) - 0.3 * v; lT = -0.06; }          // viftar bort en och vänder ryggen till
+      }
       P.bK = 1; P.yaw = lerp(y0, yT, w); P.lean = lerp(l0, lT, w); P.huvud = lerp(h0, hT, w);
     };
+  }
+  // ---- kronans fiender: danskar och ryssar, fiendens härar på den levande kartan och fienden i slagen (varld.js W._fi) ----
+  const FIENDE_HAR = /^h(Dansk|Rysk|Dacke|Klubbor|Polsk3|Polsk5|Karl)$/;          // hKarl: hertig Karls här är fiende i Sigismunds värld (den enda där den finns)
+  function fiende(u) {
+    if (u.typ === 'dansk' || u.typ === 'rysk') return true;
+    const Lv = V.Levande; if (Lv && Lv.figs) for (const f of Lv.figs) if (f.us && FIENDE_HAR.test(f.d.id) && f.us.indexOf(u) >= 0) return true;
+    const fi = V.Varld && V.Varld._fi ? V.Varld._fi() : null; return !!(fi && fi.indexOf(u) >= 0);
+  }
+  const FTYP = ['hota', 'forsvar', 'nave', 'hana'];
+  let fiI = -1;
+  function fientlig(u) {
+    fiI = (fiI + 1) % FTYP.length; const typ = FTYP[fiI], t = U.uTime.value;
+    u.peta = { t0: t, typ, hand: 1, hopp: false, dur: typ === 'hana' ? 2.6 : typ === 'forsvar' ? 2.2 : 2.0, egen: 1, fiende: 1 };
+    const L = Lj(); if (!L) return; const t1 = nu();
+    if (typ === 'hota') { L.ton(150, t1 + 0.05, 0.25, 'sawtooth', 0.03, 110); if (L.sus) L.sus(t1 + 0.25, 0.2, 4200, 2600, 0.04, 5); L.ton(1900, t1 + 0.3, 0.3, 'triangle', 0.02); }
+    else if (typ === 'forsvar') { if (L.sus) L.sus(t1 + 0.1, 0.35, 3000, 1500, 0.05, 3); L.ton(120, t1 + 0.15, 0.15, 'triangle', 0.08, 80); }
+    else if (typ === 'nave') { for (let k = 0; k < 3; k++) L.ton(95, t1 + 0.1 + k * 0.38, 0.12, 'triangle', 0.12, 60); L.ton(140, t1 + 0.05, 0.3, 'sawtooth', 0.025, 100); }
+    else { L.ton(330, t1 + 0.1, 0.16, 'square', 0.02, 300); L.ton(262, t1 + 0.32, 0.22, 'square', 0.02, 240); }
   }
 
   // ---- trycket: före allt annat i peta.js ----
@@ -270,7 +295,9 @@
         const f = kvinnaVid(sx, sy); if (f) { kvinna(f); return 'hjalte'; }
       }
     } catch (e) { console.warn('hjaltepeta', e); }
-    return tryck0.call(this, sx, sy);
+    const r = tryck0.call(this, sx, sy);
+    if (r === 'gubbe') try { const t = U.uTime.value; for (const u of F.units) if (u.peta && u.peta.t0 === t && !u.peta.egen && fiende(u)) { fientlig(u); break; } } catch (e) { console.warn('hjaltepeta', e); }          // peta.js valde en gubbe: är det en fiende gör han något annat än att vinka
+    return r;
   };
 
   // ---- regentens sida (ui.js _kungFig): samma gubbe i en egen ruta gör samma sak, och ett tryck på honom där ger nästa ----
