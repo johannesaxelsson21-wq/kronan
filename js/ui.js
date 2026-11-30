@@ -968,15 +968,16 @@
       g.traverse(o => { if (o.layers) o.layers.enableAll(); });
       const box = new THREE.Box3().setFromObject(g), mitt = box.getCenter(new THREE.Vector3()), hojd = box.max.y - box.min.y || 1;
       cam.position.set(0, mitt.y + hojd * 0.08, hojd * 2.25); cam.lookAt(0, mitt.y, 0);
-      let vrid = 0.5, drag = null, fri = 0, t0 = performance.now(), lever = true;
-      cv.addEventListener('pointerdown', e => { drag = e.clientX; fri = performance.now(); cv.setPointerCapture(e.pointerId); });
+      let vrid = 0.5, drag = null, fri = 0, t0 = performance.now(), lever = true, ned = null;
+      const rk = V.HjaltePeta ? V.HjaltePeta.ruta(g, Gu.sort || G.s.hjalte, Gu.rang || 0) : null;          // han gör sin egen sak (hjaltepeta.js); ett tryck på honom, utan att dra, ger nästa
+      cv.addEventListener('pointerdown', e => { drag = e.clientX; ned = e.clientX; fri = performance.now(); cv.setPointerCapture(e.pointerId); });
       cv.addEventListener('pointermove', e => { if (drag === null) return; vrid += (e.clientX - drag) * 0.012; drag = e.clientX; fri = performance.now(); });
-      cv.addEventListener('pointerup', () => { drag = null; });
+      cv.addEventListener('pointerup', e => { drag = null; if (rk && ned !== null && Math.abs(e.clientX - ned) < 6) rk.nasta(); ned = null; });
       const ruta = () => { if (!lever) return; if (!document.body.contains(cv) || $('ruta').style.display === 'none') { UI._kungStopp(); return; }
         const t = (performance.now() - t0) / 1000; if (drag === null && performance.now() - fri > 1500) vrid += 0.006;
         g.rotation.y = vrid; d.kropp.position.set(0, 0.02 + Math.sin(t * 1.6) * 0.006, 0); d.kropp.rotation.set(0, 0, 0);
-        d.benV.rotation.set(0, 0, 0); d.benH.rotation.set(0, 0, 0); d.armV.rotation.set(0.05, 0, 0.1); d.armH.rotation.set(-0.25 + Math.sin(t * 1.6) * 0.03, 0, -0.1);
-        ren.render(sc, cam); requestAnimationFrame(ruta); };
+        d.benV.rotation.set(0, 0, 0); d.benH.rotation.set(0, 0, 0); d.armV.rotation.set(0.05, 0, 0.1); d.armH.rotation.set(-0.25 + Math.sin(t * 1.6) * 0.03, 0, -0.1); d.huvud.rotation.set(0, 0, 0);
+        if (rk) rk.steg(); ren.render(sc, cam); requestAnimationFrame(ruta); };
       UI._kungStopp = () => { if (!lever) return; lever = false; UI._kungStopp = null; try { ren.dispose(); ren.forceContextLoss(); } catch (e) { /* redan borta */ } };
       requestAnimationFrame(ruta);
     },
