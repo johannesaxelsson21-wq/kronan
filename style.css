@@ -935,3 +935,4 @@ button { font-family: inherit; cursor: pointer; }
   #titel .kp-hus { margin-bottom: 6px; }
 }
 .spar-rad { margin: 16px 0 0; font-size: 13px; font-style: italic; opacity: 0.8; text-align: center; }          /* rutan i början: spelet sparar och orterna arbetar medan man är borta (Johannes 2026-11-29) */
+.ruta-in p.syfte, #ruta p.syfte { margin: 6px 0 0; font-size: 15px; font-style: italic; opacity: 0.85; }          /* startrutan: varför man spelar (Johannes 2026-11-30) */
