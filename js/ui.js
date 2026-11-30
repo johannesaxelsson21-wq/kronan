@@ -231,7 +231,7 @@
       // rutan med berättelsen och textraderna ligger strax ovanför konsolen
       const h = $('konsol').offsetHeight + 22; $('berattar').style.bottom = h + 'px'; $('text').style.bottom = (h + 28) + 'px';          // ovanför knappen Hitta mig
       V.Scene.lyft = (innerWidth < 720 || innerHeight < 520) && root.classList.contains('spel') ? (h - 22) / 2 : 0;          // se scene.js: bilden lyfts så att mitten hamnar ovanför konsolen
-      UI._notis(); UI._tips();
+      UI._notis(); UI._tips(); UI._glod();
     },
     // Tre flikar: män, mark och egna förmågor. Tillgången står i själva fliken. Under dem ligger den valda flikens kort.
     _byggBaser(ids) {
@@ -917,8 +917,16 @@
       const d = UI._nyttDef(k); if (!d || !d.sel || (k === 'skatt' && (S.tips.skatt || S.skattN))) { UI._nyttBort(); return null; }
       const fl = d.flik && document.querySelector(d.flik); if (!synlig(d.sel) && !(fl && fl.offsetParent && (d.tvinga || !fl.classList.contains('vald')))) { const nu = performance.now(); if (tips.osyn !== k) { tips.osyn = k; tips.osynT = nu; } else if (nu - tips.osynT > 8000) { UI._nyttBort(); tips.osyn = null; } return null; }          // syns inte alls: släpp den efter en stund, så att kön inte fastnar
       tips.osyn = null;
-      if (synlig(d.sel)) return ['nytt:' + k, d.sel, UI._lar(d.rubrik, d.bild, d.text), true, false, false, 'lar', (S.nyttText || {})[k] || d.rubrik + ': ' + d.text];
-      return ['nytt:' + k + ':flik', d.flik, UI._pekText('Nytt: ' + d.namn), true, false, false, 'peka', ''];
+      // Johannes 2026-11-30: ingen ruta när något nytt kommer, bara en lysande knapp. Saken lyser (eller fliken den ligger under) tills man trycker på den.
+      UI._logga((S.nyttText || {})[k] || d.rubrik + ': ' + d.text); S.glod = (S.glod || []).filter(q => q !== k).concat(k); UI._nyttBort(); return null;
+    },
+    // Det som är nytt lyser lugnt: kortet om det syns, annars fliken det ligger under. Ett tryck på det släcker det. Förklaringen finns när man håller musen över kortet.
+    _glod() {
+      const S = G.s, L = S.glod || []; document.querySelectorAll('.glod-nytt').forEach(x => x.classList.remove('glod-nytt')); if (!L.length || !root.classList.contains('spel')) return;
+      const kvar = [];
+      for (const k of L) { const d = UI._nyttDef(k); if (!d || !d.sel) continue; kvar.push(k); const m = document.querySelector(d.sel), fl = d.flik && document.querySelector(d.flik), mal = m && m.offsetParent ? m : fl && fl.offsetParent ? fl : null; if (mal) { mal.classList.add('glod-nytt'); } }
+      if (kvar.length !== L.length) S.glod = kvar;
+      if (!UI._glodLys) { UI._glodLys = ev => { const S2 = G.s; if (!S2.glod || !S2.glod.length) return; S2.glod = S2.glod.filter(k => { const d = UI._nyttDef(k), m = d && d.sel && document.querySelector(d.sel); return !(m && m.contains(ev.target)); }); }; document.addEventListener('pointerdown', UI._glodLys, true); }
     },
 
     // ---- rutor --------------------------------------------------------------------------------

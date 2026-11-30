@@ -936,3 +936,6 @@ button { font-family: inherit; cursor: pointer; }
 }
 .spar-rad { margin: 16px 0 0; font-size: 13px; font-style: italic; opacity: 0.8; text-align: center; }          /* rutan i början: spelet sparar och orterna arbetar medan man är borta (Johannes 2026-11-29) */
 .ruta-in p.syfte, #ruta p.syfte { margin: 6px 0 0; font-size: 15px; font-style: italic; opacity: 0.85; }          /* startrutan: varför man spelar (Johannes 2026-11-30) */
+.glod-nytt { box-shadow: 0 0 0 2px var(--guld2), 0 0 18px 4px rgba(242, 207, 90, 0.8) !important; animation: glodNytt 2.4s ease-in-out infinite; }          /* något nytt: bara en lugn lysande kant, ingen ruta (Johannes 2026-11-30) */
+@keyframes glodNytt { 0%, 100% { box-shadow: 0 0 0 2px var(--guld2), 0 0 10px 2px rgba(242, 207, 90, 0.55); } 50% { box-shadow: 0 0 0 2px var(--guld2), 0 0 22px 6px rgba(242, 207, 90, 0.95); } }
+.hk.glod-nytt { box-shadow: none !important; animation: none; } .hk.glod-nytt .hk-b { box-shadow: 0 0 0 2px var(--guld2) inset, 0 0 22px 5px rgba(242, 207, 90, 0.9); }
