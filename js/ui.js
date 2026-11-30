@@ -764,13 +764,15 @@
       const nyh = V.FORDJUP && V.FORDJUP.nyheter && V.FORDJUP.nyheter[u.id];
       if (nyh && !V.tyst) { const sen = UI.efter; UI.efter = () => {
         UI.efter = sen; const visa = () => { UI.berattar(nyh.plats, nyh.ar, nyh.text, [], nyh.fd ? () => UI.fordjup(nyh.fd) : null); UI._logga && UI._logga('<b>' + nyh.ar + '.</b> ' + nyh.text); };
-        // Se först, läs sen (Johannes 2026-11-29): kameran flyger dit det brinner, och rutan kommer när man har sett röken. Efteråt flyger den hem igen.
+        // Se först, läs sen (Johannes 2026-11-29): kameran flyger dit det brinner, och rutan kommer när man har sett röken. Sedan styr man fritt därifrån
+        // (Johannes 2026-11-30: "Man ska komma till bränderna så ska inforutan kommma upp, så får man styra fritt sen"). Kameran fick förut hoppa tillbaka mellan
+        // flygningarna, när den följde en vald stad eller hjälten (Varld._foljer): flygningen räknas därför som spelarens egen, och då släpper all följning.
         const W = V.Varld, m = nyh.brand && W && W.brandVy && W.brandVy(nyh.brand);
         if (!m) { visa(); return; }
         const framme = f => { let t = 0; const k = () => { if (V.Scene.cam.fly && ++t < 300) { setTimeout(k, 100); return; } f(); }; setTimeout(k, 300); };          // när kameran har landat
-        W._foljPaus = performance.now() + 90000; V.Scene.flyTo(m[0].x, m[0].z + 2, 30, 2.4);          // först Bogesund
+        W._foljer = null; V.Scene.cam.user = performance.now(); W._foljPaus = Infinity; V.Scene.flyTo(m[0].x, m[0].z + 2, 30, 2.4);          // först Bogesund
         framme(() => setTimeout(() => { V.Scene.flyTo(m[1].x, m[1].z + 12, 44, 3.2); framme(() => setTimeout(visa, 1400)); }, 1800));          // sedan norrut över de andra städerna, och rutan kommer under dem
-        UI.efter = () => { UI.efter = sen; if (sen) sen(); W._foljPaus = 0; const h = W.gustavVid(); V.Scene.flyTo(h.x, h.z + 1.5, 34, 2.4); };
+        UI.efter = () => { UI.efter = sen; W._foljPaus = 0; V.Scene.cam.user = performance.now(); if (sen) sen(); };          // kameran stannar där den är
       }; }
     },
     // Rutan i början: vem du är, hur läget ser ut och vad du ska göra. Går att ta fram igen med frågetecknet.
