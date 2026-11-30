@@ -219,7 +219,7 @@
     3: { namn: 'Johan', fodd: 1537, sent: 1, rader: ['Född den 20 december 1537 på Stegeborg, Gustav Vasas andre son.', 'Bokligt lagd: han läste teologi i fångenskapen på Gripsholm.', 'Valspråk: Deus protector noster, Gud vårt beskydd.'] },
     4: { namn: 'Sigismund', fodd: 1566, rader: ['Född den 20 juni 1566 på Gripsholm, son till Johan III och Katarina Jagellonica.', 'Uppfostrad katolsk, kung i Polen sedan 1587.'] },
     5: { namn: 'Karl', fodd: 1550, sent: 1, rader: ['Född den 4 oktober 1550 på slottet i Stockholm, Gustav Vasas yngste son.', 'Hertig från 1560 över större delen av Södermanland och Närke, och hela Värmland.', 'Gav Karlstad stadsprivilegier 1584.'] },
-    2: { namn: 'Erik', fodd: 1533, sent: 1, rader: ['Född den 13 december 1533 på slottet i Stockholm, Gustav Vasas äldste son.', 'Kan främmande språk och matematik, och läser historia och astrologi.', 'Sjunger och spelar luta, tecknar skickligt och är en mästare i ridderliga idrotter.'] }
+    2: { namn: 'Erik', fodd: 1533, sent: 1, rader: ['Född den 13 december 1533 på slottet i Stockholm, Gustav Vasas äldste son.', 'Kan främmande språk och matematik, och läser historia och astrologi.', 'Har lärt sig teckna, och vid hans hov finns ett kapell med sångare.'] }
   };
 
   const HANDLINGAR = [

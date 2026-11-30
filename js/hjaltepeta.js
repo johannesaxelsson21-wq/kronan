@@ -129,7 +129,7 @@
   const VEM = {
     sten: ['svard', 'tala'], gustav: ['luta', 'tala'], gamle: ['kisa', 'luta'], erik: ['stjarnor', 'rita'], johan: ['elegant', 'ritning'],
     kristian: ['charm', 'misstanke'], karl: ['nave', 'utmana'], trolle: ['armkors', 'valsigna'], norby: ['mynt', 'spana'], sigismund: ['bon', 'blyg'],
-    delagardie: ['gaspa', 'framat'], gustavadolf: ['honnor', 'svard'], rantzau: ['framat', 'svard'], slagheck: ['stel', 'brev'], fleming: ['armkors', 'framat'], magnus: ['luta', 'elegant']
+    delagardie: ['gaspa', 'framat'], gustavadolf: ['honnor', 'svard'], rantzau: ['framat', 'svard'], slagheck: ['stel', 'brev'], bud: ['brev', 'honnor'], fleming: ['armkors', 'framat'], magnus: ['luta', 'elegant']
   };
   function lista(sort, rang) {
     if (sort === 'gustav' && rang >= 2) { const G = V.Game, ar = G && G.datum ? G.datum().ar : 0; if (ar >= 1555) return VEM.gamle; }
@@ -192,6 +192,7 @@
   function figurer() {
     const ut = [], Gu = V.Gustav, Lv = V.Levande;
     if (Gu.g && Gu.g.visible) ut.push(Gu);
+    if (V.Bud && V.Bud.g && V.Bud.g.visible) ut.push(V.Bud);          // budet: visar brevet och gör honnör
     if (Lv && Lv.figs) for (const f of Lv.figs) if (f.h && f.syns && f.h.g && f.h.g.visible) { f.h._fig = f; ut.push(f.h); }
     return ut;
   }
@@ -223,7 +224,7 @@
     return bast;
   }
   function reagera(h) {
-    const id = valj(h.sort, h.rang || 0), r = R[id];
+    h._rkT = performance.now(); const id = valj(h.sort, h.rang || 0), r = R[id];
     h._rk = { id, t0: U.uTime.value }; sistaId[h.sort] = { id, t: performance.now() };
     const f = h._fig; if (f && f.vandra) f.vandra.vila = Math.max(f.vandra.vila || 0, r.dur + 0.3);          // personen stannar medan hon gör det
     if (LJUD[id]) try { LJUD[id](); } catch (e) { /* inget ljud */ }
@@ -265,7 +266,7 @@
   Pt.tryck = function (sx, sy) {
     try {
       if (far()) {
-        const h = figurVid(sx, sy); if (h) { reagera(h); return 'hjalte'; }
+        const h = figurVid(sx, sy); if (h) { if (!(h._rkT && performance.now() - h._rkT < 300)) reagera(h); return 'hjalte'; }          // main.js kan redan ha tagit trycket (klick nedan)
         const f = kvinnaVid(sx, sy); if (f) { kvinna(f); return 'hjalte'; }
       }
     } catch (e) { console.warn('hjaltepeta', e); }
@@ -274,7 +275,8 @@
 
   // ---- regentens sida (ui.js _kungFig): samma gubbe i en egen ruta gör samma sak, och ett tryck på honom där ger nästa ----
   V.HjaltePeta = {
-    R, VEM, reagera, figurVid, _stall: stall,
+    R, VEM, reagera, figurVid,
+    klick(h) { if (h && h.g && !(h._rkT && performance.now() - h._rkT < 300)) reagera(h); },          // main.js: ett tryck på kungen (dubbeltryck öppnar hans sida) _stall: stall,
     ruta(g, sort, rang) {
       g._ruta = 1; const s = sistaId[sort], t00 = performance.now();
       let rk = s && t00 - s.t < 1500 ? { id: s.id, t0: t00 / 1000 + 0.35 } : null;          // trycket på kartan öppnade sidan: han gör samma sak här
