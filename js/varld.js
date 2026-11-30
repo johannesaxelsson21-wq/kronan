@@ -651,10 +651,25 @@
         efter: 'Den 6 mars 1520 svor rådsherrarna här Kristian trohet.', tills: 1520.27,          // till långfredagsslaget den 6 april (då tar ortfakta.js rad över)
         text: 'Med Sten Sture död finns ingen som håller ihop motståndet, och hans här har skingrats. I Uppsala möter rådsherrarna Otto Krumpen. Den 6 mars svär de Kristian trohet, och han lovar att alla ska få förlåtelse. Men Kristina håller Stockholm, och bönderna ger inte upp.' }
     },
+    // Det som har hänt i en ort i förspelet, efter ett steg (Johannes 2026-11-30: ortsrutorna ska följa historien; introt först). efter = efter det steget, tills = till och med
+    // det steget (sedan tar en senare rad eller ortfakta.js över). Texterna bygger på stegens krönika i data.js och deras källor (merKalla): SBL Sten Sture d.y. (34642),
+    // SBL Svante Nilsson (34641) och sv. Wikipedia. Inga år där källorna inte är eniga (Svante Nilssons död).
+    HANDELSER: [
+      { plats: 'Västerås', varld: 0, efter: 'sVasteras', text: 'Riksföreståndaren Svante Nilsson, Sten Stures far, dog på Västerås slott.' },
+      { plats: 'Stockholm', varld: 0, efter: 'sAllmoge', tills: 'sRiv', text: 'Vid midsommar 1512 samlades rådet här, och efter flera veckors kraftmätning blev Sten Sture riksföreståndare.' },
+      { plats: 'Viborg', varld: 0, efter: 'sAbo', text: 'År 1512 tog slottshövitsmannen Tönne Eriksson Viborg, och han höll det åt Sten Sture.' },
+      { plats: 'Nyköping', varld: 0, efter: 'sNykoping', text: 'I oktober 1516 tog Sten Stures män slottet med överraskning.' },
+      { plats: 'Stockholm', varld: 0, efter: 'sRiv', tills: 'sBrannkyrka', text: 'I november 1517 bestämde riksmötet här att Gustav Trolle aldrig mer ska vara ärkebiskop, och att hans borg Stäket ska rivas.' },
+      { plats: 'Stockholm', varld: 0, efter: 'sBrannkyrka', tills: 'sTegel', text: 'Sommaren 1518 låg Kristian II med sin här utanför staden. Han slogs vid Brännkyrka och seglade hem.' },
+      { plats: 'Stockholm', varld: 0, efter: 'sTegel', tills: 'sAsunden', text: 'Teglet från ärkebiskopens rivna borg Stäket har förts hit.' },
+      { plats: 'Brännkyrka', varld: 0, efter: 'sBrannkyrka', text: 'Sommaren 1518 slog Sten Stures här Kristian II här.' },
+      { plats: 'Åsunden', varld: 0, efter: 'sAsunden', text: 'I januari 1520 möttes Sten Stures här och danskarna på isen. Sten Sture sköts i benet, och hans här flydde.' }
+    ],
     // Vad som händer i en ort just nu (nu) och vad som har hänt där (efter). Ortens ruta läser det (ortfakta.js, namnfakta.js), så att rutan och kartan alltid säger samma sak.
     ortHandelse(namn) {
       const S = G.s, ut = { nu: null, efter: [] }; if (!S) return ut;
       for (const id in W.BRANDER) { const b = W.BRANDER[id], o = b.orter.find(q => q[2] === namn); if (!o) continue; const x = o[3] || {}; if (W.brinner(id)) ut.nu = x.nu || b.nu; else if (b.skett && b.skett(S)) ut.efter.push(x.efter || b.efter); }
+      for (const h of W.HANDELSER) if (h.plats === namn && S.varld === h.varld && S.nasta > idx(h.efter) && (!h.tills || S.nasta <= idx(h.tills))) ut.efter.push(h.text);
       for (const id in W.BYTEN) { const e = W.BYTEN[id]; if (e.plats !== namn || S.varld !== e.varld || !(S.byten && S.byten[id]) || !e.efter) continue; const d = G.datum(); if (!e.tills || d.ar + (d.man - 1) / 12 < e.tills) ut.efter.push(e.efter); }
       return ut;
     },

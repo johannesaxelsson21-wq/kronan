@@ -244,7 +244,8 @@
     'Danzig': [[0, 1611, 'En hansestad nära Weichsels mynning i Östersjön. Staden står under polsk överhöghet och skeppar ut Polens spannmål. Mariakyrkan är en av världens största tegelkyrkor.']],
     'Brunkeberg': [[0, 1611, 'Åsen på Norrmalm vid Stockholm. Här besegrade Sten Sture den äldre kung Kristian I:s unionsanhängare den 10 oktober 1471.']],
     'Söderköping': [
-      [0, 1594, 'En gammal stad i Östergötland.'],
+      [0, 1517.49, 'En gammal stad i Östergötland.'],
+      [1517.50, 1594, 'En gammal stad i Östergötland. I juni 1517 brandskattade den danska flottan staden.'],          // samma källa som Stegeborgs rad (2026-11-30: ortsrutorna följer historien)
       [1595, 1595, 'År 1595 hålls riksdag i Söderköping.'],
       [1596, 1611, 'En gammal stad i Östergötland. Här hölls riksdag 1595.']
     ],
