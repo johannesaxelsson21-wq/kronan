@@ -115,13 +115,191 @@
     if (!r) { if (ringar.length >= 8) return; const m = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xeef7ff, transparent: true, opacity: 0, depthWrite: false })); m.layers.set(1); m.renderOrder = 4; m.frustumCulled = false; Scene.scene.add(m); r = { m }; ringar.push(r); }          // lager 1: inte med i djupbilden, så ingen kant runt ringen
     Object.assign(r, { t: -ford, dur: 1.35, max }); r.m.position.set(x, y, z); r.m.scale.setScalar(0.01); r.m.visible = false;
   }
-  function plask(x, z) {
-    const Fx = V.Fx, L = V.Ljud, is = World.iceAt && World.iceAt(x, z);
-    if (is) {          // isen: ett knäpp och lite isflisor
-      if (Fx) for (let k = 0; k < 6; k++) { const a = Math.random() * 6.283, s = slump(0.2, 0.5); Fx.spawn({ x, y: 0.05, z, vx: Math.cos(a) * s, vy: slump(0.5, 0.9), vz: Math.sin(a) * s, g: 5, size: 0.04, r: 0.72, gr: 0.86, b: 1, a: 1, max: 0.45 }); }
-      if (L && L.ton && L.ac) { const t = L.ac.currentTime; L.ton(2300, t, 0.05, 'triangle', 0.035, 1700); L.ton(1600, t + 0.05, 0.06, 'triangle', 0.025, 1200); }
+  // ett knack på isen: isflisor, ett hårt knack och isens sjungande klang (Johannes 2026-11-30: "det ska låta som man slår på isen när man
+  // trycker på isen, så det är skillnad på is, snö, vatten, mark")
+  // Hamrar man på samma ställe på isen spricker den (Johannes 2026-11-30: "Om man trycker nog mycket så kanske isen spricker? ... spelare kommer
+  // ju vilja testa gränserna"): efter fem tryck på ungefär samma ställe går sprickor ut från det med ett brak, efter tio går isen sönder och
+  // vattnet syns i en vak med isflak runt. Efter en stund fryser det igen (sprickorna och vaken tonas bort).
+  const vakar = [];
+  function isYta(x, z) { return Math.max(0.02, Geo.groundAt(x, z)) + 0.012; }
+  // Sprickorna (Johannes 2026-11-30: "den spruckna isen vill jag ha snyggare"): varje spricka smalnar av ut mot spetsen och slingrar sig,
+  // med grenar, och har en ljus kant av krossad is runt en mörk springa. Vaken är oregelbunden, mörk i mitten och ljusare mot kanten, med en
+  // vit trasig iskant och flata isflak med kanter.
+  function nat(pos, col, idx, opac, y) {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: opac, depthWrite: false, side: THREE.DoubleSide })); m.renderOrder = 3; m.userData.hinderEj = true; m.userData.op = opac; m.position.y = y || 0; return m;
+  }
+  function sprickor(x, z, n, langd, seed, r0) {
+    let r = seed; const sl = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+    const lager = [{ pos: [], col: [], idx: [], c: [0.9, 0.95, 1.0], k: 2.6 }, { pos: [], col: [], idx: [], c: [0.16, 0.27, 0.36], k: 1 }];          // ljus kant, mörk springa
+    const linje = (pts, w0) => { for (const L of lager) for (let k = 0; k + 1 < pts.length; k++) { const a = pts[k], b = pts[k + 1], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, wa = w0 * L.k * (1 - k / pts.length * 0.85), wb = w0 * L.k * (1 - (k + 1) / pts.length * 0.85), ux = -dz / l, uz = dx / l, i = L.pos.length / 3;
+      L.pos.push(a[0] - ux * wa, 0, a[1] - uz * wa, a[0] + ux * wa, 0, a[1] + uz * wa, b[0] + ux * wb, 0, b[1] + uz * wb, b[0] - ux * wb, 0, b[1] - uz * wb); for (let q = 0; q < 4; q++) L.col.push(...L.c); L.idx.push(i, i + 1, i + 2, i, i + 2, i + 3); } };
+    for (let k = 0; k < n; k++) {
+      let a = k / n * 6.283 + sl() * 0.7, px = Math.cos(a) * (r0 || 0), pz = Math.sin(a) * (r0 || 0); const pts = [[px, pz]], steg = 6 + Math.floor(sl() * 4), lk = langd * (0.65 + sl() * 0.5);
+      for (let s = 0; s < steg; s++) { a += (sl() - 0.5) * 0.7; const l = lk / steg; px += Math.cos(a) * l; pz += Math.sin(a) * l; pts.push([px, pz]);
+        if ((s === 2 || s === 4) && sl() < 0.55) { let b = a + (sl() < 0.5 ? 0.8 : -0.8), qx = px, qz = pz; const gren = [[qx, qz]]; for (let g = 0; g < 3; g++) { b += (sl() - 0.5) * 0.6; qx += Math.cos(b) * l * 0.8; qz += Math.sin(b) * l * 0.8; gren.push([qx, qz]); } linje(gren, 0.006); } }
+      linje(pts, 0.011);
+    }
+    const y = isYta(x, z), ut = lager.map((L, i) => { const m = nat(L.pos, L.col, L.idx, i ? 0.9 : 0.5, y + (i ? 0.001 : 0)); m.position.x = x; m.position.z = z; return m; });
+    ut.forEach(m => Scene.scene.add(m)); return ut;
+  }
+  // En spricka från (x0, z0) till (x1, z1): slingrar sig mellan dem, med samma ljusa kant och mörka springa.
+  function sprickLinje(x0, z0, x1, z1, seed) {
+    let r = seed; const sl = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+    const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz) || 1, ux = -dz / L, uz = dx / L, n = Math.max(3, Math.round(L / 0.12)), pts = [];
+    for (let k = 0; k <= n; k++) { const f = k / n, j = (k === 0 || k === n) ? 0 : (sl() - 0.5) * 0.09; pts.push([dx * f + ux * j, dz * f + uz * j]); }
+    const lager = [{ pos: [], col: [], idx: [], c: [0.9, 0.95, 1.0], k: 2.6 }, { pos: [], col: [], idx: [], c: [0.16, 0.27, 0.36], k: 1 }], w0 = 0.009;
+    for (const Lg of lager) for (let k = 0; k + 1 < pts.length; k++) { const a = pts[k], b = pts[k + 1], ex = b[0] - a[0], ez = b[1] - a[1], l = Math.hypot(ex, ez) || 1, w = w0 * Lg.k * (0.6 + 0.4 * Math.sin(Math.PI * k / pts.length)), vx = -ez / l * w, vz = ex / l * w, i = Lg.pos.length / 3;
+      Lg.pos.push(a[0] - vx, 0, a[1] - vz, a[0] + vx, 0, a[1] + vz, b[0] + vx, 0, b[1] + vz, b[0] - vx, 0, b[1] - vz); for (let q = 0; q < 4; q++) Lg.col.push(...Lg.c); Lg.idx.push(i, i + 1, i + 2, i, i + 2, i + 3); }
+    const y = Math.max(isYta(x0, z0), isYta(x1, z1)), ut = lager.map((Lg, i) => { const m = nat(Lg.pos, Lg.col, Lg.idx, i ? 0.9 : 0.5, y + (i ? 0.001 : 0)); m.position.x = x0; m.position.z = z0; m.userData.linje = 1; return m; });
+    ut.forEach(m => Scene.scene.add(m)); return ut;
+  }
+  function vak(x, z) {
+    const N = 16, rr = [], y = isYta(x, z); for (let k = 0; k < N; k++) rr.push(0.27 + Math.random() * 0.09);
+    const pos = [0, 0, 0], col = [0.05, 0.17, 0.25], idx = [];
+    for (let k = 0; k < N; k++) { const a = k / N * 6.283; pos.push(Math.cos(a) * rr[k], 0, Math.sin(a) * rr[k]); col.push(0.13, 0.33, 0.44); }          // vattnet: mörkt i mitten, ljusare mot kanten
+    for (let k = 0; k < N; k++) idx.push(0, 1 + k, 1 + (k + 1) % N);
+    const kant = { pos: [], col: [], idx: [] };
+    for (let k = 0; k < N; k++) { const a0 = k / N * 6.283, a1 = (k + 1) / N * 6.283, r0 = rr[k], r1 = rr[(k + 1) % N], u0 = r0 + 0.03 + Math.random() * 0.05, u1 = r1 + 0.03 + Math.random() * 0.05, i = kant.pos.length / 3;
+      kant.pos.push(Math.cos(a0) * r0, 0, Math.sin(a0) * r0, Math.cos(a1) * r1, 0, Math.sin(a1) * r1, Math.cos(a1) * u1, 0, Math.sin(a1) * u1, Math.cos(a0) * u0, 0, Math.sin(a0) * u0); kant.col.push(0.86, 0.93, 0.98, 0.86, 0.93, 0.98, 0.95, 0.98, 1, 0.95, 0.98, 1); kant.idx.push(i, i + 1, i + 2, i, i + 2, i + 3); }          // den trasiga iskanten
+    const ut = [nat(pos, col, idx, 1, y - 0.004), nat(kant.pos, kant.col, kant.idx, 0.95, y + 0.002)];
+    ut.forEach(m => { m.position.x = x; m.position.z = z; });
+    const mb = new V.MB(); mb.snow = 0;          // isflaken: flata, oregelbundna, med blå kanter, några ute i vattnet
+    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + Math.random() * 0.5, d = k % 3 === 0 ? 0.16 : 0.32 + Math.random() * 0.12, cx = Math.cos(a) * d, cz = Math.sin(a) * d, s = 0.05 + Math.random() * 0.05, h = 0.022, p = [];
+      for (let q = 0; q < 5; q++) { const b = q / 5 * 6.283 + Math.random() * 0.5, l = s * (0.7 + Math.random() * 0.5); p.push([cx + Math.cos(b) * l, cz + Math.sin(b) * l]); }
+      for (let q = 1; q + 1 < p.length; q++) mb.tri([p[0][0], h, p[0][1]], [p[q + 1][0], h, p[q + 1][1]], [p[q][0], h, p[q][1]], '#eef5fb', 0);
+      for (let q = 0; q < p.length; q++) { const A = p[q], B = p[(q + 1) % p.length]; mb.quad([A[0], 0, A[1]], [B[0], 0, B[1]], [B[0], h, B[1]], [A[0], h, A[1]], '#8fb3cc', '#c4d9e8', 0); } }
+    const fl = new THREE.Mesh(mb.geometry(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 1, side: THREE.DoubleSide })); fl.position.set(x, y - 0.01, z); fl.renderOrder = 4; fl.userData.hinderEj = true; fl.userData.op = 1; ut.push(fl);
+    ut.forEach(m => Scene.scene.add(m)); return ut;
+  }
+  function isHamring(x, z) {
+    // Johannes 2026-11-30: "när man har spräckt isen och klickar brevid så knyts de ihop så man kan spräcka mycket is? sen lagas den ju efter ett tag".
+    // Ett tryck bredvid spräckt is (inom 1,8) spräcker isen där direkt och drar en spricka till den närmaste sprickan. Hela det spruckna fältet
+    // lagas (fryser igen) 25 sekunder efter det senaste trycket i det; vakarna efter 30.
+    const nu = performance.now() / 1000, L = V.Ljud, Fx = V.Fx, t0 = L && L.ac ? L.ac.currentTime : 0;
+    let v = vakar.find(o => Math.hypot(o.x - x, o.z - z) < (o.slut ? 0.45 : 0.7) && (o.slut || nu - o.t < 2.5));
+    const sprucken = vakar.filter(o => o.slut && Math.hypot(o.x - x, o.z - z) < 1.8);
+    if (!v && sprucken.length) {
+      const n0 = sprucken.reduce((a, b) => Math.hypot(a.x - x, a.z - z) < Math.hypot(b.x - x, b.z - z) ? a : b), s = Math.floor(nu * 1013) % 1000 + 7;
+      v = { x, z, n: 5, t: nu, slut: nu + 25, m: [...sprickor(x, z, 4, 0.42, s), ...sprickLinje(n0.x, n0.z, x, z, s + 11)] }; vakar.push(v);
+      if (L && L.ac && L.ton) { L.sus(t0, 0.14, 2400, 800, 0.08, 0.8); L.ton(110, t0, 0.25, 'sine', 0.07, 60); L.ton(3100, t0 + 0.02, 0.45, 'sine', 0.025, 600); }
+      faltet(v, nu); while (vakar.filter(o => o.slut).length > 40) { const g = vakar.find(o => o.slut); g.slut = nu; }          // högst 40 spruckna ställen: det äldsta fryser först
       return;
     }
+    if (!v) { v = { x, z, n: 0, t: nu, m: [] }; vakar.push(v); }
+    v.n++; v.t = nu; if (v.slut) faltet(v, nu);
+    if (v.n === 5) { v.m.push(...sprickor(v.x, v.z, 5, 0.55, Math.floor(nu * 1000) % 1000 + 1)); v.slut = nu + 25; if (L && L.ac && L.ton) { L.sus(t0, 0.18, 2600, 700, 0.09, 0.8); L.ton(95, t0, 0.35, 'sine', 0.09, 55); L.ton(3400, t0 + 0.02, 0.6, 'sine', 0.03, 520); } }          // det knakar till
+    else if (v.n === 10) { const linjer = v.m.filter(m => m.userData.linje); v.m.forEach(m => { if (m.userData.linje) return; Scene.scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); v.m = [...linjer, ...vak(v.x, v.z), ...sprickor(v.x, v.z, 9, 1.0, Math.floor(nu * 997) % 1000 + 3, 0.34)];          // vaken, och sprickorna ut från dess kant v.slut = nu + 30; v.kvar = 1;          // isen brister
+      if (Fx) for (let k = 0; k < 16; k++) { const a = Math.random() * 6.283, s = slump(0.3, 0.8); Fx.spawn({ x: v.x, y: isYta(v.x, v.z), z: v.z, vx: Math.cos(a) * s, vy: slump(1.0, 1.8), vz: Math.sin(a) * s, g: 7, size: slump(0.04, 0.07), r: 0.84, gr: 0.93, b: 1, a: 0.95, max: 0.7 }); }
+      if (L && L.ac && L.ton) { L.sus(t0, 0.35, 1800, 300, 0.12, 0.7); L.ton(70, t0, 0.6, 'sine', 0.12, 40); L.sus(t0 + 0.25, 0.3, 1500, 380, 0.07, 1.0); } }
+    else if (v.n > 10 && Fx) for (let k = 0; k < 8; k++) { const a = Math.random() * 6.283, s = slump(0.2, 0.6); Fx.spawn({ x: v.x, y: isYta(v.x, v.z), z: v.z, vx: Math.cos(a) * s, vy: slump(0.9, 1.6), vz: Math.sin(a) * s, g: 7, size: 0.05, r: 0.84, gr: 0.93, b: 1, a: 0.95, max: 0.6 }); }          // det plaskar i vaken
+  }
+  // allt som hänger ihop med v (sprickor inom 1,8 från varandra) lagas först 25 sekunder efter det här trycket
+  function faltet(v, nu) {
+    const med = [v], kö = [v]; while (kö.length) { const a = kö.pop(); for (const o of vakar) if (o.slut && med.indexOf(o) < 0 && Math.hypot(o.x - a.x, o.z - a.z) < 1.8) { med.push(o); kö.push(o); } }
+    med.forEach(o => { o.slut = Math.max(o.slut || 0, nu + (o.kvar ? 30 : 25)); });
+  }
+  function vakSteg() {
+    const nu = performance.now() / 1000;
+    for (let i = vakar.length - 1; i >= 0; i--) { const v = vakar[i]; if (!v.slut) { if (nu - v.t > 3) vakar.splice(i, 1); continue; }
+      const kvar = v.slut - nu, op = clamp(kvar / 5, 0, 1); v.m.forEach(m => { m.material.opacity = op * (m.userData.op || 1); });
+      if (kvar <= 0) { v.m.forEach(m => { Scene.scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); vakar.splice(i, 1); } }          // isen fryser igen
+  }
+  // Brasan (Johannes 2026-11-30: "brasan ska ha ett eget klick också, att de sprakar och flammar till"): ett tryck på en lägereld får den att
+  // flamma upp med en kvast gnistor och lite rök, och det sprakar en stund. Eldarna står i Bygge.smoke (slag 'eld').
+  // Snöbollen (Johannes 2026-11-30: "I snön kanske man kan trycka å göra en stor snöboll som man kan butta runt?"): trycker man fyra gånger på
+  // samma ställe i snön blir det en snöboll, och fler tryck där gör den större. Ett tryck på bollen buttar iväg den bort från en: den rullar,
+  // blir lite större i snön och stannar mot hus, träd och vatten. Den smälter när snön går bort. Högst fyra bollar.
+  const bollar = [], snoTryck = [];
+  let bollGeo = null;
+  function snoSamla(x, z) {
+    const nu = performance.now() / 1000;
+    const b = bollar.find(o => Math.hypot(o.x - x, o.z - z) < o.r + 0.35); if (b) { b.r = Math.min(0.42, b.r + 0.03); return; }          // trycker man bredvid en boll växer den
+    let s = snoTryck.find(o => Math.hypot(o.x - x, o.z - z) < 0.6 && nu - o.t < 3); if (!s) { s = { x, z, n: 0 }; snoTryck.push(s); if (snoTryck.length > 8) snoTryck.shift(); }
+    s.n++; s.t = nu; if (s.n < 4) return; snoTryck.splice(snoTryck.indexOf(s), 1);
+    if (bollar.length >= 4) { const g = bollar.shift(); Scene.scene.remove(g.m); sparBort(g); }
+    if (!bollGeo) { const mb = new V.MB(); mb.snow = 0; mb.blob(0, 0, 0, 1, 1, 1, '#f4f7fc', { low: '#c9d4e6', snow: 0 }); bollGeo = mb.geometry(); }
+    const m = new THREE.Mesh(bollGeo, V.Bygge.material()); m.castShadow = true; m.userData.hinderEj = true; Scene.scene.add(m);
+    bollar.push({ x: s.x, z: s.z, r: 0.2, vx: 0, vz: 0, m, smalt: 0 }); const L = V.Ljud; if (L && L.ac && L.sus) L.sus(L.ac.currentTime, 0.25, 700, 350, 0.08, 0.9);
+  }
+  function bollVid(sx, sy) {
+    let bast = null, bd = 1e9;
+    for (const b of bollar) { const y = Geo.groundAt(b.x, b.z) + b.r, p = skarm(b.x, y, b.z), q = skarm(b.x, y + b.r, b.z); if (!p || !q) continue; const rp = Math.max(18, Math.hypot(q.x - p.x, q.y - p.y) * 1.3), d = Math.hypot(p.x - sx, p.y - sy); if (d < rp && d < bd) { bd = d; bast = b; } }
+    return bast;
+  }
+  function butta(b, sx, sy) {
+    // bort från en, och åt sidan om man trycker på bollens kant: trycker man till vänster om mitten rullar den åt höger
+    const c = Scene.camera.position, y = Geo.groundAt(b.x, b.z) + b.r, p = skarm(b.x, y, b.z), q = skarm(b.x, y + b.r, b.z);
+    let fx = b.x - c.x, fz = b.z - c.z; const fl = Math.hypot(fx, fz) || 1; fx /= fl; fz /= fl;
+    const rp = p && q ? Math.max(12, Math.hypot(q.x - p.x, q.y - p.y)) : 20, sid = p ? clamp((p.x - sx) / rp, -1, 1) * 0.8 : 0;
+    let dx = fx - fz * sid, dz = fz + fx * sid; const L = Math.hypot(dx, dz) || 1, v = 2.4 / Math.pow(b.r / 0.2, 0.35); b.vx += dx / L * v; b.vz += dz / L * v;
+    const Lj = V.Ljud; if (Lj && Lj.ac && Lj.sus) Lj.sus(Lj.ac.currentTime, 0.12, 900, 400, 0.07, 1.0);
+  }
+  // Spåret efter bollen (Johannes 2026-11-30: "den ska göra spår i snön och samla snö så den blir större"): en nedtryckt remsa i snön, lika bred
+  // som bollen där den rullade. Spåret ligger kvar tills snön går bort (eller bollen försvinner).
+  const SPAR_N = 400;
+  function sparNytt() {
+    const g = new THREE.BufferGeometry(), pos = new Float32Array(SPAR_N * 4 * 3), idx = [];
+    for (let k = 0; k < SPAR_N; k++) { const i = k * 4; idx.push(i, i + 1, i + 2, i, i + 2, i + 3); }
+    const nrm = new Float32Array(SPAR_N * 4 * 3); for (let j = 1; j < nrm.length; j += 3) nrm[j] = 1;          // uppåt, för ljuset
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setIndex(idx); g.setDrawRange(0, 0);
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0xa9b6d0, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    m.frustumCulled = false; m.renderOrder = 2; m.userData.hinderEj = true; Scene.scene.add(m); return { m, n: 0, sist: null };
+  }
+  function sparLagg(b) {
+    const s = b.spar || (b.spar = sparNytt()), p = [b.x, b.z]; if (!s.sist) { s.sist = p; return; }
+    const dx = p[0] - s.sist[0], dz = p[1] - s.sist[1], L = Math.hypot(dx, dz); if (L < 0.06) return;
+    const w = b.r * 0.75, ux = -dz / L * w, uz = dx / L * w, a = s.sist, pos = s.m.geometry.attributes.position, k = s.n % SPAR_N, y = (x, z) => Geo.groundAt(x, z) + 0.008;
+    const q = [[a[0] - ux, a[1] - uz], [a[0] + ux, a[1] + uz], [p[0] + ux, p[1] + uz], [p[0] - ux, p[1] - uz]];
+    q.forEach((c, i) => pos.setXYZ(k * 4 + i, c[0], y(c[0], c[1]), c[1])); pos.needsUpdate = true;
+    s.n++; s.m.geometry.setDrawRange(0, Math.min(s.n, SPAR_N) * 6); s.sist = p;
+  }
+  function sparBort(b) { if (b.spar) { Scene.scene.remove(b.spar.m); b.spar.m.geometry.dispose(); b.spar.m.material.dispose(); b.spar = null; } }
+  const vB = new THREE.Vector3();
+  function bollSteg(dt) {
+    const H = V.Hinder, vinter = World.snowAt ? 1 : 0;
+    for (let i = bollar.length - 1; i >= 0; i--) {
+      const b = bollar[i], sno = World.snowAt ? World.snowAt(b.x, b.z) : 0, fart = Math.hypot(b.vx, b.vz);
+      if (fart > 0.01) {
+        let nx = b.x + b.vx * dt, nz = b.z + b.vz * dt;
+        const stopp = (H && H.avst && H.avst(nx, nz) < b.r * 0.8) || (World.traden && World.traden(nx, nz, b.r + 0.12).length > 0) || (Geo.sdAt(nx, nz) < 0.05 && !(World.iceAt && World.iceAt(nx, nz)));
+        if (stopp) { b.vx *= -0.3; b.vz *= -0.3; nx = b.x; nz = b.z; const Lj = V.Ljud; if (Lj && Lj.ac && Lj.ton && fart > 0.4) Lj.ton(140, Lj.ac.currentTime, 0.12, 'sine', 0.06, 90); }          // stöter i något och studsar tillbaka lite
+        const d = Math.hypot(nx - b.x, nz - b.z); if (d > 0) { vB.set(b.vz, 0, -b.vx).normalize(); b.m.rotateOnWorldAxis(vB, d / b.r); }          // den rullar
+        b.x = nx; b.z = nz; if (sno > 0.35) { b.r = Math.min(0.65, b.r + d * 0.05); sparLagg(b); }          // och tar upp snö och lämnar ett spår
+        const f = Math.exp(-dt * 1.6); b.vx *= f; b.vz *= f;
+      }
+      if (sno < 0.2) b.smalt += dt; else b.smalt = 0;
+      const k = Math.max(0, 1 - b.smalt / 6); if (b.spar) b.spar.m.material.opacity = 0.85 * k; if (k <= 0) { Scene.scene.remove(b.m); sparBort(b); bollar.splice(i, 1); continue; }          // smälter när snön går bort, och spåret med den
+      b.m.scale.setScalar(b.r * k); b.m.position.set(b.x, Geo.groundAt(b.x, b.z) + b.r * k * 0.88, b.z);
+    }
+  }
+  function brasaVid(sx, sy) {
+    const B = V.Bygge; if (!B || !B.smoke) return null; let bast = null, bd = 1e9;
+    for (const s of B.smoke) { if (s.slag !== 'eld') continue; const p = skarm(s.x, s.y - 0.05, s.z); if (!p) continue; const d = Math.hypot(p.x - sx, p.y - sy); if (d < 30 && d < bd) { bd = d; bast = s; } }
+    return bast;
+  }
+  // Mer eld (Johannes 2026-11-30: "lite mer eld på brasan så de blir lite roligare att trycka på den"): flammorna slår upp högt med en ljus
+  // kärna, gnistorna sprutar, och trycker man flera gånger i rad tar elden sig mer och mer (upp till dubbelt så mycket).
+  function brasa(s) {
+    const Fx = V.Fx, L = V.Ljud, nu = performance.now() / 1000;
+    s.glod = Math.min(2, Math.max(0, (s.glod || 0) - (nu - (s.glodT || nu)) * 0.6) + 0.35); s.glodT = nu; const k = 0.8 + s.glod * 0.6;          // hur mycket elden har tagit sig
+    if (Fx) {
+      for (let q = 0; q < 2; q++) Fx.spawn({ x: s.x, y: s.y - 0.16, z: s.z, vy: 0.35, drag: 2, size: 0.16 * k, grow: -0.1, r: 1, gr: 0.92, b: 0.6, a: 0.9, max: 0.25 });          // den ljusa kärnan
+      for (let q = 0; q < Math.round(14 * k); q++) Fx.spawn({ x: s.x + slump(-0.05, 0.05), y: s.y - 0.17, z: s.z + slump(-0.05, 0.05), vx: slump(-0.08, 0.08), vy: slump(0.7, 1.3) * Math.sqrt(k), vz: slump(-0.08, 0.08), drag: 2.0, size: slump(0.08, 0.15) * Math.sqrt(k), grow: -0.08, r: 1, gr: slump(0.4, 0.78), b: 0.08, a: 0.95, max: slump(0.4, 0.75) });          // eldtungorna
+      for (let q = 0; q < Math.round(32 * k); q++) { const a = Math.random() * 6.283, v = slump(0.15, 0.7); Fx.spawn({ x: s.x, y: s.y - 0.05, z: s.z, vx: Math.cos(a) * v, vy: slump(1.0, 2.3) * Math.sqrt(k), vz: Math.sin(a) * v, g: 1.4, drag: 1.0, size: slump(0.035, 0.06), r: 1, gr: slump(0.55, 0.85), b: 0.2, a: 1, max: slump(0.8, 1.7) }); }          // gnistorna
+      for (let q = 0; q < 3; q++) Fx.rok && Fx.rok(s.x, s.y + 0.15, s.z, false);
+    }
+    if (L && L.ac && L.sus && L.ton) { const t0 = L.ac.currentTime; L.sus(t0, 0.5, 350, 1400, 0.05 + 0.03 * k, 0.8);          // fräset när elden tar sig
+      for (let q = 0; q < Math.round(9 * k); q++) { const d = Math.random() * 1.0; L.sus(t0 + d, 0.025 + Math.random() * 0.03, 2600 + Math.random() * 1800, 1500, 0.05 + Math.random() * 0.05, 1.4); } }          // det sprakar
+  }
+  function isKnack(x, z) {
+    const Fx = V.Fx, L = V.Ljud; isHamring(x, z);
+    if (Fx) for (let k = 0; k < 6; k++) { const a = Math.random() * 6.283, s = slump(0.2, 0.5); Fx.spawn({ x, y: Math.max(0.05, Geo.groundAt(x, z) + 0.03), z, vx: Math.cos(a) * s, vy: slump(0.5, 0.9), vz: Math.sin(a) * s, g: 5, size: 0.04, r: 0.72, gr: 0.86, b: 1, a: 1, max: 0.45 }); }
+    if (L && L.ton && L.ac) { const t = L.ac.currentTime; L.ton(760, t, 0.07, 'triangle', 0.09, 330); L.sus(t, 0.04, 3200, 1800, 0.05, 1.2); L.ton(2900, t + 0.01, 0.45, 'sine', 0.035, 650); L.ton(1900, t + 0.04, 0.3, 'sine', 0.02, 500); }
+  }
+  function plask(x, z) {
+    const Fx = V.Fx, L = V.Ljud, is = World.iceAt && World.iceAt(x, z);
+    if (is) { isKnack(x, z); return; }          // isen
     if (Fx) {
       for (let k = 0; k < 11; k++) { const a = Math.random() * 6.283, s = slump(0.25, 0.75); Fx.spawn({ x: x + Math.cos(a) * 0.04, y: 0.04, z: z + Math.sin(a) * 0.04, vx: Math.cos(a) * s, vy: slump(1.3, 2.1), vz: Math.sin(a) * s, g: 7, size: slump(0.045, 0.065), r: 0.84, gr: 0.93, b: 1, a: 0.95, max: slump(0.45, 0.6) }); }
       Fx.spawn({ x, y: 0.06, z, size: 0.22, grow: 0.7, r: 0.95, gr: 0.98, b: 1, a: 0.35, max: 0.35 });
@@ -147,11 +325,11 @@
   // Trädet gungar som en fjäder (world.js, PETA_TRAD: trycket står precis på stammen), grannarna svajar lite,
   // och det yr ut några löv eller barr ur kronan, eller snö på vintern, med ett prassel.
   // Ett tryck i snön (Johannes 2026-11-30: "När man trycker i snön så ska de vara tydligare än vad det är nu att snön yr omkring, nu är de bara
-  // några små bollar som kommer upp"): ett moln av snödamm som pyser upp och driver undan, och flingor som kastas upp och dalar ner igen.
+  // några små bollar som kommer upp", och sedan "för mycket nu, ett mellanting av alternativen, med fördel åt den första"): ett moln av snödamm som pyser upp och driver undan, och flingor som kastas upp och dalar ner igen.
   function snoYr(x, z, y, stor) {
     const Fx = V.Fx; if (!Fx) return; const k0 = stor || 1, vx0 = 0.3, vz0 = 0.1;          // en svag vind tar molnet åt sidan
-    for (let k = 0; k < Math.round(20 * k0); k++) { const a = Math.random() * 6.283, s = slump(0.4, 1.2); Fx.spawn({ x: x + Math.cos(a) * 0.08, y: y + 0.05, z: z + Math.sin(a) * 0.08, vx: Math.cos(a) * s + vx0, vy: slump(0.25, 0.65), vz: Math.sin(a) * s + vz0, g: 0.04, drag: 2.0, size: slump(0.28, 0.46) * k0, grow: 0.9, r: 0.72, gr: 0.8, b: 0.94, a: 0.62, max: slump(1.4, 2.2) }); }          // snödammet: blågrått som snö i skugga, annars syns det inte mot snön
-    for (let k = 0; k < Math.round(55 * k0); k++) { const a = Math.random() * 6.283, s = slump(0.25, 1.2); Fx.spawn({ x, y: y + 0.04, z, vx: Math.cos(a) * s + vx0 * 0.6, vy: slump(0.9, 1.9), vz: Math.sin(a) * s + vz0 * 0.6, g: 1.5, drag: 1.3, size: slump(0.06, 0.11), r: k % 3 ? 1 : 0.86, gr: k % 3 ? 1 : 0.9, b: 1, a: 1, max: slump(1.3, 2.1), golv: 1 }); }          // flingorna, några i skugga
+    for (let k = 0; k < Math.round(7 * k0); k++) { const a = Math.random() * 6.283, s = slump(0.3, 0.8); Fx.spawn({ x: x + Math.cos(a) * 0.08, y: y + 0.05, z: z + Math.sin(a) * 0.08, vx: Math.cos(a) * s + vx0, vy: slump(0.25, 0.65), vz: Math.sin(a) * s + vz0, g: 0.04, drag: 2.0, size: slump(0.16, 0.26) * k0, grow: 0.45, r: 0.78, gr: 0.84, b: 0.95, a: 0.45, max: slump(0.9, 1.4) }); }          // snödammet: blågrått som snö i skugga, annars syns det inte mot snön
+    for (let k = 0; k < Math.round(22 * k0); k++) { const a = Math.random() * 6.283, s = slump(0.25, 0.85); Fx.spawn({ x, y: y + 0.04, z, vx: Math.cos(a) * s + vx0 * 0.6, vy: slump(0.7, 1.4), vz: Math.sin(a) * s + vz0 * 0.6, g: 1.5, drag: 1.3, size: slump(0.05, 0.08), r: k % 3 ? 1 : 0.86, gr: k % 3 ? 1 : 0.9, b: 1, a: 1, max: slump(1.3, 2.1), golv: 1 }); }          // flingorna, några i skugga
   }
   function trad(t) {
     stot(t.x, t.z, 1.3);
@@ -159,7 +337,7 @@
     if (Fx) {
       const sno = World.snowAt ? World.snowAt(t.x, t.z) : 0, host = U.uAutumn.value, kal = U.uBare.value;
       const ut = (n, c, sz, extra) => { for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, s = slump(0.35, 0.8), f = typeof c === 'function' ? c(k) : c; Fx.spawn(Object.assign({ x: t.x + Math.cos(a) * 0.12, y: topp + slump(-0.15, 0.1), z: t.z + Math.sin(a) * 0.12, vx: Math.cos(a) * s, vy: slump(0.35, 0.75), vz: Math.sin(a) * s, g: 0.9, drag: 1.7, size: sz, r: f[0], gr: f[1], b: f[2], a: 1, max: slump(1.3, 1.9), golv: 1 }, extra)); } };
-      if (sno > 0.35 && (!lov || kal > 0.5)) { ut(30, [0.95, 0.97, 1], slump(0.06, 0.1), { a: 0.95 }); snoYr(t.x, t.z, topp - 0.1, 0.7); }          // snön yr ur kronan, med ett moln av snödamm
+      if (sno > 0.35 && (!lov || kal > 0.5)) { ut(22, [0.95, 0.97, 1], slump(0.06, 0.09), { a: 0.9 }); snoYr(t.x, t.z, topp - 0.1, 0.5); }          // snön yr ur kronan, med ett moln av snödamm
       else if (lov && kal < 0.6) ut(host > 0.3 ? 9 : 8, k => host > 0.3 ? [[0.86, 0.6, 0.12], [0.78, 0.32, 0.08], [0.9, 0.74, 0.2]][k % 3] : [[0.46, 0.7, 0.24], [0.58, 0.78, 0.3]][k % 2], 0.085);          // löv: gula och röda på hösten, gröna annars
       else if (!lov) ut(8, k => [[0.34, 0.6, 0.32], [0.46, 0.68, 0.34]][k % 2], 0.07);          // barr och små kvistar
     }
@@ -201,14 +379,20 @@
       const u = gubbeVid(sx, sy), f = flaggaVid(sx, sy), s = sakVid(sx, sy);          // duken går före folket som står framför stången
       if (f && f.pa) { flagga(f.m); return 'flagga'; }
       if (s && (!u || s.d < Scene.camera.position.distanceTo(vD.set(u.x, Geo.groundAt(u.x, u.z) + 0.4, u.z)) - 0.15)) { studsa(s.m); return 'sak'; }          // det som står närmast kameran
+      { const sb = bollVid(sx, sy); if (sb) { butta(sb, sx, sy); return 'snoboll'; } }          // snöbollen
       if (u) { gubbe(u); return 'gubbe'; }
+      { const b = brasaVid(sx, sy); if (b) { brasa(b); return 'brasa'; } }          // lägerelden
       const g = Scene.groundPoint(sx, sy); if (!g) return null;
       const t = tradVid(sx, sy, g); if (t) { trad(t); return 'trad'; }
       if (f) { flagga(f.m); return 'flagga'; }          // nära en flagga, och inget annat träffades
       if (vatten(g.x, g.z)) { plask(g.x, g.z); return 'vatten'; }
-      stot(g.x, g.z, 1.3); if (World.snowAt && World.snowAt(g.x, g.z) > 0.35) snoYr(g.x, g.z, Geo.groundAt(g.x, g.z)); return 'mark';          // bredvid träden: de närmaste svajar lite; i snön yr det
+      stot(g.x, g.z, 1.3); const L = V.Ljud, ljud = L && L.ac && L.ton && L.sus, t0 = ljud ? L.ac.currentTime : 0;
+      if ((World.iceAt && World.iceAt(g.x, g.z)) || (U.uIce.value > 0.55 && Geo.riverAt && Geo.riverAt(g.x, g.z) < 0.05)) { isKnack(g.x, g.z); return 'is'; }          // isen på en sjö, en älv eller Åsunden, också med snö på
+      if (World.snowAt && World.snowAt(g.x, g.z) > 0.35) { snoYr(g.x, g.z, Geo.groundAt(g.x, g.z)); snoSamla(g.x, g.z); if (ljud) { L.sus(t0, 0.13, 1100, 520, 0.07, 0.9); L.sus(t0 + 0.09, 0.1, 900, 450, 0.045, 0.9); } }          // snön knarrar
+      else if (ljud) { L.ton(118, t0, 0.1, 'sine', 0.1, 68); L.sus(t0, 0.06, 650, 280, 0.035, 1.0); }          // ett dovt dunk i marken
+      return 'mark';          // bredvid träden: de närmaste svajar lite; i snön yr det
     },
-    _ringar: ringar, _flaggor: flaggor
+    _ringar: ringar, _flaggor: flaggor, _isKnack: (x, z) => isKnack(x, z), _bollar: bollar
   };
   // ringarna på vattnet vidgas och bleknar, och gamla tryck stängs av (efter fem sekunder rör de ingenting)
   if (V.Fx && V.Fx.update) {
@@ -218,7 +402,7 @@
       try {
         for (const r of ringar) { if (r.t >= r.dur) continue; r.t += dt; const f = clamp(r.t / r.dur, 0, 1); r.m.visible = r.t > 0 && r.t < r.dur; if (!r.m.visible) continue; r.m.scale.setScalar(0.06 + r.max * (1 - Math.pow(1 - f, 2.2))); r.m.material.opacity = 0.55 * Math.pow(1 - f, 1.4); }
         for (const q of U.uPeta.value) if (q.w > 0 && U.uTime.value - q.z > 5) q.w = 0;
-        studsSteg(dt);
+        studsSteg(dt); vakSteg(); bollSteg(dt);
       } catch (e) { console.warn('peta', e); }
       return r0;
     };
