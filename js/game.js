@@ -3,7 +3,8 @@
 (function (root) {
   'use strict';
   const V = root.VASA = root.VASA || {}, D = V.DATA || require('./data.js');
-  const BAS = {}; D.BASER.forEach(b => BAS[b.id] = b);
+  const RAW = {}; D.BASER.forEach(b => RAW[b.id] = b);
+  const BAS = new Proxy(RAW, { get: (t, id) => typeof id === 'string' && t[id] ? P(id) : t[id] });          // BAS[id] ger ortens värden i den värld som spelas (t.ex. Viborg ger män i förspelet, granskningen 2026-11-30)
   const KONST = {}; D.KONSTER.forEach(k => KONST[k.id] = k);
   const TID = { bud: 7, tag: 16, rid: 11, flotta: 18, bygg: 12, beslut: 2.5 };       // uppdragens längd i sekunder om världen inte säger annat
   const KONST_MAX = 30, SOLD = { p0: 2, c0: 250, r: 1.3 }, SOLD0 = { p0: 0.25, c0: 80, r: 1.32 }, KAMP = 0.6;          // KAMP: så långt in i ett fälttåg börjar striden
@@ -19,7 +20,7 @@
   }
   let S = nytt(1);
   const par = {};          // basens siffror i den värld som spelas
-  function P(id) { const k = S.varld + id, O = S.varld === 0 ? D.STURE_BAS : D[(D.VARLDAR[S.varld] || {}).basVarden] || null; return par[k] || (par[k] = O && O[id] ? Object.assign({}, BAS[id], O[id]) : BAS[id]); }          // förspelet och Eriks värld har egna siffror
+  function P(id) { const k = S.varld + id, O = S.varld === 0 ? D.STURE_BAS : D[(D.VARLDAR[S.varld] || {}).basVarden] || null; return par[k] || (par[k] = O && O[id] ? Object.assign({}, RAW[id], O[id]) : RAW[id]); }          // förspelet och Eriks värld har egna siffror
   Object.defineProperty(D, 'UPPDRAG', { get() { return D[(D.VARLDAR[S.varld] || D.VARLDAR[1]).lista]; }, configurable: true });
   const G = V.Game = {
     get s() { return S; }, BAS, KONST, KONST_MAX,
@@ -36,8 +37,8 @@
       { id: 'skatt', nar: () => G.harSkatt0(), text: 'Nu kan du driva in skatt: skicka ut män, så kommer de hem med mark. Kortet ligger under Män.' },
       { id: 'knektar', nar: () => G.byggnader0().some(b => b.id === 'knektar'), text: 'Vid slottet kan du bygga ett hus för knektar. Sedan kan mark bli män.' },
       { id: 'vhamn', nar: () => G.husFinns0('vhamn'), text: 'I Västerås hamn skeppas järn och koppar från Bergslagen ut. Under Västerås flik kan den byggas ut.' },
-      { id: 'garnison', nar: () => G.husFinns0('garnison'), text: 'Vid Åbo slott ligger en garnison. Under Åbos flik kan den växa, så ger Åbo fler män.' },
-      { id: 'aboHamn', nar: () => G.husFinns0('aboHamn'), text: 'Åbo har en hamn, och handeln där ger dig mark. Under Åbos flik kan hamnen byggas ut.' },
+      { id: 'garnison', nar: () => G.husFinns0('garnison'), text: 'Vid Viborgs slott ligger en garnison. Under Viborgs flik kan den växa, så ger Viborg fler män.' },
+      { id: 'aboHamn', nar: () => G.husFinns0('aboHamn'), text: 'Viborg har en hamn, och handeln där ger dig mark. Under Viborgs flik kan hamnen byggas ut.' },
       { id: 'h:tal', nar: () => G.harHandling0('tal'), text: 'Sten Sture kan tala till folket. Knappen Tala ger män, och sedan behöver han vila en stund.' },
       { id: 'h:brev', nar: () => G.harHandling0('brev'), text: 'Som riksföreståndare har Sten Sture ett kansli. Kanslern Peder Jakobsson skriver hans brev, och de beseglas med hans sigill. Knappen Skriv brev ger mer mark en stund.' },
       { id: 'radstugaN', nar: () => G.husFinns0('radstugaN'), text: 'Stockholms rådstuga står vid Stortorget. Där sitter borgmästare och råd. Under Stockholms flik kan den byggas ut, så ger staden mer mark.' },
@@ -139,7 +140,7 @@
     husKrav(id) { const h = D.BYGGNADER.find(q => q.id === id); return G.HUS_STEG * (h && h.fanns ? G.hus(id) : G.husNiva(id)); },          // fanns: nivå 1 fanns redan, så första utbyggnaden kräver inget, som när den byggdes förut (2026-11-29)          // stadens nivå som nästa nivå kräver: nivå 2 kräver 5, nivå 3 kräver 10
     husVantar(id) { const h = D.BYGGNADER.find(q => q.id === id); return !!h && (S.bas[h.plats] || 0) < G.husKrav(id); },
     husLista() { return D.BYGGNADER.filter(h => h.niva && G.husFinns(h.id)).map(h => h.id); },
-    husRes(h) { return h.res || BAS[h.plats].ger; },          // res: hamnen i Nyköping och Åbo kostar mark fast orten ger män
+    husRes(h) { return h.res || BAS[h.plats].ger; },          // res: hamnen i Nyköping och Viborg kostar mark fast orten ger män
     husPris(id) { const h = D.BYGGNADER.find(q => q.id === id), p = (h.c0 || P(h.plats).c0 * h.cx) * Math.pow(h.r, G.hus(id)); return p < 1000 ? Math.ceil(p) : p; },          // Gustavs hus: cx gånger platsens första pris
     kanHus(id) { const h = D.BYGGNADER.find(q => q.id === id); return G.husFinns(id) && !G.husVantar(id) && S.res[G.husRes(h)] >= G.husPris(id); },
     kopHus(id) { if (!G.kanHus(id)) return false; const h = D.BYGGNADER.find(q => q.id === id), res = G.husRes(h); S.res[res] -= G.husPris(id); (S.hus || (S.hus = {}))[id] = G.hus(id) + 1; G.ut('hus', { id, h, niva: S.hus[id] }); return true; },

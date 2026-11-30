@@ -231,6 +231,7 @@ button { font-family: inherit; cursor: pointer; }
 #film-text { position: absolute; left: 10vw; right: 10vw; bottom: calc(10vh + 26px); text-align: center; font-size: 25px; line-height: 1.35; color: #fff; text-shadow: 0 2px 8px #000, 0 0 3px #000; opacity: 0; transition: opacity 0.9s; }
 #film-plats.syns, #film-text.syns { opacity: 1; }
 #film-text.mitt { bottom: 44vh; }
+#film-text .sagen { display: block; width: max-content; margin: 0 auto 6px; padding: 1px 9px; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #e8d6a8; border: 1px solid rgba(232, 214, 168, 0.45); border-radius: 3px; background: rgba(0, 0, 0, 0.25); text-shadow: none; }          /* sägen i filmerna (Johannes 2026-11-30) */
 #film-text .titel { display: block; font-size: 84px; letter-spacing: 0.22em; text-transform: uppercase; color: #e8c040; text-shadow: 0 4px 24px #000; margin-left: 0.22em; }
 #film-text .under { display: block; font-size: 19px; letter-spacing: 0.2em; color: #d9c9a3; margin-top: 6px; }
 #film-tal { position: absolute; left: 0; right: 0; top: 30vh; text-align: center; font-size: 120px; color: #e9dcc0; text-shadow: 0 4px 20px #000; opacity: 0; transition: opacity 1s; }

@@ -289,7 +289,7 @@
       if (u.slag === 'rid') return W._kvar && W._kvar.plats && R.P[W._kvar.plats] ? W._kvar.plats : sistaBas && R.P[sistaBas] && G.s.bas[sistaBas] ? sistaBas : (W.sate(), W._sateId);          // där han senast var
       if (u.slag === 'tag' && u.med) { W.sate(); return W._sateId; }
       if (u.slag !== 'tag' && u.slag !== 'bud') return null;
-      let fran = null, bd = 1e9; for (const id in S.bas) { if (!G.BAS[id] || G.BAS[id].ger !== 'man' || ['abo'].indexOf(id) >= 0) continue; const p = R.P[id], q = R.P[u.plats], d = Math.hypot(p.x - q.x, p.z - q.z); if (d < bd && d > 1) { bd = d; fran = id; } }
+      let fran = null, bd = 1e9; for (const id in S.bas) { if (!G.BAS[id] || G.BAS[id].ger !== 'man' || ['abo', 'viborg'].indexOf(id) >= 0) continue; const p = R.P[id], q = R.P[u.plats], d = Math.hypot(p.x - q.x, p.z - q.z); if (d < bd && d > 1) { bd = d; fran = id; } }
       return fran;
     },
     // Vägen som en förflyttning tar, från start till mål.

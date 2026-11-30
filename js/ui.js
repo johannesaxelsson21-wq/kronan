@@ -1039,7 +1039,7 @@
     film: {
       pa(on) { $('film').classList.toggle('pa', !!on); },
       plats(t) { const e = $('film-plats'); e.classList.remove('syns'); if (t) { e.textContent = t; void e.offsetWidth; e.classList.add('syns'); } },
-      text(t) { const e = $('film-text'); e.classList.remove('syns'); if (t) { e.innerHTML = t; void e.offsetWidth; e.classList.add('syns'); } },
+      text(t, sagen) { const e = $('film-text'); e.classList.remove('syns'); if (t) { e.innerHTML = (sagen ? '<span class="sagen">Sägen</span>' : '') + t; void e.offsetWidth; e.classList.add('syns'); } },          // sagen: en liten etikett över raden när det som visas är en sägen (Johannes 2026-11-30)
       tal(t) { $('film-tal').textContent = t === null ? '' : t; $('film-tal').classList.toggle('syns', t !== null); },
       svart(a, sek) { const e = $('film-svart'); e.style.transition = 'opacity ' + (sek === undefined ? 1.2 : sek) + 's'; e.style.opacity = a; },
       knapp(txt, fn) { const e = $('film-knapp'); e.innerHTML = ''; if (!txt) return null; const b = el('button', 'filmknapp' + (txt === 'Åk' ? ' rund' : ''), txt); e.appendChild(b); b._visT = performance.now(); b.addEventListener('pointerdown', ev => { ev.preventDefault(); V.Ljud && V.Ljud.vakna(); fn(); }); return b; }
