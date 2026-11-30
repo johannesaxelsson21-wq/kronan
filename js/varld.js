@@ -476,8 +476,15 @@
     },
     // Går det ingen väg dit samlas tåget strax utanför platsen där hjälten står, på den sida som vetter mot målet (annars går det rakt genom husen)
     _utanfor(id, mal) { const p = R.P[id], dx = mal.x - p.x, dz = mal.z - p.z, L = Math.hypot(dx, dz) || 1, r = Math.max(1.5, Math.min((tomt[id] ? tomt[id].R * 0.8 : 2) + 0.6, L - 6)); return [p.x + dx / L * r, p.z + dz / L * r]; },
+    // Hemresan efter ett steg där hjälten själv har seglat bort (u.hem): skeppen seglar samma väg tillbaka med honom ombord, sedan rider han vidare på rundan.
+    _hemStart(pts, fran) { W._hemSlut(); const sk = []; for (let k = 0; k < 3; k++) { const s = V.skepp('sverige'); s.scale.setScalar(2.1); scene.add(s); sk.push(s); } const L = R.length(pts); W._hem = { pts, L, sk, fran, T: 0, dur: Math.max(10, Math.min(24, L / 7)), start: performance.now() }; },
+    _hemSlut() { const h = W._hem; if (!h) return; W._hem = null; h.sk.forEach(s => scene.remove(s)); const e = R.along(h.pts, h.L); V.Gustav.place(e.x, e.z, e.ang, 0, 0, 1, false, true); W._borta = true; W._plats = h.fran && R.P[h.fran] ? h.fran : null; },
+    _hemSteg(dt, t) { const h = W._hem, ru = document.getElementById('ruta'); if (!(V.UI && V.UI.berattarUppe && V.UI.berattarUppe()) && !(ru && ru.style.display !== 'none')) h.T += dt; else h.start = performance.now();          // skeppen väntar vid Viborg tills rutorna efter steget är stängda if (h.T >= h.dur) { W._hemSlut(); return; } const f = h.T / h.dur, dist = h.L * (f * f * (3 - 2 * f));
+      h.sk.forEach((s, i) => { const a2 = R.along(h.pts, Math.max(0, dist - i * 2.3)); s.position.set(a2.x + Math.cos(a2.ang) * ((i % 2) - 0.5) * 1.5, 0.02 + Math.sin(t * 1.4 + i) * 0.03, a2.z - Math.sin(a2.ang) * ((i % 2) - 0.5) * 1.5); s.rotation.y = a2.ang; s.rotation.z = Math.sin(t * 1.2 + i * 2) * 0.05; });
+      const s0 = h.sk[0].position; V.Gustav.place(s0.x, s0.z, 0, 0, t, dt, true); W._borta = true;
+      const c = Scene.cam; if (!V.tyst && !c.fly && c.user <= h.start) { c.tx = s0.x; c.tz = s0.z + 1; c.td += (46 - c.td) * 0.03; } },
     _startVis(u, pts, fran, man) {
-      W._slutVis(); const p = R.P[u.plats];
+      W._hemSlut(); W._slutVis(); const p = R.P[u.plats];
       vis = { u, pts, len: pts ? R.length(pts) : 0, enh: [], fi: [], skepp: [], t0: V.U.uTime.value, start: performance.now() };
       if (u.slag === 'tag' && (G.s.varld === 0 || u.order || !u.strid)) W._tag0Start(u, pts);
       else if (u.slag === 'tag') {
@@ -588,7 +595,8 @@
       else if (typ === 'kula' && vis) { const Gu = V.Gustav; Fx.krut(Gu.x, Geo.groundAt(Gu.x, Gu.z) + 0.4, Gu.z); Fx.damm(Gu.x, Geo.groundAt(Gu.x, Gu.z) + 0.1, Gu.z, 12); }
       else if (typ === 'klart') {
         const u = d.u, p = R.P[u.plats]; if (vis && vis.u.strid === 'nederlag') { /* de stupade ligger kvar ett ögonblick */ }
-        if (vis && vis.gustav && u.slag !== 'flotta') W._kvar = { x: V.Gustav.x, z: V.Gustav.z, ang: 0, t: 8, plats: u.plats };          // du stannar en stund där du kom fram, sedan rider du tillbaka till rundan
+        if (vis && vis.gustav && u.slag !== 'flotta') W._kvar = { x: V.Gustav.x, z: V.Gustav.z, ang: 0, t: 8, plats: u.plats };
+        if (vis && vis.gustav && u.slag === 'flotta' && u.hem && vis.pts && vis.pts.length > 1) W._hemStart(vis.pts.slice().reverse(), u.fran);          // han seglar själv hem igen (Viborg 1512, Johannes 2026-11-30)          // du stannar en stund där du kom fram, sedan rider du tillbaka till rundan
         W._slutVis(); W.sync(false);
         if (u.ger && u.ger.bas) u.ger.bas.forEach(id => { const q = R.P[id]; Fx.guld(q.x, q.y + 0.3, q.z, 90, tomt[id].R); steg[id].forEach(m => { if (!pops.some(o => o.m === m)) W._pop(m, id, true); }); });
         else if (p) Fx.guld(p.x, (p.y || 0) + 0.3, p.z, 40, 1.5);
@@ -645,6 +653,7 @@
         W._kring.visible = true; W._kring.position.set(k.x, Geo.groundAt(k.x, k.z) + 0.05, k.z); W._kring.material.opacity = 0.7 + 0.2 * Math.sin(t * 3);
       } else {
         if (W._kring) W._kring.visible = false; Bu.g.visible = false;
+        if (W._hem && !vis) { W._hemSteg(dt, t); return; }
         if (vis && vis.gustav) { W._borta = true; return; }          // du leder ett tåg eller rider till ett möte (se _uppdrag). Rundan väntar på dig.
         // Ett slag, ett tåg eller en händelse där du inte är med: du står still där du är och rider inte förbi eller in i den (Johannes 2026-11-28: "Fixa så regenterna
         // inte råkar rida runt när det är ett event så det ser ut som att de ska joina, och sen rider de vidare"). Står du för nära platsen backar du undan först.
