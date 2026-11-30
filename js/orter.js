@@ -100,8 +100,16 @@
     ['malmo', null, null, [[ST, 3, 'Malmö']]], ['kopenhamn', null, null, [[ST, 3, 'Köpenhamn']]], ['abo', null, null, [[ST, 2, 'Åbo']]],
     ['borga', null, null, [[ST, 2, 'Borgå']]], ['raumo', null, null, [[ST, 2, 'Raumo']]], ['ulvsby', null, null, [[ST, 2, 'Ulvsby'], [1558, 1]]],
     ['ekenas', null, null, [[1546, 2, 'Ekenäs']]], ['helsingfors', null, null, [[1550, 2, 'Helsingfors']]], ['viborg', null, null, [[ST, 2, 'Viborg']]],
-    ['reval', null, null, [[ST, 3, 'Reval']]], ['narva', null, null, [[ST, 2, 'Narva']]], ['goteborg', null, null, [[1621, 2, 'Göteborg']]]
+    ['reval', null, null, [[ST, 3, 'Reval']]], ['narva', null, null, [[ST, 2, 'Narva']]], ['goteborg', null, null, [[1621, 2, 'Göteborg']]],
+    // Bogesund (nu Ulricehamn) var en stad 1520: "Staden brändes av danskarna både vid detta tillfälle och år 1566" (Bohusläns museum rapport 2006:43 s. 7, om slaget
+    // på Åsunden). Platsen finns i spelet men spelet ritar inga hus där (UTAN_HUS), så husen ritas här och brinner efter slaget (varld.js BRANDER). Johannes 2026-11-30.
+    ['bogesund', null, null, [[ST, 2, 'Bogesund']]]
   ];
+  // Spelets platser där spelet inte ritar några hus i förspelet och Gustavs värld (Varld._orter ritar platserna först från värld 2): där ritas staden härifrån.
+  // Värdet är steget då husen inte står där: Stens här står på stranden vid Bogesund i slaget på Åsunden, så staden ritas inte medan det steget pågår.
+  const UTAN_HUS = { bogesund: 'sAsunden' };
+  function utanHus(id) { const S = V.Game.s, st = UTAN_HUS[id]; if (!st || S.varld >= 2 || S.bas[id]) return false; return true; }
+  function slagHar(id) { const S = V.Game.s, st = UTAN_HUS[id]; return !!st && S.varld === 0 && V.DATA.UPPDRAG[S.nasta] && V.DATA.UPPDRAG[S.nasta].id === st; }
 
   // Läget för året: storlek och namn
   function lage(st, ar) { let n = 0, namn = ''; for (const f of st[3]) { if (f[2]) namn = namn || f[2]; if (f[0] <= ar) { n = f[1]; if (f[2]) namn = f[2]; } } return { n, namn }; }
@@ -298,7 +306,7 @@
     if (grupp) scene.remove(grupp); grupp = new THREE.Group(); grupp.name = 'orter';
     const ritas = spelRitar();
     // grannarna: mina städer och spelets egna (som är stora, ungefär 5 enheter i radie)
-    const mina = lagg().filter(p => { const l = lage(p.st, ar); return l.n && !(p.egen && ritas[p.st[0]]); }), spelets = [];
+    const mina = lagg().filter(p => { const l = lage(p.st, ar), id = p.st[0]; return l.n && !(p.egen && ritas[id] && !utanHus(id)) && !slagHar(id); }), spelets = [];
     for (const id in ritas) if (V.Rike.P[id]) spelets.push({ x: V.Rike.P[id].x, z: V.Rike.P[id].z, r: V.Game.s.bas[id] ? 5.2 : 2.7 });
     // de kända byggnaderna (kanda.js) står strax norr om sin stad: de får inte heller hamna i grannstaden
     const kl = V.Kanda && V.Kanda.lista ? V.Kanda.lista() : null;
@@ -312,7 +320,7 @@
       flaggaVid(p.st[0], p.lon, p.lat, p.x, p.z, Math.min(1, maxR / 2.5)); });
     ritade = mina.map(p => ({ id: 'ort:' + p.st[0], x: p.x, z: p.z, r: p._r || 1.5 }));          // de små städerna som står just nu: vägarna går förbi dem (varld.js _runt)
     // orterna som spelet ritar utan att de är egna baser (Varld._orter och de kända byggnaderna): också de hissar sin flagga
-    for (const id in ritas) { if (V.DATA.BASER.some(b => b.id === id) || !V.Rike.P[id]) continue; const q = V.Rike.P[id], ll = V.Geo.toLonLat(q.x, q.z); if (V.Geo.sdAt(q.x, q.z) < 0.3) continue; flaggaVid(id, ll[0], ll[1], q.x, q.z, 1); }
+    for (const id in ritas) { if (V.DATA.BASER.some(b => b.id === id) || !V.Rike.P[id] || mina.some(p => p.st[0] === id)) continue; const q = V.Rike.P[id], ll = V.Geo.toLonLat(q.x, q.z); if (V.Geo.sdAt(q.x, q.z) < 0.3) continue; flaggaVid(id, ll[0], ll[1], q.x, q.z, 1); }
     scene.add(grupp);
   }
 
