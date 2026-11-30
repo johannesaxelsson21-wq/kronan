@@ -298,7 +298,7 @@
         a.lage = Math.max(0.04, Math.min(0.96, a.lage)); }
       let i = -1; for (let k = 0; k < P.mom.length; k++) if (tb >= P.mom[k].start) i = k;
       if (a.mom && !a.mom.svar && (a.mom.i !== i || tb - P.mom[a.mom.i].start > P.mom[a.mom.i].langd)) G._momSlut(u, P);          // ögonblicket är över
-      if (i < 0) return; const m = P.mom[i], tm = tb - m.start; if (tm > m.langd) return;          // pausen mellan två
+      if (i < 0) return; const m = P.mom[i], tm = tb - m.start; if (tm > m.langd && m.typ !== 'kula') return;          // kulan varar 0 s: den ska ändå komma (förut kom den bara om en bildruta råkade landa precis på starten)          // pausen mellan två
       if (!a.mom || a.mom.i !== i) {
         const o = u.order[i]; if (m.typ === 'kula') { a.kula = true; a.mom = null; a.lage = 0.22; G.ut('kula', { u, o }); return; }
         const forst = !(S.lart && S.lart[m.typ]); S.lart = S.lart || {}; S.lart[m.typ] = 1;          // första gången varje sort kommer förklaras den

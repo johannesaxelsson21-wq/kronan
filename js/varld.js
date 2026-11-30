@@ -592,7 +592,9 @@
       else if (typ === 'orderSvar' && vis && vis.u.belagring) W._belBild(d.o.bild, d.bra, 'svar');
       else if (typ === 'orderSvar' && vis && vis.u.slag === 'flotta' && vis.u.order && d.o === vis.u.order[vis.u.order.length - 1]) vis.flyr = 1;          // sjöslaget: sista ordern, Lübecks skepp flyr
       else if (typ === 'orderSvar' && vis) { if (d.bra && !d.o.alltid) { vis.stot = 1; Scene.shake(0.18); } else if (d.o.alltid) vis.stot = -1.6; }          // rätt läge: en stöt framåt. Anfallet i gryningen vid Brännkyrka slås tillbaka
-      else if (typ === 'kula' && vis) { const Gu = V.Gustav; Fx.krut(Gu.x, Geo.groundAt(Gu.x, Gu.z) + 0.4, Gu.z); Fx.damm(Gu.x, Geo.groundAt(Gu.x, Gu.z) + 0.1, Gu.z, 12); }
+      else if (typ === 'kula' && vis) { const Gu = V.Gustav, kn = (vis.kanoner || []).slice().sort((p, q) => Math.hypot(p.x - Gu.x, p.z - Gu.z) - Math.hypot(q.x - Gu.x, q.z - Gu.z))[0], v0 = vis;          // man ser kulan flyga från danskarnas kanon och slå ner vid Sten Sture (Johannes 2026-11-30)
+        if (kn) { vis.kulaNed = false; if (!V.tyst) { W._inledMal = { x: (kn.x + Gu.x) / 2, z: (kn.z + Gu.z) / 2 + 1.2, d: 15 }; setTimeout(() => { if (vis === v0) W._inledMal = null; }, 4500); } W._kula(kn.x, Geo.groundAt(kn.x, kn.z) + 0.2, kn.z, Gu.x, Gu.z, true, 0.26); kn.rek = 0.25; V.Ljud && V.Ljud.spela('kanon'); setTimeout(() => { if (vis !== v0) return; vis.kulaNed = true; Fx.krut(Gu.x, Geo.groundAt(Gu.x, Gu.z) + 0.4, Gu.z); Fx.damm(Gu.x, Geo.groundAt(Gu.x, Gu.z) + 0.1, Gu.z, 14); }, 1000); }
+        else { Fx.krut(Gu.x, Geo.groundAt(Gu.x, Gu.z) + 0.4, Gu.z); Fx.damm(Gu.x, Geo.groundAt(Gu.x, Gu.z) + 0.1, Gu.z, 12); } }
       else if (typ === 'klart') {
         const u = d.u, p = R.P[u.plats]; if (vis && vis.u.strid === 'nederlag') { /* de stupade ligger kvar ett ögonblick */ }
         if (vis && vis.gustav && u.slag !== 'flotta') W._kvar = { x: V.Gustav.x, z: V.Gustav.z, ang: 0, t: 8, plats: u.plats };
@@ -843,9 +845,9 @@
     },
     malSkarm() { if (vis && (vis.noll || vis.u.slag === 'flotta')) return null; const q = W.malPunkt(); if (!q) return null; const p = Scene.screenPoint(q.x, q.y, q.z); return p.behind ? null : { x: p.x, y: p.y, r: Scene.mobil ? 48 : 40 }; },          // r = hur nära man måste trycka
     // En kanonkula som syns flyga i en båge och slår ner (förspelet): så ser man vem som skjuter på vem
-    _kula(x0, y0, z0, x1, z1, rok) {
+    _kula(x0, y0, z0, x1, z1, rok, stor) {
       const y1 = Geo.groundAt(x1, z1) + 0.1, T = 1.0, g = 4; Fx.krut(x0, y0, z0);
-      Fx.spawn({ x: x0, y: y0, z: z0, vx: (x1 - x0) / T, vz: (z1 - z0) / T, vy: (y1 - y0) / T + g * T / 2, g, size: 0.16, r: 0.08, gr: 0.07, b: 0.06, a: 1, fade: 0, max: T });
+      Fx.spawn({ x: x0, y: y0, z: z0, vx: (x1 - x0) / T, vz: (z1 - z0) / T, vy: (y1 - y0) / T + g * T / 2, g, size: stor || 0.16, r: 0.08, gr: 0.07, b: 0.06, a: 1, fade: 0, max: T });
       setTimeout(() => { Fx.krut(x1, y1, z1); Fx.damm(x1, y1, z1, 8); if (rok) for (let k = 0; k < 3; k++) Fx.rok(x1, y1 + 0.2, z1, true); Scene.shake(0.14); }, T * 1000);
     },
     // Namn över dem som slåss (förspelet), så att man ser vem som är vem
@@ -998,7 +1000,7 @@
     // I slaget ställer de upp i bredd mot fienden, och leden möts utan att gå in i varandra. Du rider mitt i främsta leden och hugger själv.
     _tag0Start(u, pts) {
       const S = G.s, tak = Scene.mobil ? 180 : 260, n = Math.min(tak, (u.folk && u.folk[0]) || 24), m = u.strid ? Math.min(tak, (u.folk && u.folk[1]) || n) : 0;
-      vis.gustav = !!u.med; vis.noll = true; vis.kol = n > 60 ? 6 : 4; vis.bredd = Math.max(6, Math.min(26, Math.ceil(Math.sqrt(Math.max(n, m) * 2.3))));
+      vis.gustav = !!u.med; vis.noll = true; vis.kol = n > 60 ? 6 : 4; vis.bredd = Math.max(6, Math.min(u.paIs ? 14 : 26, Math.ceil(Math.sqrt(Math.max(n, m) * 2.3))));          // på Åsunden: smalare led, så att slaget står vid sjön
       const platser = []; for (let r = 0; platser.length < n; r++) for (let c = 0; c < vis.bredd && platser.length < n; c++) { const bk = c - (vis.bredd - 1) / 2; if (vis.gustav && r < 3 && Math.abs(bk) < 1.3) continue; platser.push([r, bk]); }          // en lucka mitt i de främsta leden, där du rider
       for (let k = 0; k < n; k++) { const e = Folk.add(pts[0][0], pts[0][1], u.egnaSlag || (S.sold > 0 && k % 5 === 0 ? 'knekt' : 'bonde'), { pike: k % 2 === 0, rad: Math.floor(k / vis.kol), kol: k % vis.kol - (vis.kol - 1) / 2, gar: true }); e.br = platser[k][0]; e.bk = platser[k][1]; vis.enh.push(e); }
       const f = B.flagga(S.titel === 'Kung' || S.varld === 0 ? 'sverige' : 'vasa'); f.scale.setScalar(0.8); scene.add(f); vis.fana = f;
@@ -1041,6 +1043,13 @@
         mb.push().move(0, 0.13, -0.08).rotX(Math.PI / 2 - 0.12).cyl(0, 0, 0, 0.038, 0.03, 0.44, 8, '#3b3d42').pop();
         const m = B.mesh(mb), x = e.x + fx * 2.3 + sx * sd * b, z = e.z + fz * 2.3 + sz * sd * b; m.position.set(x, Geo.groundAt(x, z), z); m.rotation.y = e.ang + Math.PI; m.scale.setScalar(1.8); scene.add(m); vis.lagerM = (vis.lagerM || []).concat([m]);
         vis.kanoner.push({ x: x - fx * 0.7, z: z - fz * 0.7, m }); }
+    },
+    // Åsunden: danskarna kommer i en ström över isen och går till sina platser i ledet. Klockan går från att inledningen börjar.
+    _overIsen(m, i) {
+      const T = vis.isT || 0, n = vis.fi.length || 1, start = (i / n) * 6, s = (T - start) * 1.3, v = vis.isVag, mal = [m.x, m.z], led = [v[0], v[1], v[2], mal];
+      if (s <= 0) { m.vis = false; return; } m.vis = true; let kvar = s;
+      for (let k = 0; k + 1 < led.length; k++) { const a = led[k], b = led[k + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (kvar < L) { const q = kvar / L, sid = ((i % 3) - 1) * 0.22; const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L; m.x = a[0] + (b[0] - a[0]) * q + uz * sid; m.z = a[1] + (b[1] - a[1]) * q - ux * sid; m.ang = Math.atan2(ux, uz); m.gar = true; m.strid = false; return; } kvar -= L; }
+      if (vis.isKlar === undefined && i === n - 1) vis.isKlar = 1;
     },
     _kanonSkott(dt, a, u) {
       const o = a.mom && u.order[a.mom.i]; if (!vis.kanoner || a.lasa || !o || !/kanon/i.test(o.rad || '')) return; vis.kT = (vis.kT === undefined ? 0.3 : vis.kT) - dt; if (vis.kT > 0) return; vis.kT = 1.1 + Math.random() * 0.6;
@@ -1087,12 +1096,23 @@
     // Var längs vägen slaget ska stå: så nära målet som möjligt där varken de egna leden, gapet eller fiendens led står i ett hus. Svaret är sträckan längs vägen där de egnas främsta led stannar.
     _slagPlats(u, pts, n, m) {
       W._U = null; const len = R.length(pts), s0 = Math.max(0, len - 0.9); if (!u.strid || u.slag === 'flotta') return s0;
-      const end = R.along(pts, len), U = W._upptaget(end.x, end.z, 28); if (!U.size) return s0; W._U = U; if (u.typ === 'overfall') return s0;          // överfallet har sin egen uppställning (_overfallStart)
+      const end = R.along(pts, len), U = W._upptaget(end.x, end.z, 28); if (!U.size && !u.tillSkepp && !u.paIs) return s0; W._U = U; if (u.typ === 'overfall') return s0;          // överfallet har sin egen uppställning (_overfallStart)
       const bredd = vis.bredd || 8, wid = bredd * 0.32 / 2 + 0.3, bak = Math.ceil(n / bredd) * 0.4 + (vis.gustav ? 1.2 : 0.3), fram = m ? 2.2 + (u.strid === 'pilar' ? 0.6 : 0) + Math.ceil(m / bredd) * 0.4 + 0.3 : 0.6;
       const fritt = (x, z, ang) => { const fx = Math.sin(ang), fz = Math.cos(ang), sx = Math.cos(ang), sz = -Math.sin(ang); for (let f = -bak; f <= fram; f += 0.25) for (let l = -wid; l <= wid; l += 0.25) { const qx = x + fx * f + sx * l, qz = z + fz * f + sz * l; if (!W._ledigt(U, qx, qz, 0) || Geo.sdAt(qx, qz) <= 0.25) return false; } return true; };
-      { const e = R.along(pts, s0); if (fritt(e.x, e.z, e.ang)) return s0; }          // vägen fram är fri: slaget står där det alltid stod
+      let bast = null;
+      if (u.paIs) {          // Åsunden 1520: Stens här på norra stranden vid Bogesund med fronten mot sjön, danskarna kommer över isen söderifrån (Johannes 2026-11-30)
+        const N = Geo.place(13.403, 57.799), M = Geo.place(13.385, 57.755), S2 = Geo.place(13.386, 57.722), dl = Math.hypot(M.x - N.x, M.z - N.z) || 1, dx = (M.x - N.x) / dl, dz = (M.z - N.z) / dl;
+        bast = { x: N.x - dx * 0.6, z: N.z - dz * 0.6, ang: Math.atan2(dx, dz) }; vis.isVag = [[S2.x, S2.z], [M.x, M.z], [N.x + dx * 1.2, N.z + dz * 1.2]];
+      }
+      if (u.tillSkepp) {          // fienden har gått i land från sina skepp: de står med stranden i ryggen och hären kommer inifrån land (Vädla 1517, Johannes 2026-11-30)
+        const hav = (x, z) => Geo.sdAt(x, z) < -0.9;
+        for (let r = 0; r <= 14 && !bast; r += 0.5) for (let k = 0; k < (r ? 16 : 1) && !bast; k++) { const x = end.x + Math.sin(k * Math.PI / 8) * r, z = end.z + Math.cos(k * Math.PI / 8) * r;
+          for (let j = 0; j < 24 && !bast; j++) { const ang = j * Math.PI / 12, fx = Math.sin(ang), fz = Math.cos(ang); let v = false; for (let d = fram + 0.8; d <= fram + 4 && !v; d += 0.4) v = hav(x + fx * d, z + fz * d); if (v && fritt(x, z, ang)) bast = { x, z, ang }; } }
+      }
+      if (!bast) { const e = R.along(pts, s0); if (fritt(e.x, e.z, e.ang)) return s0; }
+      if (u.paIs && bast) { let kk = 0, bd = 1e9; pts.forEach((q, k) => { const d = Math.hypot(q[0] - bast.x, q[1] - bast.z); if (d < bd) { bd = d; kk = k; } }); const ny = pts.slice(0, Math.max(1, kk)).concat([[bast.x - Math.sin(bast.ang) * 0.8, bast.z - Math.cos(bast.ang) * 0.8], [bast.x, bast.z]]); vis.pts = ny; vis.len = R.length(ny); return vis.len; }          // vägen fram är fri: slaget står där det alltid stod
       // Annars ett fritt fält nära platsen, på den sida hären kommer ifrån, med fronten mot staden. Hären går dit sista biten.
-      const inn = R.along(pts, Math.max(0, len - 3)), ax = inn.x - end.x, az = inn.z - end.z, a0 = Math.atan2(ax, az); let bast = null;
+      const inn = R.along(pts, Math.max(0, len - 3)), ax = inn.x - end.x, az = inn.z - end.z, a0 = Math.atan2(ax, az);
       for (let r = 1.5; r <= 20 && !bast; r += 0.5) for (let k = 0; k <= 12 && !bast; k++) for (const sg of k ? [1, -1] : [1]) {
         const a = a0 + sg * k * Math.PI / 12, x = end.x + Math.sin(a) * r, z = end.z + Math.cos(a) * r, ang = Math.atan2(end.x - x, end.z - z);
         if (fritt(x, z, ang)) { bast = { x, z, ang }; break; } }
@@ -1220,7 +1240,7 @@
     },
     _tag0(dt, t, a, u) {
       if (u.typ === 'overfall' && vis.of) return W._overfall(dt, t, a, u);
-      const lu = W._lugn(dt, a); if (vis.flIn) W._flottaGa(dt, t);
+      const lu = W._lugn(dt, a); if (vis.flIn) W._flottaGa(dt, t); if (vis.isVag && (a.lasa || a.t > a.dur * (a.k0 || G.KAMP))) vis.isT = (vis.isT || 0) + dt;
       const Gu = V.Gustav, f = Math.min(1, a.t / a.dur), strid = !!u.strid, K0 = a.k0 || G.KAMP, gf = strid ? Math.min(1, f / K0) : f, kamp = strid && f > K0, kf = strid ? Math.max(0, (f - K0) / (1 - K0)) : 0, forlust = u.strid === 'nederlag';
       // utan slag stannar täten en femtedel av vägen före målet, högst 1,8: på korta vägar (Stockholm–Stäket 3,6) gick den förut bara halva vägen och de bakre leden syntes knappt (2026-11-29)
       const DR = 0.4, DK = 0.32, stopp = strid ? 0.9 : Math.min(1.8, vis.len * 0.2), dist = (vis.stopS !== undefined && strid ? vis.stopS : Math.max(0, vis.len - stopp)) * gf, lead = R.along(vis.pts, dist), fx = Math.sin(lead.ang), fz = Math.cos(lead.ang), sx = Math.cos(lead.ang), sz = -Math.sin(lead.ang);
@@ -1235,7 +1255,7 @@
         W._folj(lead.x + fx * 1.1, lead.z + fz * 1.1 + 0.4, d); if (!vis.iSlag) { vis.iSlag = true; W.foljUppdraget(); } } else W._folj(lead.x, lead.z, 30);
       if (vis.hamn && kamp && flyT > 1) { const sk = vis.flSkepp[1] || vis.flSkepp[0], k = Math.max(0, Math.min(1, (flyT - 6) / 3)), hx = (lead.x + vis.hamn.x) / 2, hz = (lead.z + vis.hamn.z) / 2; W._folj(hx + (sk.position.x - hx) * k, hz + (sk.position.z - hz) * k + 0.4, 30); }          // kameran följer dem ner till skeppen och ut
       if (vis.flSkepp) W._skeppGa(flyT, t);
-      if (vis.gustav) { const hf = kamp ? A - 0.55 - (a.kula ? 3.2 * Math.max(0, flykt - 0.15) : flykt * 2) : 0; Gu.slass = kamp && !fred && ps.narkamp && !flykt && !a.kula ? 1 : 0; Gu.stupad = !!a.kula; Gu.place(lead.x + fx * hf, lead.z + fz * hf, lead.ang, gf < 1 ? (strid ? 0.9 : 0.35) : 0, t, dt, false, !!a.kula); }          // utan slag rider han i skritt framför männen (Johannes 2026-11-29: "gör så att han går lugnt dit, och har med sig mannar")
+      if (vis.gustav) { const hf = kamp ? A - 0.55 - (a.kula ? 3.2 * Math.max(0, flykt - 0.15) : flykt * 2) : 0; Gu.slass = kamp && !fred && ps.narkamp && !flykt && !a.kula ? 1 : 0; const trf = !!a.kula && vis.kulaNed !== false; Gu.stupad = trf; Gu.place(lead.x + fx * hf, lead.z + fz * hf, lead.ang, gf < 1 ? (strid ? 0.9 : 0.35) : 0, t, dt, false, trf); }          // utan slag rider han i skritt framför männen (Johannes 2026-11-29: "gör så att han går lugnt dit, och har med sig mannar")
       if (u.rader && kamp) { const nr = Math.min(u.rader.length - 1, Math.floor(kf * u.rader.length)); if (vis.radNr !== nr) { vis.radNr = nr; if (!V.tyst) V.UI.text(u.rader[nr], 4.5); } }          // ett slag där du inte är med: raderna säger vad som händer
       const bak0 = vis.gustav ? 0.95 : 0;
       vis.kramN = (vis.kramN || 0) + 1; const MK = vis.marschK = Math.min(vis.kol || 4, 4);          // på vägen går hären fyra i bredd, led efter led (Johannes 2026-11-29: "de ska hålla sig på vägen"). I slaget ställer de upp sig på bredden
@@ -1274,6 +1294,7 @@
         m.x = m.bx - fx * fram; m.z = m.bz - fz * fram; m.gar = m.fall < 0.3 && (ps.rorlig || vinst > 0.05 || flykt > 0); m.strid = !fred && m.br < 3 && m.fall < 0.3 && !vinst && ps.narkamp; m.ang = (vinst > 0.05 || ps.flyE > 0.3) && m.fall < 0.3 ? lead.ang : lead.ang + Math.PI;
         if (lu) { m.gar = m.gar && lu < 0.5; m.strid = false; m.ang += Math.sin(t * 0.5 + m.fas) * 0.12 * lu; }
         if (vis.hamn && kamp && flyT > 0 && !(m.fall > 0.3)) W._tillSkepp(m, i, flyT);
+        if (vis.isVag) W._overIsen(m, i);
         W._ajSteg(m, dt, fx, fz);
         if (m.gett) m.lean += ((vinst > 0.05 ? 0 : 0.3) - m.lean) * Math.min(1, dt * 3);          // i ett samtal: de som har gett sig sänker vapnen, och går när det är avgjort
         if (!forlust && !fred && (u.order ? i % 8 === 0 && vinst > 0.2 : i % 3 === 0 && kf > 0.3 + (i % 9) * 0.05)) m.fall = Math.min(1, m.fall + dt * 3);          // med order fäller trycken dem, bara några faller av sig själva
