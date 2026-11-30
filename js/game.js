@@ -239,14 +239,16 @@
       // i förspelet kommer en ny sak i taget: breven när man blivit riksföreståndare (steg 3), talet steget efter
       if (id === 'tal') return S.nasta >= (S.varld === 0 ? 5 : 1) && harMan;          // förspelet: efter Stäket (5 sedan sNykoping kom in 2026-11-29)
       if (id === 'brev') return (S.varld === 0 ? S.nasta > D.STURE.findIndex(u => u.id === 'sAllmoge') : S.nasta >= 1) && !!S.las.mark && G.takt('mark') > 0;          // i förspelet skriver kansliet breven när Sten är riksföreståndare (kanslern Peder Jakobsson, sv. Wikipedia; 2026-11-29)
-      return S.varld >= 1 && !!S.las.sold;                              // mönstra: först när armén har övats i Hedemora (finns inte i förspelet)
+      return S.varld === 1 && S.nasta > D.VASA.findIndex(u => u.id === 'budLeksand') && !!S.bas.leksand;          // Dalkarlarnas uppbåd: bara Gustav, när byarna kring Siljan har gått med
     },
     handlingar() { return D.HANDLINGAR.filter(h => G.harHandling(h.id)); },
     handl(id) { if (!S.handl) S.handl = {}; return S.handl[id] || (S.handl[id] = { t: 0, v: 0 }); },
-    kanHandla(id) { return G.harHandling(id) && G.handl(id).v <= 0; },
+    kanHandla(id) { return G.harHandling(id) && G.handl(id).v <= 0 && !(id === 'monstra' && G.uppbadStopp()); },
+    uppbadStopp() { const h = D.HANDLINGAR.find(q => q.id === 'monstra'); return h.uppbad.some(b => G.stoppad(b)); },          // dalkarlarna gör uppror mot kungen
+    uppbad() { const h = D.HANDLINGAR.find(q => q.id === 'monstra'); let p = 0; for (const b of h.uppbad) if (S.bas[b]) p += G.prod(b); return Math.max(0, Math.min(p * h.sek * (S.full ? G.fullX() : 1), G.tak() - S.res.man)); },
     handla(id) {
       if (!G.kanHandla(id)) return false; const h = D.HANDLINGAR.find(q => q.id === id), o = G.handl(id); o.v = h.vila; o.t = h.tid || 0;
-      let fick = 0; if (h.direkt) { fick = Math.max(0, Math.min(G.tak() * h.direkt, G.tak() - S.res.man)); S.res.man += fick; S.tot.man += fick; }
+      let fick = 0; if (h.uppbad) { fick = G.uppbad(); S.res.man += fick; S.tot.man += fick; } else if (h.direkt) { fick = Math.max(0, Math.min(G.tak() * h.direkt, G.tak() - S.res.man)); S.res.man += fick; S.tot.man += fick; }
       G.ut('handling', { id, fick }); return true;
     },
     // så många gånger mer ger allt av en tillgång just nu, medan en handling verkar

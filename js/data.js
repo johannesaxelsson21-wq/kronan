@@ -225,7 +225,9 @@
   const HANDLINGAR = [
     { id: 'tal', namn: 'Tala till folket', sture: 'Tala till bönderna', kristina: 'Mana försvararna', vad: 'Du talar själv till dem som har samlats. I tjugo sekunder ger allt som ger män tre gånger så mycket.', tid: 20, vila: 60, ger: { man: 3 } },
     { id: 'brev', namn: 'Skriv brev', vad: 'Brev till dem som tar upp skatten åt dig. I tjugo sekunder ger allt som ger mark dubbelt.', tid: 20, vila: 75, ger: { mark: 2 } },
-    { id: 'monstra', namn: 'Mönstra armén', vad: 'Kalla ihop armén och räkna den. Du får genast en tredjedel av vad armén rymmer.', vila: 90, direkt: 1 / 3 }
+    // Dalkarlarnas uppbåd (Johannes 2026-11-30 valde det i stället för Mönstra armén): bara Gustav, när Mora, Rättvik och Leksand har gått med (Peder Svart: dalkarlarna bådas upp
+    // och följer Gustav 1521). Männen = byarnas egen takt i sek sekunder, så de ger mer ju större byarna är. Under dalkarlarnas uppror mot kungen (UPPROR dal1, dal2, klock) går det inte (Johannes).
+    { id: 'monstra', namn: 'Dalkarlarnas uppbåd', knapp: 'Uppbåd', vad: 'Gustav bådar upp bönderna i byarna kring Siljan, som de gick med honom 1521. Männen kommer genast, fler ju större byarna är. När dalkarlarna gör uppror mot kungen kommer ingen.', vila: 90, uppbad: ['mora', 'rattvik', 'leksand'], sek: 30 }
   ];
 
   // Uppdragen i tur och ordning. slag: bud (löpare), tag (hären marscherar), rid (Gustav far dit själv), flotta, bygg, beslut.
