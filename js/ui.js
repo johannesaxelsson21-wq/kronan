@@ -774,7 +774,7 @@
         : varld === 0
         ? '<h2>Sverige 1512</h2><p>Du är <b>Sten Sture</b>, inte ens tjugo år. Din far styrde riket i kungens ställe, och nu är han död. Rådet vill ge hans plats åt en vän till Danmark.</p><p class="mal">Bygg upp dina städer, vinn folket och håll riket.</p>'
         : '<h2>Dalarna 1521</h2><p>Du är <b>Gustav Eriksson</b>, 24 år. Kristian II av Danmark lät halshugga din far i Stockholm. Nu har dalkarlarna valt dig till ledare.</p><p class="mal">Samla folk, ta Kopparberget och driv ut danskarna.</p>';
-      UI.ruta(text + '<div class="ber-lin">✦</div><div class="ber-med start">' + hur.map(h => '<div class="ber-mk"><div class="ber-rund">' + h[0] + '</div><div class="ber-stor">' + h[1] + '</div><div class="ber-liten">' + h[2] + '</div></div>').join('') + '</div><button class="stang" id="forklara-knapp">' + (igen ? 'Stäng' : 'Börja') + '</button>', !igen);
+      UI.ruta(text + '<div class="ber-lin">✦</div><div class="ber-med start">' + hur.map(h => '<div class="ber-mk"><div class="ber-rund">' + h[0] + '</div><div class="ber-stor">' + h[1] + '</div><div class="ber-liten">' + h[2] + '</div></div>').join('') + '</div><p class="spar-rad">Spelet sparar av sig självt. Dina orter arbetar vidare medan du är borta, i upp till åtta timmar.</p><button class="stang" id="forklara-knapp">' + (igen ? 'Stäng' : 'Börja') + '</button>', !igen);
       UI._paus = !igen; if (!igen && V.Musik) V.Musik.spar('titel');
     },
 

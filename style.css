@@ -930,3 +930,4 @@ button { font-family: inherit; cursor: pointer; }
   #titel .kp { --h: clamp(190px, 64vh, 300px); bottom: 1.5vh; padding-top: 10px; }
   #titel .kp-hus { margin-bottom: 6px; }
 }
+.spar-rad { margin: 16px 0 0; font-size: 13px; font-style: italic; opacity: 0.8; text-align: center; }          /* rutan i början: spelet sparar och orterna arbetar medan man är borta (Johannes 2026-11-29) */
