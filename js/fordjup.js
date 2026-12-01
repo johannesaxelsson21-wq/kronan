@@ -625,11 +625,7 @@
       // brand: bränderna i varld.js BRANDER som kameran visar först, rutan kommer sedan, rutan kommer sedan (ui.js, varld.js _brander). Johannes valde detta 2026-11-30 ("Ruta och rök på kartan").
       sAsunden: { plats: 'Västergötland', ar: 'Vintern 1520', brand: 'vg1520', fd: 'brander1520',
         text: 'Kristians här drar vidare norrut och bränner Bogesund och Falköping. Samma år brinner också Skövde och Skara. Bönderna runt omkring måste betala för att slippa få sina gårdar brända.' },
-      // Vad som händer med Gustav Trolle efter riksmötet (Johannes 2026-11-30: spelet ska berätta det). sv. Wikipedia, Stäkets rivning: "Ärkebiskopen tvingades kapitulera
-      // före årsskiftet 1518 och fängslades"; sv. Wikipedia, Gustav Trolle: "tillfångatogs Trolle och avsattes". SBL Sten Sture d.y. (34642): riksmötet nov 1517 dömde honom
-      // från ämbetet, Stäket skulle rivas. Var han hölls fången skiljer sig mellan källorna (Västerås slott resp. Stockholm), därför nämns ingen plats.
-      sRiv: { plats: 'Stäket', ar: 'December 1517',
-        text: 'Innan året är slut ger Gustav Trolle upp, och Stäket är Sten Stures. Ärkebiskopen förs bort som fånge. Han är inte längre ärkebiskop, och hans borg ska rivas.' },
+      // sRiv: rutan "Stäket december 1517" är borttagen; det nya står på stegets kort (korta.js sRiv), Johannes valde "Ett kort med det nya" 2026-12-01.
       sAbo: { plats: 'Danmark', ar: 'Februari 1513', fd: 'kristian1513',
         text: 'Ett bud kommer från Danmark: kung Hans är död. Hans son Kristian har länge varit hyllad som tronföljare, och nu ska han bli kung i Danmark och Norge. Enligt freden 1509 ska Sverige ta Kristian till kung, eller betala skatt till Danmark varje år.' }
     },

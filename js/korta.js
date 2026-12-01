@@ -85,7 +85,10 @@
     sNykoping: 'Nyköpings slott är ditt. I Stockholm bekänner Sten Kristiernsson att han har förhandlat med Danmarks kung, och att ärkebiskopen och Erik Trolle var med.',
     sStaket: 'Nu står Sten Stures män runt ärkebiskopens borg Stäket. Sten Sture kräver att han lyder och svarar för anklagelserna om förräderi.',
     sVadla: 'Kristian II:s soldater viker vid Vädla. Segern är Sten Stures.',
-    sRiv: 'Gustav Trolle avsätts och Stäket ska rivas.',          // Brasks lapp är en sägen och står bara under Läs mer (Johannes 2026-12-01)
+    // Filmen visar beslutet, så kortet säger bara det nya (Johannes 2026-12-01: "man vill ha ny text i varje ruta"; valde "Ett kort med det nya"). Brasks lapp är en sägen och
+    // står bara under Läs mer. sv. Wikipedia, Stäkets rivning: "Ärkebiskopen tvingades kapitulera före årsskiftet 1518 och fängslades"; sv. Wikipedia, Gustav Trolle:
+    // "tillfångatogs Trolle och avsattes". Var han hölls fången skiljer sig mellan källorna (Västerås slott resp. Stockholm), därför nämns ingen plats. Påven: data.js sRiv.vet.
+    sRiv: 'Innan året är slut ger Gustav Trolle upp på Stäket och förs bort som fånge. Men bara påven får avsätta en ärkebiskop.',
     sBrannkyrka: 'Kristian II är slagen vid Brännkyrka. Han seglar hem med gisslan, bland dem Gustav Eriksson, 22 år.',
     sTegel: 'Stäket är rivet. Påven lyser Sten Sture i bann. Gustav Eriksson rymmer från Danmark till Lübeck.',
     sAsunden: 'En kanonkula träffar Sten Sture på Åsundens is. Den 3 februari dör han på hemvägen, på Mälarens is.',
