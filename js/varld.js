@@ -900,12 +900,13 @@
       if (typ === 'storm' && /skjut|ladda|bombard/i.test(ord)) {          // kanonerna skjuter mot borgen från de bakre leden
         const p = R.P[u.plats], e = vis.enh[vis.enh.length - 1 - Math.floor(Math.random() * Math.min(vis.enh.length, vis.bredd || 6))] || vis.enh[0]; if (!p || !e) return;
         W._kula(e.x, gy(e.x, e.z) + 0.3, e.z, p.x + (Math.random() - 0.5) * 1.2, p.z + (Math.random() - 0.5) * 1.0, true); Lj && Lj.spela('kanon'); return; }
+      if (tm && tm.x !== undefined && !typ && vis.fi.indexOf(tm) >= 0 && !tm.dod) return W._traff(tm, o, ord);          // trycket träffade en fiende: han tar skada, vilken order det än är
       if (o && o.mal === 'egen' && forlust) {          // de egna: trycket räddar dem som står närmast
         const eo = u.order.filter(q => q.mal === 'egen'), far = Math.ceil(vis.enh.length * 0.55 * (eo.indexOf(o) + 1) / Math.max(1, eo.length));          // högst drygt hälften kan räddas: slaget förlorades ändå
         if (vis.enh.filter(e => e.sparad).length >= far) { Fx.damm(q.x, gy(q.x, q.z), q.z, 2); return; }
         const l = nara(vis.enh.filter(e => !e.sparad && e.fall < 0.3), Math.max(1, Math.round(vis.enh.length / 60)));
         l.forEach((e, k) => { e.sparad = 1; e.y = 0.08; setTimeout(() => { e.y = 0; }, 170 + k * 30); }); if (l[0]) Fx.guld(l[0].x, gy(l[0].x, l[0].z) + 0.3, l[0].z, 4, 0.3); Lj && Lj.spela('steg'); return; }
-      if (tm && tm.x !== undefined && !typ && vis.fi.indexOf(tm) >= 0 && !tm.dod) return W._traff(tm, o, ord);          // ett tryck på en fiende: tre träffar, sedan faller just han
+      if (tm && tm.x !== undefined && !typ && vis.fi.indexOf(tm) >= 0 && !tm.dod) return W._traff(tm, o, ord);          // ett tryck på en fiende: några träffar, sedan faller just han
       const tak = typ === 'samtal' || typ === 'overfall' ? 1 : forlust ? 0.35 : 0.75, ute = vis.fi.filter(m => m.dod || m.bunden || m.gett).length;
       const ol = (u.order || []).filter(q => !q.vanta && !(typ === 'storm' && /skjut|ladda|bombard/i.test(q.ord || ''))), oi = Math.max(0, ol.indexOf(o)), far = Math.ceil(vis.fi.length * tak * (oi + 1) / Math.max(1, ol.length));          // fördelat över orderna, så att varje order har några kvar
       if (ute >= far) { Fx.damm(q.x, gy(q.x, q.z), q.z, 3); return; }          // resten står kvar tills slaget är avgjort
@@ -921,7 +922,8 @@
     // han blinkar ljust och viker bakåt, det dammar och klingar. Vid tredje träffen faller han. Med pilar (Skjut, Brunnbäck) flyger en pil dit först.
     _traff(m, o, ord) {
       const u = vis.u, gy = (x, z) => Geo.groundAt(x, z), Lj = V.Ljud, skott = /skjut/i.test(ord) || (u.strid === 'pilar' && !vis.overAlv);
-      m.hp = (m.hp || 0) + 1; const sista = m.hp >= 3; if (sista) { m.dod = 1; m.fall = 0; m.vant = 1; }
+      const forl = u.strid === 'nederlag' || !!u.forlust, behov = forl ? 4 : 2, doda = vis.fi.filter(q => q.dod).length, tak = vis.fi.length * (forl ? 0.3 : 0.75);          // svårare slag: fienden tål fler tryck (Johannes 2026-12-01). Vann de, faller inte alla för dina tryck
+      m.hp = (m.hp || 0) + 1; if (m.hp >= behov && doda >= tak) m.hp = behov - 1; const sista = m.hp >= behov; if (sista) { m.dod = 1; m.fall = 0; m.vant = 1; }
       const trf = () => { if (!vis || vis.fi.indexOf(m) < 0) return;
         W._blink(m); W._aj(m, sista); Fx.damm(m.x, gy(m.x, m.z) + 0.05, m.z, sista ? 6 : 3);          // ingen ropad text över honom (Johannes 2026-11-29)
         if (Lj) { Lj.spela(sista ? 'ajDo' : 'aj'); if (!skott && !sista) Lj.spela('svard'); if (sista) setTimeout(() => Lj.spela('fall'), 420); } };
@@ -983,7 +985,7 @@
       if (u.slag === 'flotta') l = ((o.mal === 'egen' ? vis.skepp : vis.fiende) || []).filter(q => q.visible !== false).map(q => ({ x: q.position.x, z: q.position.z, y: 0.5, obj: q }));
       else if (vis.noll) {
         const forlust = u.strid === 'nederlag' || !!u.forlust;
-        if (o.mal === 'egen' && forlust) l = vis.enh.filter(e => e.fall < 0.3 && e.vis !== false);
+        if (o.mal === 'egen' && forlust) l = vis.enh.filter(e => e.fall < 0.3 && e.vis !== false).concat(vis.fi.filter(q => !q.dod && !q.gett && !q.bunden && q.fall < 0.3 && q.vis !== false));          // de egna kan räddas, men ett tryck på fienden skadar honom alltid (Johannes 2026-12-01)
         else if (u.typ === 'overfall' && vis.of) l = /skatt/i.test(o.ord || '') && vis.kista ? [{ x: vis.kista.position.x, z: vis.kista.position.z, kista: 1 }] : vis.fi.filter(q => !q.bunden && !q.mal && (o.mal === 'bak' ? q.gard : !q.gard));
         else l = vis.fi.filter(q => !q.dod && !q.gett && !q.bunden && q.fall < 0.3);
       } else return 'ring';
@@ -1203,8 +1205,9 @@
         vis.kanoner.push({ x: x - fx * 0.7, z: z - fz * 0.7, m }); }
     },
     // Åsunden: danskarna kommer i en ström över isen och går till sina platser i ledet. Klockan går från att inledningen börjar.
-    _overIsen(m, i) {
-      const T = vis.isT || 0, n = vis.fi.length || 1, start = (i / n) * 6, s = (T - start) * 1.3, v = vis.isVag, mal = [m.x, m.z], led = [v[0], v[1], v[2], mal];
+    _overIsen(m, i, klar) {
+      if (klar && (vis.isT || 0) > 0.5) vis.isT = Math.max(vis.isT, 60);          // slaget har börjat: alla står på sina platser
+      const T = vis.isT || 0, n = vis.fi.length || 1, start = (i / n) * 4, s = (T - start) * 2, v = vis.isVag, mal = [m.x, m.z], led = [v[0], v[1], v[2], mal];
       if (s <= 0) { m.vis = false; return; } m.vis = true; let kvar = s;
       for (let k = 0; k + 1 < led.length; k++) { const a = led[k], b = led[k + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (kvar < L) { const q = kvar / L, sid = ((i % 3) - 1) * 0.22; const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L; m.x = a[0] + (b[0] - a[0]) * q + uz * sid; m.z = a[1] + (b[1] - a[1]) * q - ux * sid; m.ang = Math.atan2(ux, uz); m.gar = true; m.strid = false; return; } kvar -= L; }
       if (vis.isKlar === undefined && i === n - 1) vis.isKlar = 1;
@@ -1397,7 +1400,7 @@
       const gy = (x, z) => Geo.groundAt(x, z), Lj = V.Ljud, lage = a.lage === undefined ? 0.5 : a.lage;
       const eg = vis.enh.filter(e => e.br < 2 && e.fall < 0.3 && !e.stupar && !e.sparad && e.vis !== false), fi = vis.fi.filter(m => m.br < 2 && !m.dod && !m.bunden && !m.gett && m.fall < 0.3);
       const egDoda = vis.enh.filter(e => e.stupar).length, fiDoda = vis.fi.filter(m => m.dod).length;
-      const egenOk = eg.length > 2 && egDoda < vis.enh.length * (forlust ? 0.35 : 0.18), fiOk = fi.length > 2 && fiDoda < vis.fi.length * 0.45;          // det ska finnas kvar att trycka på
+      const egenOk = eg.length > 2 && egDoda < vis.enh.length * (forlust ? 0.35 : 0.18), fiOk = fi.length > 2 && fiDoda < vis.fi.length * (forlust ? 0.15 : 0.45);          // det ska finnas kvar att trycka på
       const egen = egenOk && (!fiOk || Math.random() < 1 - lage);
       if (egen) { const e = eg[Math.floor(Math.random() * eg.length)]; e.stupar = 1; W._blink(e); Fx.damm(e.x, gy(e.x, e.z) + 0.05, e.z, 5); }
       else if (fiOk) { const m = fi[Math.floor(Math.random() * fi.length)]; m.dod = 1; m.fall = 0; m.vant = 1; W._blink(m); W._aj(m, true); Fx.damm(m.x, gy(m.x, m.z) + 0.05, m.z, 5); }
@@ -1414,7 +1417,7 @@
       // leden går varandra till mötes tills det är en knapp armlängd emellan (2,2 mellan dem från början, 1,85 går de)
       const typ = u.typ, fred = typ === 'samtal' || typ === 'overfall';
       const ps = kamp && u.order ? W._pose(dt, a, u, K0) : { A: 1, B: 0.85, flyE: 0, flyO: 0, sida: 0, verb: '' };          // vad leden gör just nu, efter orderns rad (Johannes 2026-11-28: "gubbarna ska göra det som står")
-      if (kamp && a.lasa) vis.utL = Math.min(1, (vis.utL || 0) + dt / 3.5);          // under inledningen ställer hären upp sig i stridsordning
+      if (kamp) vis.utL = Math.min(1, (vis.utL || 0) + dt / (a.lasa ? 3.5 : 1.5));          // under inledningen ställer hären upp sig i stridsordning, och är den inte klar när slaget börjar gör den det genast (annars ser hären ut som en lång kolonn, dubbelt så stor som fienden)
       const in0 = Math.min(1, kf / 0.3), A = in0 * ps.A + (vis.stot > 0 ? 0.12 : 0.35) * (vis.stot || 0), Bf = in0 * ps.B, ut = kamp ? Math.max(Geo.smooth(0, 0.22, kf), Geo.smooth(0, 1, vis.utL || 0)) : 0, P = u.order ? G._plan(u) : null, pt = a.t - a.dur * K0, flykt = forlust ? (P ? (a.kula ? Math.min(1, (vis.kulaT = (vis.kulaT || 0) + dt) / 7) : Math.max(0, Math.min(1, (pt - P.slut) / 5))) : Math.max(0, (kf - 0.45) / 0.55)) : 0, vinst = !forlust ? (P ? Math.max(0, Math.min(1, (pt - P.slut + 3) / 5)) : Math.max(0, (kf - 0.6) / 0.4)) : 0;
       const flyT = vis.hamn && P ? pt - P.slut + 3 : -1;          // sekunder sedan fienden började vika (Vädla: mot skeppen)
       if (kamp) { vis.kampT = (vis.kampT || 0) + dt; const st = vis.bredd > 14, d = (vinst > 0.3 || flykt > 0.3) ? (st ? 32 : 26) : vis.kampT < 4 ? (st ? 20 : 18) : (st ? 22 : 20);          // nära när leden möts, högt över fältet när det är avgjort (förut 11 och 14: för inzoomat, Johannes 2026-11-28)
@@ -1460,7 +1463,7 @@
         m.x = m.bx - fx * fram; m.z = m.bz - fz * fram; m.gar = m.fall < 0.3 && (ps.rorlig || vinst > 0.05 || flykt > 0); m.strid = !fred && m.br < 3 && m.fall < 0.3 && !vinst && ps.narkamp; m.ang = (vinst > 0.05 || ps.flyE > 0.3) && m.fall < 0.3 ? lead.ang : lead.ang + Math.PI;
         if (lu) { m.gar = m.gar && lu < 0.5; m.strid = false; m.ang += Math.sin(t * 0.5 + m.fas) * 0.12 * lu; }
         if (vis.hamn && kamp && flyT > 0 && !(m.fall > 0.3)) W._tillSkepp(m, i, flyT);
-        if (vis.isVag) W._overIsen(m, i);
+        if (vis.isVag) W._overIsen(m, i, kamp && !a.lasa);
         W._ajSteg(m, dt, fx, fz);
         if (m.gett) m.lean += ((vinst > 0.05 ? 0 : 0.3) - m.lean) * Math.min(1, dt * 3);          // i ett samtal: de som har gett sig sänker vapnen, och går när det är avgjort
         if (!forlust && !fred && (u.order ? i % 8 === 0 && vinst > 0.2 : i % 3 === 0 && kf > 0.3 + (i % 9) * 0.05)) m.fall = Math.min(1, m.fall + dt * 3);          // med order fäller trycken dem, bara några faller av sig själva
