@@ -1,0 +1,37 @@
+/* Teststil "vejdeblå" (Johannes 2026-12-01): blå paneler med en tunn ram innanför kanten.
+   Bara aktiv med ?stil=bla (sparas tills ?stil=brun). Typsnitt och textfärger är spelets vanliga.
+   :where() håller specificiteten lika med grundreglerna, så tillståndsregler (full, strid, skatt, glöd) vinner som förut. */
+:where(.stil-bla) { --bla1: #444d5a; --bla2: #363d48; --blak: #1c2129; --blal: rgba(210, 214, 224, 0.17); }
+
+/* stora paneler: steg, kort, sidor, ortlistan, handlingar, stadsmenyn */
+:where(.stil-bla) #uppdrag, :where(.stil-bla) #kort, :where(.stil-bla) #handl, :where(.stil-bla) .sida,
+:where(.stil-bla) #stadlista, :where(.stil-bla) #stadmeny {
+  background: linear-gradient(180deg, rgba(68, 77, 90, 0.97), rgba(54, 61, 72, 0.97)); border-color: var(--blak);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 3px 12px rgba(0, 0, 0, 0.5);
+  outline: 1px solid var(--blal); outline-offset: -5px;
+}
+
+/* små plattor: datum, menyknappar, kassan, Hitta mig */
+:where(.stil-bla) #datum, :where(.stil-bla) #meny button, :where(.stil-bla) #kassa .ks, :where(.stil-bla) #hitta {
+  background: linear-gradient(180deg, var(--bla1), var(--bla2)); border-color: var(--blak);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 3px 12px rgba(0, 0, 0, 0.5);
+  outline: 1px solid var(--blal); outline-offset: -4px;
+}
+:where(.stil-bla) #meny button { outline-offset: -3px; }
+
+/* flikarna */
+:where(.stil-bla) .flik { background: linear-gradient(180deg, #353c47, #2c323b); border-color: var(--blak); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset; }
+:where(.stil-bla) .flik.vald { background: linear-gradient(180deg, var(--bla1), #3c4450); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 -2px 0 var(--guld2) inset; }
+
+/* byggkorten i sidorna */
+:where(.stil-bla) .bas { background: linear-gradient(180deg, #3a414c, #313741); border-color: var(--blak); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04) inset; }
+:where(.stil-bla) .bas.ej:hover { background: linear-gradient(180deg, #414955, #373e49); }
+:where(.stil-bla) .bas:not(.ej) { background: linear-gradient(180deg, #505b6b, #434d5b); box-shadow: 0 0 0 1px rgba(222, 228, 238, 0.24) inset; }
+:where(.stil-bla) .bas:not(.ej):hover { background: linear-gradient(180deg, #5a6677, #4b5665); }
+:where(.stil-bla) .kung-eg .bas:not(.ej) { background: linear-gradient(180deg, #56627a, #46506a); }
+:where(.stil-bla) .sl-rad.kan { background: linear-gradient(180deg, rgba(80, 91, 107, 0.95), rgba(67, 77, 91, 0.95)); }
+
+/* den runda knappen och handlingsknapparna */
+:where(.stil-bla) #ak { background: radial-gradient(circle at 50% 35%, #5b6678, #2f3640 70%); border-color: var(--blak);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55); outline: 1px solid rgba(210, 214, 224, 0.28); outline-offset: -6px; }
+:where(.stil-bla) .hk-b { background: radial-gradient(circle at 50% 30%, #5a6577, #363d48 75%); border-color: var(--blak); }
