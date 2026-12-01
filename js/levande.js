@@ -376,7 +376,7 @@
           if (d.flagga && d.har) { f.fana = V.Bygge.flagga(d.flagga); f.fana.scale.setScalar(1.3); f.fana.visible = false; sc.add(f.fana); }
           f.skeppen = [];
         }
-        else if (d.kvinna) f.u = V.Folk.add(0, 0, 'kvinna', { col: d.kvinna[0], col2: d.kvinna[1], sc: 1.3, vis: false });
+        else if (d.kvinna) f.u = V.Folk.add(0, 0, 'kvinna', { col: d.kvinna[0], col2: d.kvinna[1], sc: 1.3, vis: false, vaj: 1 });
         else { const h = Object.create(V.Gustav); h.init(sc, d.sort); h.utanRing = true; h.kanSkida = false;          /* ingen åker skidor på kartan: snön där följer årstiden som visas, inte personens datum (Gustav åkte skidor till Räfsnäs i augusti 1520, 2026-11-29) */ h.g.scale.setScalar(1.4 * 1.06); h.g.visible = false; f.h = h; }
         figs.push(f);
       }

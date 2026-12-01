@@ -167,7 +167,10 @@
       let bs = -1, bd = 1e9; const si = s % nx, sj = (s / nx) | 0; for (let j = Math.max(0, sj - 8); j <= Math.min(nz - 1, sj + 8); j++) for (let i = Math.max(0, si - 8); i <= Math.min(nx - 1, si + 8); i++) { const k = j * nx + i; if (ok(k)) { const dd = (i - si) * (i - si) + (j - sj) * (j - sj); if (dd < bd) { bd = dd; bs = k; } } }
       if (bs < 0) return null; s = bs;
     }
-    if (!ok(e)) return null;
+    if (!ok(e)) { // målet står precis i kanten (rutans mitt för nära ett hus): närmaste fria ruta intill duger
+      let be = -1, bd = 1e9; const ei0 = e % nx, ej0 = (e / nx) | 0; for (let j = Math.max(0, ej0 - 3); j <= Math.min(nz - 1, ej0 + 3); j++) for (let i = Math.max(0, ei0 - 3); i <= Math.min(nx - 1, ei0 + 3); i++) { const k = j * nx + i; if (ok(k)) { const dd = (i - ei0) * (i - ei0) + (j - ej0) * (j - ej0); if (dd < bd) { bd = dd; be = k; } } }
+      if (be < 0) return null; e = be;
+    }
     const gk = new Float32Array(N).fill(1e9), fr = new Int32Array(N).fill(-1), st = new Uint8Array(N), heap = [];
     const ei = e % nx, ej = (e / nx) | 0, hv = k => { const i = k % nx, j = (k / nx) | 0, dx = Math.abs(i - ei), dz = Math.abs(j - ej); return Math.max(dx, dz) + 0.414 * Math.min(dx, dz); };
     const push = (k, f) => { heap.push([f, k]); let c = heap.length - 1; while (c > 0) { const pp = (c - 1) >> 1; if (heap[pp][0] <= heap[c][0]) break; const tmp = heap[pp]; heap[pp] = heap[c]; heap[c] = tmp; c = pp; } };
@@ -220,12 +223,55 @@
     return null;
   }
 
+  // ---- att röra sig fritt bland andra (Johannes 2026-12-01) --------------------------------------------------------
+  // Gäller på kartan, inte i filmerna eller introt: där står och går alla exakt där scenen säger.
+  const fritt = () => !V.tyst && !(V.Intro && (V.Intro.ifilm || V.Intro.aktiv));
+  const RID_L = 0.24;          // hästen är lång: framåt och bakåt prövas också (en kropp, inte en punkt)
+  function kropp(x, z, r, vx, vz, lang) { if (avst(x, z) < r) return false; if (!lang) return true; const r2 = r * 0.5; return avst(x + vx * lang, z + vz * lang) >= r2 && avst(x - vx * lang, z - vz * lang) >= r2; }
+  // åt vilket håll det blir längre till husen (för att glida längs väggen)
+  function grad(x, z) { const e = 0.1, gx = avst(x + e, z) - avst(x - e, z), gz = avst(x, z + e) - avst(x, z - e), l = Math.hypot(gx, gz); return l > 1e-4 ? [gx / l, gz / l] : null; }
+  // Var de andra står: hjältarna och folket som går omkring (u.vaj). Rutor om 1, från förra bildrutan.
+  const trang = new Map(), tk = (x, z) => (Math.floor(x) + 4096) * 8192 + (Math.floor(z) + 4096);
+  function trangLagg(o, f, r, hjalte, rid) { if (!f || !f.syns) return; const k = tk(f.rx, f.rz); let l = trang.get(k); if (!l) trang.set(k, l = []); l.push({ o, x: f.rx, z: f.rz, r, hjalte, rid, gar: f.rv > 0.2, hx: f.hx || f.ux || 0, hz: f.hz || f.uz || 1, jobb: !hjalte && !!(o.redskap || o.sitter || o.strid || o.halla) }); }
+  function grannar(x, z, f) { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = trang.get(tk(x + a, z + b)); if (l) for (const n of l) f(n); } }
+  const medVaj = o => !!(o.vaj || hjaltar.has(o));
+  // Den som går böjer av för den som står eller kommer emot: åt sidan i god tid, och båda åt samma håll (som till höger på en väg).
+  // Den som rider har förtur: folket väjer mer för honom än han för dem.
+  function vaja(o, x, z, dx, dz, r, v, rid) {
+    if (!medVaj(o)) return null; const sx = dz, sz = -dx, rng = Math.min(1, 0.3 + v * 0.7); let ax = 0, az = 0, n0 = 0;
+    grannar(x, z, n => {
+      if (n.o === o) return; const rx = n.x - x, rz = n.z - z, fram = rx * dx + rz * dz, lat = rx * sx + rz * sz, min = r + n.r + 0.05, d = Math.hypot(rx, rz);
+      let k = rid && !n.rid ? 0.35 : n.rid && !rid ? 1.6 : 1;
+      if (fram > -0.1 && fram < rng && Math.abs(lat) < min) { const sida = lat > 0.03 ? -1 : lat < -0.03 ? 1 : -1, w = (1 - Math.max(0, fram) / rng) * (1 - Math.abs(lat) / min) * k * 1.4; ax += sx * sida * w; az += sz * sida * w; n0++; }
+      if (d < min * 0.9 && d > 1e-4) { const w = (1 - d / (min * 0.9)) * k; ax -= rx / d * w; az -= rz / d * w; n0++; }
+    });
+    if (!n0) return null; const m = Math.hypot(ax, az); if (m > 1.2) { ax *= 1.2 / m; az *= 1.2 / m; } return [ax, az];
+  }
+  // Lös målpunkt för den som står: står någon redan där, ställer man sig bredvid. Kommer regenten ridande kliver folket åt sidan en stund.
+  function losMal(o, p, r, rid, dt) {
+    if (!fritt() || !medVaj(o)) { p.los = null; return; }
+    const hj = hjaltar.has(o);
+    if (!hj && !o.gar && p.stod > 0.2 && !(o.redskap || o.sitter || o.strid || o.halla)) {          // kliv undan för den som rider eller kommer gående rakt på en
+      if (p.undan && (p.undan.t -= dt) > 0) { p.mx = p.undan.x; p.mz = p.undan.z; return; }
+      p.undan = null; let hot = null;
+      grannar(p.rx, p.rz, n => { if (hot || n.o === o || !n.hjalte || !n.gar) return; const rx = p.rx - n.x, rz = p.rz - n.z, hl = Math.hypot(n.hx, n.hz) || 1, hx = n.hx / hl, hz = n.hz / hl, fram = rx * hx + rz * hz, lat = rx * hz - rz * hx; if (fram > -0.05 && fram < 1.0 && Math.abs(lat) < n.r + r + 0.08) hot = { hx, hz, lat }; });
+      if (hot) { const sida = hot.lat >= 0 ? 1 : -1, ut = n => [p.rx + hot.hz * sida * n, p.rz - hot.hx * sida * n];
+        for (const s of [1, -1]) for (const n of [0.4, 0.55]) { const q = ut(n * s); if (kropp(q[0], q[1], r, 0, 0, 0) && !vatten(q[0], q[1]) && rak(p.rx, p.rz, q[0], q[1], r * 0.9, false)) { p.undan = { x: q[0], z: q[1], t: 1.4 }; p.mx = q[0]; p.mz = q[1]; return; } } }
+    }
+    if (o.gar || p.stod < 0.3) { p.los = null; return; }
+    const los = p.los; if (los && los.qx === p.qx && los.qz === p.qz && (los.t -= dt) > 0) { p.mx = los.x; p.mz = los.z; return; }
+    const upp = (x, z) => { let u = false; grannar(x, z, n => { if (!u && n.o !== o && Math.hypot(n.x - x, n.z - z) < (n.r + r) * 0.8) u = true; }); return u; };
+    let x = p.mx, z = p.mz;
+    if (upp(x, z)) { let best = null, bd = 1e9; for (let rr = 0.15; rr <= 0.55 && !best; rr += 0.1) for (let s = 0; s < 12; s++) { const a = s / 12 * 6.2832, qx = x + Math.cos(a) * rr, qz = z + Math.sin(a) * rr; if (!kropp(qx, qz, r, 0, 0, 0) || vatten(qx, qz) || upp(qx, qz)) continue; const dd = Math.hypot(qx - p.rx, qz - p.rz); if (dd < bd) { bd = dd; best = [qx, qz]; } } if (best) { x = best[0]; z = best[1]; } }
+    p.los = { qx: p.qx, qz: p.qz, x, z, t: 0.5 }; p.mx = x; p.mz = z;
+  }
+
   // ---- figurerna: var de syns -------------------------------------------------------------------------------------
   // o är en gubbe (Folk) eller en hjälte (Gustav). (x, z) är där koden vill ha den. Svar: där den ritas.
   // Står den still i ett hus flyttas den ut till närmaste lediga ställe. Rör den sig och vägen rakt fram går genom ett hus går den runt.
   const HOPP = 1.6;          // längre än så på en bildruta: den har flyttats, inte gått
   let aStar = 0, aStarMs = 0;          // vägsökningar den här bildrutan (resten väntar till nästa)
-  function folj(o, x, z, r, dt, gar) {
+  function folj(o, x, z, r, dt, gar, rid) {
     const p = o._fot;
     if (vatten(x, z) || (o.y && o.y > 0.15)) { o._fot = null; return null; }          // på ett skepp, på isen, på en brygga eller uppe på något: som koden säger
     if (!p || !p.syns || Math.hypot(x - p.dx, z - p.dz) > HOPP || p.epok === undefined) {
@@ -246,22 +292,71 @@
       p.sk = 0.6 + Math.random() * 0.4;
       if (iBild(p.qx, p.qz)) { if (synlig(p.qx, p.qz)) { p.mx = p.qx; p.mz = p.qz; } else if (!((p.mx !== p.qx || p.mz !== p.qz) && synlig(p.mx, p.mz))) { const f = fram(p.qx, p.qz, r, o); if (f) { p.mx = f[0]; p.mz = f[1]; const k = uk(f[0], f[1]); let l = upptagna.get(k); if (!l) upptagna.set(k, l = []); l.push([f[0], f[1], o]); } } }          // platsen är tagen
     }
-    const tx = p.mx, tz = p.mz, steg = Math.max(p.v * 1.6, gar ? 0.9 : 0.6) * dt + 1e-4, bx = p.rx, bz = p.rz;
+    losMal(o, p, r, rid, dt);
+    // Rörelsen (Johannes 2026-12-01: "de fastnar ofta i städerna mellan hus och personer ... det är som att de rör sig på en räls"):
+    // figuren siktar på målet, eller på nästa hörn av vägen runt husen, och svänger mjukt dit i stället för att vända tvärt. Ser den förbi
+    // hörnet till nästa punkt tar den genvägen dit. Står ett hus i vägen glider den längs väggen, och väjer för dem den möter.
+    // I filmerna och under introt går den som förut, exakt där koden säger (fritt() = false).
+    const tx = p.mx, tz = p.mz, bx = p.rx, bz = p.rz, fl = fritt() && !o._film, lang = rid ? RID_L : 0;
+    let steg = Math.max(p.v * 1.6, gar ? 0.9 : 0.6) * dt + 1e-4;
     const l = Math.hypot(tx - p.rx, tz - p.rz);
-    if (l < 1e-5) { p.vag = null; }
-    else if (!p.vag && (l <= steg + 1e-6 ? rak(p.rx, p.rz, tx, tz, r * 0.9, false) : rak(p.rx, p.rz, tx, tz, r * 0.9, true))) {
-      if (l <= steg) { p.rx = tx; p.rz = tz; } else { p.rx += (tx - p.rx) / l * steg; p.rz += (tz - p.rz) / l * steg; }
-    } else {
-      const slut = p.vag && p.vag[p.vag.length - 1];
-      if (!p.vag || Math.hypot(slut[0] - tx, slut[1] - tz) > 0.3) {
-        if (aStarMs < 4) { const t0 = performance.now(); aStar++; p.vag = vag([p.rx, p.rz], [tx, tz], r * 0.9, !vatten(p.rx, p.rz)) || vag([p.rx, p.rz], [tx, tz], r * 0.9, false); aStarMs += performance.now() - t0; p.vi = 1; if (!p.vag) p.fast += dt; } else p.vag = null;          // högst några millisekunder sökning per bildruta, resten väntar
+    if (l < 1e-5) { p.vag = null; p.fast = 0; }
+    else {
+      if (fl && p.stod > 0.2 && !gar) steg = Math.min(steg, Math.max(l * 4, 0.35) * dt + 1e-4);          // framme: saktar in sista biten
+      // dit den siktar: rakt på målet om det går, annars på vägen runt husen
+      let ax = tx, az = tz, viaVag = false;
+      if (l <= steg + 1e-6 ? rak(p.rx, p.rz, tx, tz, r * 0.9, false) : rak(p.rx, p.rz, tx, tz, r * 0.9, true)) p.vag = null;
+      else {
+        const slut = p.vag && p.vag[p.vag.length - 1];
+        if (!p.vag || Math.hypot(slut[0] - tx, slut[1] - tz) > (fl ? 0.6 : 0.3)) {          // målet har flyttat sig långt från vägens slut: en ny väg (förr redan vid 0,3, då räknades det om hela tiden)
+          if (aStarMs < 4) {
+            const t0 = performance.now(); aStar++; const land = !vatten(p.rx, p.rz);
+            p.vag = vag([p.rx, p.rz], [tx, tz], r * 0.9, land) || vag([p.rx, p.rz], [tx, tz], r * 0.9, false);
+            if (!p.vag && fl) p.vag = vag([p.rx, p.rz], [tx, tz], Math.max(0.12, r * 0.6), false);          // trångt: den tränger sig förbi hellre än att stå kvar
+            aStarMs += performance.now() - t0; p.vi = 1; if (!p.vag) p.fast += dt; else p.fast = 0;
+          } else if (!fl) p.vag = null;          // ingen tid kvar den här bildrutan: förut väntade den stilla, nu glider den mot målet så länge
+        }
+        if (p.vag) {
+          while (p.vi < p.vag.length - 1 && (Math.hypot(p.vag[p.vi][0] - p.rx, p.vag[p.vi][1] - p.rz) < (fl ? 0.22 : 0.02) || (fl && rak(p.rx, p.rz, p.vag[p.vi + 1][0], p.vag[p.vi + 1][1], r * 0.9, true)))) p.vi++;          // runt hörnet när man ser förbi det
+          if (p.vi >= p.vag.length) p.vag = null; else { ax = p.vag[p.vi][0]; az = p.vag[p.vi][1]; viaVag = true; }
+        }
       }
-      if (p.vag) {
-        let kvar = steg;
-        while (kvar > 0 && p.vi < p.vag.length) { const m = p.vag[p.vi], dx = m[0] - p.rx, dz = m[1] - p.rz, dl = Math.hypot(dx, dz); if (dl <= kvar) { p.rx = m[0]; p.rz = m[1]; kvar -= dl; p.vi++; } else { p.rx += dx / dl * kvar; p.rz += dz / dl * kvar; kvar = 0; } }
-        if (p.vi >= p.vag.length) p.vag = null; p.fast = 0;
-      } else if (p.fast > 2.5) { p.rx = tx; p.rz = tz; p.fast = 0; }          // ingen väg dit på länge: då står den där den ska
+      const al = Math.hypot(ax - p.rx, az - p.rz);
+      if (!fl) {          // som förut: rakt mot punkten
+        if (viaVag || p.vag === null) {
+          if (viaVag) { let kvar = steg; while (kvar > 0 && p.vi < p.vag.length) { const m = p.vag[p.vi], dx = m[0] - p.rx, dz = m[1] - p.rz, dl = Math.hypot(dx, dz); if (dl <= kvar) { p.rx = m[0]; p.rz = m[1]; kvar -= dl; p.vi++; } else { p.rx += dx / dl * kvar; p.rz += dz / dl * kvar; kvar = 0; } } if (p.vi >= p.vag.length) p.vag = null; }
+          else if (rak(p.rx, p.rz, tx, tz, r * 0.9, l > steg)) { if (l <= steg) { p.rx = tx; p.rz = tz; } else { p.rx += (tx - p.rx) / l * steg; p.rz += (tz - p.rz) / l * steg; } }
+          else if (p.fast > 2.5) { p.rx = tx; p.rz = tz; p.fast = 0; }
+        }
+      } else if (!viaVag && Math.hypot(ax - p.rx + (p.ox || 0), az - p.rz + (p.oz || 0)) <= steg && fri(ax, az, r * 0.9)) {          // framme, eller följer koden steg för steg: då kliver den bara åt sidan för den som kommer emot (högst 0,3, på vägen)
+        const bx0 = p.rx - (p.ox || 0), bz0 = p.rz - (p.oz || 0), bl = Math.hypot(ax - bx0, az - bz0);
+        let ux = bl > 1e-4 ? (ax - bx0) / bl : p.hx || 0, uz = bl > 1e-4 ? (az - bz0) / bl : p.hz || 1; const ul = Math.hypot(ux, uz) || 1; ux /= ul; uz /= ul;
+        const vj = gar ? vaja(o, ax, az, ux, uz, r, Math.max(0.3, p.v), rid) : null, vill = vj ? Math.max(-0.3, Math.min(0.3, (vj[0] * uz - vj[1] * ux) * 0.3)) : 0;
+        p.sid = (p.sid || 0) + (vill - (p.sid || 0)) * Math.min(1, dt * 4); if (Math.abs(p.sid) < 0.005) p.sid = 0;
+        let x = ax + uz * p.sid, z = az - ux * p.sid; if (p.sid && !(kropp(x, z, r * 0.9, ux, uz, lang) && !vatten(x, z))) { p.sid *= 0.5; x = ax; z = az; }
+        p.rx = x; p.rz = z; p.ox = x - ax; p.oz = z - az; if (bl > 1e-4) { p.hx = ux; p.hz = uz; }
+      }
+      else if (al > 1e-5) {
+        p.ox = p.oz = 0; p.sid = 0;
+        // riktningen dit, böjd undan för dem man möter
+        let dx = (ax - p.rx) / al, dz = (az - p.rz) / al; const vj = vaja(o, p.rx, p.rz, dx, dz, r, steg / dt, rid);
+        if (vj && Math.hypot(p.dx - p.rx, p.dz - p.rz) < 0.55) { dx += vj[0]; dz += vj[1]; const n = Math.hypot(dx, dz) || 1; dx /= n; dz /= n; }
+        // mjuk sväng: hästen vänder långsammare än den som går. Den som ska åt helt andra hållet vänder på stället.
+        let hx = p.hx, hz = p.hz; if (hx === undefined || (p.stilla2 || 0) > 0.3) { hx = dx; hz = dz; }
+        const ad = Math.atan2(hx * dz - hz * dx, hx * dx + hz * dz), wmax = (rid ? 5 : 8) * dt;
+        if (Math.abs(ad) > 2.2 || al < steg * 3) { hx = dx; hz = dz; }
+        else { const a = Math.max(-wmax, Math.min(wmax, ad)), c = Math.cos(a), s = Math.sin(a), nx = hx * c - hz * s, nz = hx * s + hz * c; hx = nx; hz = nz; }
+        const st = Math.min(steg, al);
+        // fritt framåt? Annars rakt mot punkten, annars längs väggen, annars står den kvar en stund (och försöker igen)
+        const prova = (vx, vz, k) => { const x = p.rx + vx * st * k, z = p.rz + vz * st * k; if (kropp(x, z, r * 0.9, vx, vz, lang) || (!fri(p.rx, p.rz, r * 0.9) && avst(x, z) > avst(p.rx, p.rz))) { p.rx = x; p.rz = z; return true; } return false; };
+        let gick = prova(hx, hz, 1) || prova(dx, dz, 1);
+        if (!gick) { const g = grad(p.rx, p.rz); if (g) { const t1 = [-g[1], g[0]], sg = t1[0] * dx + t1[1] * dz >= 0 ? 1 : -1; gick = prova(t1[0] * sg, t1[1] * sg, 0.8); } }
+        if (gick) { p.hx = hx; p.hz = hz; p.blockt = 0; }
+        else { p.blockt = (p.blockt || 0) + dt; if (p.blockt > 0.6) { p.vag = null; p.blockt = 0; } }
+        if (!p.vag && !viaVag && p.fast > 2.5 && !iBild(p.rx, p.rz) && !iBild(tx, tz)) { p.rx = tx; p.rz = tz; p.fast = 0; }          // ingen väg alls, och ingen ser det: då står den där den ska. Mitt i bild hoppar ingen.
+      }
     }
+    p.stilla2 = Math.hypot(p.rx - bx, p.rz - bz) < 1e-4 ? (p.stilla2 || 0) + dt : 0;
     p.rv = p.rv * 0.8 + Math.hypot(p.rx - bx, p.rz - bz) / Math.max(dt, 1e-3) * 0.2;          // hur fort den syns gå
     if (p.rx !== bx || p.rz !== bz) { p.ux = p.rx - bx; p.uz = p.rz - bz; }
     return p;
@@ -273,7 +368,8 @@
     const t0 = performance.now();
     const dt = sistT === null ? 0.016 : Math.max(0.001, Math.min(0.1, t - sistT)); sistT = t; byggdaDenna = 0; aStar = 0; aStarMs = 0;
     try { samla(); } catch (e) { console.warn('hinder', e); }
-    sv.length = 0; upptagna.clear();
+    sv.length = 0; upptagna.clear(); trang.clear();
+    if (fritt()) { for (const h of hjaltar) if (h.g && h.g.visible) trangLagg(h, h._fot, h._r || 0.2, true, !!h._rid); for (const u of F.units) if (u.vis && u.vaj) trangLagg(u, u._fot, 0.15 * (u.sc || 1), false, false); }
     const upp = (x, z, o) => { const k = uk(x, z); let l = upptagna.get(k); if (!l) upptagna.set(k, l = []); l.push([x, z, o]); };
     for (const h of hjaltar) if (h._fot && h._fot.syns) upp(h._fot.rx, h._fot.rz, h);
     for (const u of F.units) {
@@ -281,7 +377,7 @@
       let p = null; try { p = folj(u, u.x, u.z, 0.15 * (u.sc || 1), dt, u.gar); } catch (e) { p = null; }
       const stilla = u.gar && p && p.rv < 0.04 && (p.still = (p.still || 0) + dt) > 0.3; if (p && !(p.rv < 0.04)) p.still = 0;
       const kliver = p && !u.gar && p.rv > 0.25;          // koden låter den stå, men den kliver ut ur ett hus eller fram dit den syns: då går den dit
-      if (p && (p.rx !== u.x || p.rz !== u.z || stilla || kliver)) { sv.push(u, u.x, u.z, u.gar, u.ang); u.x = p.rx; u.z = p.rz; if (stilla) u.gar = false; if (kliver) { u.gar = true; u.ang = Math.atan2(p.ux, p.uz); } }
+      if (p && (p.rx !== u.x || p.rz !== u.z || stilla || kliver)) { sv.push(u, u.x, u.z, u.gar, u.ang); u.x = p.rx; u.z = p.rz; if (stilla) u.gar = false; if (kliver) { u.gar = true; u.ang = Math.atan2(p.ux, p.uz); } else if (u.gar && p.rv > 0.2 && fritt()) u.ang = Math.atan2(p.ux, p.uz); }
       upp(u.x, u.z, u);
     }
     const t1 = performance.now(); stat.ms = stat.ms * 0.95 + (t1 - t0) * 0.05; stat.max = Math.max(stat.max, t1 - t0); stat.n++; stat.aStar += aStar;
@@ -291,7 +387,7 @@
   // hjältarna och personerna på kartan
   const plac0 = V.Gustav.place;
   V.Gustav.place = function (x, z, ang, fart, t, dt, tillSjoss, tillFots) {
-    if (!tillSjoss) { try { const p = folj(this, x, z, tillFots ? 0.2 : 0.3, Math.max(0.001, Math.min(0.1, dt || 0.016)), fart > 0.05); if (p) { x = p.rx; z = p.rz; if (!(fart > 0.05) && p.rv > 0.25) { fart = Math.min(0.5, p.rv); ang = Math.atan2(p.ux, p.uz); } } } catch (e) { /* som förut */ } }          // kliver den ut ur ett hus eller fram dit den syns går den
+    if (!tillSjoss) { try { const fl = fritt(); this._rid = !tillFots; this._r = 0.2; const p = folj(this, x, z, fl || tillFots ? 0.2 : 0.3, Math.max(0.001, Math.min(0.1, dt || 0.016)), fart > 0.05, !tillFots); if (p) { x = p.rx; z = p.rz; if (!(fart > 0.05) && p.rv > 0.25) { fart = Math.min(0.5, p.rv); ang = Math.atan2(p.ux, p.uz); } else if (fl && fart > 0.05 && p.rv > 0.2) ang = Math.atan2(p.ux, p.uz); } } catch (e) { /* som förut */ } }          // kliver den ut ur ett hus eller fram dit den syns går den; och han ser åt det håll han faktiskt rider, också runt ett hus
     else if (this._fot) this._fot.syns = false;
     return plac0.call(this, x, z, ang, fart, t, dt, tillSjoss, tillFots);
   };

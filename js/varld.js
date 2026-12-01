@@ -804,7 +804,7 @@
       const S = G.s, Gu = V.Gustav, Bu = V.Bud, kristina = S.hjalte === 'kristina';
       if (kristina) {          // Sten Sture är död. Kristina Gyllenstierna står vid Stockholms slott.
         Gu.g.visible = false;
-        if (!W._kristina) { const p = R.P.stockholm; W._kristina = Folk.add(p.x + 1.9 * B.K, p.z - 0.5 * B.K, 'kvinna', { col: '#2f4f8a', col2: '#f2eee2', sc: 1.4, ang: 0.3 }); }
+        if (!W._kristina) { const p = R.P.stockholm; W._kristina = Folk.add(p.x + 1.9 * B.K, p.z - 0.5 * B.K, 'kvinna', { col: '#2f4f8a', col2: '#f2eee2', sc: 1.4, ang: 0.3, vaj: 1 }); }
         const k = W._kristina; k.hoppT = Math.max(0, (k.hoppT || 0) - dt); k.y = Math.abs(Math.sin(k.hoppT * 14)) * 0.1 * Math.min(1, k.hoppT * 4);
         if (k.bx === undefined) k.bx = k.x; { const c = Math.cos(t * 0.2); k.x = k.bx + Math.sin(t * 0.2) * 1.1; k.gar = Math.abs(c) > 0.3; k.ang = k.gar ? (c > 0 ? 1.571 : -1.571) : 0.2; }          // hon går av och an framför slottet
         // ringen visar vem som är du, också när du är Kristina
@@ -841,13 +841,32 @@
         gd -= seg.len; if (seg.to) { sistaBas = seg.to; G.besok(seg.to, false); }
         if (pre) pre = null; else gseg = (gseg + 1) % route.length; seg = route[gseg];
       }
+      W._lagaVag(seg, gd);
       const a = R.along(seg.pts, gd), hi = []; (skattVis || []).forEach(q => q.enh.forEach(e => hi.push(e))); lopare.forEach(l => hi.push(l.u)); W._filR = W._fil(W._filR, a, dt, hi);
       ry.place(a.x + Math.cos(a.ang) * W._filR, a.z - Math.sin(a.ang) * W._filR, a.ang, 0.85, t, dt, false); W._placerad = true;          // vägens högra sida (W._fil)
       // kameran följer dig, tills du själv flyttar kartan. Knappen Hitta mig slår på det igen.
       if (!kristina) { const c = Scene.cam; if (!V.tyst && c.user <= (W._foljMig || 0) && !c.fly && !c.locked && !vis && performance.now() > (W._foljPaus || 0)) { if (W._foljD) { c.td = W._foljD; W._foljD = 0; } c.tx = a.x; c.tz = a.z + (Scene.lyft ? 0 : 1.2); } }
     },
+    // Har orten vuxit sedan rundan räknades (nya hus, js/orter.js), kan vägen framför regenten gå rakt genom ett hus. Då läggs de närmaste
+    // stegen av vägen om, runt huset längs gatan (js/hinder.js laga), så att han inte behöver leta sig runt det själv (Johannes 2026-12-01).
+    // Biten bakom honom rörs inte, så att han står kvar på samma ställe på vägen. Prövas varannan sekund.
+    _lagaVag(seg, d) {
+      const H = V.Hinder; if (!H || !H.laga || !seg || !seg.pts || seg.pts.length < 2) return;
+      const nu = performance.now(); if (seg._lagad && nu - seg._lagad < 2000) return; seg._lagad = nu;
+      try {
+        const p = seg.pts; let acc = 0, i = 1, l = 0;
+        for (; i < p.length; i++) { l = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (acc + l >= d) break; acc += l; }
+        if (i >= p.length) return; const f = l > 1e-6 ? (d - acc) / l : 0, c = [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * f, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * f];
+        let j = i, fram = Math.hypot(p[i][0] - c[0], p[i][1] - c[1]); while (j < p.length - 1 && fram < 8) { fram += Math.hypot(p[j + 1][0] - p[j][0], p[j + 1][1] - p[j][1]); j++; }
+        const bit = [c].concat(p.slice(i, j + 1)); let genom = false;
+        for (let k = 1; k < bit.length && !genom; k++) if (!H.rak(bit[k - 1][0], bit[k - 1][1], bit[k][0], bit[k][1], 0.1, false)) genom = true;
+        if (!genom) return;
+        const ny = H.laga(bit, 0.18, false); if (!ny || ny.length < 2) return;
+        seg.pts = p.slice(0, i).concat(ny, p.slice(j + 1)); seg.len = R.length(seg.pts);
+      } catch (e) { /* vägen som förut */ }
+    },
     _lopare(dt, t) {
-      const n = G.lopare(); while (lopare.length < n) lopare.push({ seg: lopare.length % Math.max(1, route.length), d: 0, u: Folk.add(0, 0, 'bonde', { gar: true, sc: 1.0, col: '#8a5a3a' }) });
+      const n = G.lopare(); while (lopare.length < n) lopare.push({ seg: lopare.length % Math.max(1, route.length), d: 0, u: Folk.add(0, 0, 'bonde', { gar: true, sc: 1.0, col: '#8a5a3a', vaj: 1 }) });
       if (!route.length) return; const v = G.lopFart() * dt;
       for (const l of lopare) {
         l.seg %= route.length; let seg = route[l.seg]; l.d += v; let guard = 0;
@@ -860,7 +879,7 @@
       const S = G.s;
       for (const b of D.BASER) {
         const L = S.bas[b.id] || 0, want = L ? Math.min(b.slag === 'stad' ? 26 : 16, 3 + Math.floor(L / 3)) + (b.slag === 'gruva' ? Math.min(8, G.arb(b.id)) : 0) : (steg[b.id].length ? 2 : 0), list = vandrare[b.id] || (vandrare[b.id] = []), p = R.P[b.id], tm = tomt[b.id];
-        while (list.length < want) { const q = W._ledig(tm), u = Folk.add(p.x + q[0], p.z + q[1], b.slag === 'bygd' ? 'by' : b.slag === 'gruva' ? 'bergsman' : 'borgare'); list.push({ u, tx: u.x, tz: u.z, vanta: Math.random() * 3, hopp: 0 }); }
+        while (list.length < want) { const q = W._ledig(tm), u = Folk.add(p.x + q[0], p.z + q[1], b.slag === 'bygd' ? 'by' : b.slag === 'gruva' ? 'bergsman' : 'borgare', { vaj: 1 }); list.push({ u, tx: u.x, tz: u.z, vanta: Math.random() * 3, hopp: 0 }); }
         for (const v of list) {
           const u = v.u, dx = v.tx - u.x, dz = v.tz - u.z, d = Math.hypot(dx, dz);
           if (v.hopp > 0) { v.hopp -= dt; u.y = Math.abs(Math.sin(v.hopp * 12)) * 0.1; } else u.y = 0;
