@@ -945,6 +945,8 @@
       const r = (n, d) => Math.max(0, Math.round(n / 10) * 10), eg = vis.enh.filter(e => e.fall < 0.3).length / Math.max(1, vis.enh.length), fi = vis.fi.filter(m => !m.dod && !m.bunden && !m.gett && m.fall < 0.3).length / vis.fi.length;
       return [r(vis.antal[0] * eg), r(vis.antal[1] * fi)];
     },
+    // Stapelns läge i ett slag på land (0 = allt är fiendens, 1 = allt är ditt), av männen på fältet. null i samtal, överfall och där det inte finns gubbar: då gäller dragkampen a.lage.
+    slagStapel() { return vis && vis.stapel !== undefined && vis.fi.length && vis.enh.length && vis.u.typ !== 'samtal' && vis.u.typ !== 'overfall' ? vis.stapel : null; },
     // Var i världen ringen står i förspelets slag (Johannes 2026-11-26: "så man klickar på slagfältet"). null = ingen ring just nu.
     malPunkt() {
       const a = G.s.aktivt, m = a && a.mom; if (!vis || !m || m.svar || m.typ === 'vanta') return null;
@@ -1396,12 +1398,12 @@
     // Närstriden: medan leden är inne i varandra faller män i främsta ledet, på båda sidor. Hur det väger följer stapeln (a.lage), så ett slag som går dåligt kostar fler egna.
     _narstrid(dt, a, u, ps, fred, flykt, vinst, forlust) {
       if (fred || a.lasa || !ps.narkamp || flykt > 0.05 || vinst > 0.2) return;
-      vis.dodT = (vis.dodT === undefined ? 1.2 : vis.dodT) - dt; if (vis.dodT > 0) return; vis.dodT = 0.8 + Math.random() * 1.1;
+      vis.dodT = (vis.dodT === undefined ? 1.2 : vis.dodT) - dt; if (vis.dodT > 0) return; vis.dodT = forlust ? 0.5 + Math.random() * 0.7 : 0.8 + Math.random() * 1.1;
       const gy = (x, z) => Geo.groundAt(x, z), Lj = V.Ljud, lage = a.lage === undefined ? 0.5 : a.lage;
       const eg = vis.enh.filter(e => e.br < 2 && e.fall < 0.3 && !e.stupar && !e.sparad && e.vis !== false), fi = vis.fi.filter(m => m.br < 2 && !m.dod && !m.bunden && !m.gett && m.fall < 0.3);
       const egDoda = vis.enh.filter(e => e.stupar).length, fiDoda = vis.fi.filter(m => m.dod).length;
-      const egenOk = eg.length > 2 && egDoda < vis.enh.length * (forlust ? 0.35 : 0.18), fiOk = fi.length > 2 && fiDoda < vis.fi.length * (forlust ? 0.15 : 0.45);          // det ska finnas kvar att trycka på
-      const egen = egenOk && (!fiOk || Math.random() < 1 - lage);
+      const egenOk = eg.length > 2 && egDoda < vis.enh.length * (forlust ? 0.5 : 0.18), fiOk = fi.length > 2 && fiDoda < vis.fi.length * (forlust ? 0.15 : 0.45);          // det ska finnas kvar att trycka på
+      const egen = egenOk && (!fiOk || (forlust ? egDoda / Math.max(1, vis.enh.length) < fiDoda / vis.fi.length * 1.4 + 0.04 || Math.random() < 0.6 : egDoda / Math.max(1, vis.enh.length) < fiDoda / vis.fi.length * 0.6 && Math.random() < 0.6));          // i ett slag som förlorades faller de egna alltid fortare än fienden, hur mycket man än trycker, och i ett som vanns tvärtom (Johannes 2026-12-01: stapeln ska inte visa vinst som sen vänder)
       if (egen) { const e = eg[Math.floor(Math.random() * eg.length)]; e.stupar = 1; W._blink(e); Fx.damm(e.x, gy(e.x, e.z) + 0.05, e.z, 5); }
       else if (fiOk) { const m = fi[Math.floor(Math.random() * fi.length)]; m.dod = 1; m.fall = 0; m.vant = 1; W._blink(m); W._aj(m, true); Fx.damm(m.x, gy(m.x, m.z) + 0.05, m.z, 5); }
       else return;
@@ -1419,6 +1421,8 @@
       const ps = kamp && u.order ? W._pose(dt, a, u, K0) : { A: 1, B: 0.85, flyE: 0, flyO: 0, sida: 0, verb: '' };          // vad leden gör just nu, efter orderns rad (Johannes 2026-11-28: "gubbarna ska göra det som står")
       if (kamp) vis.utL = Math.min(1, (vis.utL || 0) + dt / (a.lasa ? 3.5 : 1.5));          // under inledningen ställer hären upp sig i stridsordning, och är den inte klar när slaget börjar gör den det genast (annars ser hären ut som en lång kolonn, dubbelt så stor som fienden)
       const in0 = Math.min(1, kf / 0.3), A = in0 * ps.A + (vis.stot > 0 ? 0.12 : 0.35) * (vis.stot || 0), Bf = in0 * ps.B, ut = kamp ? Math.max(Geo.smooth(0, 0.22, kf), Geo.smooth(0, 1, vis.utL || 0)) : 0, P = u.order ? G._plan(u) : null, pt = a.t - a.dur * K0, flykt = forlust ? (P ? (a.kula ? Math.min(1, (vis.kulaT = (vis.kulaT || 0) + dt) / 7) : Math.max(0, Math.min(1, (pt - P.slut) / 5))) : Math.max(0, (kf - 0.45) / 0.55)) : 0, vinst = !forlust ? (P ? Math.max(0, Math.min(1, (pt - P.slut + 3) / 5)) : Math.max(0, (kf - 0.6) / 0.4)) : 0;
+      { const ae = vis.enh.length ? vis.enh.filter(e => e.fall < 0.3 && !e.stupar).length / vis.enh.length : 1, af = vis.fi.length ? vis.fi.filter(m => !m.dod && !m.bunden && !m.gett && m.fall < 0.3).length / vis.fi.length : 1, le = 1 - ae * (1 - 0.9 * flykt), lf = 1 - af * (1 - 0.9 * vinst), mal = (lf + 0.04) / (lf + le + 0.08);
+        vis.stapel = vis.stapel === undefined ? mal : vis.stapel + (mal - vis.stapel) * Math.min(1, dt * 2.5); }          // stapeln: vilken sida som har förlorat störst del av sina män, samma män som man ser falla (och den sida som flyr har förlorat fältet) (Johannes 2026-12-01: "äkta feedback", ingen 95 % som sen vänder)
       const flyT = vis.hamn && P ? pt - P.slut + 3 : -1;          // sekunder sedan fienden började vika (Vädla: mot skeppen)
       if (kamp) { vis.kampT = (vis.kampT || 0) + dt; const st = vis.bredd > 14, d = (vinst > 0.3 || flykt > 0.3) ? (st ? 32 : 26) : vis.kampT < 4 ? (st ? 20 : 18) : (st ? 22 : 20);          // nära när leden möts, högt över fältet när det är avgjort (förut 11 och 14: för inzoomat, Johannes 2026-11-28)
         W._folj(lead.x + fx * 1.1, lead.z + fz * 1.1 + 0.4, d); if (!vis.iSlag) { vis.iSlag = true; W.foljUppdraget(); } } else W._folj(lead.x, lead.z, 30);
