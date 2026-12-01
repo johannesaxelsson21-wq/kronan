@@ -85,7 +85,7 @@
     sNykoping: 'Nyköpings slott är ditt. I Stockholm bekänner Sten Kristiernsson att han har förhandlat med Danmarks kung, och att ärkebiskopen och Erik Trolle var med.',
     sStaket: 'Nu står Sten Stures män runt ärkebiskopens borg Stäket. Sten Sture kräver att han lyder och svarar för anklagelserna om förräderi.',
     sVadla: 'Kristian II:s soldater viker vid Vädla. Segern är Sten Stures.',
-    sRiv: 'Gustav Trolle avsätts och Stäket ska rivas. <span class="sagen">Sägen</span> Enligt en senare berättelse gömmer biskop Brask en lapp under sitt sigill: "Härtill är jag nödd och tvungen."',
+    sRiv: 'Gustav Trolle avsätts och Stäket ska rivas.',          // Brasks lapp är en sägen och står bara under Läs mer (Johannes 2026-12-01)
     sBrannkyrka: 'Kristian II är slagen vid Brännkyrka. Han seglar hem med gisslan, bland dem Gustav Eriksson, 22 år.',
     sTegel: 'Stäket är rivet. Påven lyser Sten Sture i bann. Gustav Eriksson rymmer från Danmark till Lübeck.',
     sAsunden: 'En kanonkula träffar Sten Sture på Åsundens is. Den 3 februari dör han på hemvägen, på Mälarens is.',
