@@ -232,7 +232,7 @@
   function grad(x, z) { const e = 0.1, gx = avst(x + e, z) - avst(x - e, z), gz = avst(x, z + e) - avst(x, z - e), l = Math.hypot(gx, gz); return l > 1e-4 ? [gx / l, gz / l] : null; }
   // Var de andra står: hjältarna och folket som går omkring (u.vaj). Rutor om 1, från förra bildrutan.
   const trang = new Map(), tk = (x, z) => (Math.floor(x) + 4096) * 8192 + (Math.floor(z) + 4096);
-  function trangLagg(o, f, r, hjalte, rid) { if (!f || !f.syns) return; const k = tk(f.rx, f.rz); let l = trang.get(k); if (!l) trang.set(k, l = []); l.push({ o, x: f.rx, z: f.rz, r, hjalte, rid, gar: f.rv > 0.2, hx: f.hx || f.ux || 0, hz: f.hz || f.uz || 1, jobb: !hjalte && !!(o.redskap || o.sitter || o.strid || o.halla) }); }
+  function trangLagg(o, f, r, hjalte, rid) { if (!f || !f.syns) return; const k = tk(f.rx, f.rz); let l = trang.get(k); if (!l) trang.set(k, l = []); l.push({ o, x: f.rx, z: f.rz, r, hjalte, rid, gar: f.rv > 0.2, hx: f.hx || f.ux || 0, hz: f.hz || f.uz || 1, stod: f.stod || 0, jobb: !hjalte && !!(o.redskap || o.sitter || o.strid || o.halla) }); }
   function grannar(x, z, f) { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = trang.get(tk(x + a, z + b)); if (l) for (const n of l) f(n); } }
   const medVaj = o => !!(o.vaj || hjaltar.has(o));
   // Den som går böjer av för den som står eller kommer emot: åt sidan i god tid, och båda åt samma håll (som till höger på en väg).
@@ -259,11 +259,13 @@
         for (const s of [1, -1]) for (const n of [0.4, 0.55]) { const q = ut(n * s); if (kropp(q[0], q[1], r, 0, 0, 0) && !vatten(q[0], q[1]) && rak(p.rx, p.rz, q[0], q[1], r * 0.9, false)) { p.undan = { x: q[0], z: q[1], t: 1.4 }; p.mx = q[0]; p.mz = q[1]; return; } } }
     }
     if (o.gar || p.stod < 0.3) { p.los = null; return; }
-    const los = p.los; if (los && los.qx === p.qx && los.qz === p.qz && (los.t -= dt) > 0) { p.mx = los.x; p.mz = los.z; return; }
-    const upp = (x, z) => { let u = false; grannar(x, z, n => { if (!u && n.o !== o && Math.hypot(n.x - x, n.z - z) < (n.r + r) * 0.8) u = true; }); return u; };
+    // Platsen är upptagen bara av den som stod där först och står still (den som kom sist kliver åt sidan, inte båda). Den plats man har valt behåller man
+    // så länge man står där, så att ingen flyttar fram och tillbaka (Johannes 2026-12-01: "står och vänder sig snabbt flera gånger").
+    const upp = (x, z) => { let u = false; grannar(x, z, n => { if (!u && n.o !== o && !n.gar && n.stod > p.stod && Math.hypot(n.x - x, n.z - z) < (n.r + r) * 0.8) u = true; }); return u; };
+    const los = p.los; if (los && los.qx === p.qx && los.qz === p.qz) { if ((los.t -= dt) > 0 || !upp(los.x, los.z)) { if (los.t <= 0) los.t = 1; p.mx = los.x; p.mz = los.z; return; } }
     let x = p.mx, z = p.mz;
     if (upp(x, z)) { let best = null, bd = 1e9; for (let rr = 0.15; rr <= 0.55 && !best; rr += 0.1) for (let s = 0; s < 12; s++) { const a = s / 12 * 6.2832, qx = x + Math.cos(a) * rr, qz = z + Math.sin(a) * rr; if (!kropp(qx, qz, r, 0, 0, 0) || vatten(qx, qz) || upp(qx, qz)) continue; const dd = Math.hypot(qx - p.rx, qz - p.rz); if (dd < bd) { bd = dd; best = [qx, qz]; } } if (best) { x = best[0]; z = best[1]; } }
-    p.los = { qx: p.qx, qz: p.qz, x, z, t: 0.5 }; p.mx = x; p.mz = z;
+    p.los = { qx: p.qx, qz: p.qz, x, z, t: 1 }; p.mx = x; p.mz = z;
   }
 
   // ---- figurerna: var de syns -------------------------------------------------------------------------------------
@@ -339,7 +341,8 @@
       else if (al > 1e-5) {
         p.ox = p.oz = 0; p.sid = 0;
         // riktningen dit, böjd undan för dem man möter
-        let dx = (ax - p.rx) / al, dz = (az - p.rz) / al; const vj = vaja(o, p.rx, p.rz, dx, dz, r, steg / dt, rid);
+        if (p.genom > 0) p.genom -= dt; else if (al < (p.minA === undefined ? 1e9 : p.minA) - 0.05) { p.minA = al; p.ingen = 0; } else if ((p.ingen = (p.ingen || 0) + dt) > 0.8) { p.genom = 2; p.ingen = 0; p.minA = undefined; }          // inlåst bland folk (Johannes 2026-12-01: "de blir inlåsta av andra npcer"): då väjer den inte på en stund, utan går förbi
+        let dx = (ax - p.rx) / al, dz = (az - p.rz) / al; const vj = p.genom > 0 ? null : vaja(o, p.rx, p.rz, dx, dz, r, steg / dt, rid);
         if (vj && Math.hypot(p.dx - p.rx, p.dz - p.rz) < 0.55) { dx += vj[0]; dz += vj[1]; const n = Math.hypot(dx, dz) || 1; dx /= n; dz /= n; }
         // mjuk sväng: hästen vänder långsammare än den som går. Den som ska åt helt andra hållet vänder på stället.
         let hx = p.hx, hz = p.hz; if (hx === undefined || (p.stilla2 || 0) > 0.3) { hx = dx; hz = dz; }
@@ -356,7 +359,8 @@
         if (!p.vag && !viaVag && p.fast > 2.5 && !iBild(p.rx, p.rz) && !iBild(tx, tz)) { p.rx = tx; p.rz = tz; p.fast = 0; }          // ingen väg alls, och ingen ser det: då står den där den ska. Mitt i bild hoppar ingen.
       }
     }
-    p.stilla2 = Math.hypot(p.rx - bx, p.rz - bz) < 1e-4 ? (p.stilla2 || 0) + dt : 0;
+    p.stilla2 = Math.hypot(p.rx - bx, p.rz - bz) < 1e-4 ? (p.stilla2 || 0) + dt : 0; if (p.stilla2 > 0.5 || l < 0.05) p.minA = undefined;
+    p.sx = (p.sx || 0) * 0.8 + (p.rx - bx) * 0.2; p.sz = (p.sz || 0) * 0.8 + (p.rz - bz) * 0.2;          // riktningen den går åt, utjämnad (vänder inte för varje litet kliv)
     p.rv = p.rv * 0.8 + Math.hypot(p.rx - bx, p.rz - bz) / Math.max(dt, 1e-3) * 0.2;          // hur fort den syns gå
     if (p.rx !== bx || p.rz !== bz) { p.ux = p.rx - bx; p.uz = p.rz - bz; }
     return p;
@@ -368,7 +372,7 @@
     const t0 = performance.now();
     const dt = sistT === null ? 0.016 : Math.max(0.001, Math.min(0.1, t - sistT)); sistT = t; byggdaDenna = 0; aStar = 0; aStarMs = 0;
     try { samla(); } catch (e) { console.warn('hinder', e); }
-    sv.length = 0; upptagna.clear(); trang.clear();
+    sv.length = 0; upptagna.clear(); trang.clear(); F._bild = (F._bild || 0) + 1; const fl0 = fritt();
     if (fritt()) { for (const h of hjaltar) if (h.g && h.g.visible) trangLagg(h, h._fot, h._r || 0.2, true, !!h._rid); for (const u of F.units) if (u.vis && u.vaj) trangLagg(u, u._fot, 0.15 * (u.sc || 1), false, false); }
     const upp = (x, z, o) => { const k = uk(x, z); let l = upptagna.get(k); if (!l) upptagna.set(k, l = []); l.push([x, z, o]); };
     for (const h of hjaltar) if (h._fot && h._fot.syns) upp(h._fot.rx, h._fot.rz, h);
@@ -376,8 +380,17 @@
       if (!u.vis) { if (u._fot) u._fot.syns = false; continue; }
       let p = null; try { p = folj(u, u.x, u.z, 0.15 * (u.sc || 1), dt, u.gar); } catch (e) { p = null; }
       const stilla = u.gar && p && p.rv < 0.04 && (p.still = (p.still || 0) + dt) > 0.3; if (p && !(p.rv < 0.04)) p.still = 0;
-      const kliver = p && !u.gar && p.rv > 0.25;          // koden låter den stå, men den kliver ut ur ett hus eller fram dit den syns: då går den dit
-      if (p && (p.rx !== u.x || p.rz !== u.z || stilla || kliver)) { sv.push(u, u.x, u.z, u.gar, u.ang); u.x = p.rx; u.z = p.rz; if (stilla) u.gar = false; if (kliver) { u.gar = true; u.ang = Math.atan2(p.ux, p.uz); } else if (u.gar && p.rv > 0.2 && fritt()) u.ang = Math.atan2(p.ux, p.uz); }
+      const kliver = p && !u.gar && p.rv > 0.25, langtKliv = kliver && Math.hypot(p.mx - p.rx, p.mz - p.rz) > 0.3;          // koden låter den stå, men den kliver ut ur ett hus eller fram dit den syns: då går den dit
+      if (p && (p.rx !== u.x || p.rz !== u.z || stilla || kliver)) { sv.push(u, u.x, u.z, u.gar, u.ang); u.x = p.rx; u.z = p.rz; if (stilla) u.gar = false; if (kliver) { u.gar = true; if (langtKliv || !fritt()) u.ang = Math.atan2(p.sx || p.ux, p.sz || p.uz); } else if (u.gar && p.rv > 0.2 && fritt() && Math.hypot(p.rx - p.dx, p.rz - p.dz) > 0.06 && Math.hypot(p.sx, p.sz) > 0.004) u.ang = Math.atan2(p.sx, p.sz); }          // ett kort kliv åt sidan: kroppen vänds inte
+      // Ingen vänder sig snabbt (Johannes 2026-12-01: "inga karaktärer ska vända sig snabbt när de fastnar"): kroppen vrids mot det håll koden säger,
+      // högst ett halvt varv på drygt en halv sekund. Inte i filmerna, och inte den som just träffas i ett slag eller faller (det är en egen rörelse).
+      if (fl0 && !(u.aj > 0) && !(u.fall > 0) && !u.dod) {
+        if (u._vang === undefined || u._vangT !== F._bild - 1) u._vang = u.ang;
+        let da = u.ang - u._vang; while (da > Math.PI) da -= 6.2832; while (da < -Math.PI) da += 6.2832; const m = 5 * dt;
+        u._vang += Math.max(-m, Math.min(m, da)); u._vangT = F._bild;
+        if (u._vang !== u.ang) { if (sv[sv.length - 5] !== u) sv.push(u, u.x, u.z, u.gar, u.ang); u.ang = u._vang; }
+      } else u._vang = undefined;
+      u._rang = u.ang;          // åt vilket håll den ritas (för provet)
       upp(u.x, u.z, u);
     }
     const t1 = performance.now(); stat.ms = stat.ms * 0.95 + (t1 - t0) * 0.05; stat.max = Math.max(stat.max, t1 - t0); stat.n++; stat.aStar += aStar;
@@ -387,8 +400,10 @@
   // hjältarna och personerna på kartan
   const plac0 = V.Gustav.place;
   V.Gustav.place = function (x, z, ang, fart, t, dt, tillSjoss, tillFots) {
-    if (!tillSjoss) { try { const fl = fritt(); this._rid = !tillFots; this._r = 0.2; const p = folj(this, x, z, fl || tillFots ? 0.2 : 0.3, Math.max(0.001, Math.min(0.1, dt || 0.016)), fart > 0.05, !tillFots); if (p) { x = p.rx; z = p.rz; if (!(fart > 0.05) && p.rv > 0.25) { fart = Math.min(0.5, p.rv); ang = Math.atan2(p.ux, p.uz); } else if (fl && fart > 0.05 && p.rv > 0.2) ang = Math.atan2(p.ux, p.uz); } } catch (e) { /* som förut */ } }          // kliver den ut ur ett hus eller fram dit den syns går den; och han ser åt det håll han faktiskt rider, också runt ett hus
+    if (!tillSjoss) { try { const fl = fritt(); this._rid = !tillFots; this._r = 0.2; const p = folj(this, x, z, fl || tillFots ? 0.2 : 0.3, Math.max(0.001, Math.min(0.1, dt || 0.016)), fart > 0.05, !tillFots); if (p) { x = p.rx; z = p.rz; if (!(fart > 0.05) && p.rv > 0.25) { fart = Math.min(0.5, p.rv); ang = Math.atan2(p.ux, p.uz); } else if (fl && fart > 0.05 && p.rv > 0.2 && Math.hypot(p.sx, p.sz) > 0.004) ang = Math.atan2(p.sx, p.sz); } } catch (e) { /* som förut */ } }          // kliver den ut ur ett hus eller fram dit den syns går den; och han ser åt det håll han faktiskt rider, också runt ett hus
     else if (this._fot) this._fot.syns = false;
+    if (fritt() && !this.stupad) { const d = Math.max(0.001, Math.min(0.1, dt || 0.016)); if (this._vang === undefined || this._vangT < (t || 0) - 0.5) this._vang = ang; let da = ang - this._vang; while (da > Math.PI) da -= 6.2832; while (da < -Math.PI) da += 6.2832; const m = (tillFots ? 5 : 3.5) * d; this._vang += Math.max(-m, Math.min(m, da)); this._vangT = t || 0; ang = this._vang; }          // vänder sig lugnt, hästen lugnast (Johannes 2026-12-01)
+    else this._vang = undefined;
     return plac0.call(this, x, z, ang, fart, t, dt, tillSjoss, tillFots);
   };
   // skeppen är inga hus

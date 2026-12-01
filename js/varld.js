@@ -892,7 +892,7 @@
       const bygder = D.BASER.filter(b => b.slag === 'bygd' && S.bas[b.id]), tak = G.tak(), want = bygder.length ? Math.round(Math.min(1, S.res.man / tak) * Math.min(40, 10 + bygder.length * 8)) : 0;
       W._hopT = (W._hopT || 0) + dt;
       if (W._hopT > 0.12) { W._hopT = 0;
-        if (hop.length < want) { const b = bygder[hop.length % bygder.length], p = R.P[b.id], fz = p.z + 0.5 * B.K, xz = W._hopPlats(p.x, fz), x = xz[0], z = xz[1]; hop.push(Folk.add(x, z, S.las.flotta && Math.random() < 0.25 ? 'knekt' : 'bonde', { ang: Math.atan2(p.x - x, fz - z), pike: Math.random() < 0.5 })); }
+        if (hop.length < want) { const b = bygder[hop.length % bygder.length], p = R.P[b.id], fz = p.z + 0.5 * B.K, xz = W._hopPlats(p.x, fz), x = xz[0], z = xz[1]; hop.push(Folk.add(x, z, S.las.flotta && Math.random() < 0.25 ? 'knekt' : 'bonde', { ang: Math.atan2(p.x - x, fz - z), pike: Math.random() < 0.5, vaj: 1 })); }
         else if (hop.length > want) Folk.remove(hop.pop());
       }
     },

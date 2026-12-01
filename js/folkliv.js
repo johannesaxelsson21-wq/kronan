@@ -298,8 +298,10 @@
     const x = Math.random(), kanHandla = o.stand.some(s => s && s.saljare && s.kund.length);
     if (x < 0.22 && rast(o, v, t, 'prata')) return;
     if (x < 0.36 && rast(o, v, t, 'vila')) return;
-    if (x < 0.56 && kanHandla) { const s = valj(o.stand.filter(s => s && s.saljare && s.kund.length)), k = valj(s.kund); ko.push({ t: 'ga', mal: k }, { t: 'handla', tid: ri(4, 7), plats: k, ang: mot(k, s.c), stand: s }); return; }
-    if (o.synliga.length) { const d = valj(o.synliga); ko.push({ t: 'ga', mal: d.d }, { t: 'sta', tid: ri(2, 5), ang: d.a + Math.PI }); return; }
+    // en plats som ingen annan står på eller är på väg till (Johannes 2026-12-01: förut valde flera samma plats vid ståndet och trängdes där)
+    const tagen = q => (W.vandrare[o.id] || []).some(w => w !== v && w.liv && ((w.liv.steg && (w.liv.steg.plats === q || w.liv.steg.mal === q)) || w.liv.ko.some(s2 => s2.plats === q || s2.mal === q)));
+    if (x < 0.56 && kanHandla) { const st = o.stand.filter(s => s && s.saljare && s.kund.some(q => !tagen(q))); if (st.length) { const s = valj(st), k = valj(s.kund.filter(q => !tagen(q))); ko.push({ t: 'ga', mal: k }, { t: 'handla', tid: ri(4, 7), plats: k, ang: mot(k, s.c), stand: s }); return; } }
+    if (o.synliga.length) { const fria = o.synliga.filter(d => !tagen(d.d)), d = valj(fria.length ? fria : o.synliga); ko.push({ t: 'ga', mal: d.d }, { t: 'sta', tid: ri(2, 5), ang: d.a + Math.PI }); return; }
     for (let k = 0; k < 10; k++) { const r = ri(0.6, o.tm.R * 0.6), a = ri(0, 6.283), q = [o.p.x + Math.sin(a) * r, o.p.z + Math.cos(a) * r]; if (!vatten(q[0], q[1]) && H.bra(q[0], q[1], 0.2) && ses(q[0], q[1])) { ko.push({ t: 'ga', mal: q }, { t: 'sta', tid: ri(2, 4), ang: ri(-0.8, 0.8) }); return; } }          // inga dörrar ännu: ett ställe där man syns
     ko.push({ t: 'sta', tid: ri(1, 2), ang: u.ang });
   }
