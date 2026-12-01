@@ -1,5 +1,7 @@
-/* Teststil "vejdeblå" (Johannes 2026-12-01): blå paneler med en tunn ram innanför kanten.
-   Bara aktiv med ?stil=bla (sparas tills ?stil=brun). Typsnitt och textfärger är spelets vanliga.
+/* Gränssnittsstilar (Johannes 2026-12-01). Den bruna i style.css är originalet; varje ny stil är en klass på <html> (stil-bla ...).
+   Växlas med knappen "Stil" i testläget (js/stil.js) eller ?stil=bla / ?stil=brun. Typsnitt och textfärger är spelets vanliga.
+
+   Blå ("vejdeblå"): blå paneler med en tunn ram innanför kanten.
    :where() håller specificiteten lika med grundreglerna, så tillståndsregler (full, strid, skatt, glöd) vinner som förut. */
 :where(.stil-bla) { --bla1: #444d5a; --bla2: #363d48; --blak: #1c2129; --blal: rgba(210, 214, 224, 0.17); }
 
@@ -35,3 +37,7 @@
 :where(.stil-bla) #ak { background: radial-gradient(circle at 50% 35%, #5b6678, #2f3640 70%); border-color: var(--blak);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55); outline: 1px solid rgba(210, 214, 224, 0.28); outline-offset: -6px; }
 :where(.stil-bla) .hk-b { background: radial-gradient(circle at 50% 30%, #5a6577, #363d48 75%); border-color: var(--blak); }
+
+/* knappen som växlar stil (bredvid Test) */
+#meny button#m-stil { width: auto; padding: 0 9px; font-size: 13px; letter-spacing: 0.04em; color: var(--guld2); text-shadow: 0 1px 0 #000; white-space: nowrap; }
+@media (max-width: 720px) { #meny button#m-stil { position: absolute; right: 52px; top: calc(100% + 5px); height: 26px; padding: 0 8px; font-size: 12px; } }
