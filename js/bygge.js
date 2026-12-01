@@ -8,6 +8,17 @@
   const PUTS = ['#d9cfb6', '#c9a56c', '#b85f44', '#e3dccb', '#a9785a', '#cdb58a'];
   const K = 1.4;          // husen ritas större än de står: kraftiga proportioner
 
+  // Ortens historiska storlek (Johannes 2026-11-30: "främst historisk storlek, det måste vi ha, alltid"). Invånare enligt Sven Lilja, Städernas
+  // folkmängd och tillväxt, Sverige (med Finland) ca 1570-tal till 1810-tal (Historisk tätortsstatistik del 2, 1996), läst på ortshistoria.se
+  // (Stads- och kommunhistoriska institutet) 2026-11-30: [1570-talet, 1610-talet]. Lilja börjar på 1570-talet, så 1570-talets tal gäller hela 1500-talet.
+  // Helsingfors: omkring 800 på 1500-talet (historia.hel.fi, Demographic trends in Helsinki). Åbo: omkring 2 000 (fi. Wikipedia, Turun historia:
+  // medeltiden, "lienee") och omkring 3 000 på 1600-talet. Orter utan tal i källorna (Viborg, Reval, Narva, Danzig, Göteborg, byarna i Dalarna,
+  // gruvorna) har inget sådant tak, bara taket mot grannen. Antalet hus: fyra gånger fler invånare ger dubbelt så många hus (Johannes godkände
+  // det på bilderna), så att Hedemora inte blir tre hus och Stockholm inte hundra gånger Västerås.
+  const FOLK = { stockholm: [9100, 8900], uppsala: [1714, 1710], kalmar: [1445, 1456], vasteras: [948, 980], hedemora: [304, 342], gavle: [924, 1530], vadstena: [1031, 1033], nykoping: [1301, 1956], helsingfors: [800, 800], abo: [2000, 3000] };
+  const arNu = () => { try { return V.kalender ? V.kalender().ar : 1530; } catch (e) { return 1530; } };
+  const histTak = id => FOLK[id] ? Math.round(1.05 * Math.sqrt(FOLK[id][arNu() < 1600 ? 0 : 1])) : 1e9;
+
   // Husens färgprogram: snö på taken, flaggor som vajar, och en målad yta i stället för platt färg
   // (plankor och stenar skiftar lite i ton, och taken har rader av spån). slat = utan den målade ytan, för gubbar och vapen.
   const mats = {};
@@ -217,8 +228,17 @@
       for (const o of this.occ) if (Math.hypot(o[0] - x, o[1] - z) < o[2] + r) return false; return true;
     }
     take(x, z, r) { this.occ.push([x, z, r]); }
+    // Hur långt ut orten får bygga (världens mått): inte mer än knappt halvvägs till nästa plats i spelet, och en bit ifrån de små städerna
+    // (orter.js, ett par hus stora). Förut växte Västerås ända upp i Sala (Johannes 2026-11-30: "västerås och sala och runt där är de riktigt tätt").
+    takR() {
+      if (this._tak !== undefined) return this._tak; const p = this.p; let d = 1e9;
+      for (const b of V.DATA.BASER) { if (b.id === this.b.id) continue; const q = V.Rike.P[b.id]; if (q) d = Math.min(d, Math.hypot(q.x - p.x, q.z - p.z) * 0.45); }
+      if (V.Orter && V.Orter.lage) for (const st of V.Orter.STADER) { if (!V.Orter.lage(st, arNu()).n) continue; const q = Geo.place(st[1], st[2]), e = Math.hypot(q.x - p.x, q.z - p.z); d = Math.min(d, e * 0.7, e - 2.5); }
+      return this._tak = Math.max(2.6, d);
+    }
     // hitta en ledig plats i ringen rmin..rmax
     find(rmin, rmax, r) {
+      const T = this.takR() / K; if (rmax > T) { rmax = T; rmin = Math.min(rmin, T * 0.55); }          // inte utanför taket mot grannen
       for (let k = 0; k < 60; k++) { const a = this.rnd() * 6.283, d = rmin + this.rnd() * (rmax - rmin) * (0.4 + k / 100), x = Math.cos(a) * d, z = Math.sin(a) * d * 0.9; if (this.ok(x, z, r)) { this.take(x, z, r); return [x, z]; } }
       return null;
     }
@@ -235,7 +255,7 @@
       if (this._plan) return this._plan;
       const b = this.b, p = this.p, k = b.stor ? 1.45 : 1, Rw = this.R / K * 0.92, rnd = Geo.rng(b.id.length * 131 + b.id.charCodeAt(0) * 7 + 17);
       const P = this._plan = { hus: [], torg: null };
-      const ell = (x, z) => Math.sqrt((x * x) / (Rw * Rw) + (z * z) / (Rw * Rw * 0.72)) * Rw, inne = (x, z) => b.mur ? (ell(x, z) < Rw - 0.55 || (ell(x, z) > Rw + 0.55 && Math.hypot(x, z) < this.R / K * 1.25)) : Math.hypot(x, z) < this.R / K * (b.slag === 'stad' ? 1.6 : 1.15);          // en stad får förstäder längre ut när den växer          // är staden omgiven av en mur står husen innanför, och när det blir fullt där växer förstäder utanför (som på malmarna kring Stockholm)
+      const ell = (x, z) => Math.sqrt((x * x) / (Rw * Rw) + (z * z) / (Rw * Rw * 0.72)) * Rw, inne = (x, z) => b.mur ? (ell(x, z) < Rw - 0.55 || (ell(x, z) > Rw + 0.55 && Math.hypot(x, z) < this.R / K * 1.25)) : Math.hypot(x, z) < this.R / K * (b.slag === 'stad' ? 1.6 : 1.15) && Math.hypot(x, z) * K < this.takR();          // en stad får förstäder längre ut när den växer          // är staden omgiven av en mur står husen innanför, och när det blir fullt där växer förstäder utanför (som på malmarna kring Stockholm)
       // en tomt: läge, vart dörren vetter (fx, fz), ordning (d) och gatbiten framför huset (seg)
       const lot = (x, z, fx, fz, d, seg) => { if (inne(x, z)) P.hus.push({ x: x + (rnd() - 0.5) * 0.03, z: z + (rnd() - 0.5) * 0.03, a: Math.atan2(fx, fz) + (rnd() - 0.5) * 0.06, d, seg }); };
       const vagar = (V.Rike.vagarVid ? V.Rike.vagarVid(b.id) : []).map(pts => pts.map(q => [(q[0] - p.x) / K, (q[1] - p.z) / K])).filter(l => l.length > 1);
@@ -333,10 +353,42 @@
     if (dala && g !== 'gardar') hus(1.4, 3.0, 2, m => stuga(m, 0.9, 0.6, 0.33, tak(), { skorsten: 1, ljus: 1 }));          // och byn växer som förut
     if (/^(sjobodar|fiske|tullbod)$/.test(g)) borgarhus(1);
   }
+  // Påbyggnad: huset närmast torget som har minst våningar får en våning till, och ett trähus blir ett stenhus. Det nya huset är lite större än det
+  // gamla och täcker det. De större städerna får högst två våningar till. En liten stad (under 900 invånare, som Hedemora) förblir en trästad: där
+  // kommer bara detaljerna.
+  const liten = id => { const f = FOLK[id]; return !!f && f[arNu() < 1600 ? 0 : 1] < 900; };
+  function byggPa(t, put, rnd) {
+    if (liten(t.b.id)) return false; const c = t.byggda.filter(o => o.v < 2); if (!c.length) return false;
+    c.sort((a, b) => (a.v - b.v) * 10 + Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z)); const o = c[0];
+    o.w += 0.04; o.d += 0.04; o.h += 0.3; o.v++; if (o.puts === '#7b6650') { o.puts = PUTS[Math.floor(rnd() * PUTS.length)]; o.tk = 'tegel'; }
+    put(o.x, o.z, o.a, m => stadshus(m, o.w, o.d, o.h, o.puts, o.tk)); return true;
+  }
+  function kalgard(m) { m.box(0, 0, 0, 0.98, 0.025, 0.78, '#6b5236'); gardsgard(m, -0.5, -0.4, 0.5, -0.4); gardsgard(m, 0.5, -0.4, 0.5, 0.4); gardsgard(m, 0.5, 0.4, -0.5, 0.4); gardsgard(m, -0.5, 0.4, -0.5, -0.4); for (let r = -0.28; r <= 0.29; r += 0.14) for (let s = -0.36; s <= 0.37; s += 0.12) m.blob(s, 0.03, r, 0.05, 0.05, 0.05, '#4f8a30'); }          // kålgård inom gärdsgård
+  function brunn(m) { m.cyl(0, 0, 0, 0.12, 0.12, 0.12, 8, '#8f887c', { cap: '#2a3a44' }); for (const s of [-1, 1]) m.box(s * 0.11, 0, 0, 0.025, 0.34, 0.025, '#6b5743'); m.box(0, 0.34, 0, 0.26, 0.025, 0.025, '#6b5743'); }          // brunn med vinda
+  // Stadens detaljer i tur och ordning: marknadsstånd, kålgård, brunn, och ett trähus som byggs om till stenhus
+  function stadDetalj(t, put, rnd) {
+    const nr = (t._detalj = (t._detalj || 0) + 1) % 4;
+    if (nr === 1) { const q = t.find(1.0, 3.2, 0.35); if (q) put(q[0], q[1], t.vand(q[0], q[1]), stand); }
+    else if (nr === 2) { const q = t.find(2.2, 4.4, 0.62); if (q) put(q[0], q[1], t.vand(q[0], q[1]), kalgard); }
+    else if (nr === 3) { const q = t.find(1.0, 3.2, 0.22); if (q) put(q[0], q[1], 0, brunn); }
+    else if (liten(t.b.id)) { const q = t.find(2.2, 4.4, 0.62); if (q) put(q[0], q[1], t.vand(q[0], q[1]), kalgard); }
+    else { const o = t.byggda.find(o => o.puts === '#7b6650'); if (o) { o.w += 0.03; o.d += 0.03; o.h += 0.08; o.puts = PUTS[Math.floor(rnd() * PUTS.length)]; o.tk = 'tegel'; put(o.x, o.z, o.a, m => stadshus(m, o.w, o.d, o.h, o.puts, o.tk)); } }
+  }
+  // Byns detaljer i tur och ordning: kålgård, hässja, brunn och ett stånd
+  function byDetalj(t, put, rnd) {
+    const nr = (t._detalj = (t._detalj || 0) + 1) % 4;
+    if (nr === 1) { const q = t.find(2.0, 4.0, 0.62); if (q) put(q[0], q[1], t.vand(q[0], q[1]), kalgard); }
+    else if (nr === 2) { const q = t.find(1.8, 3.6, 0.36); if (q) put(q[0], q[1], rnd() * 6.283, hassja); }
+    else if (nr === 3) { const q = t.find(1.0, 2.6, 0.22); if (q) put(q[0], q[1], 0, brunn); }
+    else { const q = t.find(0.9, 2.2, 0.4); if (q) put(q[0], q[1], t.vand(q[0], q[1]), stand); }
+  }
   // Bygg ett steg av en bas. Ger ett nät i tomtens egna koordinater.
   function steg(t, s, paint) {
     const mb = new MB(), b = t.b, rnd = t.rnd, put = (x, z, a, fn) => { mb.push().move(x, t.y(x, z), z); if (a) mb.rotY(a); fn(mb); mb.pop(); };
-    const hus = (rmin, rmax, n, fn, rad) => { for (let k = 0; k < n; k++) { const q = t.find(rmin, rmax, rad || 0.62); if (q) put(q[0], q[1], t.vand(q[0], q[1]), m => fn(m, q)); } };
+    const husFri = (rmin, rmax, n, fn, rad) => { let ut = 0; for (let k = 0; k < n; k++) { const q = t.find(rmin, rmax, rad || 0.62); if (q) { put(q[0], q[1], t.vand(q[0], q[1]), m => fn(m, q)); ut++; t.antal = (t.antal || 0) + 1; } } return ut; };
+    // efter ortens historiska storlek, eller när det inte finns plats innanför taket mot grannen, växer byn med detaljer i stället för fler hus
+    const hus = (rmin, rmax, n, fn, rad) => { if (b.slag !== 'bygd' || s === 0) return husFri(rmin, rmax, n, fn, rad); let ut = 0;
+      for (let k = 0; k < n; k++) { if ((t.antal || 0) < histTak(b.id) && husFri(rmin, rmax, 1, fn, rad)) ut++; else byDetalj(t, put, rnd); } return ut; };
     if (b.slag === 'bygd') {
       const tak = () => rnd() < 0.6 ? 'torv' : 'span';
       if (s === 0) {
@@ -352,7 +404,7 @@
         if (b.borg) { put(bp[0], bp[1], 0, m => borg(m, b.borg, 0)); t.flag = [bp[0] - 0.1, 1.9, bp[1] - 0.2]; }
         if (b.kyrka && !b.kloster) { t.take(-0.4, -2.0, 1.15); if (!(V.Kanda && V.Kanda.egenKyrka && V.Kanda.egenKyrka(t, -0.4, -2.0))) put(-0.4, -2.0, 0, kyrka); }          // sockenkyrkan står där från början (Moras torn 1581: kanda.js ritar den för sig)
         if (b.dom) { const q = t.domPos || t.find(1.8, 2.8, 1.3) || [0, -2.5]; put(q[0], q[1], 0, m => domkyrka(m, 1, 0.7)); }          // domkyrkan fanns och står från början (Åbo domkyrka invigd 1300, sv. Wikipedia); förut kom den på nivå 10
-      } else if (V.DATA.TIOTAL && V.DATA.TIOTAL[b.id] && V.DATA.TIOTAL[b.id][s - 1]) { tioSteg(t, V.DATA.TIOTAL[b.id][s - 1], s, mb, put, hus, tak);          // särskilda nivåer (D.TIOTAL)
+      } else if (V.DATA.TIOTAL && V.DATA.TIOTAL[b.id] && V.DATA.TIOTAL[b.id][s - 1]) { tioSteg(t, V.DATA.TIOTAL[b.id][s - 1], s, mb, put, husFri, tak);          // särskilda nivåer (D.TIOTAL)
       } else if (s === 1) {
         if (b.kyrka && !b.kloster && !(V.Kanda && V.Kanda.torn && V.Kanda.torn(b.id))) { const k = t.find(1.4, 2.6, 0.42); if (k) put(k[0], k[1], 0, klockstapel); }          // en kyrka med eget klocktorn (Leksand, Nyköping …) har ingen klockstapel bredvid
         hus(1.3, 2.4, 2, m => stuga(m, 0.9, 0.6, 0.32, tak(), { skorsten: 1 })); hus(1.4, 2.6, 1, lada, 0.75);
@@ -369,13 +421,19 @@
         // "flera av de äldre gruvhålen att smälta ihop" (sv. Wikipedia, Falu koppargruva och Stora Stöten, lästa 2026-11-29).
         if (b.silver) { t.take(0, -0.2, 1.5); put(0, -0.2, 0, m => gruvhal(m, 1.25)); put(-0.9, -0.5, 0.4, spel); put(1.0, 0.3, -0.3, spel); }
         else { t.take(0, -0.2, 1.5); put(-0.55, -0.55, 0, m => gruvhal(m, 0.5)); put(0.6, -0.25, 0, m => gruvhal(m, 0.45)); put(-0.15, 0.5, 0, m => gruvhal(m, 0.42)); put(-0.95, 0.05, 0.4, spel); put(1.15, 0.3, -0.3, spel); put(0.35, 0.95, 1.2, spel); }
-        hus(1.8, 2.6, 1, m => hytta(m, false), 0.6); addSmoke(t, t.occ[t.occ.length - 1][0] + 0.2, 1.0, t.occ[t.occ.length - 1][1], 'rok'); hus(1.7, 2.6, 2, m => malm(m, c), 0.3);
+        if (hus(1.8, 2.6, 1, m => hytta(m, false), 0.6)) addSmoke(t, t.occ[t.occ.length - 1][0] + 0.2, 1.0, t.occ[t.occ.length - 1][1], 'rok'); hus(1.7, 2.6, 2, m => malm(m, c), 0.3);
         hus(2.0, 3.0, 1, m => stuga(m, 0.9, 0.6, 0.33, 'span', { skorsten: 1, ljus: 1 }));
-      } else if (s === 1) { put(0.1, -1.2, 1.2, spel); hus(1.9, 3.0, 1, m => hytta(m, true), 0.7); addSmoke(t, t.occ[t.occ.length - 1][0] + 0.2, 1.0, t.occ[t.occ.length - 1][1], 'rok'); hus(1.9, 3.2, 2, mila, 0.4); addSmoke(t, t.occ[t.occ.length - 1][0], 0.35, t.occ[t.occ.length - 1][1], 'rok'); hus(1.7, 2.8, 2, m => malm(m, c), 0.3); }
-      else { hus(2.0, 3.6, 1, m => hytta(m, s % 2 === 0), 0.7); addSmoke(t, t.occ[t.occ.length - 1][0] + 0.2, 1.0, t.occ[t.occ.length - 1][1], 'rok'); hus(2.0, 3.8, 2, m => stuga(m, 0.9, 0.6, 0.33, 'span', { skorsten: 1, ljus: rnd() < 0.5 })); hus(2.0, 3.8, 1 + (s % 2), mila, 0.4); addSmoke(t, t.occ[t.occ.length - 1][0], 0.35, t.occ[t.occ.length - 1][1], 'rok'); hus(1.6, 3.2, 2, m => malm(m, c), 0.3); if (s === 2) put(-0.3, 0.9, 2.4, spel); }
+      } else if (s === 1) { put(0.1, -1.2, 1.2, spel); if (hus(1.9, 3.0, 1, m => hytta(m, true), 0.7)) addSmoke(t, t.occ[t.occ.length - 1][0] + 0.2, 1.0, t.occ[t.occ.length - 1][1], 'rok'); if (hus(1.9, 3.2, 2, mila, 0.4)) addSmoke(t, t.occ[t.occ.length - 1][0], 0.35, t.occ[t.occ.length - 1][1], 'rok'); hus(1.7, 2.8, 2, m => malm(m, c), 0.3); }
+      else { if (hus(2.0, 3.6, 1, m => hytta(m, s % 2 === 0), 0.7)) addSmoke(t, t.occ[t.occ.length - 1][0] + 0.2, 1.0, t.occ[t.occ.length - 1][1], 'rok'); hus(2.0, 3.8, 2, m => stuga(m, 0.9, 0.6, 0.33, 'span', { skorsten: 1, ljus: rnd() < 0.5 })); if (hus(2.0, 3.8, 1 + (s % 2), mila, 0.4)) addSmoke(t, t.occ[t.occ.length - 1][0], 0.35, t.occ[t.occ.length - 1][1], 'rok'); hus(1.6, 3.2, 2, m => malm(m, c), 0.3); if (s === 2) put(-0.3, 0.9, 2.4, spel); }
     } else if (b.slag === 'stad') {
       const k = b.stor ? 1.45 : 1, ritaHus = m => { const w = 0.46 + rnd() * 0.16, timmer = rnd() < (b.stor ? 0.3 : 0.5); stadshus(m, w, 0.62 + rnd() * 0.2, 0.5 + rnd() * 0.42, timmer ? '#7b6650' : PUTS[Math.floor(rnd() * PUTS.length)], timmer ? 'span' : rnd() < 0.7 ? 'tegel' : 'span'); };
-      const husN = n => { for (let i = 0; i < Math.round(n * k); i++) { const q = t.lott(); if (!q) break; put(q.x, q.z, q.a, ritaHus); } };          // på tomterna i stadsplanen, med gaveln mot gatan
+      // Staden växer med nya hus tills den är så stor som den var (histTak) eller inte får plats innanför taket mot grannen. Sedan växer den inåt:
+      // varannan gång byggs ett hus vid torget på med en våning (och blir ett stenhus), varannan gång kommer en detalj (stadDetalj).
+      t.byggda = t.byggda || [];
+      const nyttHus = q => { const w = 0.46 + rnd() * 0.16, d = 0.62 + rnd() * 0.2, h = 0.5 + rnd() * 0.42, timmer = rnd() < (b.stor ? 0.3 : 0.5), puts = timmer ? '#7b6650' : PUTS[Math.floor(rnd() * PUTS.length)], tk = timmer ? 'span' : rnd() < 0.7 ? 'tegel' : 'span';
+        put(q.x, q.z, q.a, m => stadshus(m, w, d, h, puts, tk)); t.byggda.push({ x: q.x, z: q.z, a: q.a, w, d, h, puts, tk, v: 0 }); };
+      const husN = n => { for (let i = 0; i < Math.round(n * k); i++) { const q = t.byggda.length < histTak(b.id) ? t.lott() : null; if (q) { nyttHus(q); continue; }
+        if ((t._vaxt = (t._vaxt || 0) + 1) % 2 || !byggPa(t, put, rnd)) stadDetalj(t, put, rnd); } };          // på tomterna i stadsplanen, med gaveln mot gatan
       const stand2 = n => { const T = t.plan().torg; for (let i = 0; i < n && T.stand.length; i++) { const q = T.stand.shift(); put(q[0], q[1], T.a, stand); } };          // marknadsstånd på torget
       if (s === 0) {
         const lg = V.Stadsplan ? V.Stadsplan(b.id, t.p) || {} : {}, fri = q => { if (!q) return null; for (let r = 0; r < 1.8; r += 0.3) for (let v = 0; v < 6.283; v += r ? 0.6 / r : 7) { const x = q[0] + Math.cos(v) * r, z = q[1] + Math.sin(v) * r; if (t.ok(x, z, 0.6)) return [x, z]; } return null; };          // slottets och domkyrkans riktiga lägen i staden (orter.js)
