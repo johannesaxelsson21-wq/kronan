@@ -523,6 +523,12 @@ vec3 folkPose(vec3 p, inout vec3 n) {
     gustavadolf: [{ har: '#d8b468', skagg: 'pip', must: 'upp', frisyr: 'hog', hatt: 'ingen', lang: 1.05, ansikte: 'lang' }],          // holländskt sändebud 1616: reslig, blond, långlagt ansikte, tillspetsat gulaktigt skägg; Hoefnagel 1624
     delagardie: [{ har: '#8a4a2a', skagg: 'pip', must: 'upp', hatt: 'ingen' }]          // porträtt 1606
   };
+  // En liten del som bara ritas när huvudet är minst px bildpunkter högt på skärmen (annars krymps den till ingenting precis innan den ritas).
+  const _nv = new THREE.Vector3(), _nb = new THREE.Vector2();
+  function baraNara(m, px) {
+    m.onBeforeRender = (r, s, c) => { if (!c.isPerspectiveCamera) return; _nv.setFromMatrixPosition(m.matrixWorld).applyMatrix4(c.matrixWorldInverse); const d = -_nv.z; if (d <= 0) return;
+      r.getDrawingBufferSize(_nb); if (0.24 * m.matrixWorld.getMaxScaleOnAxis() / (2 * d * Math.tan(c.fov * Math.PI / 360)) * _nb.y < px) m.matrixWorld.makeScale(0, 0, 0); };
+  }
   function del(fn) { const b = new MB(); b.snow = 0; fn(b); const m = new THREE.Mesh(b.geometry(), V.Bygge.material(true)); m.castShadow = true; return m; }
   function hjalteModell(sort, rang) {
     const d = DRAKT[sort][Math.min(rang, DRAKT[sort].length - 1)], g = new THREE.Group(), skagg = d.skagg || (sort === 'sten' ? '#6a4a2a' : '#b07a3a');
@@ -533,7 +539,7 @@ vec3 folkPose(vec3 p, inout vec3 n) {
       b.box(0, 0.012, 0, 0.26, 0.036, 0.175, d.kedja ? '#d9b030' : '#3a2a1e');                               // bälte
       if (d.kedja) for (let k = -2; k <= 2; k++) b.box(k * 0.045, 0.17 - Math.abs(k) * 0.022, 0.092, 0.03, 0.03, 0.012, '#e8c040');      // guldkedja över bröstet
       if (d.mantel) { b.push().move(0, 0.245, -0.1).rotX(0.16); b.box(0, -0.4, 0, 0.34, 0.4, 0.03, d.mantel, { low: d.mantel }); b.pop(); b.box(0, 0.225, 0, 0.33, 0.045, 0.21, d.mantel === '#f2eee2' ? '#f2eee2' : '#6a4a34'); }      // mantel och krage
-      b.push().move(-0.16, 0.02, -0.01).rotX(0.5); b.box(0, -0.3, 0, 0.024, 0.32, 0.04, STAL, { low: STAL2 }); b.box(0, 0.012, 0, 0.09, 0.02, 0.04, '#d9b030'); b.pop();      // svärd
+      if (d.svard !== 0) { b.push().move(-0.16, 0.02, -0.01).rotX(0.5); b.box(0, -0.3, 0, 0.024, 0.32, 0.04, STAL, { low: STAL2 }); b.box(0, 0.012, 0, 0.09, 0.02, 0.04, '#d9b030'); b.pop(); }      // svärd (svard: 0 = obeväpnad, t.ex. tjänare och den sjuke i sängen)
     });
     const u = Object.assign({}, (DRAG[sort] || [])[Math.min(rang, (DRAG[sort] || [{}]).length - 1)] || {}), har = u.har || skagg, hattTyp = u.hatt || 'barett', lang = u.lang || 1;
     const fram = { kort: 0.126, hel: 0.13, tvar: 0.128, lang: 0.126, kluven: 0.126, spets: 0.124 }[u.skagg || 'kort'] || 0.103;       // munnen sitter på skägget, eller på hakan
@@ -542,7 +548,9 @@ vec3 folkPose(vec3 p, inout vec3 n) {
       b.box(0, -0.04, 0, 0.09, 0.05, 0.08, HUD2);
       b.blob(0, hy, 0, 0.118, hr, 0.114, HUD, { low: HUD2, snow: 0 });
       b.box(-0.044, 0.095, 0.102, 0.027, 0.03, 0.014, '#2a1f18'); b.box(0.044, 0.095, 0.102, 0.027, 0.03, 0.014, '#2a1f18');
-      if (u.nasa === 'liten') b.box(0, 0.066, 0.106, 0.026, 0.038, 0.02, HUD2); else if (u.nasa === 'kort') b.box(0, 0.07, 0.106, 0.03, 0.034, 0.022, HUD2); else b.box(0, 0.06, 0.108, 0.03, 0.045, 0.024, HUD2);
+      for (const s of [-1, 1]) b.box(s * 0.117, 0.078, -0.004, 0.02, 0.046, 0.034, HUD2);          // öronen
+      const nh = u.nasa === 'liten' ? 0.038 : u.nasa === 'kort' ? 0.034 : 0.045, nb = u.nasa === 'liten' ? 0.026 : 0.03, ny = u.nasa === 'liten' ? 0.066 : u.nasa === 'kort' ? 0.07 : 0.06;
+      b.push().move(0, ny, 0.104).rotX(-0.32); b.box(0, 0, 0.004, nb, nh, 0.024, HUD, { low: HUD2 }); b.pop();          // näsan sticker ut mer nertill, som en kil
       if (u.kinder) { b.blob(-0.068, 0.062, 0.086, 0.026, 0.02, 0.018, '#dc9c80', { snow: 0 }); b.blob(0.068, 0.062, 0.086, 0.026, 0.02, 0.018, '#dc9c80', { snow: 0 }); }
       // håret
       const fr = u.frisyr || 'vanlig';
@@ -574,8 +582,10 @@ vec3 folkPose(vec3 p, inout vec3 n) {
       const ky = hattTyp === 'ingen' ? 0.168 : 0.2;
       if (d.krona && hattTyp !== 'binck') { b.cyl(0, ky, 0, 0.122, 0.13, 0.05, 10, '#e8c040', { low: '#b08a1c' }); for (let k = 0; k < 5; k++) { const a = k / 5 * 6.283; b.cone(Math.cos(a) * 0.118, ky + 0.05, Math.sin(a) * 0.118, 0.026, 0.07, 4, '#e8c040', { snowLow: 0, snowTip: 0 }); } }
     });
+    // ljusglimten i ögonen: en egen liten del som bara ritas när ansiktet syns stort (kungens ruta, filmerna). På kartan vore den en bråkdel av en bildpunkt och skulle blinka.
+    const glimt = del(b => { b.box(-0.038, 0.113, 0.1095, 0.008, 0.008, 0.002, '#f2ede4'); b.box(0.05, 0.113, 0.1095, 0.008, 0.008, 0.002, '#f2ede4'); }); glimt.castShadow = false; huvud.add(glimt); baraNara(glimt, 60);
     // ansiktet som kan visa känslor (filmerna): ögonbryn och mun i två halvor, egna små delar som kan vridas
-    const brynF = new THREE.Color(har).multiplyScalar(0.55).getHexString(), bryn = [-1, 1].map(s => { const m = del(b => b.box(0, -0.008, 0, 0.042, 0.016, 0.016, '#' + brynF)); m.position.set(s * 0.044, 0.134, 0.106); huvud.add(m); return m; });
+    const brynF = new THREE.Color(har).multiplyScalar(0.55).getHexString(), bryn = [-1, 1].map(s => { const m = del(b => b.box(0, -0.008, 0, 0.042, 0.013, 0.016, '#' + brynF)); m.position.set(s * 0.044, 0.134, 0.106); huvud.add(m); return m; });
     const munY = u.skagg === 'tvar' ? 0.044 : u.skagg === 'fyrkant' ? 0.026 : 0.03, mun = [-1, 1].map(s => { const m = del(b => b.box(s * 0.012, -0.006, 0, 0.026, 0.012, 0.014, '#6a2a22')); m.position.set(0, munY, u.skagg === 'tvar' ? 0.13 : u.skagg === 'fyrkant' ? 0.127 : fram); huvud.add(m); return m; });
     const ansikte = (k, styrka) => { const f = styrka === undefined ? 1 : styrka, A = { lugn: [0, 0, 0, 1], arg: [-0.42, -0.006, 0.12, 1], sorg: [0.38, 0.004, 0.32, 1], glad: [0, 0.008, -0.34, 1.3], skrik: [0.22, 0.014, 0, 3.4] }[k] || [0, 0, 0, 1];
       bryn[0].rotation.z = A[0] * f; bryn[1].rotation.z = -A[0] * f; bryn[0].position.y = bryn[1].position.y = 0.134 + A[1] * f; mun[0].rotation.z = A[2] * f; mun[1].rotation.z = -A[2] * f; mun[0].scale.y = mun[1].scale.y = 1 + (A[3] - 1) * f; };
@@ -603,7 +613,7 @@ vec3 folkPose(vec3 p, inout vec3 n) {
     svans.position.set(0, 0.68, -0.4); svans.rotation.x = 0.35; hast.add(hk, svans, ...hb); g.add(hast);
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.54, 32), new THREE.MeshBasicMaterial({ color: 0xf2b830, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.035; ring.renderOrder = 3; ring.layers.set(1); g.add(ring);
-    g.userData = { ansikte, bryn, mun, kropp, bal, huvud, armV, armH, stavV, stavH, svH, benV, benH, skV, skH, hast, hb, svans, ring };
+    g.userData = { ansikte, bryn, mun, glimt, kropp, bal, huvud, armV, armH, stavV, stavH, svH, benV, benH, skV, skH, hast, hb, svans, ring };
     return g;
   }
   V.hjalteModell = hjalteModell;          // kungens sida visar samma gubbe i en egen ruta (ui.js UI.kung)
