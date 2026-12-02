@@ -56,7 +56,9 @@
   const vattnetGammal = (x, z) => snap(x, z, (a, b) => salt(-1.2, a, b));
   const vattnet = (x, z) => snap(x, z, (a, b) => salt(-1.2, a, b), 4) || snap(x, z, (a, b) => salt(-0.15, a, b), 6) || vattnetGammal(x, z);
   // Hamnar vid ett smalt sund: bryggorna och ankarplatsen ligger i sundet vid staden, inte ute på öppna havet (Stockholm vid Saltsjön, 2026-12-02).
-  const SUND_HAMN = { stockholm: 8.5 };          // sökradien: Stockholms hamn i Saltsjön utanför den förstorade Stadsholmen (geo.js STAD_HOLMAR)
+  const SUND_HAMN = { stockholm: 8.5, abo: 4 };          // sökradien: Stockholms hamn i Saltsjön utanför den förstorade Stadsholmen (geo.js STAD_HOLMAR)
+  // Åbo: skärgården ritas sedan 2026-12-02 efter den riktiga kusten, så närmaste öppna vatten ligger ute i Skärgårdshavet ett par mil sydväst om staden.
+  // Hamnen ligger i farvattnet vid Aurajoki, och skeppen går genom sunden söderut som på riktigt, inte västerut runt skärgården.
 
   // ---- kortaste vägen över rutnätet (A*) ------------------------------------------------------
   function astar(x0, z0, x1, z1, sea) {

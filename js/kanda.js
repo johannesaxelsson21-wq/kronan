@@ -552,7 +552,8 @@
   // Näs: kungaborgen från 1100-talet på södra udden, bränd 1318 och ruin sedan dess (ett runt och ett fyrkantigt torn med mur emellan).
   // Visingsborg: grunden lades på 1570-talet, fyrkantigt slott av tegel med fyra torn och förgyllda spiror, färdigt först på 1660-talet.
   // Brahehus: Per Brahe den yngres hus på berget ovanför Gränna, byggt från 1637, brann 1708.
-  const VISINGSO = [14.335, 58.03], NAS = [14.343, 57.984], VBORG = [14.362, 58.036], BRAHEHUS = [14.49, 58.055];
+  // Lägena efter sv. Wikipedia (Näs slott, Visingsborg, Brahehus; läst 2026-12-02): Näs stod förut i Vättern söder om ön.
+  const VISINGSO = [14.335, 58.03], NAS = [14.2911, 57.9981], VBORG = [14.3522, 58.035], BRAHEHUS = [14.5049, 58.0529];
   function nasRuin(mb) {
     const c = '#8f897d', lo = '#5e5950';
     mb.cyl(-0.45, 0, 0, 0.42, 0.4, 0.75, 10, c, { low: lo, cap: '#7a7468' }); mb.box(0.45, 0, 0, 0.6, 1.0, 0.6, c, { low: lo, top: '#7a7468' });

@@ -409,7 +409,7 @@
         // som förut. Platserna tas före husen, så att inga hus hamnar där och domkyrkan inte senare ställs framför något som byggs (Johannes 2026-11-29).
         const lg = (b.borg || b.dom) && V.Stadsplan ? V.Stadsplan(b.id, t.p) || {} : {}; let bp = lg.borg || [2.3, -1.6];
         if (b.borg && !t.ok(bp[0], bp[1], 1.1)) { search: for (let r = 0.3; r < 2.4; r += 0.3) for (let v = 0; v < 6.283; v += 0.35) { const x = bp[0] + Math.cos(v) * r, z = bp[1] + Math.sin(v) * r; if (t.ok(x, z, 1.1)) { bp = [x, z]; break search; } } }          // borgen står inte på vägen in
-        if (b.borg) bp = t.land(bp, 0.75, 1.9);          // och inte i vattnet
+        if (b.borg) bp = t.land(bp, lg.borgR || 0.75, 1.9);          // och inte i vattnet (Åbo: vid stranden, orter.js LAGE borgR)
         if (b.borg) { t.take(bp[0], bp[1], 1.5); t.borgPos = bp; }
         if (b.dom && lg.dom) { const q = t.land(lg.dom, 0.8, 1.6); t.take(q[0], q[1], 1.3); t.domPos = q; }
         t.take(0, 0.5, 0.5); put(0, 0.5, 0, eld); fire.push({ x: t.p.x, z: t.p.z + 0.5 * K, y: t.p.y }); addSmoke(t, 0, 0.3, 0.5, 'eld');
@@ -451,7 +451,7 @@
       const stand2 = n => { const T = t.plan().torg; for (let i = 0; i < n && T.stand.length; i++) { const q = T.stand.shift(); put(q[0], q[1], T.a, stand); } };          // marknadsstånd på torget
       if (s === 0) {
         const lg = V.Stadsplan ? V.Stadsplan(b.id, t.p) || {} : {}, fri = q => { if (!q) return null; for (let r = 0; r < 1.8; r += 0.3) for (let v = 0; v < 6.283; v += r ? 0.6 / r : 7) { const x = q[0] + Math.cos(v) * r, z = q[1] + Math.sin(v) * r; if (t.ok(x, z, 0.6)) return [x, z]; } return null; };          // slottets och domkyrkans riktiga lägen i staden (orter.js)
-        if (b.borg) { const [bx, bz] = t.land(lg.borg ? fri(lg.borg) || lg.borg : b.stor ? [2.6, -2.2] : [2.4, -1.5], 0.75, 1.9); t.borgPos = [bx, bz]; t.take(bx, bz, b.borg === 'stockholm' ? 2.2 : 1.6); put(bx, bz, 0, m => borg(m, b.borg, 0)); t.flag = [bx + (b.borg === 'stockholm' ? 0.2 : -0.1), b.borg === 'stockholm' ? 2.84 : b.borg === 'viborg' ? 3.0 : 2.1, bz + (b.borg === 'stockholm' ? -0.1 : -0.2)]; }
+        if (b.borg) { const [bx, bz] = t.land(lg.borg ? fri(lg.borg) || lg.borg : b.stor ? [2.6, -2.2] : [2.4, -1.5], lg.borgR || 0.75, 1.9); t.borgPos = [bx, bz]; t.take(bx, bz, b.borg === 'stockholm' ? 2.2 : 1.6); put(bx, bz, 0, m => borg(m, b.borg, 0)); t.flag = [bx + (b.borg === 'stockholm' ? 0.2 : -0.1), b.borg === 'stockholm' ? 2.84 : b.borg === 'viborg' ? 3.0 : 2.1, bz + (b.borg === 'stockholm' ? -0.1 : -0.2)]; }
         if (b.dom) { const [dx, dz] = t.land(lg.dom ? fri(lg.dom) || lg.dom : b.stor ? [-1.6, -1.9] : [-0.9, -1.9], 0.8, 1.6); t.domPos = [dx, dz]; t.take(dx, dz, 1.5 * (b.stor ? 0.8 : 0.72)); put(dx, dz, 0, m => domkyrka(m, b.dom, b.stor ? 0.8 : 0.72)); }
         else if (b.kyrka) { const [kx, kz] = t.land([-0.6, -1.8], 0.6, 1.4); t.kyrkaPos = [kx, kz]; t.take(kx, kz, 1.1); if (!(V.Kanda && V.Kanda.egenKyrka && V.Kanda.egenKyrka(t, kx, kz))) put(kx, kz, 0, kyrka); }          // en kyrka som byggs om medan man spelar (Hedemoras torn 1523) ritar kanda.js för sig
         if (b.mynt) { const [mx, mz] = t.land([1.4, -0.9], 0.45, 1.4); t.myntPos = [mx, mz]; t.take(mx, mz, 0.7); put(mx, mz, 0, m => { m.box(0, 0, 0, 0.9, 0.5, 0.7, '#9a948a', { low: '#6a655d', noTop: true }); m.gable(0, 0.5, 0, 0.9, 0.4, 0.7, TAK.tegel.c, { gable: '#9a948a' }); m.box(0.25, 0.5, 0, 0.18, 0.6, 0.18, '#7a746b'); dorr(m, -0.1, 0.356, 0.3, 0.14); }); addSmoke(t, mx + 0.25, 1.2, mz, 'rok'); }
