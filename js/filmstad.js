@@ -250,7 +250,8 @@
     const har = (x, z) => t.occ.some((o, i) => i >= t.vag.length && Math.abs(o[0] - x) < 1e-6 && Math.abs(o[1] - z) < 1e-6);
     if (b.borg && har(bx, bz)) { const w = W(bx, bz - 0.1); hinder.push({ x: w[0], z: w[1], w: 3.8 * K, d: 1.5 * K, a: 0 }); }
     if (b.dom && har(dx, dz)) { const w = W(dx + 0.25 * ds, dz); hinder.push({ x: w[0], z: w[1], w: 5.0 * ds * K, d: 2.2 * ds * K, a: 0 }); }
-    else if (b.kyrka && har(-0.6, -1.8)) { const w = W(-0.6, -1.8); hinder.push({ x: w[0], z: w[1], w: 2.0 * K, d: 1.0 * K, a: 0 }); }
+    else if (b.kyrka && har(...(t.kyrkaPos || [-0.6, -1.8]))) { const w = W(...(t.kyrkaPos || [-0.6, -1.8]));          // kyrkan står där bygge.js ställde den (t.kyrkaPos, närmare land vid stranden)
+    hinder.push({ x: w[0], z: w[1], w: 2.0 * K, d: 1.0 * K, a: 0 }); }
     for (let i = t.vag.length; i < t.occ.length; i++) { const o = t.occ[i]; if (o[2] < 0.45 || (b.borg && o[0] === bx && o[1] === bz) || (b.dom && o[0] === dx && o[1] === dz)) continue; const w = W(o[0], o[1]); hinder.push({ x: w[0], z: w[1], r: o[2] * K * 0.9 }); }
     if (t._plan) { const T = t._plan.torg, alla = [[-0.6, -0.45], [0.6, 0.45], [0.6, -0.45], [-0.6, 0.45]]; alla.slice(0, alla.length - T.stand.length).forEach(q => { const u = q[0] * T.TU, v = q[1] * T.TV, w = W(u * T.ux + v * T.vx, T.z + u * T.uz + v * T.vz); hinder.push({ x: w[0], z: w[1], r: 0.3 * K }); }); }          // marknadsstånden på torget
     const S = { o: { x: p.x, z: p.z }, t, K, hinder, p, R: t.R, folk: [], borg: b.borg ? W(bx, bz) : null, dom: b.dom ? W(dx, dz) : null, domSkala: ds };

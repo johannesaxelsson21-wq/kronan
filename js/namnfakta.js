@@ -64,7 +64,11 @@
     'Vårfruberga': [[0, 1526, 'Ett nunnekloster från 1100-talet, en mil nordväst om Strängnäs.'], [1527, 1527, 'Ett nunnekloster från 1100-talet, en mil nordväst om Strängnäs. År 1527 upplöser Gustav Vasa klostret.'], [1528, A, 'Här, en mil nordväst om Strängnäs, låg ett nunnekloster från 1100-talet. Gustav Vasa upplöste det 1527.']],
     'Brännkyrka': [[0, A, 'En socken med medeltida ursprung på Södertörn, söder om Stockholm.']],
     'Bogesund': [[0, A, 'En stad vid sjön Åsunden i Västergötland, där ridvägen från Halland går fram.']],
-    'Räfsnäs': [[0, A, 'Ett gammalt fiskeläge på Rådmansös östra kust.']],
+    // Räfsnäs kungsgård i Toresunds socken, inte fiskeläget på Rådmansö som raden förut beskrev (sv. Wikipedia, Räfsnäs kungsgård, läst 2026-12-02;
+    // rapporten om kartans geografi, paket 2). Sidan säger inte när Erik Johansson fick gården, bara att den tillhörde honom efter Sturesläkten.
+    'Räfsnäs': [[0, 1520.85, 'En herrgård i Toresunds socken, norr om Mariefred. Den har länge hört till Sturesläkten och tillhör riksrådet Erik Johansson, Gustav Erikssons far.'],
+      [1520.86, 1522, 'En herrgård i Toresunds socken, norr om Mariefred, som tillhörde Erik Johansson. Här får hans son Gustav Eriksson budet om blodbadet i Stockholm, och härifrån beger han sig till Dalarna.'],
+      [1523, A, 'En herrgård i Toresunds socken, norr om Mariefred. Här fick kung Gustav budet om blodbadet i Stockholm 1520, och härifrån begav han sig till Dalarna.']],
     'Stora Tuna': [[0, A, 'En socken med medeltida ursprung i Dalarna, kring Dalälven och Tunaån.']],
     'Kisa': [[0, A, 'En kyrkby i Östergötland, där Kisaån flyter ihop med Lillån.']],
     'Virserum': [[0, A, 'En kyrkby i Småland, vid Virserumssjön och Virserumsån.']],

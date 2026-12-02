@@ -128,7 +128,7 @@
       return ut;
     }
     if (s === 'varv') { const c = ctx && ctx.varvPlats ? ctx.varvPlats() : null; return c ? strand(t, c, n, rnd) : []; }
-    if (s === 'mynt') { const c = b.mynt ? [1.4, -0.9] : [0, 0]; return landa(ring(t, c[0], c[1], 0.9, 2.6, 0.42, n, 0.95, rnd)); }
+    if (s === 'mynt') { const c = b.mynt ? t.myntPos || [1.4, -0.9] : [0, 0]; return landa(ring(t, c[0], c[1], 0.9, 2.6, 0.42, n, 0.95, rnd)); }
     if (s === 'garnison') { const c = t.borgPos || (b.borg ? [2.3, -1.6] : [0, 0]); return landa(ring(t, c[0], c[1], 1.4, 3.0, 0.34, n, 0.8, rnd), p => Math.atan2(c[0] - p[0], c[1] - p[1])); }          // tälten vänder öppningen mot slottet
     if (s === 'gardar') return landa(ring(t, 0, 0, R * 0.7, R * 1.35, 0.85, n, 1.9, rnd, 0.8));
     if (s === 'vaveri') return landa(utfyll(t, ring(t, 0, 0, R * 0.55, R * 1.15, 0.7, n, 1.4, rnd, 0.8), 0.7, n, k => ring(t, 0, 0, R * 1.15, R * 1.75, 0.7, k, 1.4, rnd, 0.6)));

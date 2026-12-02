@@ -229,6 +229,17 @@
       const wx = this.p.x + x * K, wz = this.p.z + z * K; if (Geo.sdAt(wx, wz) < 0.45 || Geo.riverAt(wx, wz) < 0.3) return false;
       for (const o of this.occ) if (Math.hypot(o[0] - x, o[1] - z) < o[2] + r) return false; return true;
     }
+    // Står en byggnad med halva bredden r (tomtens mått) helt på land? Mitten och åtta punkter runt om får inte ligga i vattnet eller i ån.
+    torr(x, z, r) { for (let k = -1; k < 8; k++) { const a = k * 0.785, d = k < 0 ? 0 : r, wx = this.p.x + (x + Math.cos(a) * d) * K, wz = this.p.z + (z + Math.sin(a) * d) * K; if (Geo.sdAt(wx, wz) < 0.3 || Geo.riverAt(wx, wz) < 0.15) return false; } return true; }
+    // Slottet, domkyrkan, kyrkan och myntet där de ska stå (q), eller på det närmaste land som är ledigt, inte närmare mitten än dmin (där torget ligger).
+    // Sedan 2026-12-02 står platserna där de låg, ofta vid stranden (rike.js STRAND, paket 2 i rapporten om kartans geografi), och då kan
+    // byggnadens vanliga ställe i tomten ligga i vattnet. Står den redan på land flyttas den inte.
+    land(q, r, dmin) {
+      if (this.torr(q[0], q[1], r)) return q;          // som förut, utan att se efter vägarna (domkyrkans och kyrkans vanliga ställen)
+      const dmax = Math.max(Math.hypot(q[0], q[1]), dmin) + 1.0; let bast = null, bd = 1e9;
+      for (let x = -dmax; x <= dmax; x += 0.25) for (let z = -dmax; z <= dmax; z += 0.25) { const h = Math.hypot(x, z), e = Math.hypot(x - q[0], z - q[1]); if (h < dmin || h > dmax || e >= bd) continue; if (this.ok(x, z, 0.6) && this.torr(x, z, r)) { bast = [x, z]; bd = e; } }
+      return bast || q;
+    }
     take(x, z, r) { this.occ.push([x, z, r]); }
     // Hur långt ut orten får bygga (världens mått): inte mer än knappt halvvägs till nästa plats i spelet, och en bit ifrån de små städerna
     // (orter.js, ett par hus stora). Förut växte Västerås ända upp i Sala (Johannes 2026-11-30: "västerås och sala och runt där är de riktigt tätt").
@@ -398,14 +409,15 @@
         // som förut. Platserna tas före husen, så att inga hus hamnar där och domkyrkan inte senare ställs framför något som byggs (Johannes 2026-11-29).
         const lg = (b.borg || b.dom) && V.Stadsplan ? V.Stadsplan(b.id, t.p) || {} : {}; let bp = lg.borg || [2.3, -1.6];
         if (b.borg && !t.ok(bp[0], bp[1], 1.1)) { search: for (let r = 0.3; r < 2.4; r += 0.3) for (let v = 0; v < 6.283; v += 0.35) { const x = bp[0] + Math.cos(v) * r, z = bp[1] + Math.sin(v) * r; if (t.ok(x, z, 1.1)) { bp = [x, z]; break search; } } }          // borgen står inte på vägen in
+        if (b.borg) bp = t.land(bp, 0.75, 1.9);          // och inte i vattnet
         if (b.borg) { t.take(bp[0], bp[1], 1.5); t.borgPos = bp; }
-        if (b.dom && lg.dom) { t.take(lg.dom[0], lg.dom[1], 1.3); t.domPos = lg.dom; }
+        if (b.dom && lg.dom) { const q = t.land(lg.dom, 0.8, 1.6); t.take(q[0], q[1], 1.3); t.domPos = q; }
         t.take(0, 0.5, 0.5); put(0, 0.5, 0, eld); fire.push({ x: t.p.x, z: t.p.z + 0.5 * K, y: t.p.y }); addSmoke(t, 0, 0.3, 0.5, 'eld');
         hus(0.9, 1.6, 2, m => stuga(m, 0.95, 0.62, 0.34, tak(), { skorsten: 1, ljus: 1 })); hus(1.0, 1.8, 1, harbre, 0.45);
-        if (b.kloster) { t.take(-0.3, -2.4, 1.3); put(-0.3, -2.4, 0, m => { kyrka(m); m.box(1.3, 0, 0.8, 1.2, 0.5, 0.5, '#e2dbc9', { low: '#bfb7a5', noTop: true }); m.gable(1.3, 0.5, 0.8, 1.2, 0.36, 0.5, TAK.span.c, { gable: '#e2dbc9' }); }); }
+        if (b.kloster) { const [kx, kz] = t.land([0.3, -2.0], 1.1, 1.6); t.take(kx - 0.6, kz - 0.4, 1.3); put(kx - 0.6, kz - 0.4, 0, m => { kyrka(m); m.box(1.3, 0, 0.8, 1.2, 0.5, 0.5, '#e2dbc9', { low: '#bfb7a5', noTop: true }); m.gable(1.3, 0.5, 0.8, 1.2, 0.36, 0.5, TAK.span.c, { gable: '#e2dbc9' }); }); }
         if (b.borg) { put(bp[0], bp[1], 0, m => borg(m, b.borg, 0)); t.flag = [bp[0] - 0.1, 1.9, bp[1] - 0.2]; }
-        if (b.kyrka && !b.kloster) { t.take(-0.4, -2.0, 1.15); if (!(V.Kanda && V.Kanda.egenKyrka && V.Kanda.egenKyrka(t, -0.4, -2.0))) put(-0.4, -2.0, 0, kyrka); }          // sockenkyrkan står där från början (Moras torn 1581: kanda.js ritar den för sig)
-        if (b.dom) { const q = t.domPos || t.find(1.8, 2.8, 1.3) || [0, -2.5]; put(q[0], q[1], 0, m => domkyrka(m, 1, 0.7)); }          // domkyrkan fanns och står från början (Åbo domkyrka invigd 1300, sv. Wikipedia); förut kom den på nivå 10
+        if (b.kyrka && !b.kloster) { const [kx, kz] = t.land([-0.4, -2.0], 0.6, 1.4); t.kyrkaPos = [kx, kz]; t.take(kx, kz, 1.15); if (!(V.Kanda && V.Kanda.egenKyrka && V.Kanda.egenKyrka(t, kx, kz))) put(kx, kz, 0, kyrka); }          // sockenkyrkan står där från början (Moras torn 1581: kanda.js ritar den för sig)
+        if (b.dom) { const q = t.domPos || t.find(1.8, 2.8, 1.3) || t.land([0, -2.5], 0.8, 1.6); put(q[0], q[1], 0, m => domkyrka(m, 1, 0.7)); }          // domkyrkan fanns och står från början (Åbo domkyrka invigd 1300, sv. Wikipedia); förut kom den på nivå 10
       } else if (V.DATA.TIOTAL && V.DATA.TIOTAL[b.id] && V.DATA.TIOTAL[b.id][s - 1]) { tioSteg(t, V.DATA.TIOTAL[b.id][s - 1], s, mb, put, husFri, tak);          // särskilda nivåer (D.TIOTAL)
       } else if (s === 1) {
         if (b.kyrka && !b.kloster && !(V.Kanda && V.Kanda.torn && V.Kanda.torn(b.id))) { const k = t.find(1.4, 2.6, 0.42); if (k) put(k[0], k[1], 0, klockstapel); }          // en kyrka med eget klocktorn (Leksand, Nyköping …) har ingen klockstapel bredvid
@@ -439,10 +451,10 @@
       const stand2 = n => { const T = t.plan().torg; for (let i = 0; i < n && T.stand.length; i++) { const q = T.stand.shift(); put(q[0], q[1], T.a, stand); } };          // marknadsstånd på torget
       if (s === 0) {
         const lg = V.Stadsplan ? V.Stadsplan(b.id, t.p) || {} : {}, fri = q => { if (!q) return null; for (let r = 0; r < 1.8; r += 0.3) for (let v = 0; v < 6.283; v += r ? 0.6 / r : 7) { const x = q[0] + Math.cos(v) * r, z = q[1] + Math.sin(v) * r; if (t.ok(x, z, 0.6)) return [x, z]; } return null; };          // slottets och domkyrkans riktiga lägen i staden (orter.js)
-        if (b.borg) { const bp = fri(lg.borg), bx = bp ? bp[0] : b.stor ? 2.6 : 2.4, bz = bp ? bp[1] : b.stor ? -2.2 : -1.5; t.borgPos = [bx, bz]; t.take(bx, bz, b.borg === 'stockholm' ? 2.2 : 1.6); put(bx, bz, 0, m => borg(m, b.borg, 0)); t.flag = [bx + (b.borg === 'stockholm' ? 0.2 : -0.1), b.borg === 'stockholm' ? 2.84 : b.borg === 'viborg' ? 3.0 : 2.1, bz + (b.borg === 'stockholm' ? -0.1 : -0.2)]; }
-        if (b.dom) { const dp = fri(lg.dom), dx = dp ? dp[0] : b.stor ? -1.6 : -0.9, dz = dp ? dp[1] : -1.9; t.domPos = [dx, dz]; t.take(dx, dz, 1.5 * (b.stor ? 0.8 : 0.72)); put(dx, dz, 0, m => domkyrka(m, b.dom, b.stor ? 0.8 : 0.72)); }
-        else if (b.kyrka) { t.take(-0.6, -1.8, 1.1); if (!(V.Kanda && V.Kanda.egenKyrka && V.Kanda.egenKyrka(t, -0.6, -1.8))) put(-0.6, -1.8, 0, kyrka); }          // en kyrka som byggs om medan man spelar (Hedemoras torn 1523) ritar kanda.js för sig
-        if (b.mynt) { t.take(1.4, -0.9, 0.7); put(1.4, -0.9, 0, m => { m.box(0, 0, 0, 0.9, 0.5, 0.7, '#9a948a', { low: '#6a655d', noTop: true }); m.gable(0, 0.5, 0, 0.9, 0.4, 0.7, TAK.tegel.c, { gable: '#9a948a' }); m.box(0.25, 0.5, 0, 0.18, 0.6, 0.18, '#7a746b'); dorr(m, -0.1, 0.356, 0.3, 0.14); }); addSmoke(t, 1.65, 1.2, -0.9, 'rok'); }
+        if (b.borg) { const [bx, bz] = t.land(lg.borg ? fri(lg.borg) || lg.borg : b.stor ? [2.6, -2.2] : [2.4, -1.5], 0.75, 1.9); t.borgPos = [bx, bz]; t.take(bx, bz, b.borg === 'stockholm' ? 2.2 : 1.6); put(bx, bz, 0, m => borg(m, b.borg, 0)); t.flag = [bx + (b.borg === 'stockholm' ? 0.2 : -0.1), b.borg === 'stockholm' ? 2.84 : b.borg === 'viborg' ? 3.0 : 2.1, bz + (b.borg === 'stockholm' ? -0.1 : -0.2)]; }
+        if (b.dom) { const [dx, dz] = t.land(lg.dom ? fri(lg.dom) || lg.dom : b.stor ? [-1.6, -1.9] : [-0.9, -1.9], 0.8, 1.6); t.domPos = [dx, dz]; t.take(dx, dz, 1.5 * (b.stor ? 0.8 : 0.72)); put(dx, dz, 0, m => domkyrka(m, b.dom, b.stor ? 0.8 : 0.72)); }
+        else if (b.kyrka) { const [kx, kz] = t.land([-0.6, -1.8], 0.6, 1.4); t.kyrkaPos = [kx, kz]; t.take(kx, kz, 1.1); if (!(V.Kanda && V.Kanda.egenKyrka && V.Kanda.egenKyrka(t, kx, kz))) put(kx, kz, 0, kyrka); }          // en kyrka som byggs om medan man spelar (Hedemoras torn 1523) ritar kanda.js för sig
+        if (b.mynt) { const [mx, mz] = t.land([1.4, -0.9], 0.45, 1.4); t.myntPos = [mx, mz]; t.take(mx, mz, 0.7); put(mx, mz, 0, m => { m.box(0, 0, 0, 0.9, 0.5, 0.7, '#9a948a', { low: '#6a655d', noTop: true }); m.gable(0, 0.5, 0, 0.9, 0.4, 0.7, TAK.tegel.c, { gable: '#9a948a' }); m.box(0.25, 0.5, 0, 0.18, 0.6, 0.18, '#7a746b'); dorr(m, -0.1, 0.356, 0.3, 0.14); }); addSmoke(t, mx + 0.25, 1.2, mz, 'rok'); }
         if (b.hamn && t.p.hav && !b.ny) hamn(t, mb, b.stor ? 3 : 2);          // en nygrundad stad har ingen hamn förrän den byggs (Hamnen i D.BYGGNADER)
         t.torg(); husN(b.stor ? 11 : 6);
       } else if (s === 1) { husN(4); stand2(2); }          // ett kvarter var femte nivå: först runt torget, sedan längs gatorna och till sist förstäderna utanför muren

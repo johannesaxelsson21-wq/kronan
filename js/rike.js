@@ -5,9 +5,10 @@
   const V = root.VASA = root.VASA || {}, Geo = V.Geo, D = V.DATA;
 
   // Landsvägar mellan platser. Alla resor på land följer de här.
+  // Räfsnäs–Strängnäs (2026-12-02): Räfsnäs står nu där gården låg, norr om Gripsholm, och vägen via Gripsholm vände tillbaka. Flykten 1520 rider den (intro.js).
   const VAGAR = [['mora', 'rattvik'], ['rattvik', 'leksand'], ['leksand', 'storatuna'], ['storatuna', 'kopparberget'], ['storatuna', 'hedemora'], ['kopparberget', 'gavle'], ['hedemora', 'brunnback'],
     ['brunnback', 'sala'], ['sala', 'vasteras'], ['sala', 'uppsala'], ['gavle', 'uppsala'], ['uppsala', 'brunkeberg'], ['brunkeberg', 'stockholm'], ['vasteras', 'orebro'], ['vasteras', 'strangnas'],
-    ['strangnas', 'gripsholm'], ['gripsholm', 'rafsnas'], ['rafsnas', 'nykoping'], ['gripsholm', 'stockholm'], ['nykoping', 'soderkoping'], ['soderkoping', 'stegeborg'], ['soderkoping', 'vadstena'], ['orebro', 'vadstena'],
+    ['strangnas', 'gripsholm'], ['gripsholm', 'rafsnas'], ['rafsnas', 'strangnas'], ['rafsnas', 'nykoping'], ['gripsholm', 'stockholm'], ['nykoping', 'soderkoping'], ['soderkoping', 'stegeborg'], ['soderkoping', 'vadstena'], ['orebro', 'vadstena'],
     ['soderkoping', 'kisa'], ['kisa', 'virserum'], ['virserum', 'smaland'], ['smaland', 'kalmar'], ['vadstena', 'skara'], ['skara', 'alvsborg'], ['mora', 'oxberg'], ['oxberg', 'evertsberg'], ['evertsberg', 'salen'],
     ['salen', 'lima'], ['gavle', 'halsingland'], ['staket', 'stockholm'], ['vadla', 'stockholm'], ['brannkyrka', 'stockholm'], ['brannkyrka', 'nykoping'], ['vasteras', 'uppsala'], ['kalmar', 'kronoberg'], ['kronoberg', 'halmstad'], ['halmstad', 'mared'], ['mared', 'getaryggen'], ['getaryggen', 'vadstena'], ['halmstad', 'axtorna'], ['axtorna', 'varberg'], ['varberg', 'alvsborg'], ['arboga', 'vasteras'], ['arboga', 'orebro'], ['reval', 'wesenberg'], ['wesenberg', 'narva'], ['reval', 'wenden'], ['viborg', 'kexholm'], ['uppsala', 'orbyhus'], ['soderkoping', 'linkoping'], ['linkoping', 'vadstena'], ['riga', 'kirkholm'], ['vasteras', 'skultuna'], ['orebro', 'filipstad'], ['kalmar', 'ryssby'], ['norrkoping', 'soderkoping'], ['norrkoping', 'nykoping'], ['viborg', 'novgorod'], ['skara', 'bogesund'], ['abo', 'helsingfors'], ['helsingfors', 'viborg'], ['viborg', 'kivinebb'], ['lubeck', 'lubeck']];
   const HAMN = { riga: 1, goteborg: 1, danzig: 1, narva: 1, reval: 1, visby: 1, varberg: 1, halmstad: 1, nykoping: 1, stockholm: 1, kalmar: 1, abo: 1, helsingfors: 1, viborg: 1, soderkoping: 1, lubeck: 1, malmo: 1, kopenhamn: 1, gavle: 1, alvsborg: 1, stegeborg: 1, vasteras: 0 };
@@ -33,6 +34,12 @@
   const edges = {};      // 'a|b' → [[x,z], ...]
   const graph = {};      // a → [b, ...]
 
+  // Platserna står där de låg (Johannes valde det 2026-12-02, paket 2 i rapporten om kartans geografi). Förut flyttades varje plats bort från vattnet:
+  // en vanlig plats tills den stod ungefär 6 km in och en hamn några km, så att borgar och städer som låg vid vattnet stod i skogen (Vadstena, Varberg,
+  // Kronoberg, Visby, Kalmar, Borgholm, Västerås, Strängnäs). Nu står platsen på sin punkt om den ligger på land, minst STRAND från stranden (så att
+  // borgen når stranden men inte står i vattnet), annars på närmaste sådana land. Städernas hus står bara på land (bygge.js), så staden växer in mot
+  // land från stranden.
+  const STRAND = 1.0, STRAND_SLOTT = 1.5;          // ett slott (Gripsholm, Stegeborg) står mitt i sin tomt, så det står lite längre upp
   // Närmaste ruta som duger: land en bit från vatten, eller öppet vatten.
   function snap(x, z, ok, maxR) {
     if (ok(x, z)) return [x, z];
@@ -96,8 +103,7 @@
         if (MITT[id]) p = w;          // Stockholm står mitt på Stadsholmen (geo.js STAD_HOLMAR), inte på Norrmalm där data.js punkt ligger
         else if (TILL_SJOSS[id]) p = snap(w[0], w[1], (x, z) => Geo.sdAt(x, z) < -3);
         else if (EXAKT[id]) p = snap(w[0], w[1], (x, z) => Geo.sdAt(x, z) > 0.8, 3) || w;
-        else if (HAMN[id]) p = naraLand(w[0], w[1], [[1.5, 3.6], [0.7, 3.6]]);
-        else p = naraLand(w[0], w[1], [[2.2, 99], [1.3, 99], [0.7, 99]]);
+        else p = snap(w[0], w[1], (x, z) => Geo.sdAt(x, z) > (D.BASER.some(b => b.id === id && b.slag === 'slott') ? STRAND_SLOTT : STRAND), 4) || (HAMN[id] ? naraLand(w[0], w[1], [[1.5, 3.6], [0.7, 3.6]]) : naraLand(w[0], w[1], [[2.2, 99], [1.3, 99], [0.7, 99]]));
         P[id] = { id, x: p[0], z: p[1] };
         if (HAMN[id]) { const h = (SUND_HAMN[id] && snap(p[0], p[1], (x, z) => salt(-0.15, x, z), SUND_HAMN[id])) || snap(p[0], p[1], (x, z) => salt(-1.2, x, z)); P[id].hav = { x: h[0], z: h[1] }; }
       }

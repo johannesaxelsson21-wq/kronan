@@ -36,11 +36,11 @@
     ['soderhamn', 17.06, 61.30, [[1620, 2, 'Söderhamn']]],
     ['hudiksvall', 17.10, 61.73, [[1582, 2, 'Hudiksvall']]],
     // Götaland
-    ['norrkoping', 16.19, 58.59, [[ST, 2, 'Norrköping']]],
+    ['norrkoping', 16.1494, 58.5794, [[ST, 2, 'Norrköping']]],          // ritas vid spelets plats (VID nedan); stadsrättigheter 1384 (sv. Wikipedia)
     ['skanninge', 15.09, 58.39, [[ST, 2, 'Skänninge']]],
-    ['vastervik', 16.64, 57.76, [[ST, 2, 'Västervik']]],
+    ['vastervik', 16.6317, 57.7564, [[ST, 2, 'Västervik']]],
     ['vimmerby', 15.86, 57.67, [[ST, 2, 'Vimmerby'], [1532, 1], [1604, 2]]],
-    ['eksjo', 14.97, 57.67, [[ST, 2, 'Eksjö']]],
+    ['eksjo', 14.9747, 57.6647, [[ST, 2, 'Eksjö']]],          // stadsrättigheter 1403 (sv. Wikipedia)
     ['granna', 14.47, 58.02, [[1652, 2, 'Gränna']]],
     ['monsteras', 16.44, 57.04, [[1604, 2, 'Mönsterås'], [1620, 1]]],
     ['hjo', 14.28, 58.30, [[ST, 2, 'Hjo']]],
@@ -122,23 +122,30 @@
   function arNu() { try { return V.kalender ? V.kalender().ar : 1520; } catch (e) { return 1520; } }
 
   let scene = null, grupp = null, ritatAr = -1, platser = null;
+  // Nya Lödöse (stad 1473–1624) låg vid dagens Gamlestaden, några km från spelets plats för Göteborg: den platsen hindrar den inte (förut ritades
+  // Nya Lödöse aldrig, rapporten om kartans geografi, paket 2). Men när Göteborg står som stad i spelet ritas den inte, annars skulle de växa ihop.
+  const INTILL = { nyalodose: 'goteborg' };
+  // Norrköping, Västervik och Eksjö ritades aldrig: spelets plats Norrköping och skyltarna för Västervik och Eksjö (levande.js) hade samma namn och
+  // stod på samma ställe, och då hoppades staden över. Nu ritas staden där platsen eller skylten står, som städerna utan egna koordinater (paket 2).
+  const VID = { norrkoping: 1, vastervik: 1, eksjo: 1 };
   // var staden står: på land en bit från stranden, och inte ovanpå en plats som spelet redan har
   function lagg() {
     if (platser) return platser;
     const R = V.Rike, G = V.Geo, D = V.DATA, L = V.Levande; platser = [];
-    const andra = []; for (const id in R.P) andra.push([R.P[id].x, R.P[id].z]);
-    if (L && L.ORT) for (const id in L.ORT) { const w = G.toWorld(L.ORT[id][0], L.ORT[id][1]); andra.push(w); }
+    const andra = []; for (const id in R.P) andra.push([R.P[id].x, R.P[id].z, id]);
+    if (L && L.ORT) for (const id in L.ORT) { const w = G.toWorld(L.ORT[id][0], L.ORT[id][1]); andra.push([w[0], w[1], id]); }
     const sett = {};
     for (const st of STADER) {
       if (sett[st[0]]) continue;
       let x, z, egen = st[1] === null;
+      if (VID[st[0]] && (R.P[st[0]] || (L && L.ORT && L.ORT[st[0]]))) egen = true;
       if (egen) { if (R.P[st[0]]) { x = R.P[st[0]].x; z = R.P[st[0]].z; } else if (L && L.ORT && L.ORT[st[0]]) [x, z] = G.toWorld(L.ORT[st[0]][0], L.ORT[st[0]][1]); else continue; }
-      else { if (R.P[st[0]] || D.PLATSER[st[0]]) continue; [x, z] = G.toWorld(st[1], st[2]); if (andra.some(a => Math.hypot(a[0] - x, a[1] - z) < 1.6)) continue; }
+      else { if (R.P[st[0]] || D.PLATSER[st[0]]) continue; [x, z] = G.toWorld(st[1], st[2]); if (andra.some(a => a[2] !== st[0] && a[2] !== INTILL[st[0]] && Math.hypot(a[0] - x, a[1] - z) < 1.6)) continue; }
       sett[st[0]] = 1;
       const ll = G.toLonLat(x, z);
-      if (egen) { platser.push({ st, x, z, egen, lon: ll[0], lat: ll[1] }); continue; }
+      if (egen && !VID[st[0]]) { platser.push({ st, x, z, egen, lon: ll[0], lat: ll[1] }); continue; }
       if (G.sdAt(x, z) < 0.8) { let bast = null; for (let r = 0.3; r < 3 && !bast; r += 0.3) for (let a = 0; a < 6.283; a += 0.5 / r) { const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (G.sdAt(px, pz) > 0.8) { bast = [px, pz]; break; } } if (!bast) continue; [x, z] = bast; }
-      platser.push({ st, x, z, lon: st[1], lat: st[2] });
+      platser.push(egen ? { st, x, z, egen, lon: ll[0], lat: ll[1] } : { st, x, z, lon: st[1], lat: st[2] });          // VID-städerna också en bit upp på land
     }
     return platser;
   }
@@ -390,7 +397,7 @@
     if (grupp) scene.remove(grupp); grupp = new THREE.Group(); grupp.name = 'orter';
     const ritas = spelRitar();
     // grannarna: mina städer och spelets egna (som är stora, ungefär 5 enheter i radie)
-    const mina = lagg().filter(p => { const l = lage(p.st, ar), id = p.st[0]; return l.n && !(p.egen && ritas[id] && !utanHus(id)) && !slagHar(id); }), spelets = [];
+    const mina = lagg().filter(p => { const l = lage(p.st, ar), id = p.st[0]; return l.n && !(p.egen && ritas[id] && !utanHus(id)) && !slagHar(id) && !(INTILL[id] && ritas[INTILL[id]]); }), spelets = [];
     for (const id in ritas) if (V.Rike.P[id]) spelets.push({ x: V.Rike.P[id].x, z: V.Rike.P[id].z, r: V.Game.s.bas[id] ? 5.2 : 2.7 });
     // de kända byggnaderna (kanda.js) står strax norr om sin stad: de får inte heller hamna i grannstaden
     const kl = V.Kanda && V.Kanda.lista ? V.Kanda.lista() : null;

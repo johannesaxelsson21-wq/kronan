@@ -332,11 +332,13 @@
       // Två stopp på vägen där något händer (Rankhyttan och Isala), talet i Mora, och skidlöparna vid Sälen (Johannes 2026-11-26).
       // Det som hände på vägen är till stor del sägen (docs/historia.md). Johannes 2026-11-29 ville ha den här versionen tillbaka ("Jag vill ha den som förut"),
       // och allt i presens utan "Det berättas att": spelet säger en gång i början (js/titel.js) att ingen kan veta allt säkert.
-      const p0 = R.path('rafsnas', 'strangnas'), len0 = R.length(p0);
+      // Räfsnäs står sedan 2026-12-02 där gården låg, ungefär en och en halv mil från Strängnäs: ritten fortsätter förbi Strängnäs mot Västerås, så att den är lika lång som förut
+      // och raden vid 5 hinner komma (rapporten om kartans geografi, paket 2).
+      const p0 = R.path('rafsnas', 'vasteras'), len0 = R.length(p0);
       await akFard(p0, 0.2, Math.min(len0 - 1, 9), 1.3, 'Fly', 'Tryck för att fly', { rader: [[5, null, 'Han flyr norrut, till Dalarna.']] });
       UI.film.knapp(null); I.tar = null; UI.film.svart(1, 1.0); await vanta(1.2); text(''); plats('');
       Scene.setSeason(0.965); Fx.sno = true; if (V.Musik) V.Musik.spar('vinter'); L.vindstyrka(0.11);
-      const mora = R.P.mora, ratt = R.P.rattvik, fz = mora.z + 0.5 * K, rank = Geo.place(15.75, 60.45), isala = Geo.place(15.87, 60.71), Wv = V.Varld;
+      const mora = R.P.mora, ratt = R.P.rattvik, fz = mora.z + 0.5 * K, rank = Geo.place(15.7197, 60.4761), isala = Geo.place(15.87, 60.71), Wv = V.Varld;
       const nara = (q, c, r) => Math.hypot(q[0] - c.x, q[1] - c.z) < r, gard = p => { const mb = new V.MB(); B.stuga(mb, 0.95, 0.62, 0.34, 'torv', { skorsten: 1, ljus: 1 }); mb.push().move(1.35, 0, 0.5).rotY(0.6); B.stuga(mb, 1.15, 0.7, 0.4, 'span', {}); mb.pop(); const m = B.mesh(mb), x = p.x + 1.1, z = p.z - 1.0; m.position.set(x, Geo.groundAt(x, z), z); m.scale.setScalar(K); Scene.scene.add(m); tempM.push(m); };
       gard(rank); gard(isala); const salen = R.P.salen; gard(salen); gard({ x: salen.x - 2.6, z: salen.z + 1.4 });          // byn Sälen
       const start = [rank.x + 5, rank.z + 22], talplats = [mora.x - 0.4, mora.z + 3.4];

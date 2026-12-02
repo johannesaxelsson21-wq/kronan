@@ -7,14 +7,14 @@
 
   // Orter som texterna nämner men som inte är egna platser i spelet: [longitud, latitud, namn]. Namn null = ingen skylt (en punkt till sjöss).
   const ORT = {
-    kalo: [10.48, 56.29, 'Kalø'], vastervik: [16.64, 57.76, 'Västervik'], borgholm: [16.65, 56.88, 'Borgholm'], jonkoping: [14.16, 57.78, 'Jönköping'], nydala: [14.43, 57.28, 'Nydala kloster'], asunden: [13.33, 57.70, 'Åsunden'],
-    enkoping: [17.08, 59.64, 'Enköping'], romfartuna: [16.53, 59.72, 'Romfartuna'], dalaro: [18.40, 59.13, 'Dalarö'], falkenberg: [12.49, 56.90, 'Falkenberg'],
-    bohus: [11.99, 57.86, 'Bohus'], hova: [14.21, 58.86, 'Hova'], aspeboda: [15.46, 60.58, 'Aspeboda'], rankhyttan: [15.57, 60.51, 'Rankhyttan'],
+    kalo: [10.48, 56.29, 'Kalø'], vastervik: [16.6317, 57.7564, 'Västervik'], borgholm: [16.6433, 56.8706, 'Borgholm'], jonkoping: [14.16, 57.78, 'Jönköping'], nydala: [14.3403, 57.3228, 'Nydala kloster'], asunden: [13.33, 57.70, 'Åsunden'],
+    enkoping: [17.08, 59.64, 'Enköping'], romfartuna: [16.53, 59.72, 'Romfartuna'], dalaro: [18.4444, 59.1558, 'Dalarö'], falkenberg: [12.49, 56.90, 'Falkenberg'],
+    bohus: [11.99, 57.86, 'Bohus'], hova: [14.21, 58.86, 'Hova'], aspeboda: [15.46, 60.58, 'Aspeboda'], rankhyttan: [15.7197, 60.4761, 'Rankhyttan'],
     vissefjarda: [15.58, 56.53, 'Vissefjärda'], borga: [25.66, 60.39, 'Borgå'], ekenas: [23.43, 59.97, 'Ekenäs'], raumo: [21.51, 61.13, 'Raumo'], ulvsby: [21.88, 61.43, 'Ulvsby'],
-    vilnius: [25.28, 54.69, 'Vilnius'], warnemunde: [12.08, 54.17, 'Warnemünde'], mon: [12.35, 54.95, 'Mön'], bukow: [11.7, 54.12, 'Bukow'], storakarlso: [17.97, 57.29, 'Stora Karlsö'],
+    vilnius: [25.28, 54.69, 'Vilnius'], warnemunde: [12.08, 54.17, 'Warnemünde'], mon: [12.35, 54.95, 'Mön'], bukow: [11.6766, 54.0307, 'Bukow'], storakarlso: [17.97, 57.29, 'Stora Karlsö'],
     odensala: [17.83, 59.66, 'Odensala'], bjorkenas: [16.33, 56.71, 'Björkenäs'], hapsal: [23.54, 58.94, 'Hapsal'], jamburg: [28.6, 59.38, 'Jamburg'], koporje: [29.03, 59.71, 'Koporje'],
-    plussa: [28.3, 59.12, 'Plussa'], ivangorod: [28.24, 59.37, 'Ivangorod'], kastelholm: [19.98, 60.23, 'Kastelholm'], varfruberga: [16.93, 59.37, 'Vårfruberga'],
-    eksjo: [14.97, 57.67, 'Eksjö'],          // som i orter.js
+    plussa: [28.3, 59.12, 'Plussa'], ivangorod: [28.24, 59.37, 'Ivangorod'], kastelholm: [20.0806, 60.2331, 'Kastelholm'], varfruberga: [16.9372, 59.4386, 'Vårfruberga'],
+    eksjo: [14.9747, 57.6647, 'Eksjö'],          // som i orter.js
     holmedal: [11.96, 59.47, 'Holmedal'],          // kyrkbyn i Nordmarken, som i orter.js (Holmedals kyrka 59,4736 N 11,9603 E enligt sv. Wikipedia)
     kattegatt: [11.5, 57.3, null], oresund: [12.75, 55.95, null]
   };
