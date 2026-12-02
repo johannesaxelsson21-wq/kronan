@@ -241,7 +241,10 @@
     if (!medVaj(o)) return null; const sx = dz, sz = -dx, rng = Math.min(1, 0.3 + v * 0.7); let ax = 0, az = 0, n0 = 0;
     grannar(x, z, n => {
       if (n.o === o) return; const rx = n.x - x, rz = n.z - z, fram = rx * dx + rz * dz, lat = rx * sx + rz * sz, min = r + n.r + 0.05, d = Math.hypot(rx, rz);
-      let k = rid && !n.rid ? 0.35 : n.rid && !rid ? 1.6 : 1;
+      // Förtur (2026-12-02, Johannes: "kan vi göra att den som går genom en stad buttar bort andra npcer när de går så de har förtur? Regenten har väl så?"):
+      // den som rider, och den som går mellan orterna (u.fortur), väjer lite för folket, och folket väjer mycket för dem.
+      const jag = rid || !!o.fortur, han = n.rid || (n.hjalte && n.gar && !n.o.vaj) || !!(n.o.fortur && n.gar);
+      let k = jag && !han ? 0.35 : han && !jag ? 1.6 : 1;
       if (fram > -0.1 && fram < rng && Math.abs(lat) < min) { const sida = lat > 0.03 ? -1 : lat < -0.03 ? 1 : -1, w = (1 - Math.max(0, fram) / rng) * (1 - Math.abs(lat) / min) * k * 1.4; ax += sx * sida * w; az += sz * sida * w; n0++; }
       if (d < min * 0.9 && d > 1e-4) { const w = (1 - d / (min * 0.9)) * k; ax -= rx / d * w; az -= rz / d * w; n0++; }
     });
@@ -373,7 +376,7 @@
     const dt = sistT === null ? 0.016 : Math.max(0.001, Math.min(0.1, t - sistT)); sistT = t; byggdaDenna = 0; aStar = 0; aStarMs = 0;
     try { samla(); } catch (e) { console.warn('hinder', e); }
     sv.length = 0; upptagna.clear(); trang.clear(); F._bild = (F._bild || 0) + 1; const fl0 = fritt();
-    if (fritt()) { for (const h of hjaltar) if (h.g && h.g.visible) trangLagg(h, h._fot, h._r || 0.2, true, !!h._rid); for (const u of F.units) if (u.vis && u.vaj) trangLagg(u, u._fot, 0.15 * (u.sc || 1), false, false); }
+    if (fritt()) { for (const h of hjaltar) if (h.g && h.g.visible) trangLagg(h, h._fot, h._r || 0.2, true, !!h._rid); for (const u of F.units) if (u.vis && (u.vaj || u.fortur)) trangLagg(u, u._fot, 0.15 * (u.sc || 1), !!u.fortur, false); }          // u.fortur: den som går mellan orterna (bärarna på rundan, resande, hären) har förtur som regenten
     const upp = (x, z, o) => { const k = uk(x, z); let l = upptagna.get(k); if (!l) upptagna.set(k, l = []); l.push([x, z, o]); };
     for (const h of hjaltar) if (h._fot && h._fot.syns) upp(h._fot.rx, h._fot.rz, h);
     for (const u of F.units) {

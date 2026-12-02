@@ -877,7 +877,7 @@
       } catch (e) { /* vägen som förut */ }
     },
     _lopare(dt, t) {
-      const n = G.lopare(); while (lopare.length < n) lopare.push({ seg: lopare.length % Math.max(1, route.length), d: 0, u: Folk.add(0, 0, 'bonde', { gar: true, sc: 1.0, col: '#8a5a3a', vaj: 1 }) });
+      const n = G.lopare(); while (lopare.length < n) lopare.push({ seg: lopare.length % Math.max(1, route.length), d: 0, u: Folk.add(0, 0, 'bonde', { gar: true, sc: 1.0, col: '#8a5a3a', vaj: 1, fortur: 1 }) });          // förtur genom städerna (hinder.js vaja)
       if (!route.length) return; const v = G.lopFart() * dt;
       for (const l of lopare) {
         l.seg %= route.length; let seg = route[l.seg]; l.d += v; let guard = 0;
