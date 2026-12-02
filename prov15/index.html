@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#14100c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Kronan – provkarta 1,5×</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="Kronan">
+<meta name="description" content="Ett spel om Sveriges regenter. Börja 1512 som Sten Sture och följ historien fram till Gustav Vasa.">
+<script>/* PROVKARTA 1,5× (2026-12-02): egen sparning, så att det vanliga spelet på samma adress inte skrivs över */(function(){try{var P='prov15-',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)}}catch(e){}})();</script>
+<link rel="icon" type="image/png" href="../ikon/ikon-512.png">
+<link rel="apple-touch-icon" href="../ikon/ikon-512.png">
+<link rel="stylesheet" href="../style.css?v=202611302340glod">
+<link rel="stylesheet" href="../stilar.css?v=202612010150stil">
+<script>/* gränssnittsstil: knappen Stil i testläget, eller ?stil=bla / ?stil=brun */try{var st=new URLSearchParams(location.search).get('stil');if(st!==null)localStorage.setItem('kronan-stil',st);st=localStorage.getItem('kronan-stil');if(st&&st!=='brun'&&/^[a-z]+$/.test(st))document.documentElement.classList.add('stil-'+st)}catch(e){}</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="ui"></div>
+<div style="position:fixed;left:10px;bottom:6px;z-index:99;font:12px Georgia,serif;color:#f3e6c8;background:rgba(20,16,12,.7);padding:3px 8px;border-radius:4px;pointer-events:none">Provkarta 1,5×</div>
+<div id="load"><div class="load-in"><div class="load-crown"></div><div class="load-t">Sveriges regenter</div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/geo.js?v=202612021300prov15"></script>
+<script src="../js/mesh.js?v=202611300245klock"></script>
+<script src="../js/world.js?v=202612020520isen"></script>
+<script src="js/scene.js?v=202612021300prov15"></script>
+<script src="../js/efterbild.js?v=202611292330peta"></script>
+<script src="../js/balans.js?v=202611290700ekon"></script>
+<script src="../js/data.js?v=202612020745kivinebb"></script>
+<script src="../js/game.js?v=202612020500stockholm"></script>
+<script src="js/rike.js?v=202612021300prov15"></script>
+<script src="../js/bygge.js?v=202612020700kust"></script>
+<script src="../js/husniva.js?v=202612020600platser"></script>
+<script src="../js/folk.js?v=202611281535"></script>
+<script src="../js/gubbar.js?v=202611300345fix"></script>
+<script src="../js/varld.js?v=202612020500stockholm"></script>
+<script src="../js/kanda.js?v=202612020700kust"></script>
+<script src="../js/klockor.js?v=202611301205visby"></script>
+<script src="../js/ortfakta.js?v=202611301310orter"></script>
+<script src="../js/namnfakta.js?v=202612020600platser"></script>
+<script src="../js/filmstad.js?v=202612020600platser"></script>
+<script src="../js/ljud.js?v=202611291400namn"></script>
+<script src="../audio/music/spellista.js?v=202611281535"></script>
+<script>/* musiken ligger i spelets mapp, en nivå upp */(function(){var M=window.VASA_MUSIK||{};for(var k in M){var v=M[k];if(Array.isArray(v))M[k]=v.map(function(f){return'../'+f});else if(typeof v==='string'&&v)M[k]='../'+v}})();</script>
+<script src="../js/musik.js?v=202611281535"></script>
+<script src="../js/medalj.js?v=202611281535"></script>
+<script src="../js/korta.js?v=202612012355stocket"></script>
+<script src="../js/levande.js?v=202612020600platser"></script>
+<script src="../js/orter.js?v=202612020715flaggor"></script>
+<script src="../js/djup.js?v=202612012350brask"></script>
+<script src="../js/fordjup.js?v=202612020030holmedal"></script>
+<script src="../js/ui.js?v=202612020018vadla"></script>
+<script src="../js/intro.js?v=202612020600platser"></script>
+<script src="../js/titel.js?v=202611292225kamp"></script>
+<script src="../js/kampanj.js?v=202611292225kamp"></script>
+<script src="../js/startprat.js?v=202611302320start"></script>
+<script src="../js/kika.js?v=202611291400fd"></script>
+<script src="../js/gator.js?v=202611281535g"></script>
+<script src="../js/hinder.js?v=202612020100slag"></script>
+<script src="../js/folkliv.js?v=202612012330vand"></script>
+<script src="../js/peta.js?v=202612020520isen"></script>
+<script src="../js/hjaltepeta.js?v=202611301800fiende"></script>
+<script src="../js/tryck.js?v=202611281535h"></script>
+<script src="../js/testhopp.js?v=202611300300bud"></script>
+<script src="../js/stil.js?v=202612010150stil"></script>
+<script src="../js/main.js?v=202611302320start"></script>
+</body>
+</html>
