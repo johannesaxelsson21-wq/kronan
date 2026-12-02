@@ -52,10 +52,11 @@
     b.box(-0.033, 0.494, 0.078, 0.021, 0.024, 0.012, '#2a1f18'); b.box(0.033, 0.494, 0.078, 0.021, 0.024, 0.012, '#2a1f18');      // ögon
     b.box(0, 0.468, 0.084, 0.024, 0.032, 0.018, HUD2);                                                                              // näsa
     const ny = V.FOLK_ANSIKTE !== false, sk = !kvinna && typ !== 'dansk';
-    if (ny) { del(7, 8); b.box(-0.033, 0.508, 0.079, 0.03, 0.011, 0.012, '#8c8c8c'); b.box(0.033, 0.508, 0.079, 0.03, 0.011, 0.012, '#8c8c8c'); del(7, 0); b.box(0, 0.438, sk ? 0.098 : 0.078, 0.03, 0.009, 0.012, '#6a2a22'); }      // ögonbryn (i hårets färg) och mun, som hos de kända personerna
+    if (ny) { del(7, 8); b.box(-0.033, 0.508, 0.079, 0.03, 0.011, 0.012, '#8c8c8c'); b.box(0.033, 0.508, 0.079, 0.03, 0.011, 0.012, '#8c8c8c'); del(7, 0); for (const s of [-1, 1]) { b.push().move(0, 0.441, 0.0761).rotY(s * 0.358); b.box(s * 0.0075, 0, -0.006, 0.015, 0.007, 0.012, '#341612'); b.pop(); } }      // ögonbryn (i hårets färg) och mun, som hos de kända personerna. Munnen sitter i ansiktet och följer huvudets sneda sidor; har han skägg sitter en mun i skägget i stället (nedan)
     if (ny) {          // håret och skägget får sin färg per person (aVar), och skägget kan tas bort
       if (!kvinna) { del(7, 8); b.blob(0, 0.51, -0.028, 0.092, 0.085, 0.072, '#ffffff', { low: '#c8c8c8', snow: 0 }); }
-      if (sk) { del(5, 8); b.blob(0, 0.442, 0.05, typ === 'rysk' ? 0.075 : 0.062, typ === 'rysk' ? 0.07 : 0.046, 0.046, '#ffffff', { low: '#c8c8c8', snow: 0 }); }
+      if (sk) { del(5, 8); b.blob(0, 0.442, 0.05, typ === 'rysk' ? 0.075 : 0.062, typ === 'rysk' ? 0.07 : 0.046, 0.046, '#ffffff', { low: '#c8c8c8', snow: 0 });
+        del(5, 0); for (const s of [-1, 1]) { b.push().move(0, 0.441, 0.0903).rotY(s * (typ === 'rysk' ? 0.23 : 0.277)); b.box(s * 0.0075, 0, -0.006, 0.015, 0.007, 0.012, '#341612'); b.pop(); } }          // munnen i skägget (döljs med skägget)
       del(7, 0);
     } else {
     if (!kvinna) b.blob(0, 0.51, -0.028, 0.092, 0.085, 0.072, har, { snow: 0 });                                                    // hår
@@ -542,7 +543,6 @@ vec3 folkPose(vec3 p, inout vec3 n) {
       if (d.svard !== 0) { b.push().move(-0.16, 0.02, -0.01).rotX(0.5); b.box(0, -0.3, 0, 0.024, 0.32, 0.04, STAL, { low: STAL2 }); b.box(0, 0.012, 0, 0.09, 0.02, 0.04, '#d9b030'); b.pop(); }      // svärd (svard: 0 = obeväpnad, t.ex. tjänare och den sjuke i sängen)
     });
     const u = Object.assign({}, (DRAG[sort] || [])[Math.min(rang, (DRAG[sort] || [{}]).length - 1)] || {}), har = u.har || skagg, hattTyp = u.hatt || 'barett', lang = u.lang || 1;
-    const fram = { kort: 0.126, hel: 0.13, tvar: 0.128, lang: 0.126, kluven: 0.126, spets: 0.124 }[u.skagg || 'kort'] || 0.103;       // munnen sitter på skägget, eller på hakan
     const huvud = del(b => {
       const hy = u.ansikte === 'lang' ? 0.085 : 0.09, hr = u.ansikte === 'lang' ? 0.132 : 0.122;
       b.box(0, -0.04, 0, 0.09, 0.05, 0.08, HUD2);
@@ -586,7 +586,11 @@ vec3 folkPose(vec3 p, inout vec3 n) {
     const glimt = del(b => { b.box(-0.038, 0.113, 0.1095, 0.008, 0.008, 0.002, '#f2ede4'); b.box(0.05, 0.113, 0.1095, 0.008, 0.008, 0.002, '#f2ede4'); }); glimt.castShadow = false; huvud.add(glimt); baraNara(glimt, 60);
     // ansiktet som kan visa känslor (filmerna): ögonbryn och mun i två halvor, egna små delar som kan vridas
     const brynF = new THREE.Color(har).multiplyScalar(0.55).getHexString(), bryn = [-1, 1].map(s => { const m = del(b => b.box(0, -0.008, 0, 0.042, 0.013, 0.016, '#' + brynF)); m.position.set(s * 0.044, 0.134, 0.106); huvud.add(m); return m; });
-    const munY = u.skagg === 'tvar' ? 0.044 : u.skagg === 'fyrkant' ? 0.026 : 0.03, mun = [-1, 1].map(s => { const m = del(b => b.box(s * 0.012, -0.006, 0, 0.026, 0.012, 0.014, '#6a2a22')); m.position.set(0, munY, u.skagg === 'tvar' ? 0.13 : u.skagg === 'fyrkant' ? 0.127 : fram); huvud.add(m); return m; });
+    // Munnen sitter i skägget (eller i hakan), inte ovanpå det (Johannes 2026-12-02: "jag gillar inte riktigt deras munnar, att de ligger på skägget"):
+    // framkanten precis vid ytan och de två halvorna följer skäggets sneda sidor. yta = skäggets (utan skägg: huvudets) mitt i z, djup och bredd; 0.851 och 0.382 är ikosaederns framkant och lutning.
+    const sk2 = u.skagg || 'kort', yta = { kort: [0.066, 0.06, 0.086], hel: [0.062, 0.068, 0.1], tvar: [0.064, 0.062, 0.092], lang: [0.066, 0.06, 0.09], kluven: [0.066, 0.06, 0.09], spets: [0.066, 0.06, 0.088] }[sk2] || [0, 0.114, 0.118];
+    const framM = sk2 === 'fyrkant' ? 0.12 : yta[0] + 0.851 * yta[1], lutM = sk2 === 'fyrkant' ? 0 : Math.atan(yta[1] * 0.382 / yta[2]);
+    const munY = sk2 === 'tvar' ? 0.044 : sk2 === 'fyrkant' ? 0.026 : 0.03, mun = [-1, 1].map(s => { const m = del(b => { b.push().rotY(s * lutM); b.box(s * 0.012, -0.004, -0.007, 0.026, 0.008, 0.014, '#341612'); b.pop(); }); m.position.set(0, munY, framM + 0.0012); huvud.add(m); return m; });
     const ansikte = (k, styrka) => { const f = styrka === undefined ? 1 : styrka, A = { lugn: [0, 0, 0, 1], arg: [-0.42, -0.006, 0.12, 1], sorg: [0.38, 0.004, 0.32, 1], glad: [0, 0.008, -0.34, 1.3], skrik: [0.22, 0.014, 0, 3.4] }[k] || [0, 0, 0, 1];
       bryn[0].rotation.z = A[0] * f; bryn[1].rotation.z = -A[0] * f; bryn[0].position.y = bryn[1].position.y = 0.134 + A[1] * f; mun[0].rotation.z = A[2] * f; mun[1].rotation.z = -A[2] * f; mun[0].scale.y = mun[1].scale.y = 1 + (A[3] - 1) * f; };
     const arm = s => del(b => { b.box(s * 0.035, -0.22, 0, 0.085, 0.24, 0.1, d.rock, { low: d.rock2 }); b.box(s * 0.035, -0.285, 0.008, 0.074, 0.07, 0.084, HUD, { low: HUD2 }); });
