@@ -57,7 +57,7 @@
         [1513, 2.7, 'kopenhamn', { mer: 'Kung Hans är död, och Kristian ska bli kung i Danmark och Norge. Han vill ha Sverige tillbaka i unionen, med sig själv som kung.' }],          // SBL Kristian II: Hans d. 20 febr 1513, Kristian vald sommaren 1513
         [1518, 6.75, 'sodermalm', { sjo: 'danmark', mer: 'Kristian II har kommit själv med flotta och här. Han belägrar Stockholm från midsommar, och hans läger ligger på Södermalm.' }],          // Ingen källa sätter honom själv i striden vid Brännkyrka (DBL: hans andel omtvistad), så han stannar i lägret
         [1518, 10.2, 'kopenhamn', { sjo: 'danmark', mer: 'Belägringen har misslyckats. Kristian seglar hem till Köpenhamn med sex svenska gisslan ombord.' }],
-        [1520, 5.5, 'stockholm', { sjo: 'danmark', mer: 'Kristian II kommer med sin flotta i slutet av maj, och Stockholm stängs in till lands och sjöss.' }]] },
+        [1520, 5.5, 'stockholmLager', { sjo: 'danmark', mer: 'Kristian II kommer med sin flotta i slutet av maj, och Stockholm stängs in till lands och sjöss.' }]] },
       { id: 'trolle', namn: 'Gustav Trolle', sort: 'trolle', sok: 'Gustav Trolle', kalla: 'sv. Wikipedia, Gustav Trolle och Almarestäkets borg', stopp: [
         // Han syns först i steget om Stäket och sitter då redan på borgen (Johannes 2026-11-29: "Trolle ska väl redan vara där inne?"). SBL, Sten Sture d.y.
         // (34642): Sten Cristiernsson hade besökt Gustav och Erik Trolle på Stäket innan Sten Sture tog Nyköping och fick hans bekännelse, och ärkebiskopen vägrade
@@ -235,7 +235,7 @@
         [1520, 3, 'strangnas', { mer: 'Hären går mot Mälardalen.' }],
         // byter: hären tar orten, och flaggan byts (Varld.ortByter). Den 6 mars 1520 hyllar rådsherrarna Kristian i Uppsala (SBL Kristian II, sv. Wikipedia). Johannes 2026-11-30.
         [1520, 3.17, 'uppsala', { byter: ['uppsala', 'danmark'], mer: 'Danskarna håller Uppsala. Här har rådsherrarna svurit Kristian trohet. På långfredagen kommer bönderna mot dem.' }],
-        [1520, 5, 'stockholm', { mer: 'Hären belägrar Stockholm hela sommaren. Kristina Gyllenstierna håller staden.' }]] },
+        [1520, 5, 'stockholmLager', { mer: 'Hären belägrar Stockholm hela sommaren. Kristina Gyllenstierna håller staden.' }]] },
       // Den danska flottan i förspelet (Johannes 2026-11-30: man ska se live var danskarna är med skeppen och vilka städer de plundrar och bränner). Underlag:
       // /mnt/project-files/historikerradet/danska-harjningar.md. DBL Søren Norby: länsman på Gotland (Visborg) från april 1517, tog Borgholm i augusti 1519.
       // Västerviks kommun: Västervik och Stegeholm brändes 1517. SBL Sten Sture d.y.: eskadern härjade längs Östersjökusten 1517; 1518–19 fanns inget samlat försvar mot flottan.
@@ -365,6 +365,7 @@
   const dat = s => s[0] + (s[1] - 1) / 12;
   function punkt(id) {
     const R = V.Rike; if (R.P[id]) return { x: R.P[id].x, z: R.P[id].z };
+    if (id === 'stockholmLager') { const a = V.Varld && V.Varld.belLager && V.Varld.belLager(); if (a) return { x: a.x, z: a.z }; }          // 1520: lägret utanför murarna, inte inne bland husen
     if (id === 'asundenS') { const a = V.Varld && V.Varld.asundenSyd && V.Varld.asundenSyd(); if (a) return { x: a.x, z: a.z }; }
     if (id === 'sodermalm') { const so = V.Varld && V.Varld.sodermalm && V.Varld.sodermalm(); if (so) return { x: so.c.x, z: so.c.z }; }
     const o = ORT[id]; if (!o) return null; const w = V.Geo.toWorld(o[0], o[1]); return { x: w[0], z: w[1] };
