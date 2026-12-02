@@ -108,6 +108,7 @@
     'Kristinehamn': [[1642, A, 'En stad vid Vänern. Hit fraktas stångjärn från Bergslagen, som skeppas vidare över Vänern.']],
     'Filipstad': [[1611.27, A, 'En ny stad i östra Värmland, med stadsprivilegier från den 6 april 1611, uppkallad efter prins Karl Filip.']],
     'Åmål': [[0, A, 'En ort i Dalsland vid Vänern.']],
+    'Holmedal': [[0, A, 'Holmedal är en socken i Nordmarken, skogsbygden vid gränsen mot Norge. Kyrkan är byggd av trä.']],          // källor vid holmedal i orter.js
     'Söderhamn': [[0, A, 'En hamnplats vid Hälsinglands kust med fiske och handel, där borgen Faxehus anlades på medeltiden.']],
     'Hudiksvall': [[1582, A, 'En ny stad i Hälsingland vid Hornåns mynning, där byarna Hudik och Vallen har slagits ihop. Här lever man av fiske, sjöfart och handel.']],
     'Norrköping': [[0, A, 'En stad sedan 1384, vid forsarna i Motala ström som driver kvarnar.']],

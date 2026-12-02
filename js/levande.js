@@ -15,6 +15,7 @@
     odensala: [17.83, 59.66, 'Odensala'], bjorkenas: [16.33, 56.71, 'Björkenäs'], hapsal: [23.54, 58.94, 'Hapsal'], jamburg: [28.6, 59.38, 'Jamburg'], koporje: [29.03, 59.71, 'Koporje'],
     plussa: [28.3, 59.12, 'Plussa'], ivangorod: [28.24, 59.37, 'Ivangorod'], kastelholm: [19.98, 60.23, 'Kastelholm'], varfruberga: [16.93, 59.37, 'Vårfruberga'],
     eksjo: [14.97, 57.67, 'Eksjö'],          // som i orter.js
+    holmedal: [11.96, 59.47, 'Holmedal'],          // kyrkbyn i Nordmarken, som i orter.js (Holmedals kyrka 59,4736 N 11,9603 E enligt sv. Wikipedia)
     kattegatt: [11.5, 57.3, null], oresund: [12.75, 55.95, null]
   };
   // Namn på platser i spelet som inte är baser (baserna har sina egna namn)

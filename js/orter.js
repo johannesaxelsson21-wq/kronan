@@ -103,7 +103,13 @@
     ['reval', null, null, [[ST, 3, 'Reval']]], ['narva', null, null, [[ST, 2, 'Narva']]], ['goteborg', null, null, [[1621, 2, 'Göteborg']]],
     // Bogesund (nu Ulricehamn) var en stad 1520: "Staden brändes av danskarna både vid detta tillfälle och år 1566" (Bohusläns museum rapport 2006:43 s. 7, om slaget
     // på Åsunden). Platsen finns i spelet men spelet ritar inga hus där (UTAN_HUS), så husen ritas här och brinner efter slaget (varld.js BRANDER). Johannes 2026-11-30.
-    ['bogesund', null, null, [[ST, 2, 'Bogesund']]]
+    ['bogesund', null, null, [[ST, 2, 'Bogesund']]],
+    // Holmedal (Johannes 2026-12-01: står på Olaus Magnus Carta marina 1539, "HOLM DAL" vid bergen mot Norge). En socken från medeltiden i Nordmarks härad,
+    // vid gränsen mot Norge; en medeltida träkyrka stod på platsen tills en timrad korskyrka byggdes 1686 (sv. Wikipedia, Holmedals socken och Holmedals kyrka;
+    // Svenska kyrkan, Nordmarkens pastorat). K. Ahlenius, Olaus Magnus och hans framställning af Nordens geografi (1895) s. 294: Holmedal bland kartans namn i Dal,
+    // och Nordmarks härad räknades till Värmland först senare (enligt honom från mitten av 1500-talet, enligt sv. Wikipedia först 1634: därför står bara Nordmarken).
+    // Ingen stad, bara en liten kyrkby utan produktion. Läget från levande.js ORT.
+    ['holmedal', null, null, [[ST, 1, 'Holmedal']]]
   ];
   // Spelets platser där spelet inte ritar några hus i förspelet och Gustavs värld (Varld._orter ritar platserna först från värld 2): där ritas staden härifrån.
   // Värdet är steget då husen inte står där: Stens här står på stranden vid Bogesund i slaget på Åsunden, så staden ritas inte medan det steget pågår.
@@ -158,7 +164,9 @@
     kalmar: { x: ['borg'] }, halmstad: { f: 'a', x: ['hamn'] }, varberg: { x: ['borg'] }, falkenberg: { f: 'a' }, lund: { k: 'dom' }, abo: { k: 'dom', x: ['borg'] },
     borga: { f: 'a' }, raumo: { x: [['kloster', 1538], 'hamn'] }, ulvsby: { f: 'a' },
     // Visby (Johannes 2026-11-30: "Visby har ingen ringmur? Det måste den ju ha"): ringmuren med torn, Visborg från 1411 och kyrkoruinerna från 1530-talet (docs/orter.md)
-    visby: { x: ['ringmur', 'hamn', ['visborg', 1679, 1411], ['ruiner', 9999, 1530]] }
+    visby: { x: ['ringmur', 'hamn', ['visborg', 1679, 1411], ['ruiner', 9999, 1530]] },
+    // Holmedal: kyrkbyn med sin träkyrka från medeltiden. Hur kyrkan såg ut och om den hade klockstapel står inte, så den ritas utan (tra1).
+    holmedal: { kyrkby: 'tra1' }
   };
   // det som står vid orten just det året: ['kloster', 1527] = till 1527, ['borg', 1677, 1521] = från 1521 till 1677
   function xNu(d) { const Y = arNu(); return (d.x || []).filter(e => typeof e === 'string' || (Y < e[1] && Y >= (e[2] || 0))).map(e => typeof e === 'string' ? e : e[0]); }
@@ -212,9 +220,9 @@
       for (const sx of [-1, 1]) { const gx = sx * L0 * (0.45 + rnd() * 0.3); h(gx - 0.42, 1.35, Math.PI / 2); h(gx + 0.42, 1.35, -Math.PI / 2); if (n === 3) { h(gx - 0.42, 2.05, Math.PI / 2); h(gx + 0.42, 2.05, -Math.PI / 2); } }
       if (n === 3) gata(-L0 * 0.8, L0 * 0.8, 2.6, [-1, 1]);
       if (d.kp === 'ande') { kyrka = [L0 + 0.9, 0.5]; torg = [-0.3, 0.75]; }
-      else kyrka = [(rnd() - 0.5) * L0 * 0.6, n === 3 ? 1.9 : 1.75];
+      else kyrka = [(rnd() - 0.5) * L0 * 0.6, n === 3 ? 1.9 : n === 1 ? 2.3 : 1.75];          // i en kyrkby (n 1) står kyrkan längre upp, bakom gårdarna i gränderna (annars går de in i kyrkan)
     }
-    if (n >= 2 && d.k !== 'ingen') ut.push({ typ: 'kyrka', x: kyrka[0], z: kyrka[1], rot: Math.PI + (rnd() - 0.5) * 0.3, sort: n === 1 ? 'tra' : d.k || 'sten' });
+    if ((n >= 2 || d.kyrkby) && d.k !== 'ingen') ut.push({ typ: 'kyrka', x: kyrka[0], z: kyrka[1], rot: Math.PI + (rnd() - 0.5) * 0.3, sort: n === 1 ? d.kyrkby || 'tra' : d.k || 'sten' });          // en by har kyrka bara när källan säger det (kyrkby)
     if (n >= 2) ut.push({ typ: 'torg', x: torg[0], z: torg[1] });
     // tilläggen: på egna platser runt staden
     const ext = xNu(d).filter(e => e !== 'a' && e !== 'kanal'), R = (n === 3 ? 3.6 : 2.6) * (d.l || 1);
@@ -228,6 +236,7 @@
       else ut.push({ typ: e, x, z, rot: rnd() * 6.283 });
     });
     if (n >= 2 && xNu(d).indexOf('tvakyrkor') >= 0) ut.push({ typ: 'kyrka', x: -kyrka[0] - 1.2, z: kyrka[1] + 0.3, rot: Math.PI, sort: 'sten', extra: 1 });
+    if (n === 1) { const hs = ut.filter(u => u.typ === 'hus'); hs.forEach((u, i) => { if (hs.slice(0, i).some(q => q.typ === 'hus' && Math.hypot(q.x - u.x, q.z - u.z) < 0.6)) u.typ = 'bort'; }); }          // i en by kan gårdarna i de två gränderna hamna i varandra: då står bara den ena (inga hus genom varandra)
     return { ut: ut.filter(u => u.typ !== 'bort'), f };
   }
   // åt vilket håll vattnet ligger (stranden): stadens gata går längs den. Långt från vatten: efter fröet.
@@ -247,13 +256,13 @@
   function kyrka(mb, sort) {
     const B = V.Bygge;
     if (sort === 'sten') { B.kyrka(mb); return; }
-    const vagg = sort === 'tra' ? '#7b6650' : '#a1503a', lag = sort === 'tra' ? '#4f3f31' : '#733526', tak = sort === 'tegel' || sort === 'dom' ? '#52635f' : '#4a3e34', k = sort === 'dom' ? 1.45 : 1;
+    const tra = sort === 'tra' || sort === 'tra1', vagg = tra ? '#7b6650' : '#a1503a', lag = tra ? '#4f3f31' : '#733526', tak = sort === 'tegel' || sort === 'dom' ? '#52635f' : '#4a3e34', k = sort === 'dom' ? 1.45 : 1;
     mb.push().scale(k);
     mb.box(0, 0, 0, 1.3, 0.62, 0.62, vagg, { low: lag, noTop: true }); mb.gable(0, 0.62, 0, 1.3, 0.42, 0.62, tak, { over: 0.04, gable: vagg });
     mb.box(0.85, 0, 0, 0.42, 0.48, 0.5, vagg, { low: lag, noTop: true }); mb.gable(0.85, 0.48, 0, 0.42, 0.32, 0.5, tak, { over: 0.03, gable: vagg });
     if (sort === 'tra') { mb.push().move(-1.1, 0, 0.5); mb.box(0, 0, 0, 0.34, 0.75, 0.34, '#5e4a38', { noTop: true }); mb.cone(0, 0.75, 0, 0.3, 0.42, 4, tak); mb.box(0, 0.48, 0.171, 0.25, 0.22, 0.01, '#1e1814'); mb.klocka(-0.05, 0.68, 0.19, 0.055, true); mb.klocka(0.075, 0.68, 0.19, 0.04); mb.pop(); }          // klockstapeln, med klockorna i ljudgluggen (js/klockor.js)
     else if (sort === 'dom') { for (const sz of [-0.2, 0.2]) { mb.box(-0.78, 0, sz, 0.3, 1.35, 0.3, vagg, { low: lag, noTop: true }); mb.cone(-0.78, 1.35, sz, 0.22, 0.55, 4, tak); } mb.box(-0.78, 1.02, 0.351, 0.22, 0.24, 0.01, '#1e1814'); mb.klocka(-0.83, 1.24, 0.37, 0.05, true); mb.klocka(-0.715, 1.24, 0.37, 0.035); }
-    else { mb.box(-0.8, 0, 0, 0.42, 1.15, 0.42, vagg, { low: lag, noTop: true }); mb.gable(-0.8, 1.15, 0, 0.42, 0.35, 0.42, tak, { gable: vagg }); mb.box(-0.8, 0.82, 0.211, 0.28, 0.25, 0.01, '#1e1814'); mb.klocka(-0.86, 1.05, 0.23, 0.065, true); mb.klocka(-0.715, 1.05, 0.23, 0.045); }          // tegelkyrkans torn med sadeltak och klockorna
+    else if (sort !== 'tra1') { mb.box(-0.8, 0, 0, 0.42, 1.15, 0.42, vagg, { low: lag, noTop: true }); mb.gable(-0.8, 1.15, 0, 0.42, 0.35, 0.42, tak, { gable: vagg }); mb.box(-0.8, 0.82, 0.211, 0.28, 0.25, 0.01, '#1e1814'); mb.klocka(-0.86, 1.05, 0.23, 0.065, true); mb.klocka(-0.715, 1.05, 0.23, 0.045); }          // tegelkyrkans torn med sadeltak och klockorna
     mb.pop();
   }
   // Visby ringmur (sv. Wikipedia, Visby ringmur, läst 2026-11-30): byggd från 1270- och 1280-talen, höjd på 1350-talet "med tre till fyra meter"
@@ -388,10 +397,10 @@
     scene.add(grupp);
   }
 
-  // gläntor i skogen där städerna står (skogen ritas en gång, så alla städer får sin plats från början)
+  // gläntor i skogen där städerna står (skogen ritas en gång, så alla städer får sin plats från början). En kyrkby behöver lika stor glänta som en stad: kyrkan står bakom gårdarna.
   if (V.Rike && V.Rike.clearings) {
     const fore = V.Rike.clearings;
-    V.Rike.clearings = function () { const c = fore.apply(this, arguments); try { for (const p of lagg()) { const n = Math.max(...p.st[3].map(f => f[1])); c.push({ x: p.x, z: p.z, r: n === 3 ? 3.8 : n === 2 ? 2.9 : 1.8 }); } } catch (e) { /* kartan inte klar */ } return c; };
+    V.Rike.clearings = function () { const c = fore.apply(this, arguments); try { for (const p of lagg()) { const n = Math.max(...p.st[3].map(f => f[1])); c.push({ x: p.x, z: p.z, r: n === 3 ? 3.8 : n === 2 || (STAD[p.st[0]] || {}).kyrkby ? 2.9 : 1.8 }); } } catch (e) { /* kartan inte klar */ } return c; };
   }
   if (V.Levande) {
     const initFore = V.Levande.init, orterFore = V.Levande.orter;
@@ -481,7 +490,7 @@
     if (lat >= 56.45 && lat < 57.56 && lon > 11.85 && lon < 13.2) return Y < DAG(1645, 8, 14) ? DK : SV;          // Halland: till Sverige i freden i Brömsebro 13 augusti 1645
     if (lon > 18 && lon < 19.4 && lat > 56.85 && lat < 58.1) return Y < 1517 ? INGEN : Y < 1523 ? DK : Y < 1526 ? INGEN : Y < DAG(1645, 8, 14) ? DK : SV;          // Gotland: Norby håller ön för Kristian II, danskt från 1525, svenskt 1645
     if (lon < 12.0 && lat >= 57.75 && lat < 59.1) return mellan(1523, DAG(1524, 9, 2)) ? INGEN : Y < DAG(1658, 2, 27) ? NO : SV;          // Bohuslän: norskt till 1658, delar erövrade 1523–1524
-    if (lat >= 59.1 && lon < 12.15) return NO;          // Norge
+    if (lat >= 59.1 && lon < 12.15 && !vid(11.96, 59.47, 0.03)) return NO;          // Norge (utom Holmedal i Nordmarken, som hör till riket: Dal, sedan Värmland)
     if (lat >= 57.9 && lat < 59.7 && lon >= 21 && lon < 28.22) { if (lon < 23.4 && lat < 58.7) return mellan(1560, 1611) ? DK : INGEN; return INGEN; }          // Estland: Ösel danskt från 1559; resten bara där orten har en egen regel ovan
     if (lat < 57.9 && lat >= 56.0 && lon >= 21 && lon < 28.22) return Y < 1558 ? ORD : Y < 1583 ? INGEN : Y < DAG(1600, 8, 1) ? PL : INGEN;          // Livland: orden, sedan Polen
     if (lat < 60.1 && lon >= 28.22) return Y < 1611 ? RY : INGEN;          // Ingermanland och Ryssland

@@ -604,6 +604,21 @@
         'Viborgs slott ligger på en holme längst in i Viborgska viken. Det byggdes av Torgils Knutsson, som styrde riket för drygt tvåhundra år sedan.',
         'Slottet är rikets främsta värn mot Ryssland, och länge har det varit rikets starkaste fästning näst Stockholm. För sjutton år sedan stormade ryssarna Viborg, men hövitsmannen Knut Posse slog tillbaka dem.',
         'Rådet har gett Viborg och Olofsborg åt Nils Bosson, en av Stens motståndare. Men Sten Sture vill ha slotten i händerna på män som håller dem åt honom.'] },
+      // Carta marina 1539 (Johannes 2026-12-01: "ja till allt" om Holmedal och kartan). SBL Olaus Magnus (7681, Gunnar Broberg): f okt 1490 i Linköping; "sju års studier
+      // i flera av Germaniens mest berömda städer"; brodern Johannes utsågs till ärkebiskop några månader efter att Gustav I 1523 gjort O till domprost i Strängnäs,
+      // och O reste till Rom för att få valet stadfäst; Lübeck 1525, Danzig "under ca tio år" O:s fasta punkt, verksam "diplomatiskt för Gustav"; påven accepterade inte
+      // Johannes; Gustav hotade att konfiskera brödernas tillgångar om de inte återvände, "ett hot som realiserades i början av 1530"; "Någon möjlighet att återvända utan
+      // Gustavs stöd fanns inte"; 1518 gav Arcimboldus O uppdraget att resa i Norrland, "Denna resa, som fick stor betydelse för historieverket liksom för Carta marina",
+      // längs kusten, Torneå midsommar 1519; "Från 1527 arbetade O på sin karta"; bosatte sig 1538 i Venedig; patriarken Hieronymus Quirinus "hjälpte till med de dryga
+      // utgifterna för Carta marina", tryckt i Venedig 1539, "170 X 125 cm fördelat på nio kartblad", havsmonster. Inget om det som kommer senare (Rom, Historia 1555).
+      // Holmedal: kartan själv (Wikimedia Commons, Carta_Marina.jpeg) har "HOLM DAL" vid bergen mellan Vermelandia och Norvegia; socken i Nordmarks härad (Ahlenius 1895 s. 294).
+      cartamarina: { fraga: 'Vem har gjort kartan?', text: [
+        'Olaus Magnus är född i Linköping och har studerat i flera tyska städer. Hans äldre bror Johannes valdes till ärkebiskop i Uppsala 1523.',
+        'När påvens sändebud Arcimboldus var i riket fick Olaus resa åt honom i Norrland. Han for längs kusten ända upp till Torneå, och den resan har betytt mycket för kartan.',
+        'Kungen gjorde honom till domprost i Strängnäs 1523. Sedan for Olaus till Rom för att få påven att godkänna Johannes som ärkebiskop. Efter det har han bott utomlands, i nästan tio år i Danzig, och skött uppdrag åt kungen.',
+        'Men påven ville länge inte godkänna Johannes. Kungen krävde att bröderna skulle komma hem, och när de inte gjorde det tog han deras egendom i början av 1530. Nu bor de i Venedig, och utan kungens stöd kan de inte återvända.',
+        'Sedan 1527 har Olaus arbetat på kartan, och patriarken i Venedig hjälper honom att betala den. Den är tryckt på nio blad och full av folk, djur och sjöodjur.',
+        'Långt i väster, alldeles under bergen som skiljer riket från Norge, står namnet Holm dal. Det är Holmedal, en socken i Nordmarken.'] }
     },
     // Nyheter mellan stegen: visas som en egen berättelseruta efter stegets ruta (UI.klart). Nyckel = steget de kommer efter.
     // SBL Sten Sture d.y. (34642): kung Hans död 20 febr 1513, "S fick tidigt underrättelse om kungens död". SBL Kristian II (11768): hyllad som tronföljare i Danmark 1487
@@ -626,6 +641,9 @@
       sAsunden: { plats: 'Västergötland', ar: 'Vintern 1520', brand: 'vg1520', fd: 'brander1520',
         text: 'Kristians här drar vidare norrut och bränner Bogesund och Falköping. Samma år brinner också Skövde och Skara. Bönderna runt omkring måste betala för att slippa få sina gårdar brända.' },
       // sRiv: rutan "Stäket december 1517" är borttagen; det nya står på stegets kort (korta.js sRiv), Johannes valde "Ett kort med det nya" 2026-12-01.
+      // Carta marina tryckt i Venedig 1539 (SBL Olaus Magnus 7681, källor vid amnen.cartamarina). Kommer efter steget pyhy (1538), före orebro (1540).
+      pyhy: { plats: 'Venedig', ar: '1539', fd: 'cartamarina',
+        text: 'I Venedig trycks en stor karta över Norden. Den är gjord av Olaus Magnus, en präst från Linköping som bor utomlands. På kartan finns riket med sina landskap, sjöar och socknar, ända bort till Holmedal vid gränsen mot Norge.' },
       sAbo: { plats: 'Danmark', ar: 'Februari 1513', fd: 'kristian1513',
         text: 'Ett bud kommer från Danmark: kung Hans är död. Hans son Kristian har länge varit hyllad som tronföljare, och nu ska han bli kung i Danmark och Norge. Enligt freden 1509 ska Sverige ta Kristian till kung, eller betala skatt till Danmark varje år.' }
     },
