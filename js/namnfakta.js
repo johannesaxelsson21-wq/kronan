@@ -174,7 +174,7 @@
     'Hälsingland': [[0, A, 'Ett landskap i södra Norrland.']],
     'Siljan': [[0, A, 'En stor insjö mitt i Dalarna.']],
     'Västerhavet': [[0, A, 'Havet väster om Sverige: Skagerrak, Kattegatt och Öresund.']],
-    'Vädla': [[0, 1516, 'En gammal bebyggelse norr om Djurgården vid Stockholm. Var den låg exakt är oklart.'], [1517, 1517, 'År 1517 besegrar Sten Sture den yngre en dansk styrka här.'], [1518, A, 'En gammal bebyggelse norr om Djurgården vid Stockholm. År 1517 besegrade Sten Sture den yngre en dansk styrka här.']],
+    'Vädla': [[0, 1516, 'En gammal bebyggelse vid dagens Norra Djurgården i Stockholm. Var den låg exakt är oklart.'], [1517, 1517, 'År 1517 besegrar Sten Sture den yngre en dansk styrka här.'], [1518, A, 'En gammal bebyggelse vid dagens Norra Djurgården i Stockholm. År 1517 besegrade Sten Sture den yngre en dansk styrka här.']],
     'Getaryggen': [[0, 1567.83, 'En höjd vid Västra Jära, 13 kilometer väster om Jönköping, nära Nissastigen.'], [1567.84, A, 'En höjd vid Västra Jära väster om Jönköping. Här besegrade Daniel Rantzaus danska här det svenska försvaret den 31 oktober 1567.']],
     'Björkenäs': [[0, 1568, 'En udde strax norr om Kalmar.'], [1569, A, 'En udde strax norr om Kalmar. Skeppsgården här är en av kronans största.']],
     'Dalarö': [[0, 1564.41, 'En skärgårdsort vid stora farleden söderifrån mot Stockholm.'], [1564.42, A, 'En skärgårdsort vid stora farleden söderifrån mot Stockholm. I maj 1564 samlades den svenska flottan här inför sjöslaget vid Öland.']],

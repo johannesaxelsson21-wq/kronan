@@ -10,7 +10,7 @@
   // [id, longitud, latitud, faser]. Fas: [från år, storlek, namn]. Storlek 0 = ingen stad, 1 = by eller marknadsplats, 2 = stad, 3 = stor stad.
   // Namnet gäller från den fasen och framåt (utelämnat = samma som förut). Årtalen är året för stadsrättigheter enligt sv. Wikipedia.
   const ST = 1000;          // stad sedan medeltiden: finns från början
-  // Skylten står annars söder om staden. Sigtunas står norr om den: Stäkets borg ligger strax söder om Sigtuna och skylten hamnade på borgen (2026-11-29).
+  // Skylten står annars söder om staden. Sigtunas står norr om den: Stäkets borg låg på kartan strax söder om Sigtuna och skylten hamnade på borgen (2026-11-29; borgen står sedan 2026-12-02 där den låg, vid Stäksundet).
   const NORR = { sigtuna: 1 };
   const STADER = [
     // Svealand
@@ -431,13 +431,14 @@
   }
   // Spelets stora städer (Tomt.plan i bygge.js frågar här): gatorna längs ån för städer vid en å, och slingrande gator i medeltida städer.
   // Planlagda städer (rutnät i STAD) behåller sina raka kvarter.
-  // Slottets och domkyrkans lägen i spelets stora städer, i tomtens enheter (x österut, z söderut, staden är ungefär 4,5 i radie).
+  // Slottets och domkyrkans lägen i spelets stora städer, i tomtens enheter (x österut, z söderut, staden är ungefär 4,5 i radie; Stockholm ungefär 3,8 sedan staden ritas mindre 2026-12-02).
   // Uppsala: domkyrkan och slottet väster om Fyrisån, slottet söder om domkyrkan på åsen, staden öster om ån. Stockholm: slottet på Stadsholmens norra del,
-  // Storkyrkan strax söder om det. Västerås: slottet i söder vid Mälaren, domkyrkan i norr. Kalmar: slottet söder om staden. Viborg: slottet på holmen i väster.
+  // i nordost vid stadsmuren, med Norrström och Saltsjön strax utanför (sedan staden ritas mindre och står på Stadsholmen, 2026-12-02; gatorna norrut
+  // går genom resten av norra delen), Storkyrkan sydväst om det. Västerås: slottet i söder vid Mälaren, domkyrkan i norr. Kalmar: slottet söder om staden. Viborg: slottet på holmen i väster.
   // Reval: Domberget med slottet i väster, nedre staden österut. Narva: slottet vid ån i öster. (sv. Wikipedia om städerna och slotten; avstånden är förenklade.)
   // Åbo: slottet "ligger vid Aura ås mynning" (sv. Wikipedia, Åbo slott), alltså mot havet i söder och sydväst, och domkyrkan uppströms i staden (Johannes
   // 2026-11-29: garnisonen vid slottet syntes inte bakom kyrkan). Åbo är en bygd i spelet; bygge.js läser läget där också.
-  const LAGE = { uppsala: { dom: [-1.7, -0.3], borg: [-2.0, 1.7] }, stockholm: { borg: [0.64, -3.65], dom: [2.4, -0.7] }, vasteras: { borg: [0.4, 2.1], dom: [-0.4, -1.9] },
+  const LAGE = { uppsala: { dom: [-1.7, -0.3], borg: [-2.0, 1.7] }, stockholm: { borg: [2.85, -2.0], dom: [1.5, -0.45] }, vasteras: { borg: [0.4, 2.1], dom: [-0.4, -1.9] },
     kalmar: { borg: [0.3, 2.3] }, viborg: { borg: [-2.3, -0.6] }, reval: { borg: [-2.4, 0.2] }, narva: { borg: [2.2, 0.2] }, abo: { borg: [-1.2, 2.5], dom: [1.0, -1.5] } };
   V.Stadsplan = function (id, p) {
     const d = STAD[id]; if (!d) return null;

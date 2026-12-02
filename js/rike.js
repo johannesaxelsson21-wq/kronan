@@ -13,6 +13,21 @@
   const HAMN = { riga: 1, goteborg: 1, danzig: 1, narva: 1, reval: 1, visby: 1, varberg: 1, halmstad: 1, nykoping: 1, stockholm: 1, kalmar: 1, abo: 1, helsingfors: 1, viborg: 1, soderkoping: 1, lubeck: 1, malmo: 1, kopenhamn: 1, gavle: 1, alvsborg: 1, stegeborg: 1, vasteras: 0 };
   const TILL_SJOSS = { bornholm: 1, ostersjon: 1, finskaviken: 1, olandsudde: 1 };
   const RADIE = { bygd: 5.2, gruva: 5.6, stad: 6.4, slott: 5.6 };
+  // Stockholm ritas mindre än en vanlig stor stad (Johannes valde det 2026-12-02, tråden om kartans geografi): staden var Stadsholmen med små malmar
+  // omkring, och som stor stad räckte muren över Mälaren och Saltsjön och ända ut till Stäket. Nu står staden i sundet mellan sjön och havet.
+  const RADIE_ORT = { stockholm: 0.75 };
+  const radie = b => RADIE[b.slag] * (b.stor ? 1.35 : 1) * (RADIE_ORT[b.id] || 1);
+  // Platser som låg alldeles intill en stad (1–11 km från Stadsholmen). Staden ritas ändå många gånger större än den var, så de läggs precis utanför
+  // muren, åt det håll de ligger från stadens mitt (Johannes valde det 2026-12-02). Talet är hur långt utanför muren, i världens mått.
+  const MITT = { stockholm: [18.0709, 59.3251] };          // Stadsholmen (sv. Wikipedia): där staden står, och därifrån räknas riktningen till platserna utanför
+  // Ett tredje tal är riktningen i grader (0 norr, 90 öster) där källorna inte ger en punkt: Vädla. Slaget stod på Vädla gärde vid dagens Norra Djurgården
+  // (norr om Stadsholmen) och danskarna hade landstigit på Djurgårdslandet (öster om staden), sv. Wikipedia, Slaget vid Vädla. Var Vädla låg exakt är
+  // oklart, så slaget läggs mitt emellan, nordost om staden och vid vattnet, där danskarna kommer i land från skeppen.
+  const UTANFOR = { brunkeberg: ['stockholm', 2.0], vadla: ['stockholm', 3.2, 45], brannkyrka: ['stockholm', 1.4], drottningholm: ['stockholm', 1.2] };
+  // Platser som står precis där de låg, också vid stranden (rike.js flyttar annars en plats en bit från vattnet): Stäkets borg vid Stäksundet.
+  const EXAKT = { staket: 1 };
+  // Platser alldeles utanför en stad, där stadens hus inte får stå (bygge.js Tomt): de ovan och Stäket.
+  const GRANNAR = { stockholm: Object.keys(UTANFOR).filter(id => UTANFOR[id][0] === 'stockholm').concat(['staket']) };
 
   const P = {};          // plats-id → { x, z, hav: {x,z} }
   const edges = {};      // 'a|b' → [[x,z], ...]
@@ -28,13 +43,21 @@
   function naraLand(x, z, krav) { for (const t of krav) { const p = snap(x, z, (a, b) => Geo.sdAt(a, b) > t[0] && Geo.sdAt(a, b) < t[1] && (t[1] > 50 || Geo.freshAt(a, b) < 0.5), 1.9); if (p) return p; } return snap(x, z, (a, b) => Geo.sdAt(a, b) > krav[0][0]); }
 
   // Närmaste öppna saltvatten, som hamnarna (P[id].hav).
-  const vattnet = (x, z) => snap(x, z, (a, b) => Geo.sdAt(a, b) < -1.2 && Geo.freshAt(a, b) < 0.3);
+  // Är öppet hav långt borta men ett smalt sund nära (Saltsjön vid Stockholm, sunden i skärgården) tas sundet. Kusten kring Stockholm ritas
+  // sedan 2026-12-02 efter de riktiga sunden, och skeppen ska kunna segla in i dem (Johannes ville se danska flottan segla in mot staden).
+  const salt = (t, x, z) => Geo.sdAt(x, z) < t && Geo.freshAt(x, z) < 0.3;
+  const vattnetGammal = (x, z) => snap(x, z, (a, b) => salt(-1.2, a, b));
+  const vattnet = (x, z) => snap(x, z, (a, b) => salt(-1.2, a, b), 4) || snap(x, z, (a, b) => salt(-0.15, a, b), 6) || vattnetGammal(x, z);
+  // Hamnar vid ett smalt sund: bryggorna och ankarplatsen ligger i sundet vid staden, inte ute på öppna havet (Stockholm vid Saltsjön, 2026-12-02).
+  const SUND_HAMN = { stockholm: 8.5 };          // sökradien: Stockholms hamn i Saltsjön utanför den förstorade Stadsholmen (geo.js STAD_HOLMAR)
 
   // ---- kortaste vägen över rutnätet (A*) ------------------------------------------------------
   function astar(x0, z0, x1, z1, sea) {
     const NX = Geo.NX, NZ = Geo.NZ, C = Geo.CELL, G = Geo.G, toI = x => Math.max(0, Math.min(NX - 1, Math.round((x + Geo.W / 2) / C))), toJ = z => Math.max(0, Math.min(NZ - 1, Math.round((z + Geo.H / 2) / C)));
     const si = toI(x0), sj = toJ(z0), ti = toI(x1), tj = toJ(z1), start = sj * NX + si, goal = tj * NX + ti;
-    const pass = sea ? (k => G.sd[k] < -0.7) : (k => G.sd[k] > 0.3);
+    const smalS = sea && G.sd[start] > -0.7, smalG = sea && G.sd[goal] > -0.7;          // börjar eller slutar resan i ett smalt sund (Stockholms hamn i Saltsjön, landstigningen vid Vädla)
+    const nara = k => { const i = k % NX, j = (k - i) / NX; return (smalS && Math.hypot(i - si, j - sj) < 24) || (smalG && Math.hypot(i - ti, j - tj) < 24); };          // de sista milen in i sundet
+    const pass = sea ? (k => G.sd[k] < -0.7 || (G.sd[k] < -0.15 && G.fresh[k] < 0.5 && nara(k))) : (k => G.sd[k] > 0.3);          // till sjöss: öppet vatten, och smala sund där resan börjar eller slutar i ett
     const cost = sea ? (k => 1 + Math.max(0, 2.5 + G.sd[k]) * 1.2) : (k => 1 + Math.max(0, 1.6 - G.sd[k]) * 1.5 + Math.max(0, G.height[k] - 1.5) * 0.8 + (G.rdist[k] < 0.3 ? 2.5 : 0));
     const g = new Float32Array(NX * NZ).fill(1e9), from = new Int32Array(NX * NZ).fill(-1), closed = new Uint8Array(NX * NZ);
     const heap = [], hk = [];          // binär hög med (f, k)
@@ -64,27 +87,38 @@
   function length(pts) { let s = 0; for (let q = 0; q + 1 < pts.length; q++) s += Math.hypot(pts[q + 1][0] - pts[q][0], pts[q + 1][1] - pts[q][1]); return s; }
 
   const R = V.Rike = {
-    P, VAGAR, RADIE, HAMN,
+    P, VAGAR, RADIE, HAMN, radie, GRANNAR,
     // Körs innan marken byggs: lägg ut platserna, jämna till tomterna och räkna ut vägarna.
     init() {
       const G = Geo.G;
       for (const id in D.PLATSER) {
-        const w = Geo.toWorld(D.PLATSER[id][0], D.PLATSER[id][1]); let p;
-        if (TILL_SJOSS[id]) p = snap(w[0], w[1], (x, z) => Geo.sdAt(x, z) < -3);
+        const ll = MITT[id] || D.PLATSER[id], w = Geo.toWorld(ll[0], ll[1]); let p;
+        if (MITT[id]) p = w;          // Stockholm står mitt på Stadsholmen (geo.js STAD_HOLMAR), inte på Norrmalm där data.js punkt ligger
+        else if (TILL_SJOSS[id]) p = snap(w[0], w[1], (x, z) => Geo.sdAt(x, z) < -3);
+        else if (EXAKT[id]) p = snap(w[0], w[1], (x, z) => Geo.sdAt(x, z) > 0.8, 3) || w;
         else if (HAMN[id]) p = naraLand(w[0], w[1], [[1.5, 3.6], [0.7, 3.6]]);
         else p = naraLand(w[0], w[1], [[2.2, 99], [1.3, 99], [0.7, 99]]);
         P[id] = { id, x: p[0], z: p[1] };
-        if (HAMN[id]) { const h = snap(p[0], p[1], (x, z) => Geo.sdAt(x, z) < -1.2 && Geo.freshAt(x, z) < 0.3); P[id].hav = { x: h[0], z: h[1] }; }
+        if (HAMN[id]) { const h = (SUND_HAMN[id] && snap(p[0], p[1], (x, z) => salt(-0.15, x, z), SUND_HAMN[id])) || snap(p[0], p[1], (x, z) => salt(-1.2, x, z)); P[id].hav = { x: h[0], z: h[1] }; }
+      }
+      const bas = {}; D.BASER.forEach(b => bas[b.id] = b);
+      for (const id in UTANFOR) {
+        const st = UTANFOR[id][0], c = P[st], m = MITT[st], b = bas[st]; if (!P[id] || !c || !m || !b) continue;
+        const w0 = Geo.toWorld(m[0], m[1]), w = Geo.toWorld(D.PLATSER[id][0], D.PLATSER[id][1]), L = Math.hypot(w[0] - w0[0], w[1] - w0[1]) || 1, gr = UTANFOR[id][2], dx = gr !== undefined ? Math.sin(gr * Math.PI / 180) : (w[0] - w0[0]) / L, dz = gr !== undefined ? -Math.cos(gr * Math.PI / 180) : (w[1] - w0[1]) / L;
+        const Rw = radie(b) * 0.92, mur = Rw / Math.sqrt(dx * dx + dz * dz / 0.72), ute = (x, z) => Math.sqrt((x - c.x) ** 2 + (z - c.z) ** 2 / 0.72) > Rw + 0.6;
+        const tx = c.x + dx * (mur + UTANFOR[id][1]), tz = c.z + dz * (mur + UTANFOR[id][1]);
+        let q = snap(tx, tz, (x, z) => Geo.sdAt(x, z) > 1.0 && ute(x, z), 3);          // närmaste land där, också nära stranden (Vädla, där danskarna går i land)
+        for (let d = mur + UTANFOR[id][1]; d < mur + UTANFOR[id][1] + 6 && !q; d += 0.3) { const x = c.x + dx * d, z = c.z + dz * d; if (Geo.sdAt(x, z) > 1.0) q = [x, z]; }          // annars ut längs linjen tills det är land
+        if (q) { P[id].x = q[0]; P[id].z = q[1]; }
       }
       // tomterna: plan mark där baserna står
-      const bas = {}; D.BASER.forEach(b => bas[b.id] = b);
       for (const id in P) {
         if (TILL_SJOSS[id]) continue;
-        const r = bas[id] ? RADIE[bas[id].slag] * (bas[id].stor ? 1.35 : 1) + 1 : 2.6, p = P[id], hc = Math.max(0.16, Math.min(1.4, Geo.heightAt(p.x, p.z)));
+        const r = bas[id] ? radie(bas[id]) + 1 : 2.6, p = P[id], hc = Math.max(0.16, Math.min(1.4, Geo.heightAt(p.x, p.z)));
         const i0 = Math.max(0, Math.floor((p.x - r + Geo.W / 2) / Geo.CELL)), i1 = Math.min(Geo.NX - 1, Math.ceil((p.x + r + Geo.W / 2) / Geo.CELL)), j0 = Math.max(0, Math.floor((p.z - r + Geo.H / 2) / Geo.CELL)), j1 = Math.min(Geo.NZ - 1, Math.ceil((p.z + r + Geo.H / 2) / Geo.CELL));
         for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
           const k = j * Geo.NX + i, d = Math.hypot(-Geo.W / 2 + i * Geo.CELL - p.x, -Geo.H / 2 + j * Geo.CELL - p.z);
-          if (G.sd[k] <= 0.15 && d < 1.1 && G.sd[k] > -1.6) { G.sd[k] = 0.5; G.land[k] = 1; G.fresh[k] = 0; G.height[k] = hc * 0.7; }          // inga pölar mitt på torget
+          if (G.sd[k] <= 0.15 && d < 1.1 && G.sd[k] > -1.6 && !EXAKT[id]) { G.sd[k] = 0.5; G.land[k] = 1; G.fresh[k] = 0; G.height[k] = hc * 0.7; }          // inga pölar mitt på torget
           if (G.sd[k] <= 0.15) continue;
           const f = Geo.smooth(r, r * 0.5, d) * Geo.smooth(0.15, 1.2, G.sd[k]);
           G.height[k] += (hc - G.height[k]) * f; G.forest[k] *= 1 - f * 0.9; G.rock[k] *= 1 - f;
@@ -101,7 +135,7 @@
     clearings() {
       const c = [], bas = {}; D.BASER.forEach(b => bas[b.id] = b);
       // städerna får plats för förstäderna när de växer (Johannes 2026-11-28)
-      for (const id in P) if (!TILL_SJOSS[id]) c.push({ x: P[id].x, z: P[id].z, r: bas[id] ? RADIE[bas[id].slag] * (bas[id].stor ? 1.35 : 1) * (bas[id].slag === 'stad' ? 1.42 : 1) + 0.6 : 2.4 });
+      for (const id in P) if (!TILL_SJOSS[id]) c.push({ x: P[id].x, z: P[id].z, r: bas[id] ? radie(bas[id]) * (bas[id].slag === 'stad' ? 1.42 : 1) + 0.6 : 2.4 });
       return c;
     },
     roads() { const out = []; for (const [a, b] of VAGAR) if (a !== b) out.push(edges[a + '|' + b]); return out; },
@@ -144,7 +178,8 @@
     // Sjövägen mellan två punkter, också till eller från en plats utan hamn: ut till närmaste öppna vatten, över havet och in till platsen.
     seaXY(x0, z0, x1, z1) {
       const key = 'xy:' + [x0, z0, x1, z1].map(v => v.toFixed(2)).join(','); if (edges[key]) return edges[key];
-      const a = vattnet(x0, z0), b = vattnet(x1, z1); let pts = astar(a[0], a[1], b[0], b[1], true);
+      let a = vattnet(x0, z0), b = vattnet(x1, z1), pts = astar(a[0], a[1], b[0], b[1], true);
+      if (pts.length === 2) { a = vattnetGammal(x0, z0); b = vattnetGammal(x1, z1); pts = astar(a[0], a[1], b[0], b[1], true); }          // hittas ingen väg genom sunden: ut till öppet vatten som förut
       if (a[0] !== x0 || a[1] !== z0) pts = [[x0, z0]].concat(pts); if (b[0] !== x1 || b[1] !== z1) pts = pts.concat([[x1, z1]]);
       edges[key] = pts; return pts;
     },

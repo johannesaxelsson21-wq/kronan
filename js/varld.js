@@ -1235,6 +1235,10 @@
       let c = null; for (let d = R0; d < R0 + 10 && !c; d += 0.6) { const x = st.x + dx * d, z = st.z + dz * d; if (Geo.sdAt(x, z) > 1.0) c = { x, z }; } if (!c) return null;
       const vatten = (x, z) => Geo.sdAt(x, z) < -0.9; let best = null;
       for (let r = 1.5; r <= 9 && !best; r += 0.5) for (let k = 0; k < 24 && !best; k++) { const a = k / 24 * 6.2832, ux = Math.sin(a), uz = Math.cos(a), wx = c.x + ux * r, wz = c.z + uz * r; if (!vatten(wx, wz)) continue; let fri = true; for (let q = 0.5; q <= 14 && fri; q += 0.7) fri = vatten(wx + ux * q, wz + uz * q); if (fri) best = { wx, wz, ux, uz, r }; }
+      if (!best) {          // inget öppet hav nära (Stockholm vid Saltsjön sedan 2026-12-02): skeppen ankrar där sunden är så breda att alla fyra får plats på vattnet
+        const salt = (x, z) => Geo.sdAt(x, z) < -0.1 && Geo.freshAt(x, z) < 0.3, plats = (wx, wz, ux, uz) => { for (let k = 0; k < 4; k++) if (!salt(wx + ux * (0.6 + (k % 2) * 1.4) - uz * (k - 1.5) * 1.9, wz + uz * (0.6 + (k % 2) * 1.4) + ux * (k - 1.5) * 1.9)) return false; return true; };
+        for (let r = 1.5; r <= 12 && !best; r += 0.5) for (let k = 0; k < 24 && !best; k++) { const a = k / 24 * 6.2832, ux = Math.sin(a), uz = Math.cos(a), wx = c.x + ux * r, wz = c.z + uz * r; if (salt(wx, wz) && plats(wx, wz, ux, uz)) best = { wx, wz, ux, uz, r }; }
+      }
       if (!best) return null; return (W._sod = { c, best, w: { x: best.wx, z: best.wz } });
     },
     _flottaStart(u) {
@@ -1339,7 +1343,7 @@
         bast = { x: N.x - dx * 0.6, z: N.z - dz * 0.6, ang: Math.atan2(dx, dz) }; vis.isVag = [[sy.x, sy.z], [S2.x, S2.z], [M.x, M.z], [N.x + dx * 1.2, N.z + dz * 1.2]];          // från lägret på södra stranden, där hären väntade på kartan (levande.js 'asundenS')
       }
       if (u.tillSkepp) {          // fienden har gått i land från sina skepp: de står med stranden i ryggen och hären kommer inifrån land (Vädla 1517, Johannes 2026-11-30)
-        const hav = (x, z) => Geo.sdAt(x, z) < -0.9;
+        const hav = (x, z) => Geo.sdAt(x, z) < -0.15 && Geo.freshAt(x, z) < 0.3;          // också ett smalt sund (Vädla vid Stockholm sedan 2026-12-02; förut bara öppet hav, sd < -0,9)
         for (let r = 0; r <= 14 && !bast; r += 0.5) for (let k = 0; k < (r ? 16 : 1) && !bast; k++) { const x = end.x + Math.sin(k * Math.PI / 8) * r, z = end.z + Math.cos(k * Math.PI / 8) * r;
           for (let j = 0; j < 24 && !bast; j++) { const ang = j * Math.PI / 12, fx = Math.sin(ang), fz = Math.cos(ang); let v = false; for (let d = fram + 0.8; d <= fram + 4 && !v; d += 0.4) v = hav(x + fx * d, z + fz * d); if (v && fritt(x, z, ang)) bast = { x, z, ang }; } }
       }

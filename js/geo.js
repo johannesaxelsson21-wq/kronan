@@ -776,9 +776,26 @@
   const KUST_RUTOR = [
     { i0: 13, j0: 288, rader: ['111111111', '111111111', '111011111', '110000111', '110001111', '100001111', '000101110', '001111100', '000101100'] }
   ];
+  // Större områden där Natural Earth och rutnätet tappade sund och vikar (Johannes 2026-12-02: "Stäket låg fel länge ... så kolla geografin noga";
+  // rapporten "Kartans geografi mot 1500-talet"). Varje nod fick andelen vatten i sin ruta ur OpenStreetMap: havet efter kustlinjen (natural=coastline)
+  // och sjöarna efter sina egna konturer (Mälaren: relationen Mälaren, med alla öar), hämtade 2026-12-02. En nod är vatten om minst 45 % av rutan
+  // är vatten (havet stod högre 1520, före landhöjningen, så hellre lite mer vatten än lite mindre). Sund som är smalare än en ruta (2,2 km) har sedan
+  // fått en rad vattennoder längs det verkliga vattnet (den väg genom rutorna som har mest vatten), så att Saltsjön går ut till havet, Södertäljeviken
+  // når Södertälje, Riddarfjärden når Stockholm och fjärdarna i Mälaren och skärgården hänger ihop. Södertälje står på näset mellan Mälaren och
+  // havet (kanalen grävdes först 1819). rle: h = hav, m = land, j = sjö, talet efter = hur många i rad; raderna (|) går från norr.
+  const KUST_OMR = [
+    // Stockholm, skärgården och östra Mälaren, 16,87–19,33 Ö, 60,45–58,75 N: Saltsjön, Lidingö och Värmdö, Ekoln, Görväln vid Stäket, Södertäljeviken
+    { i0: 184, j0: 77, rle: 'm33h7m3h22|m34h6m2h23|m35h5m2h23|m37h3m3h22|m36h5m2h22|m36hm2h4m2h20|m42hm2h20|m42h2m2h19|m43h2m2h18|m44h3mh17|m46h19|m46h19|m44h21|m44h5mh15|m43h6m2h14|m44h5mh15|m44hm6h14|m51h14|m51h14|m51h14|m52h13|m52h13|m52h13|m53h12|m53h12|m53h12|m54h11|m53h12|m54hm2h8|m54hm3h7|m54h2m2h7|m58hmh5|m56hmhmh5|m56h9|m20jm30h9mh4|m19j2m28h3m6h7|m18j3m37hmh5|m17j2mjm37h7|m17jm2jm32h12|m20jm32h12|m19j2m33h11|m51h2m2h10|m50h2m3h10|m13jm8j2m25h2m3h11|m5jm7j2m8j2m23h4mh12|m5j2m7jm9j2m21h18|m6jm7j2m9jm18h2m2h2mh14|mj7m7j3m7jm17h2m3h17|jmjm2j5m5j2m7jm17h2m3h18|j3m5j2m5j3mj2m3jm17hm3h3mh15|mj2m3j8mj4mj2mj2m16h2m3hm3h15|m2jm2j3mj4mj8mj2m13h6m5h16|m5jm3jmj9mj3m9hm5h5m4h4m2h11|m3jmj2m5j4mjm5jm9hm4h3m2h3m4h2mhmh10|jm2j2mjm5j4m7jm8h4m2hm5h3m4h3mh10|jm3j3m4j5m2jm5jm7hm2h5m5h9mh10|m11j6mj2m4j2m9h2m12h4mh11|m12j10m2jm4j2m2h3m13h16|m11j2mj6mj2mjm2j3m2h2m4hm10h16|m11j2m3j5m2j5m10hm9h2mh2mh11|m12j2m3j7m2jm11hm9hm2h14|m10j4m5jm17h4m6h2m2h14|m38h4m4h3m2h14|m38hmh9mh15|m40h7m2h16|m20h2m18h7mh17|m21hm20h6mh16|m21hm19h24|m21hm16h27|m21hmhm11hm2h3m2h22|m21hmhm10h2mh3m2h23|m21h3m9h7m2h23|m22hm8h3mh4m2h2mh21|m22hm8h2m2h4m2h24|m22h2m6h2m3h30|m22h2m10h31|m22hm8h7mh26|m19h2mhm8h5m2h27|m19h2mhm6h5m3h28|m20h4m5h36|m19h5mhm3h36|m16hm2h7m2h37|m16h2mh6m3h37|m17h8m2h38|m16h9mh39|m17h48|m16h49|m6hm10h48' }
+  ];
+  // Stadsholmen: Stockholm innanför murarna var bara Stadsholmen, ungefär 700 x 600 m, men staden ritas mycket större än så (rike.js RADIE).
+  // Då ritas holmen lika mycket större: land innanför murarna, med Mälaren i väster, Saltsjön i nordost och Norrström runt norra sidan
+  // (EGNA_ALVAR), mellan staden och Norrmalm (2026-12-02: med de riktiga sunden stod torget i vattnet). rx, rz: halvaxlarna i världsenheter,
+  // lite utanför stadsmuren (rike.js: Stockholms mur har radien 5,96 och 5,06).
+  const STAD_HOLMAR = [{ ll: [18.0709, 59.3251], rx: 7.2, rz: 6.3 }];
+  const KUST = KUST_RUTOR.concat(KUST_OMR.map(o => ({ i0: o.i0, j0: o.j0, rader: o.rle.split('|').map(r => r.replace(/([hmj])(\d*)/g, (m, c, n) => ({ h: '0', m: '1', j: '2' })[c].repeat(n ? +n : 1))) })));
   // Älvar som Natural Earth inte har med
   const EGNA_ALVAR = [
-    { name: 'Norrström', w: 0.5, p: [18.03,59.33, 18.07,59.335, 18.12,59.33] },
+    { name: 'Norrström', w: 0.5, p: [17.677,59.3126, 17.7384,59.3251, 17.7584,59.3751, 17.8162,59.4191, 17.9046,59.4518, 18.0132,59.4691, 18.1286,59.4691, 18.2372,59.4518, 18.3256,59.4191, 18.3862,59.4251] },          // 2026-12-02: runt norra sidan av den förstorade Stadsholmen (STAD_HOLMAR), från Mälaren till Saltsjön, som den rann norr om Stadsholmen
     // Göta älvs mynning: älven tog slut före Klippan och kartans kust ligger längre ut än den verkliga (skärgården är land här), så
     // Älvsborg, rikets hamn mot väster, stod 13 km från havet. Mynningen förbi Klippan och Kyrkogårdsholmen ut till kartans kust (2026-11-29).
     { name: 'Göta älv', w: 0.5, p: [11.924,57.703, 11.907,57.697, 11.858,57.689, 11.80,57.68, 11.75,57.67, 11.70,57.66, 11.64,57.645, 11.59,57.64] },
@@ -997,13 +1014,17 @@
     const land = new Uint8Array(NX * NZ);
     for (const p of NE_LAND) fillPoly(land, p, 1);
     for (const p of NE_HAL) fillPoly(land, p, 0);
-    for (const r of KUST_RUTOR) r.rader.forEach((s, dj) => { for (let di = 0; di < s.length; di++) land[(r.j0 + dj) * NX + r.i0 + di] = s[di] === '1' ? 1 : 0; });          // kusten efter OpenStreetMap där Natural Earth är för grov
     const lake0 = new Uint8Array(NX * NZ);
     for (const p of sjoarna()) { fillPoly(land, p, 0); fillPoly(lake0, p, 1); }          // utan 1900-talets dammsjöar
     for (const p of NE_SJOO.concat(EGNA_OAR)) { fillPoly(land, p, 1); fillPoly(lake0, p, 0); }          // öarna i sjöarna
     // Kartan visar 1520, inte i dag (Johannes 2026-11-28): havet låg högre före landhöjningen, och Hjälmaren, Tåkern och Hornborgasjön var inte sänkta
     for (let q = 0; q + 1 < HAV_1520.length; q += 2) for (let k = HAV_1520[q]; k < HAV_1520[q] + HAV_1520[q + 1]; k++) land[k] = 0;
     for (let q = 0; q + 1 < SJO_1520.length; q += 2) for (let k = SJO_1520[q]; k < SJO_1520[q] + SJO_1520[q + 1]; k++) { land[k] = 0; lake0[k] = 1; }
+    // kusten och sjöarna efter OpenStreetMap där Natural Earth är för grov (KUST_RUTOR, KUST_OMR): de gäller före allt annat här, och där läggs inget brus till
+    const fast = new Uint8Array(NX * NZ);
+    for (const r of KUST) r.rader.forEach((s, dj) => { for (let di = 0; di < s.length; di++) { const k = (r.j0 + dj) * NX + r.i0 + di; land[k] = s[di] === '1' ? 1 : 0; lake0[k] = s[di] === '2' ? 1 : 0; fast[k] = 1; } });
+    const holme = f => { for (const o of STAD_HOLMAR) { const c = toWorld(o.ll[0], o.ll[1]); for (let j = Math.floor((c[1] - o.rz + H / 2) / CELL); j <= Math.ceil((c[1] + o.rz + H / 2) / CELL); j++) for (let i = Math.floor((c[0] - o.rx + W / 2) / CELL); i <= Math.ceil((c[0] + o.rx + W / 2) / CELL); i++) { const x = -W / 2 + i * CELL - c[0], z = -H / 2 + j * CELL - c[1]; const e = Math.sqrt(x * x / (o.rx * o.rx) + z * z / (o.rz * o.rz)); if (e < 1) f(j * NX + i, e); } } };
+    holme(k => { land[k] = 1; lake0[k] = 0; fast[k] = 1; });          // Stadsholmen (STAD_HOLMAR)
     const oRiktig = new Uint8Array(NX * NZ); for (const p of EGNA_OAR) fillPoly(oRiktig, p, 1);          // de små öarna ska inte jämnas bort
     const sjoRiktig = new Uint8Array(lake0);          // de riktiga sjöarna, så att smala vikar (Siljan vid Leksand) inte jämnas bort nedan
 
@@ -1011,6 +1032,7 @@
     let sd = signedDist(land);
     for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
       const k = j * NX + i, x = -W / 2 + i * CELL, z = -H / 2 + j * CELL, ll = toLonLat(x, z);
+      if (fast[k]) continue;          // kusten efter OpenStreetMap: inga påhittade öar och skär
       const ark = Math.min(1.4, blob(SKARGARD, ll[0], ll[1]));
       let n = (fbm(x * 0.085, z * 0.085, 4, 11) - 0.5) * 0.5 + (fbm(x * 0.17, z * 0.17, 3, 23) - 0.5) * (0.35 + 2.6 * ark);          // kusten är riktig (Natural Earth): bara lite brus
       if (ark > 0.05 && sd[k] < 0) n += ark * Math.max(0, fbm(x * 0.2, z * 0.2, 2, 5) - 0.5) * 34 * smooth(-11, -1, sd[k]);   // öar och skär
@@ -1019,7 +1041,7 @@
     // 2. småsjöar i skogsbygderna
     sd = signedDist(land);
     for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
-      const k = j * NX + i; if (sd[k] < 2.2) continue;
+      const k = j * NX + i; if (sd[k] < 2.2 || fast[k]) continue;          // inga påhittade tjärnar där kartan följer OpenStreetMap
       const x = -W / 2 + i * CELL, z = -H / 2 + j * CELL, ll = toLonLat(x, z);
       let dens = 0.015 + 0.1 * smooth(60.6, 62, ll[1]) * smooth(21.5, 24, ll[0]) + 0.1 * Math.exp(-(Math.pow((ll[0] - 27) * 0.5, 2) + Math.pow(ll[1] - 61.6, 2)) / 2.2)
         + 0.045 * Math.exp(-(Math.pow((ll[0] - 15) * 0.5, 2) + Math.pow(ll[1] - 57.3, 2)) / 1.2) + 0.035 * Math.exp(-(Math.pow((ll[0] - 14.8) * 0.5, 2) + Math.pow(ll[1] - 60.2, 2)) / 1.0)
@@ -1041,7 +1063,8 @@
     }
     for (let k = 0; k < land.length; k++) if (sjoRiktig[k] && land[k]) { land[k] = 0; sd[k] = -0.35; }
     for (let k = 0; k < land.length; k++) if (oRiktig[k] && !land[k]) { land[k] = 1; sd[k] = 0.45; }
-    for (const r of KUST_RUTOR) r.rader.forEach((s, dj) => { for (let di = 0; di < s.length; di++) { const k = (r.j0 + dj) * NX + r.i0 + di; if (s[di] === '1') { if (!land[k]) { land[k] = 1; sd[k] = 0.45; } } else if (land[k]) { land[k] = 0; sd[k] = -0.35; } } });          // och den står kvar efter utjämningen
+    for (const r of KUST) r.rader.forEach((s, dj) => { for (let di = 0; di < s.length; di++) { const k = (r.j0 + dj) * NX + r.i0 + di; if (s[di] === '1') { if (!land[k]) { land[k] = 1; sd[k] = 0.45; } } else if (land[k]) { land[k] = 0; sd[k] = -0.35; } } });          // och den står kvar efter utjämningen
+    holme((k, e) => { land[k] = 1; sd[k] = Math.max(sd[k], 0.45, (1 - e) * 5); });          // också där KUST_OMR har ett sund: holmen är land hela vägen in
 
     // 3. vad är sjö och vad är hav: allt vatten som inte når kartans kant är sött
     const fresh = new Uint8Array(NX * NZ), seen = new Uint8Array(NX * NZ), stack = [];

@@ -45,7 +45,7 @@
       { id: 'gardar', nar: () => G.husFinns0('gardar'), text: 'Kring Nyköping kan det bli fler gårdar. Då ger bönderna där fler män.' },
       { id: 'nykHamn', nar: () => G.husFinns0('nykHamn'), text: 'Nyköping har en hamn vid åmynningen, och handeln där ger dig mark. Under Nyköpings flik kan hamnen byggas ut.' },
       { id: 'marknad', nar: () => S.t > 60 && S.nasta >= 2, text: 'Ibland är det marknadsdag i en stad. Då står en gyllene knapp över staden: tryck på den.' },
-      { id: 'ladugard', nar: () => S.nasta >= 5, text: 'Kronan har en gård vid Vädla norr om staden, Kungsladugården. Den föder ditt folk och dina hästar, så armén rymmer en fjärdedel fler.' },
+      { id: 'ladugard', nar: () => S.nasta >= 5, text: 'Kronan har en gård vid Vädla utanför staden, Kungsladugården. Den föder ditt folk och dina hästar, så armén rymmer en fjärdedel fler.' },
       { id: 'disting', nar: () => G.husFinns0('disting'), text: 'Uppsala har en stor marknad i februari, Distingen. Under Uppsalas flik kan den byggas ut.' },
       { id: 'torn', nar: () => G.byggnader0().some(b => b.id === 'torn'), text: 'Stockholms mur kan få nya torn. De ger fler män och skjuter när staden belägras.' },
     ],

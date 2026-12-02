@@ -198,7 +198,9 @@
   }
   async function blodbad() {
     const p = R.P.stockholm, K = B.K, st = V.Varld.tomt && V.Varld.tomt.stockholm, T = st && st.plan ? st.plan().torg : { x: 0, z: 0.2 }, tx = p.x + T.x * K, tz = p.z + T.z * K;
-    const fri = (x, z) => (!V.Hinder || V.Hinder.bra(x, z, 0.15)) && Geo.sdAt(x, z) > 0.3 && Geo.riverAt(x, z) > 0.4, stall = (x, z, slag, o) => { if (!fri(x, z)) return null; const u = Folk.add(x, z, slag, o); temp.push(u); return u; };
+    const fri = (x, z) => (!V.Hinder || V.Hinder.bra(x, z, 0.15)) && Geo.sdAt(x, z) > 0.3 && Geo.riverAt(x, z) > 0.4, stall = (x, z, slag, o) => { const q = ledig(x, z); if (!q) return null; const u = Folk.add(q.x, q.z, slag, o); temp.push(u); return u; };
+    // står ett hus på platsen tar gubben närmaste lediga plats intill (högst 0,6 bort), inte på någon annan: i den mindre staden (2026-12-02) står husen tätt kring torget
+    const ledig = (x, z) => { for (let r = 0; r < 0.62; r += 0.12) for (let k = 0, n = r ? 8 : 1; k < n; k++) { const a = k / n * Math.PI * 2 + r, qx = x + Math.cos(a) * r, qz = z + Math.sin(a) * r; if (fri(qx, qz) && temp.every(u => Math.hypot(u.x - qx, u.z - qz) > 0.26) && !(KR && KR.g.visible && (Math.hypot(kung.x - qx, kung.z - qz) < 0.3 || Math.hypot(ark.x - qx, ark.z - qz) < 0.3))) return { x: qx, z: qz }; } return null; };
     if (!KR) KR = figur('kristian'); if (!TR) TR = figur('trolle');
     const nara = (x, z) => { for (let r = 0; r < 2; r += 0.1) for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, qx = x + Math.cos(a) * r, qz = z + Math.sin(a) * r; if (fri(qx, qz)) return { x: qx, z: qz }; } return { x, z }; }, kung = nara(tx - 0.15, tz - 0.55), ark = nara(kung.x + 1.0, kung.z - 0.05), sta = (e, q, ang) => hooks.push(dt => e.place(q.x, q.z, ang, 0, tid, dt, false, true));
     const ta = () => { KR.g.visible = false; TR.g.visible = false; };
@@ -214,7 +216,11 @@
       await vanta(8); text('Kungen har lovat nåd för allt som har skett mot honom. Festen på slottet pågår i tre dagar.'); await vanta(8);
       // ---- slottet, 7 november ----
       UI.film.svart(1, 0.8); await vanta(0.9); hooks = []; rensa(); ta();
-      const bp = st && st.borgPos || [2.6, -2.2], kx = p.x + bp[0] * K, kz = p.z + (bp[1] + 2.5) * K;          // framför slottet (bygge.js lägger borgen i stadens norra del)
+      // framför slottet, söder om porten. Husen står tätt i den mindre staden (2026-12-02), så gästerna och vakterna ställs där flest av dem får plats:
+      // rakt söder om slottet som förut, eller lite åt sidan
+      const bp = st && st.borgPos || [2.6, -2.2], plats8 = (x, z) => { let n = 0; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; n += (fri(x - 0.6 + (i % 4) * 0.36, z + 0.45 + Math.floor(i / 4) * 0.38) ? 2 : 0) + (fri(x - 0.06 + Math.cos(a) * 2.6, z + 0.64 + Math.sin(a) * 1.9) ? 1 : 0); } return n; };
+      let kx = p.x + bp[0] * K, kz = p.z + (bp[1] + 2.5) * K, bast = plats8(kx, kz);
+      for (const [dx, dz] of [[-1, 2.5], [1, 2.5], [0, 3.2], [-1.6, 2.2], [1.6, 2.2], [-1, 3.2], [1, 3.2], [0, 2.0]]) { const x = p.x + (bp[0] + dx) * K, z = p.z + (bp[1] + dz) * K, n = plats8(x, z); if (n > bast) { bast = n; kx = x; kz = z; } }
       const gaster = []; for (let i = 0; i < 8; i++) { const u = stall(kx - 0.6 + (i % 4) * 0.36, kz + 0.45 + Math.floor(i / 4) * 0.38, 'borgare', i < 4 ? { col: '#2f4f8a', ang: 0.2 } : { ang: 0.2 }); if (u) gaster.push(u); }
       const vakt = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, u = stall(kx - 0.06 + Math.cos(a) * 2.6, kz + 0.64 + Math.sin(a) * 1.9, 'dansk', { pike: true, ang: Math.atan2(-Math.cos(a), -Math.sin(a)) }); if (u) vakt.push({ u, a }); }
       hooks.push(dt => vakt.forEach(v => { const r = Math.max(1.2, Math.hypot(v.u.x - kx + 0.06, (v.u.z - kz - 0.64) / 0.73) - dt * 0.35); const nx = kx - 0.06 + Math.cos(v.a) * r, nz = kz + 0.64 + Math.sin(v.a) * r * 0.73; if (fri(nx, nz)) { v.u.x = nx; v.u.z = nz; } }));          // vakterna sluter sig runt gästerna
@@ -270,7 +276,7 @@
       I.tar = null;
       // ---- Södermalm, 10 november ----
       UI.film.svart(1, 0.8); await vanta(0.9); hooks = []; rensa();
-      const so = Geo.place(18.079, 59.3157), RR = (st && st.R || 8) * K + 1.5; let bx = so.x, bz = so.z;          // Södermalm, där Katarina kyrkogård ligger i dag: på land och utanför staden
+      const so = Geo.place(18.079, 59.3157), RR = (st && st.R || 8) * 1.3 + 0.5; let bx = so.x, bz = so.z;          // Södermalm, där Katarina kyrkogård ligger i dag: på land och strax utanför staden och förstäderna (st.R är i världsenheter; förut * K, 29 km bort)
       for (let k = 0; k < 80 && (Geo.sdAt(bx, bz) < 0.6 || Math.hypot(bx - p.x, bz - p.z) < RR); k++) bz += 0.3;
       for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + 0.4; stall(bx + Math.cos(a) * 1.3, bz + Math.sin(a) * 0.9, 'dansk', { pike: true, ang: Math.atan2(-Math.cos(a), -Math.sin(a)) }); }
       hooks.push(dt => { if (Math.random() < dt * 26) Fx.spawn({ x: bx + (Math.random() - 0.5) * 0.8, y: Geo.groundAt(bx, bz) + 0.2, z: bz + (Math.random() - 0.5) * 0.6, vx: 0.4 + Math.random() * 0.3, vy: 1.0 + Math.random() * 0.6, vz: 0.1, size: 0.22, grow: 0.5, r: 0.12, gr: 0.11, b: 0.1, a: 0.5, max: 4 }); if (Math.random() < dt * 14) Fx.gnista(bx, Geo.groundAt(bx, bz) + 0.15, bz); });

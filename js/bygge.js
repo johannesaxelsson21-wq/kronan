@@ -216,13 +216,15 @@
     constructor(base, p) { this.b = base; this.p = p; this.K = K; this.occ = []; this.vag = [];
       // vägarna in till platsen hålls fria, så blir det gator mellan husen
       // vägen hålls fri ända ut förbi förstäderna, med punkter tätt nog att inget hus hamnar mellan dem (Johannes 2026-11-29: budet gick in i husen)
-      const ut0 = Math.max(9, V.Rike.RADIE[base.slag] * (base.stor ? 1.35 : 1) * 1.35 + 0.5);
+      const R0 = V.Rike.radie ? V.Rike.radie(base) : V.Rike.RADIE[base.slag] * (base.stor ? 1.35 : 1), ut0 = Math.max(9, R0 * 1.35 + 0.5);
       for (const pts0 of (V.Rike.vagarVid ? V.Rike.vagarVid(base.id) : [])) {
         const pts = []; for (let k = 0; k < pts0.length; k++) { if (k) { const a = pts0[k - 1], b = pts0[k], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.45); for (let j = 1; j < n; j++) pts.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); } pts.push(pts0[k]); }
         let last = null; for (const q of pts) { const d = Math.hypot(q[0] - p.x, q[1] - p.z); if (d > ut0) break; if (last && Math.hypot(q[0] - last[0], q[1] - last[1]) < 0.4) continue; last = q; this.occ.push([(q[0] - p.x) / K, (q[1] - p.z) / K, 0.36]); this.vag.push([(q[0] - p.x) / K, (q[1] - p.z) / K]); } }
       for (const h of V.DATA.BYGGNADER) if (h.plats === base.id && !h.niva && h.x !== undefined && h.id !== 'torn') { this.occ.push([h.x, h.z, h.tomt && V.Game && V.Game.s && V.Game.s.varld === (h.varld || 0) ? h.tomt : 0.75]);          // köpta byggnader har sin plats från början (tomt: rådstugan har en tom tomt runt sig att växa på, husniva.js)
         if (h.sikt) for (const q of h.sikt) this.occ.push([h.x + q[0], h.z + q[1], q[2]]); }          // sikt: en fri gång söderut, så att inga hus skymmer byggnaden för kameran (Johannes 2026-11-29)
-      this.rnd = Geo.rng(base.id.length * 7919 + base.id.charCodeAt(0) * 131 + base.id.charCodeAt(1)); this.R = V.Rike.RADIE[base.slag] * (base.stor ? 1.35 : 1); }
+      // inga hus på platserna strax utanför staden (Stäket, Vädla, Brunkeberg och Brännkyrka vid Stockholm, där det står en borg, ett läger eller ett slag)
+      if (V.Rike.P && V.Rike.P[base.id] === p) for (const id of (V.Rike.GRANNAR && V.Rike.GRANNAR[base.id]) || []) { const q = V.Rike.P[id]; if (q) this.occ.push([(q.x - p.x) / K, (q.z - p.z) / K, 2.6 / K]); }
+      this.rnd = Geo.rng(base.id.length * 7919 + base.id.charCodeAt(0) * 131 + base.id.charCodeAt(1)); this.R = R0; }
     ok(x, z, r) {
       const wx = this.p.x + x * K, wz = this.p.z + z * K; if (Geo.sdAt(wx, wz) < 0.45 || Geo.riverAt(wx, wz) < 0.3) return false;
       for (const o of this.occ) if (Math.hypot(o[0] - x, o[1] - z) < o[2] + r) return false; return true;
@@ -472,6 +474,7 @@
     for (let k = 0; k < n; k++) {
       const a0 = k / n * 6.283 + 0.2, a1 = (k + 1) / n * 6.283 + 0.2, x0 = Math.cos(a0) * R, z0 = Math.sin(a0) * R * 0.85, x1 = Math.cos(a1) * R, z1 = Math.sin(a1) * R * 0.85, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
       if (Geo.sdAt(t.p.x + mx * K, t.p.z + mz * K) < 0.5 || (Math.abs(a0 - 1.57) < 0.4)) continue;        // ingen mur i vattnet, och en öppning för porten i söder
+      if (t.borgPos && Math.abs(mx - t.borgPos[0]) < 2.1 && Math.abs(mz - t.borgPos[1]) < 1.6) continue;          // står slottet i muren (Stockholm) är dess egna murar stadsmuren där
       // en port där en väg går in i staden, med ett torn på var sida (Johannes 2026-11-29: budet gick in i muren; vägarna går nu genom portar)
       // Bara själva porten står öppen (ett fritt gap på ungefär 1,0, med ett torn på var sida), resten av muren står kvar (förut föll hela
       // murbiten bort där vägen gick: ett stort hål i Stockholms mur).
