@@ -55,7 +55,7 @@
       { id: 'kristian', namn: 'Kristian II', sort: 'kristian', sok: 'Kristian', kalla: 'sv. Wikipedia, Kristian II och Slaget vid Brännkyrka', stopp: [
         [1512, 1, 'kopenhamn', { mer: 'Kristian är son till kung Hans av Danmark och tronföljare i Danmark och Norge. Han vill ha Sverige tillbaka i unionen.' }],
         [1513, 2.7, 'kopenhamn', { mer: 'Kung Hans är död, och Kristian ska bli kung i Danmark och Norge. Han vill ha Sverige tillbaka i unionen, med sig själv som kung.' }],          // SBL Kristian II: Hans d. 20 febr 1513, Kristian vald sommaren 1513
-        [1518, 6.75, 'stockholm', { sjo: 'danmark', mer: 'Kristian II kommer själv med flotta och här och belägrar Stockholm från midsommar.' }],
+        [1518, 6.75, 'sodermalm', { sjo: 'danmark', mer: 'Kristian II har kommit själv med flotta och här. Han belägrar Stockholm från midsommar, och hans läger ligger på Södermalm.' }],          // Ingen källa sätter honom själv i striden vid Brännkyrka (DBL: hans andel omtvistad), så han stannar i lägret
         [1518, 10.2, 'kopenhamn', { sjo: 'danmark', mer: 'Belägringen har misslyckats. Kristian seglar hem till Köpenhamn med sex svenska gisslan ombord.' }],
         [1520, 5.5, 'stockholm', { sjo: 'danmark', mer: 'Kristian II kommer med sin flotta i slutet av maj, och Stockholm stängs in till lands och sjöss.' }]] },
       { id: 'trolle', namn: 'Gustav Trolle', sort: 'trolle', sok: 'Gustav Trolle', kalla: 'sv. Wikipedia, Gustav Trolle och Almarestäkets borg', stopp: [
@@ -227,7 +227,7 @@
         // SBL och sv. Wikipedia säger inte vart. Vägen till sjöss och dagen de seglar står ingenstans: sjövägen är spelets. Två av fyra skepp: de flesta går hem.
         [1517, 8.1, 'kopenhamn', { sjo: 'danmark', efter: 'sVadla', skepp: 2, paVag: 'Efter Vädla seglar de flesta av skeppen hem till Köpenhamn.', mer: 'De flesta av skeppen från Vädla har kommit hem till Köpenhamn.' }],
         [1518, 6, 'kopenhamn', { mer: 'Kristian II samlar en ny och större här, och leder den själv.' }],
-        [1518, 6.75, 'brannkyrka', { sjo: 'danmark', mer: 'Danskarna har kommit till Stockholm vid midsommar och vill belägra staden.' }],
+        [1518, 6.75, 'sodermalm', { sjo: 'danmark', mer: 'Danskarna har kommit till Stockholm vid midsommar och belägrar staden. Lägret ligger på Södermalm.' }],          // Johannes 2026-12-01: man ska se dem komma med skeppen medan man samlar till Brännkyrka. Lägret först på Norrmalm, sedan Södermalm (sv. Wikipedia); hur de flyttade vet man inte, så här syns bara Södermalm, som i stegets text
         [1518, 10.1, 'kopenhamn', { sjo: 'danmark', mer: 'Efter Brännkyrka seglar hären hem igen.' }],
         [1519, 12, 'halmstad', { sjo: 'danmark', mer: 'En stor här av legoknektar samlas i Halland, under Otto Krumpen.' }],
         [1520, 1.4, 'bogesund', { mer: 'Hären går över gränsen in i Västergötland. Vid Åsunden väntar Sten Stures folk.' }],
@@ -365,6 +365,7 @@
   const dat = s => s[0] + (s[1] - 1) / 12;
   function punkt(id) {
     const R = V.Rike; if (R.P[id]) return { x: R.P[id].x, z: R.P[id].z };
+    if (id === 'sodermalm') { const so = V.Varld && V.Varld.sodermalm && V.Varld.sodermalm(); if (so) return { x: so.c.x, z: so.c.z }; }
     const o = ORT[id]; if (!o) return null; const w = V.Geo.toWorld(o[0], o[1]); return { x: w[0], z: w[1] };
   }
   const platsNamn = id => { const b = D.BASER.find(q => q.id === id); return b ? b.namn : NAMN[id] || (ORT[id] && ORT[id][2]) || ''; };
@@ -374,6 +375,12 @@
     const hamn = id => R.P[id] && (R.P[id].hav || V.Geo.sdAt(R.P[id].x, R.P[id].z) < -0.7);          // en hamn, eller en plats ute på havet
     for (let k = 0; k + 1 < kedja.length; k++) {
       const a = kedja[k], b = kedja[k + 1]; let del;
+      const so = (a === 'sodermalm' || b === 'sodermalm') && V.Varld && V.Varld.sodermalm && V.Varld.sodermalm();
+      if (so && sjo) {          // till och från lägret på Södermalm: sjövägen till Stockholm, men in till ankarplatsen vid lägret i stället för hamnen i staden
+        const ut = a === 'sodermalm', h = ut ? b : a, ph = R.P[h].hav || R.P[h], sp = so.vag || (so.vag = {}), hk = h;
+        if (!sp[hk]) sp[hk] = R.seaXY(ph.x, ph.z, so.w.x, so.w.z); del = [[R.P[h].x, R.P[h].z]].concat(sp[hk], [[so.c.x, so.c.z]]); if (ut) del.reverse();
+        pts = pts.concat(k ? del.slice(1) : del); continue;
+      }
       // Till sjöss till eller från en plats utan hamn (Vädla, Västervik): först ut till öppet vatten, sedan över havet. Förut gick vägen rakt över land,
       // och skeppen syntes inte förrän de var ute på vattnet igen (danskarnas väg till och från Vädla, 2026-12-01).
       if (sjo && R.seaXY && !(hamn(a) && hamn(b))) { const p = punkt(a), q = punkt(b); del = R.seaXY(p.x, p.z, q.x, q.z); if (V.Varld && V.Varld._sjoRunt) try { del = V.Varld._sjoRunt(del); } catch (e) { /* som förut */ } pts = pts.concat(k ? del.slice(1) : del); continue; }

@@ -1201,7 +1201,7 @@
       if (m && !u.typ && /dansk|rantzau/i.test(u.fiende || 'Danskarna')) { const ff = B.flagga('danmark'); ff.scale.setScalar(0.8); scene.add(ff); vis.fana2 = ff; }          // fiendens fana, som faller när slaget är vunnet
       if (u.typ === 'overfall' && m) W._overfallStart(u, pts);
       if (m && u.tillSkepp) W._skeppStart();
-      if (m && u.flottaIn) W._flottaStart();
+      if (m && u.flottaIn) W._flottaStart(u);
       if (m && u.order && u.order.some(o => /kanon/i.test(o.rad || '')) && !u.belagring) W._kanonStart();          // står det kanoner i raderna, så står det kanoner på fältet
     },
     // Fiendens skepp vid stranden bakom deras led (Johannes 2026-11-29: "hit sprang danskarna, till sina skepp, men jag såg inga skepp?"). Närmaste vatten bakom dem.
@@ -1217,14 +1217,22 @@
     },
     // Efter slaget: de som lever går ner till stranden och ombord, sedan seglar skeppen ut.
     // Fiendens flotta kommer in och lägger till vid Södermalm, männen går i land till lägret. Visas en gång före slagets titelkort (main.js slagInled).
-    _flottaStart() {
-      const st = R.P.stockholm, bk = R.P.brannkyrka; if (!st || !bk) return; const L = Math.hypot(bk.x - st.x, bk.z - st.z) || 1, dx = (bk.x - st.x) / L, dz = (bk.z - st.z) / L, R0 = (tomt.stockholm ? tomt.stockholm.R : 8) + 1.5;
-      let c = null; for (let d = R0; d < R0 + 10 && !c; d += 0.6) { const x = st.x + dx * d, z = st.z + dz * d; if (Geo.sdAt(x, z) > 1.0) c = { x, z }; } if (!c) return;          // Södermalm: första fasta mark söder om staden
+    // Södermalm: lägret (c, första fasta mark söder om staden mot Brännkyrka) och där skeppen ankrar (w, öppet vatten utåt). Används också av danska hären på kartan (levande.js).
+    sodermalm() {
+      if (W._sod) return W._sod; const st = R.P.stockholm, bk = R.P.brannkyrka; if (!st || !bk) return null; const L = Math.hypot(bk.x - st.x, bk.z - st.z) || 1, dx = (bk.x - st.x) / L, dz = (bk.z - st.z) / L, R0 = (tomt.stockholm ? tomt.stockholm.R : 8) + 1.5;
+      let c = null; for (let d = R0; d < R0 + 10 && !c; d += 0.6) { const x = st.x + dx * d, z = st.z + dz * d; if (Geo.sdAt(x, z) > 1.0) c = { x, z }; } if (!c) return null;
       const vatten = (x, z) => Geo.sdAt(x, z) < -0.9; let best = null;
       for (let r = 1.5; r <= 9 && !best; r += 0.5) for (let k = 0; k < 24 && !best; k++) { const a = k / 24 * 6.2832, ux = Math.sin(a), uz = Math.cos(a), wx = c.x + ux * r, wz = c.z + uz * r; if (!vatten(wx, wz)) continue; let fri = true; for (let q = 0.5; q <= 14 && fri; q += 0.7) fri = vatten(wx + ux * q, wz + uz * q); if (fri) best = { wx, wz, ux, uz, r }; }
-      if (!best) return; const f = vis.flIn = { c, w: { x: best.wx, z: best.wz }, ux: best.ux, uz: best.uz, strand: { x: c.x + best.ux * (best.r - 0.7), z: c.z + best.uz * (best.r - 0.7) }, t: -1, skepp: [], folk: [] };
+      if (!best) return null; return (W._sod = { c, best, w: { x: best.wx, z: best.wz } });
+    },
+    _flottaStart(u) {
+      const so = W.sodermalm(); if (!so) return; const c = so.c, best = so.best; const f = vis.flIn = { c, w: { x: best.wx, z: best.wz }, ux: best.ux, uz: best.uz, strand: { x: c.x + best.ux * (best.r - 0.7), z: c.z + best.uz * (best.r - 0.7) }, t: -1, skepp: [], folk: [] };
       const px = -best.uz, pz = best.ux; for (let k = 0; k < 4; k++) { const s = V.skepp('danmark'); s.scale.setScalar(2.1); s.userData.ank = [f.w.x + best.ux * (0.6 + (k % 2) * 1.4) + px * (k - 1.5) * 1.9, f.w.z + best.uz * (0.6 + (k % 2) * 1.4) + pz * (k - 1.5) * 1.9]; s.visible = false; scene.add(s); f.skepp.push(s); }
       f.lager = lager(c, 8); f.lager.visible = false; scene.add(f.lager); vis.lagerM = (vis.lagerM || []).concat([f.lager]);
+      if (u && u.flottaIn === 2) {          // flottan har redan kommit på kartan medan man samlade till steget (levande.js, Johannes 2026-12-01: "alla kommer med båten"): skeppen ligger för ankar vid lägret, och hären tågar från lägret ut till slagfältet under inledningen
+        f.t = 11; f.skepp.forEach(s => { const a = s.userData.ank; s.visible = true; s.position.set(a[0], 0.02, a[1]); s.rotation.y = Math.atan2(-f.ux, -f.uz) + Math.PI / 2; }); f.lager.visible = true;
+        const e = R.along(vis.pts, vis.stopS), sl = { x: e.x + Math.sin(e.ang) * 2.6, z: e.z + Math.cos(e.ang) * 2.6 }; vis.isVag = [[c.x, c.z], [c.x + (sl.x - c.x) * 0.4, c.z + (sl.z - c.z) * 0.4], [c.x + (sl.x - c.x) * 0.8, c.z + (sl.z - c.z) * 0.8]];
+      }
     },
     // Fältkanoner på fiendens flanker, riktade mot de egna. De skjuter medan en order om kanonerna gäller (W._kanonSkott).
     _kanonStart() {
