@@ -151,9 +151,10 @@
   // Bara det som källorna säger om orten (docs/orter.md): å eller ö när texten nämner den, borg, kloster, hamn, hytta, kvarnar, murar och kanaler som texten nämner.
   // Allt annat ritas på det vanliga sättet (en gata, eller rutnät för städer som grundas från 1580), utan egna byggnader (Johannes 2026-11-28: "Du får ALDRIG gissa något i detta spelet").
   // f = form (a = vid ån, o = på en ö, kors = där vägar möts), k = kyrka (dom = biskopssäte, tegel), x = det som står vid orten.
-  // ks: 'h' = kyrkan står på högra stranden sett nedströms (annars den vänstra): Halmstad, där S:t Nikolai vid Stora torg står väster om Nissan (sv. Wikipedia, Sankt Nikolai kyrka, Halmstad).
+  // ks: 'h' = kyrkan står på högra stranden sett nedströms (annars den vänstra): Halmstad, där S:t Nikolai vid Stora torg står väster om Nissan (sv. Wikipedia, Sankt Nikolai kyrka, Halmstad),
+  // och Köping, där kyrkan står väster om Köpingsån och staden låg på västra sidan tills "nya staden" växte upp öster om ån efter 1641 (sv. Wikipedia, Köping och Köpings kyrka).
   const STAD = {
-    sigtuna: { k: 'tegel' }, torshalla: { f: 'a' }, koping: { f: 'a' }, oregrund: { x: ['hamn'] }, norrtalje: { x: ['a'] }, vaxholm: { f: 'o', x: ['borg'] },
+    sigtuna: { k: 'tegel' }, torshalla: { f: 'a' }, koping: { f: 'a', ks: 'h' }, oregrund: { x: ['hamn'] }, norrtalje: { x: ['a'] }, vaxholm: { f: 'o', x: ['borg'] },
     eskilstuna: { x: ['a', ['kloster', 1527]] }, avesta: { f: 'a', x: ['hytta'] }, askersund: { x: ['hamn'] }, karlstad: { x: ['a'] }, kristinehamn: { x: ['hamn'] },
     soderhamn: { x: ['hamn'] }, hudiksvall: { x: ['hamn'] }, norrkoping: { f: 'a', x: ['kvarnar'] }, skanninge: { x: [['kloster', 1544]] }, vastervik: { x: [['borg', 1517], ['borg', 1677, 1521]] },
     eksjo: { f: 'kors' }, lidkoping: { f: 'a', x: ['hamn'] }, alingsas: { x: ['a'] }, nyalodose: { f: 'a' }, goteborg: { x: [['kanal', 9999, 1621], ['mur', 9999, 1621]] },
