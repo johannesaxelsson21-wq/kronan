@@ -62,13 +62,28 @@
   // Åbo: skärgården ritas sedan 2026-12-02 efter den riktiga kusten, så närmaste öppna vatten ligger ute i Skärgårdshavet ett par mil sydväst om staden.
   // Hamnen ligger i farvattnet vid Aurajoki, och skeppen går genom sunden söderut som på riktigt, inte västerut runt skärgården.
 
+  // Smala sund som skeppen alltid seglade genom. Öresund vid Helsingör är 4 km brett, smalare än kartans öppna vatten (sd < -0,7), så skeppen mellan
+  // Östersjön och Kattegatt seglade förut runt Själland genom Stora Bält. Men vägen gick genom Öresund (Öresundstullen vid Helsingör från 1429).
+  // Kalmarsund är lika smalt vid Kalmar, och skeppen från norr seglade runt Öland för att nå stadens hamn. (Rapporten om kartans geografi, paket 6, 2026-12-02.)
+  // Rutorna: [väst, syd, öst, nord] i grader.
+  const SUND = [[12.45, 55.93, 12.80, 56.16], [16.28, 56.60, 16.56, 56.83]];          // Öresund vid Helsingör, Kalmarsund vid Kalmar
+  let sundRuta = null;
+  function iSund(k) {
+    if (!sundRuta) {
+      const NX = Geo.NX, NZ = Geo.NZ, C = Geo.CELL, toI = x => Math.max(0, Math.min(NX - 1, Math.round((x + Geo.W / 2) / C))), toJ = z => Math.max(0, Math.min(NZ - 1, Math.round((z + Geo.H / 2) / C)));
+      sundRuta = new Uint8Array(NX * NZ);
+      for (const [v, s, o, n] of SUND) { const a = Geo.toWorld(v, n), b = Geo.toWorld(o, s); for (let j = toJ(a[1]); j <= toJ(b[1]); j++) for (let i = toI(a[0]); i <= toI(b[0]); i++) sundRuta[j * NX + i] = 1; }
+    }
+    return sundRuta[k];
+  }
+
   // ---- kortaste vägen över rutnätet (A*) ------------------------------------------------------
   function astar(x0, z0, x1, z1, sea) {
     const NX = Geo.NX, NZ = Geo.NZ, C = Geo.CELL, G = Geo.G, toI = x => Math.max(0, Math.min(NX - 1, Math.round((x + Geo.W / 2) / C))), toJ = z => Math.max(0, Math.min(NZ - 1, Math.round((z + Geo.H / 2) / C)));
     const si = toI(x0), sj = toJ(z0), ti = toI(x1), tj = toJ(z1), start = sj * NX + si, goal = tj * NX + ti;
     const smalS = sea && G.sd[start] > -0.7, smalG = sea && G.sd[goal] > -0.7;          // börjar eller slutar resan i ett smalt sund (Stockholms hamn i Saltsjön, landstigningen vid Vädla)
     const nara = k => { const i = k % NX, j = (k - i) / NX; return (smalS && Math.hypot(i - si, j - sj) < 24) || (smalG && Math.hypot(i - ti, j - tj) < 24); };          // de sista milen in i sundet
-    const pass = sea ? (k => G.sd[k] < -0.7 || (G.sd[k] < -0.15 && G.fresh[k] < 0.5 && nara(k))) : (k => G.sd[k] > 0.3);          // till sjöss: öppet vatten, och smala sund där resan börjar eller slutar i ett
+    const pass = sea ? (k => G.sd[k] < -0.7 || (G.sd[k] < -0.15 && G.fresh[k] < 0.5 && (nara(k) || iSund(k)))) : (k => G.sd[k] > 0.3);          // till sjöss: öppet vatten, smala sund där resan börjar eller slutar i ett, och Öresund (SUND)
     const cost = sea ? (k => 1 + Math.max(0, 2.5 + G.sd[k]) * 1.2) : (k => 1 + Math.max(0, 1.6 - G.sd[k]) * 1.5 + Math.max(0, G.height[k] - 1.5) * 0.8 + (G.rdist[k] < 0.3 ? 2.5 : 0));
     const g = new Float32Array(NX * NZ).fill(1e9), from = new Int32Array(NX * NZ).fill(-1), closed = new Uint8Array(NX * NZ);
     const heap = [], hk = [];          // binär hög med (f, k)
