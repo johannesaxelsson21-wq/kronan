@@ -28,7 +28,7 @@
         const g = grp[b.id] = new THREE.Group(); g.position.set(p.x, p.y, p.z); g.scale.setScalar(B.K); sc.add(g);
       }
       for (const e of R.roads()) World.Paint.road(e, 0.13);
-      W._forbiRitad = {}; for (const key of (G.s.forbi || [])) { const q = key.split(' ').map(r => r.split(',').map(Number)); if (q.length > 1) { World.Paint.road(q, 0.13); W._forbiRitad[key] = 1; } }          // förbifarterna runt städerna
+      W._forbiRitad = {}; if (!W.FORBIFART) G.s.forbi = []; for (const key of (G.s.forbi || [])) { const q = key.split(' ').map(r => r.split(',').map(Number)); if (q.length > 1) { World.Paint.road(q, 0.13); W._forbiRitad[key] = 1; } }          // förbifarterna runt städerna
       World.Paint.commit();
       V.Levande && V.Levande.init(sc);          // de andra personerna i historien (levande.js)
     },
@@ -417,7 +417,10 @@
       // tätare punkter, så att förbifarten börjar och slutar där vägen når stadens utkant
       const tat = []; for (let k = 0; k < p.length; k++) { if (k) { const a = p[k - 1], b = p[k], n = Math.floor(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.3); for (let j = 1; j < n; j++) tat.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); } tat.push(p[k]); } p = tat;
       const blott = (x, z) => Geo.sdAt(x, z) < 0.3 || (Geo.freshAt && Geo.freshAt(x, z) > 0.5);
-      for (const h of H) {
+      // Förbi en stad går vägen genom staden längs gatan, som landsvägen gjorde på riktigt (in genom tullen, förbi torget och ut), och inte i en
+      // cirkelbåge runt husen (Johannes 2026-12-02, tråden "Gör vägarna till riktiga vägar": "den här långa vägen runt Uppsala är lite konstig").
+      // Gatorna genom spelets orter lägger js/gator.js (R.path), och husen i de små orterna går man runt med Hinder.laga nedan.
+      for (const h of (W.FORBIFART ? H : [])) {
         if (h === hs || h === hm) continue;
         for (let k = 1; k < p.length - 1; k++) {
           if (!inne(p[k], h, h.ytter)) continue;

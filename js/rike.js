@@ -13,6 +13,46 @@
     ['strangnas', 'gripsholm'], ['gripsholm', 'rafsnas'], ['rafsnas', 'strangnas'], ['rafsnas', 'nykoping'], ['gripsholm', 'stockholm'], ['nykoping', 'soderkoping'], ['soderkoping', 'stegeborg'], ['soderkoping', 'vadstena'], ['orebro', 'vadstena'],
     ['soderkoping', 'kisa'], ['kisa', 'virserum'], ['virserum', 'smaland'], ['smaland', 'kalmar'], ['vadstena', 'skara'], ['skara', 'alvsborg'], ['mora', 'oxberg'], ['oxberg', 'evertsberg'], ['evertsberg', 'salen'],
     ['salen', 'lima'], ['gavle', 'halsingland'], ['staket', 'stockholm'], ['vadla', 'stockholm'], ['brannkyrka', 'stockholm'], ['brannkyrka', 'nykoping'], ['vasteras', 'uppsala'], ['kalmar', 'kronoberg'], ['kronoberg', 'halmstad'], ['halmstad', 'mared'], ['mared', 'getaryggen'], ['getaryggen', 'vadstena'], ['halmstad', 'axtorna'], ['axtorna', 'varberg'], ['varberg', 'alvsborg'], ['arboga', 'vasteras'], ['arboga', 'orebro'], ['reval', 'wesenberg'], ['wesenberg', 'narva'], ['reval', 'wenden'], ['viborg', 'kexholm'], ['uppsala', 'orbyhus'], ['soderkoping', 'linkoping'], ['linkoping', 'vadstena'], ['riga', 'kirkholm'], ['vasteras', 'skultuna'], ['orebro', 'filipstad'], ['kalmar', 'ryssby'], ['norrkoping', 'soderkoping'], ['norrkoping', 'nykoping'], ['kivinebb', 'novgorod'], ['skara', 'bogesund'], ['abo', 'helsingfors'], ['helsingfors', 'viborg'], ['viborg', 'kivinebb'], ['lubeck', 'lubeck']];
+  // Vägarna som de gick (Johannes 2026-12-02, tråden "Gör vägarna till riktiga vägar": "de ska vara riktiga vägar, och om de inte finns exakt
+  // så får man gissa efter hur vägarna går nu och anta"). Punkter i longitud och latitud, så att samma väg passar den vanliga kartan och provkartan
+  // i 1,5× (prov15). Vägen börjar och slutar vid platserna där spelet ställer dem (rike.js P): den kapas där den kommer närmast och går sista biten dit.
+  // Där vägen går över vatten på kartan (1500-talets strand) räknas den biten om över land (astar). Övriga vägar räknas som förut.
+  // Ingen källa vi kunnat läsa ger vägarnas exakta läge på 1500-talet. Därför: byarna, kyrkorna och gästgiverierna nedan är belagda platser på
+  // vägen (de flesta från 1600–1700-talens gästgiverier), och mellan dem följer vägen dagens äldre väg (OpenStreetMap/OSRM, 2026-12-02) = ANTAGANDE.
+  //  - Uppsala–Stockholm: söderut förbi Sävja, Alsike (gästgiveri, Hans Högmans väghistoria), Märsta, Rotebro (gästgivargården vid bron över Edsån
+  //    "på Uppsalavägen", Högman), Sollentuna, in mot Norrtull. Antagande: att den medeltida vägen gick samma väg som gästgiverivägen.
+  //  - Uppsala–Gävle: norrut längs Uppsalaåsen (Svartbäcksgatan är "den norra infarten" och går nästan rakt till Björklinge, sv. Wikipedia; åsen
+  //    "ett bra underlag för vägar, forntida som nutida", Upplandsmuseet, Bygd för bönder), Björklinge, Tierp, Mehede (gästgiveri, Högman 1767),
+  //    över Dalälven vid Älvkarleby, längs kusten till Gävle. Antagande: sträckan mellan byarna (dagens gamla E4 / C 600).
+  //  - Uppsala–Västerås: över Enköping (vägen Stockholm–Enköping "och vidare mot Dalarna och Bergslagen" fanns redan på medeltiden, sv. Wikipedia
+  //    Enköpingsvägen), Litslena, sedan längs Mälaren till Västerås. Antagande: sträckan Uppsala–Litslena–Enköping (dagens väg 55).
+  //  - Uppsala–Sala: ANTAGANDE hela vägen, efter dagens väg 72 förbi Läby och Vittinge. Ingen källa om den äldre vägen.
+  //  - Uppsala–Örbyhus: ANTAGANDE hela vägen: samma väg som mot Gävle till norr om Björklinge, sedan österut genom Vendels socken (där Örbyhus
+  //    ligger) till Örbyhus, som dagens vägar går (OSRM 2026-12-02). Vägen över Vattholma blev ett sicksack fram och tillbaka.
+  const VAG_LL = {
+    'uppsala|brunkeberg': [[17.6336, 59.8582], [17.6836, 59.8386], [17.7033, 59.8139], [17.6616, 59.7753], [17.6545, 59.7463], [17.6844, 59.7329], [17.7273, 59.7228], [17.7376, 59.7007], [17.7549, 59.6591], [17.8062, 59.6403], [17.8502, 59.6274], [17.8944, 59.6061], [17.8994, 59.5503], [17.9265, 59.5232], [17.9117, 59.4765], [17.9239, 59.4398], [17.9239, 59.4234], [18.0002, 59.3885], [18.0285, 59.3591], [18.0642, 59.3381]],
+    'gavle|uppsala': [[17.1381, 60.6727], [17.1579, 60.6616], [17.1916, 60.6493], [17.2674, 60.6453], [17.3260, 60.6513], [17.3693, 60.6486], [17.4025, 60.6382], [17.4335, 60.6080], [17.4611, 60.5974], [17.4551, 60.5707], [17.4443, 60.5517], [17.4283, 60.5209], [17.4207, 60.4698], [17.4040, 60.4459], [17.4707, 60.4049], [17.4814, 60.3782], [17.4741, 60.3507], [17.4666, 60.2992], [17.4514, 60.2858], [17.4625, 60.2433], [17.4818, 60.2097], [17.4790, 60.1828], [17.5102, 60.1219], [17.5531, 60.1002], [17.5401, 60.0742], [17.5525, 60.0270], [17.5960, 59.9400], [17.6336, 59.8582]],
+    'vasteras|uppsala': [[16.5413, 59.6125], [16.5816, 59.6114], [16.6171, 59.6068], [16.6782, 59.6237], [16.8108, 59.6223], [16.8859, 59.6399], [16.9451, 59.6391], [16.9852, 59.6490], [17.0516, 59.6439], [17.0779, 59.6356], [17.1455, 59.6462], [17.1708, 59.6531], [17.2301, 59.6607], [17.2676, 59.6635], [17.2792, 59.7160], [17.3092, 59.7426], [17.3517, 59.7509], [17.3825, 59.7638], [17.4560, 59.8057], [17.4890, 59.8175], [17.5285, 59.8398], [17.5926, 59.8541], [17.6336, 59.8582]],
+    'sala|uppsala': [[16.5784, 59.9060], [16.6194, 59.9102], [16.6388, 59.9168], [16.6707, 59.9259], [16.7108, 59.9281], [16.7552, 59.9397], [16.8040, 59.9363], [16.9463, 59.9363], [17.0000, 59.9177], [17.0584, 59.9037], [17.2387, 59.8807], [17.2814, 59.8786], [17.3764, 59.8586], [17.4551, 59.8510], [17.5233, 59.8486], [17.5926, 59.8541], [17.6336, 59.8582]],
+    'uppsala|orbyhus': [[17.6336, 59.8582], [17.5960, 59.9400], [17.5525, 60.0270], [17.5401, 60.0742], [17.5531, 60.1002], [17.5450, 60.1300], [17.5410, 60.1530], [17.5650, 60.1720], [17.6300, 60.1750], [17.6630, 60.1800], [17.6840, 60.1920], [17.7091, 60.2000]]
+  };
+  // Vägen efter punkterna i VAG_LL, från plats a till plats b (null om den inte finns).
+  function vagLL(a, b) {
+    let ll = VAG_LL[a + '|' + b], vand = false; if (!ll) { ll = VAG_LL[b + '|' + a]; vand = true; } if (!ll) return null;
+    let w = ll.map(q => Geo.toWorld(q[0], q[1])); if (vand) w.reverse();
+    const pa = [P[a].x, P[a].z], pb = [P[b].x, P[b].z], nar = q => { let bi = 0, bd = 1e9; w.forEach((r, i) => { const d = Math.hypot(r[0] - q[0], r[1] - q[1]); if (d < bd) { bd = d; bi = i; } }); return bi; };
+    const i0 = nar(pa), i1 = nar(pb); if (i1 <= i0) return null;
+    w = [pa].concat(w.slice(i0, i1 + 1), [pb]);
+    // tätare punkter och mjukare kurvor; går en bit över vatten (1500-talets strand, sjöarna) räknas den om över land
+    const ut = [w[0]], land = (x, z) => Geo.sdAt(x, z) > 0.3;
+    for (let k = 1; k < w.length; k++) {
+      const A = ut[ut.length - 1], B = w[k], L = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.max(1, Math.ceil(L / 0.2)); let torr = true;
+      for (let j = 1; j < n && torr; j++) if (!land(A[0] + (B[0] - A[0]) * j / n, A[1] + (B[1] - A[1]) * j / n)) torr = false;
+      if (torr) ut.push(B); else { const om = astar(A[0], A[1], B[0], B[1], false); for (let j = 1; j < om.length; j++) ut.push(om[j]); }
+    }
+    const fin = []; for (const q of ut) if (!fin.length || Math.hypot(q[0] - fin[fin.length - 1][0], q[1] - fin[fin.length - 1][1]) > 0.05) fin.push(q);
+    return Geo.smoothLine(fin, 0.45, 0).concat([pb]);
+  }
   const HAMN = { riga: 1, goteborg: 1, danzig: 1, narva: 1, reval: 1, visby: 1, varberg: 1, halmstad: 1, nykoping: 1, stockholm: 1, kalmar: 1, abo: 1, helsingfors: 1, viborg: 1, soderkoping: 1, lubeck: 1, malmo: 1, kopenhamn: 1, gavle: 1, alvsborg: 1, stegeborg: 1, vasteras: 0 };
   const TILL_SJOSS = { bornholm: 1, ostersjon: 1, finskaviken: 1, olandsudde: 1 };
   const RADIE = { bygd: 5.2, gruva: 5.6, stad: 6.4, slott: 5.6 };
@@ -113,7 +153,7 @@
   function length(pts) { let s = 0; for (let q = 0; q + 1 < pts.length; q++) s += Math.hypot(pts[q + 1][0] - pts[q][0], pts[q + 1][1] - pts[q][1]); return s; }
 
   const R = V.Rike = {
-    P, VAGAR, RADIE, HAMN, radie, GRANNAR,
+    P, VAGAR, VAG_LL, RADIE, HAMN, radie, GRANNAR,
     // Körs innan marken byggs: lägg ut platserna, jämna till tomterna och räkna ut vägarna.
     init() {
       const G = Geo.G;
@@ -152,7 +192,7 @@
       }
       for (const [a, b] of VAGAR) {
         if (a === b) continue;
-        const pts = astar(P[a].x, P[a].z, P[b].x, P[b].z, false); edges[a + '|' + b] = pts; edges[b + '|' + a] = pts.slice().reverse();
+        const pts = vagLL(a, b) || astar(P[a].x, P[a].z, P[b].x, P[b].z, false); edges[a + '|' + b] = pts; edges[b + '|' + a] = pts.slice().reverse();
         (graph[a] || (graph[a] = [])).push(b); (graph[b] || (graph[b] = [])).push(a);
       }
     },
