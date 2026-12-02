@@ -494,7 +494,7 @@
     if (vid(16.04, 56.25, 0.03) && mellan(1611, 1612)) return INGEN;          // Kristianopel 1611
     if (id === 'ivangorod' || vid(28.6, 59.38, 0.04) || vid(29.03, 59.71, 0.04)) return mellan(1582, 1590) ? SV : Y < 1478 ? INGEN : Y < 1581 ? RY : Y < 1596 ? INGEN : Y < 1611 ? RY : INGEN;          // Ivangorod, Jama, Koporje: svenska från hösten 1581; 1590–1595 står inte säkert i källan
     if (vid(28.19, 59.38, 0.04)) return Y < 1559 ? INGEN : Y < DAG(1581, 9, 7) ? RYO : SV;          // Narva: ryskt från 1558, svenskt 6 september 1581
-    if (vid(24.75, 59.44, 0.06)) return Y < 1562 ? INGEN : SV;          // Reval: svenskt från 1561
+    if (vid(24.75, 59.44, 0.06)) return Y < DAG(1561, 7, 1) ? INGEN : SV;          // Reval: svenskt sommaren 1561, Domberget intaget senast i juni (en. Wikipedia, Klas Horn; förut stod 1562 här)
     if (vid(26.36, 59.35, 0.04)) return mellan(1581, 1602) ? SV : INGEN;          // Wesenberg: svenskt 1580–1602
     if (vid(23.54, 58.94, 0.04)) return mellan(1560, 1581) ? DK : mellan(1582, 1612) ? SV : INGEN;          // Hapsal: danskt 1559, svenskt från 1581
     if (vid(30.12, 61.03, 0.06)) return Y < DAG(1580, 12, 1) ? RY : Y < DAG(1595, 5, 19) ? SV : Y < 1598 ? INGEN : Y < DAG(1611, 4, 1) ? RY : SV;          // Kexholm: svenskt november 1580, lämnas tillbaka efter Teusina (länet 1597), stormas mars 1611
@@ -509,7 +509,7 @@
     if (lat < 56.45 && lat >= 55.9 && lon >= 14.5 && lon < 16.1) return Y < 1523 ? DK : Y < DAG(1524, 9, 2) ? INGEN : Y < DAG(1658, 2, 27) ? DK : SV;          // Blekinge: erövrat 1523, danskt igen efter Malmö recess 1 september 1524
     if (lat < 56.0) return INGEN;          // de tyska länderna, Preussen, Polen och Litauen: ingen flagga
     if (lat >= 56.45 && lat < 57.56 && lon > 11.85 && lon < 13.2) return Y < DAG(1645, 8, 14) ? DK : SV;          // Halland: till Sverige i freden i Brömsebro 13 augusti 1645
-    if (lon > 18 && lon < 19.4 && lat > 56.85 && lat < 58.1) return Y < 1517 ? INGEN : Y < 1523 ? DK : Y < 1526 ? INGEN : Y < DAG(1645, 8, 14) ? DK : SV;          // Gotland: Norby håller ön för Kristian II, danskt från 1525, svenskt 1645
+    if (lon > 18 && lon < 19.4 && lat > 56.85 && lat < 58.1) return Y < 1523 ? DK : Y < 1526 ? INGEN : Y < DAG(1645, 8, 14) ? DK : SV;          // Gotland: danskt (kung Hans tog Visborg 1487, Laurens Schinkel hövitsman 1509, Norby 1517; sv. Wikipedia, Visborgs slott, och en. Wikipedia, Visborg), Norby håller ön för Kristian II 1523–1525, danskt från 1525, svenskt 1645
     if (lon < 12.0 && lat >= 57.75 && lat < 59.1) return mellan(1523, DAG(1524, 9, 2)) ? INGEN : Y < DAG(1658, 2, 27) ? NO : SV;          // Bohuslän: norskt till 1658, delar erövrade 1523–1524
     if (lat >= 59.1 && lon < 12.15 && !vid(11.96, 59.47, 0.03)) return NO;          // Norge (utom Holmedal i Nordmarken, som hör till riket: Dal, sedan Värmland)
     if (lat >= 57.9 && lat < 59.7 && lon >= 21 && lon < 28.22) { if (lon < 23.4 && lat < 58.7) return mellan(1560, 1611) ? DK : INGEN; return INGEN; }          // Estland: Ösel danskt från 1559; resten bara där orten har en egen regel ovan
