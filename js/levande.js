@@ -230,7 +230,7 @@
         [1518, 6.75, 'sodermalm', { sjo: 'danmark', mer: 'Danskarna har kommit till Stockholm vid midsommar och belägrar staden. Lägret ligger på Södermalm.' }],          // Johannes 2026-12-01: man ska se dem komma med skeppen medan man samlar till Brännkyrka. Lägret först på Norrmalm, sedan Södermalm (sv. Wikipedia); hur de flyttade vet man inte, så här syns bara Södermalm, som i stegets text
         [1518, 10.1, 'kopenhamn', { sjo: 'danmark', mer: 'Efter Brännkyrka seglar hären hem igen.' }],
         [1519, 12, 'halmstad', { sjo: 'danmark', mer: 'En stor här av legoknektar samlas i Halland, under Otto Krumpen.' }],
-        [1520, 1.4, 'bogesund', { mer: 'Hären går över gränsen in i Västergötland. Vid Åsunden väntar Sten Stures folk.' }],
+        [1520, 1.0, 'asundenS', { via: ['falkenberg'], mer: 'Hären har gått över gränsen in i Västergötland och står vid södra änden av sjön Åsunden. På andra sidan sjön, vid Bogesund, väntar Sten Stures folk.' }],          // Johannes 2026-11-30/12-01: danskarna kommer över isen söderifrån; förut stod de vid Bogesund, där Sten står. Västsverige.com: hären samlas i Halland vintern 1519–20 och går upp, troligen längs Ätran (därav via Falkenberg vid Ätrans mynning); slaget 19 jan 1520. Exakt dag för ankomsten är okänd: 1.0 så att man ser tåget medan man samlar till steget (datumet når högst ~1520.1.27 före steget)
         [1520, 2.2, 'tiveden', { mer: 'Danskarna tar sig igenom skogarna i Tiveden, där svenskarna har fällt träd över vägen.' }],
         [1520, 3, 'strangnas', { mer: 'Hären går mot Mälardalen.' }],
         // byter: hären tar orten, och flaggan byts (Varld.ortByter). Den 6 mars 1520 hyllar rådsherrarna Kristian i Uppsala (SBL Kristian II, sv. Wikipedia). Johannes 2026-11-30.
@@ -365,6 +365,7 @@
   const dat = s => s[0] + (s[1] - 1) / 12;
   function punkt(id) {
     const R = V.Rike; if (R.P[id]) return { x: R.P[id].x, z: R.P[id].z };
+    if (id === 'asundenS') { const a = V.Varld && V.Varld.asundenSyd && V.Varld.asundenSyd(); if (a) return { x: a.x, z: a.z }; }
     if (id === 'sodermalm') { const so = V.Varld && V.Varld.sodermalm && V.Varld.sodermalm(); if (so) return { x: so.c.x, z: so.c.z }; }
     const o = ORT[id]; if (!o) return null; const w = V.Geo.toWorld(o[0], o[1]); return { x: w[0], z: w[1] };
   }

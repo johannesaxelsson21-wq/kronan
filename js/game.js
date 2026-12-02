@@ -391,9 +391,9 @@
     _klar() {
       const u = D.UPPDRAG.find(q => q.id === S.aktivt.id), g = u.ger || {}, akt = S.aktivt;
       S.aktivt = null; S.nasta++; S.datum = 0;
-      // förspelets slag: en femtedel av männen kommer alltid hem, och upp till två tredjedelar om orderna gavs i rätt läge
+      // förspelets slag: de som står kvar på fältet när slaget är slut kommer hem (akt.kvar, varld.js; Johannes 2026-12-02: "ju fler danskar du dödar desto fler män har man kvar"). Utan gubbar som förut: en femtedel, upp till två tredjedelar om orderna gavs i rätt läge
       S.fick = { mark: 0, man: g.man || 0 };          // det som kom in på en gång, för medaljongerna i rutan
-      S.hem = null; if (u.order && akt.man && !u.belagring) { const n = u.order.filter(o => o.ord && !o.alltid && !o.vanta).length || 1, p = Math.min(1, (akt.poang || 0) / n), hem = Math.round(akt.man * (0.2 + 0.45 * p)); S.res.man = Math.min(G.tak(), S.res.man + hem); S.hem = { id: u.id, hem, av: akt.man, p }; }
+      S.hem = null; if (u.order && akt.man && !u.belagring) { const n = u.order.filter(o => o.ord && !o.alltid && !o.vanta).length || 1, p = Math.min(1, (akt.poang || 0) / n), hem = Math.round(akt.man * (akt.kvar !== undefined ? akt.kvar : 0.2 + 0.45 * p)); S.res.man = Math.min(G.tak(), S.res.man + hem); S.hem = { id: u.id, hem, av: akt.man, p }; }
       if (g.bas) g.bas.forEach(id => { if (!S.bas[id]) S.bas[id] = 1; });
       if (g.lan) g.lan.forEach(id => { (S.lan || (S.lan = {}))[id] = 1; });          // ett län utan stad (D.LAN)
       if (g.x) for (const r in g.x) S.x[r] *= r === 'mark' ? Math.pow(g.x[r], (D.VARLDAR[S.varld] || {}).xExp || 1) : g.x[r];          // xExp < 1: stegens lyft blir mindre (historiska belopp, Johannes 2026-11-28)
