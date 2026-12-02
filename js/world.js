@@ -32,6 +32,66 @@
       ' if (pb != 0.0) { transformed.y *= 1.0 + 0.22 * pb; transformed.xz *= 1.0 - 0.11 * pb; }\n' +
       ' if (dot(pu, pu) > 0.0) { vec3 po = vec3(pu.x, 0.0, pu.y) * 0.17 * transformed.y * transformed.y, p0 = instanceMatrix[0].xyz, p1 = instanceMatrix[1].xyz, p2 = instanceMatrix[2].xyz; transformed += vec3(dot(p0, po) / dot(p0, p0), dot(p1, po) / dot(p1, p1), dot(p2, po) / dot(p2, p2)); } }';
 
+  // Den sönderslagna isen (Johannes 2026-12-02: "där man trycker tar man bort isen ... så man kan göra stora sammanhängande hål och inte små modeller
+  // överallt"). peta.js räknar hur sönderslagen isen är i upp till IS_RUTOR rutor om IS_STOR x IS_STOR kartenheter (IS_N x IS_N punkter var), och
+  // skriver det i uIsTex (fyra rutor i bredd, två i höjd): luminansen är skadan (0 hel, 1 krossad), alfa är nyisen (det var öppet vatten nyss).
+  // Isen är delad i små flak (en Voronoi-väv, lite slingrig). Ett flak går sönder och blir öppet vatten när skadan i dess mitt är större än flakets
+  // egen gräns (0,62 till 0,88), så att hålets kant följer flakens kanter och några flak blir kvar och guppar i hålet. Sprickorna går mellan flaken
+  // och strålar ut från där man tryckt (uIsSlag: x, z, längd, frö). Vattnet och älvarna (Åsunden) ritar isen med isSkada().
+  const IS_STOR = 8, IS_N = 128, IS_RUTOR = 8, IS_SLAG = 12;
+  const ISEN_GLSL = `
+    uniform sampler2D uIsTex; uniform vec3 uIsRuta[${IS_RUTOR}]; uniform vec4 uIsSlag[${IS_SLAG}]; uniform float uIsPa, uIsPx;
+    vec2 isLas(vec2 p) {
+      vec2 g = floor(p / ${IS_STOR}.0), uv = vec2(-1.0);
+      for (int i = 0; i < ${IS_RUTOR}; i++) { vec3 r = uIsRuta[i]; if (r.z > 0.5 && r.x == g.x && r.y == g.y) { float fi = float(i); uv = (vec2(mod(fi, 4.0), floor(fi / 4.0)) + clamp(p / ${IS_STOR}.0 - g, ${0.5 / IS_N}, ${1 - 0.5 / IS_N})) / vec2(4.0, 2.0); } }
+      if (uv.x < 0.0) return vec2(0.0);
+      vec4 t = texture2D(uIsTex, uv); return vec2(t.r, t.a);
+    }
+    vec2 isH2(vec2 c) { vec3 p3 = fract(vec3(c.xyx) * vec3(0.1031, 0.1030, 0.0973)); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.xx + p3.yz) * p3.zy); }
+    // en spricka: mörk springa (x) med ljus kant av krossad is (y), e = avståndet till sprickans mitt, w = dess halva bredd, px = en bildpunkt.
+    // Är sprickan smalare än en bildpunkt bleknar den i stället för att flimra.
+    vec2 isLinje(float e, float w, float px) { float f = clamp(w * 2.5 / px, 0.0, 1.0); return vec2(1.0 - smoothstep(w, w + px, e), 1.0 - smoothstep(w * 2.6, w * 2.6 + px, e)) * f; }
+    // a = (öppet vatten, sprickornas springa, sprickornas ljusa kant, den vita iskanten mot vattnet), b = (nyis, ljust vatten under iskanten, flak som guppar (fas), 0)
+    void isSkada(vec2 p, vec3 kam, out vec4 a, out vec4 b) {
+      a = vec4(0.0); b = vec4(0.0);
+      if (uIsPa < 0.5) return;
+      vec2 dn = isLas(p); if (dn.x < 0.012 && dn.y < 0.012) return;
+      float px = max(0.0012, length(kam - vec3(p.x, 0.0, p.y)) * uIsPx * 1.3);
+      const float C = 0.11;
+      vec2 w = p + (vec2(vnoise(p * 4.0), vnoise(p * 4.0 + 17.0)) - 0.5) * 0.1 + (vec2(vnoise(p * 11.0 + 5.0), vnoise(p * 11.0 + 29.0)) - 0.5) * 0.03;
+      vec2 q = w / C, ci = floor(q), cf = fract(q), mg = vec2(0.0), mr = vec2(0.0); float md = 8.0;
+      for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(float(i), float(j)), r = g + 0.08 + 0.84 * isH2(ci + g) - cf; float d = dot(r, r); if (d < md) { md = d; mr = r; mg = g; } }
+      vec2 id = ci + mg; float h = hash12(id + 0.37);
+      vec2 dc = isLas((q + mr) * C);
+      float oppen = step(0.62 + 0.26 * h, dc.x), eK = 8.0, eS = 8.0;
+      for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+        vec2 g = mg + vec2(float(i), float(j)), r = g + 0.08 + 0.84 * isH2(ci + g) - cf;
+        if (dot(r - mr, r - mr) < 0.0001) continue;
+        float e = dot(0.5 * (mr + r), normalize(r - mr)) * C;
+        vec2 nid = ci + g; float nd = isLas((q + r) * C).x, no = step(0.62 + 0.26 * hash12(nid + 0.37), nd);
+        if (no != oppen) eK = min(eK, e);
+        else if (oppen < 0.5 && min(nd, dc.x) > 0.36 + 0.4 * hash12(id + nid)) eS = min(eS, e);
+      }
+      float kk = 0.5 * (1.0 - smoothstep(0.0, px, eK));
+      a.x = oppen > 0.5 ? 1.0 - kk : kk;
+      if (oppen > 0.5) b.y = (1.0 - smoothstep(0.0, 0.06, eK)) * smoothstep(0.0, 0.012 + px, eK);          // ljust under iskanten, men en mörk skugga precis vid den
+      else { a.w = 1.0 - smoothstep(0.02, 0.02 + px, eK); b.z = dc.x > 0.6 ? 0.05 + 0.95 * h : 0.0; b.x = smoothstep(0.03, 0.7, dc.y) * (1.0 - smoothstep(0.5, 0.6, dc.x)); }          // nyisen syns när det frusit igen
+      vec2 sp = isLinje(eS, 0.004, px);
+      for (int k = 0; k < ${IS_SLAG}; k++) {
+        vec4 s = uIsSlag[k]; if (s.z <= 0.0) continue;
+        vec2 d = p - s.xy; float r = length(d); if (r > s.z || r < 0.001) continue;
+        float n = 5.0 + floor(fract(s.w * 7.31) * 4.0), u = atan(d.y, d.x) / 6.2832 * n + s.w * 3.0, kr = floor(u + 0.5);
+        float lk = s.z * (0.6 + 0.4 * hash12(vec2(kr, s.w * 91.0)));
+        float vr = (vnoise(vec2(r * 7.0, kr * 3.1 + s.w * 37.0)) - 0.5) * 0.06 / max(r, 0.04);
+        if (r < lk) sp = max(sp, isLinje(r * sin(min(abs((u - kr) * 6.2832 / n - vr), 1.4)), 0.0105 * (1.0 - r / lk * 0.85), px));          // strålen slingrar sig och smalnar av
+        float r0 = lk * 0.45, ak = (kr - s.w * 3.0) / n * 6.2832 + (vnoise(vec2(r0 * 7.0, kr * 3.1 + s.w * 37.0)) - 0.5) * 0.06 / r0, sg = hash12(vec2(kr, s.w)) < 0.5 ? -1.0 : 1.0;
+        vec2 bd = vec2(cos(ak + 0.5 * sg), sin(ak + 0.5 * sg)), v = p - s.xy - vec2(cos(ak), sin(ak)) * r0; float t = dot(v, bd), bl = lk * 0.35;
+        if (t > 0.0 && t < bl) sp = max(sp, isLinje(abs(v.x * bd.y - v.y * bd.x), 0.0065 * (1.0 - t / bl * 0.85), px));
+      }
+      sp *= smoothstep(0.012, 0.05, dn.x); a.y = sp.x; a.z = sp.y;
+    }
+  `;
+
   // Gemensamma värden som alla färgprogram läser (tid, årstid, sol).
   const U = V.U = {
     uFri: { value: Array.from({ length: FRI_GPU }, () => new THREE.Vector4()) }, uFriR: { value: new Float32Array(FRI_GPU) },          // gläntor kring dem som rör sig, så att ingen går genom ett träd (se FRI_GLSL)
@@ -39,7 +99,10 @@
     uTime: { value: 0 }, uSnow: { value: 0 }, uGreen: { value: 1 }, uAutumn: { value: 0 }, uBare: { value: 0 }, uIce: { value: 0 }, uCloud: { value: 1 },
     uCropCol: { value: v3('#7fae3a') }, uCropAmt: { value: 1 }, uMap: { value: new THREE.Vector2(Geo.W, Geo.H) }, uParch: { value: v3('#e6d7b8') },
     uSunDir: { value: new THREE.Vector3(-0.45, 0.6, 0.55).normalize() }, uSunCol: { value: new THREE.Vector3(1, 0.95, 0.85) }, uAmb: { value: new THREE.Vector3(0.5, 0.55, 0.65) },
-    uPaint: { value: null }, uData: { value: null }, uFlat: { value: new THREE.Vector3(1, 1, 1) }      // uFlat = ljuset på en plan yta, så att isen får samma ljus som snön
+    uPaint: { value: null }, uData: { value: null }, uFlat: { value: new THREE.Vector3(1, 1, 1) },      // uFlat = ljuset på en plan yta, så att isen får samma ljus som snön
+    // den sönderslagna isen (se ISEN_GLSL och peta.js): rutorna, var sprickorna strålar ut ifrån, om något alls är sönder, och hur stor en bildpunkt är
+    uIsTex: { value: (() => { const t = new THREE.DataTexture(new Uint8Array(IS_N * 4 * IS_N * 2 * 2), IS_N * 4, IS_N * 2, THREE.LuminanceAlphaFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; })() },
+    uIsRuta: { value: Array.from({ length: IS_RUTOR }, () => new THREE.Vector3()) }, uIsSlag: { value: Array.from({ length: IS_SLAG }, () => new THREE.Vector4()) }, uIsPa: { value: 0 }, uIsPx: { value: 0.002 }
   };
 
   const NOISE = `
@@ -140,6 +203,7 @@
         uniform float uTime, uSnow, uGreen, uAutumn, uCropAmt, uCloud; uniform vec3 uCropCol, uParch; uniform vec2 uMap; uniform sampler2D uPaint;
         uniform vec3 ${Object.keys(C3).join(', ')};
         ${NOISE}
+        ${ISEN_GLSL}
         vec3 terrainColor() {
           vec2 p = vWPos.xz; float h = vWPos.y;
           float n1 = fbm(p * 0.33), n2 = fbm(p * 1.7 + 13.0), n3 = vnoise(p * 7.0 + 3.0);
@@ -182,7 +246,12 @@
           // istäcket på älvarna och de smala sjöarna (Åsunden): blåaktig is med strimmor av snö, så att man ser att det är is och inte mark (Johannes 2026-11-30)
           float strimma = smoothstep(0.55, 0.85, vnoise(p * vec2(1.6, 5.0) + 3.0)) * 0.3;
           vec3 isC = mix(mix(cIce, cRiver, 0.62) * (0.9 + 0.12 * n3), cSnow * 0.97, strimma);
-          rc = mix(rc, isC, smoothstep(0.55, 0.8, s));
+          float isAmt = smoothstep(0.55, 0.8, s);
+          if (riv > 0.0) { vec4 isA, isB; isSkada(p, cameraPosition, isA, isB);          // isen som man slagit sönder (ISEN_GLSL)
+            isC = mix(isC, vec3(0.31, 0.45, 0.55), isB.x * 0.85); if (isB.z > 0.0) isC = mix(isC, cIce, 0.4) * (0.93 + 0.06 * sin(uTime * 1.7 + isB.z * 6.28));
+            isC = mix(isC, vec3(0.9, 0.95, 1.0), isA.z * 0.5); isC = mix(isC, vec3(0.16, 0.27, 0.36), isA.y * 0.9); isC = mix(isC, vec3(0.66, 0.82, 0.93), isA.w * 0.9);
+            rc = mix(rc, vec3(0.30, 0.66, 0.74), isB.y * 0.75 * isAmt); isAmt *= 1.0 - isA.x; }
+          rc = mix(rc, isC, isAmt);
           col = mix(col, col * 0.72, smoothstep(0.08, 0.3, paint.r) * (1.0 - snow * 0.35));      // strandbrink, också med snö
           col = mix(col, rc, riv);
           float cl = smoothstep(0.5, 0.75, fbm(p * 0.017 + uTime * vec2(0.011, 0.005)));
@@ -218,6 +287,7 @@
         varying vec3 vWPos; uniform sampler2D uData; uniform vec2 uMap; uniform float uTime, uIce, uCloud, uSnow; uniform vec3 uSunDir, uSunCol, uAmb, uCam, uParch, uFlat;
         uniform vec3 ${Object.keys(C3).join(', ')};
         ${NOISE}
+        ${ISEN_GLSL}
         void main() {
           vec2 p = vWPos.xz; vec4 d = texture2D(uData, p / uMap + 0.5);
           float off = -(d.r - 0.5) * 12.0;                 // avstånd ut från land, noggrant nära stranden
@@ -248,6 +318,10 @@
           float bare = smoothstep(0.58, 0.72, fbm(p * 0.55 + 4.0)) * smoothstep(0.3, 1.2, off);
           vec3 iceC = mix(cSnow * 0.985, cIce, bare * 0.8) * (0.97 + 0.04 * vnoise(p * 6.0));
           iceC *= uFlat;
+          if (ice > 0.0) { vec4 isA, isB; isSkada(p, uCam, isA, isB);          // isen som man slagit sönder (ISEN_GLSL): nyis, flak som guppar, sprickor, vit kant och vatten under kanten
+            iceC = mix(iceC, vec3(0.31, 0.45, 0.55) * uFlat, isB.x * 0.85); if (isB.z > 0.0) iceC = mix(iceC, cIce * uFlat, 0.4) * (0.93 + 0.06 * sin(uTime * 1.7 + isB.z * 6.28));
+            iceC = mix(iceC, vec3(0.9, 0.95, 1.0) * uFlat, isA.z * 0.5); iceC = mix(iceC, vec3(0.16, 0.27, 0.36) * uFlat, isA.y * 0.9); iceC = mix(iceC, vec3(0.66, 0.82, 0.93) * uFlat, isA.w * 0.9);
+            col = mix(col, vec3(0.30, 0.66, 0.74) * (uSunCol * 0.6 + uAmb * 0.55), isB.y * 0.75 * ice); ice *= 1.0 - isA.x; }
           col = mix(col, iceC, ice); alpha = mix(alpha, 1.0, ice);
           float cl = smoothstep(0.5, 0.75, fbm(p * 0.017 + uTime * vec2(0.011, 0.005)));
           col *= 1.0 - 0.28 * cl * uCloud;
@@ -257,7 +331,7 @@
         }`
     });
     const mesh = new THREE.Mesh(geo, m); mesh.renderOrder = 2; mesh.frustumCulled = false; mesh.matrixAutoUpdate = false;
-    mesh.onBeforeRender = (r, s, cam) => uni.uCam.value.copy(cam.position);
+    mesh.onBeforeRender = (r, s, cam) => { uni.uCam.value.copy(cam.position); U.uIsPx.value = 2 * Math.tan((cam.fov || 50) * Math.PI / 360) / Math.max(1, r.domElement.height); };          // uIsPx: hur stor en bildpunkt är på ett avstånd 1 bort
     return mesh;
   }
 
@@ -361,7 +435,7 @@
   }
 
   V.World = {
-    U, Paint, season, setSeason, snowAt, iceAt,
+    U, Paint, season, setSeason, snowAt, iceAt, IS: { STOR: IS_STOR, N: IS_N, RUTOR: IS_RUTOR, SLAG: IS_SLAG },          // IS: den sönderslagna isens rutor (ISEN_GLSL)
     // Säg var gläntorna ska vara den här bildrutan: [[x, z, radie], ...], högst åtta
     FRI_N, FRI_DEKL, FRI_GLSL, PETA_N, PETA_DEKL, PETA_FN, PETA_TRAD, TRAD_SVAJ,
     // Träden inom r från (x, z): [{ x, y, z, sort, d, sk }] (sk = trädets storlek). traNara: bara det närmaste, eller null.
