@@ -395,9 +395,16 @@
   function buildForest(clear, roads) {
     const group = new THREE.Group(), geoms = treeGeoms(), rnd = Geo.rng(1520), CH = 44, SP = 0.74;
     const cx = Math.ceil(Geo.W / CH), cz = Math.ceil(Geo.H / CH), buckets = {};
+    // Gläntor och vägar i ett rutnät (rutor om 6 enheter), så att varje träd bara prövas mot det som ligger nära (2026-12-02: på den större kartan
+    // tog skogen tre sekunder att plantera). Samma regler som förut: en vägbit räknas om dess början ligger inom 6 åt båda hållen.
+    const RG = 6, rnx = Math.ceil(Geo.W / RG) + 2, rut = (x, z) => (Math.floor((z + Geo.H / 2) / RG) + 1) * rnx + Math.floor((x + Geo.W / 2) / RG) + 1;
+    const glRut = new Map(), vagRut = new Map(), lagg = (M, k, v) => { const l = M.get(k); if (l) l.push(v); else M.set(k, [v]); };
+    for (const c of clear) { const ri = Math.ceil(c.r / RG); for (let dj = -ri; dj <= ri; dj++) for (let di = -ri; di <= ri; di++) lagg(glRut, rut(c.x + di * RG, c.z + dj * RG), c); }
+    for (const r of roads) for (let q = 0; q + 1 < r.length; q++) lagg(vagRut, rut(r[q][0], r[q][1]), [r[q], r[q + 1]]);
     const blocked = (x, z) => {
-      for (const c of clear) { const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz < c.r * c.r) return true; }
-      for (const r of roads) for (let q = 0; q + 1 < r.length; q++) if (Math.abs(x - r[q][0]) < 6 && Math.abs(z - r[q][1]) < 6 && Geo.segDist(x, z, r[q], r[q + 1]) < 0.42) return true;
+      const gl = glRut.get(rut(x, z)); if (gl) for (const c of gl) { const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz < c.r * c.r) return true; }
+      const k0 = rut(x, z);
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const l = vagRut.get(k0 + dj * rnx + di); if (l) for (const [a, b] of l) if (Math.abs(x - a[0]) < 6 && Math.abs(z - a[1]) < 6 && Geo.segDist(x, z, a, b) < 0.42) return true; }
       return false;
     };
     let count = 0;

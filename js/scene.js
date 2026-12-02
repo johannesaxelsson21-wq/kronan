@@ -3,7 +3,7 @@
   'use strict';
   const V = window.VASA, Geo = V.Geo, World = V.World, U = V.U, lin = V.hexToLin;
   let renderer, scene, camera, sun, hemi, canvas;
-  const cam = { x: 0, z: 0, d: 60, tx: 0, tz: 0, td: 60, gy: 0, fly: null, locked: false, minD: 9, maxD: 560, shake: 0, user: 0 };
+  const cam = { x: 0, z: 0, d: 60, tx: 0, tz: 0, td: 60, gy: 0, fly: null, locked: false, minD: 9, maxD: 560 * Geo.F, shake: 0, user: 0 };
   const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const pitchAt = d => (40 + 24 * Geo.smooth(14, 320, d)) * Math.PI / 180;
 

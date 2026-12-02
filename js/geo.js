@@ -7,9 +7,13 @@
 
   // ---- kartans mått -------------------------------------------------------------------------
   const LON0 = 9.8, LAT0 = 53.6;                 // sydvästra hörnet
-  const S = 40;                                   // världsenheter per latitudgrad
+  // Kartans storlek (2026-12-02): F = 1 är den vanliga kartan. Provkartan (prov15/) sätter window.KARTA_F = 1.5 före den här filen: samma rutstorlek,
+  // men F gånger fler rutor åt varje håll, så att landskapet blir större mot städerna. Kusterna efter OpenStreetMap (KUST_OMR) finns då räknade
+  // för det finare rutnätet i js/kust-f15.js (VASA_KUST_F), annars tas varje ny nod från närmaste gamla.
+  const F = +(root.KARTA_F || 1);
+  const S = 40 * F;                               // världsenheter per latitudgrad
   const SX = S * Math.cos(59.5 * Math.PI / 180);  // världsenheter per longitudgrad
-  const CELL = 0.78, GW = 560, GH = 428;          // rutnät: GW x GH rutor, hörnen är (GW+1) x (GH+1)
+  const CELL = 0.78, GW = Math.round(560 * F), GH = Math.round(428 * F);          // rutnät: GW x GH rutor, hörnen är (GW+1) x (GH+1)
   const W = GW * CELL, H = GH * CELL;
   const NX = GW + 1, NZ = GH + 1;
   const LAT1 = LAT0 + H / S, LON1 = LON0 + W / SX;
@@ -816,7 +820,24 @@
   // (EGNA_ALVAR), mellan staden och Norrmalm (2026-12-02: med de riktiga sunden stod torget i vattnet). rx, rz: halvaxlarna i världsenheter,
   // lite utanför stadsmuren (rike.js: Stockholms mur har radien 5,96 och 5,06).
   const STAD_HOLMAR = [{ ll: [18.0709, 59.3251], rx: 7.2, rz: 6.3 }];
-  const KUST = KUST_RUTOR.concat(KUST_OMR.map(o => ({ i0: o.i0, j0: o.j0, sjoKvar: o.sjoKvar, upp: o.upp, rader: o.rle.split('|').map(r => r.replace(/([hmj])(\d*)/g, (m, c, n) => ({ h: '0', m: '1', j: '2' })[c].repeat(n ? +n : 1))) })));
+  const avRle = L => L.map(o => ({ i0: o.i0, j0: o.j0, sjoKvar: o.sjoKvar, upp: o.upp, rader: o.rader || o.rle.split('|').map(r => r.replace(/([hmj])(\d*)/g, (m, c, n) => ({ h: '0', m: '1', j: '2' })[c].repeat(n ? +n : 1))) }));
+  const KUST_F = F !== 1 && root.VASA_KUST_F && root.VASA_KUST_F.F === F ? root.VASA_KUST_F : null;          // kusterna räknade för det finare rutnätet
+  const KUST = KUST_F ? avRle(KUST_F.omr) : F === 1 ? avRle(KUST_RUTOR.concat(KUST_OMR)) : avRle(KUST_RUTOR.concat(KUST_OMR)).map(skalaRutor);
+  // Större karta utan egna kustdata: varje ny nod tas från närmaste gamla (i0, j0 och raderna gäller rutnätet med F = 1).
+  function skalaRutor(r) {
+    const h = r.rader.length, w = Math.max.apply(null, r.rader.map(t => t.length));
+    const ni0 = Math.ceil((r.i0 - 0.5) * F), ni1 = Math.floor((r.i0 + w - 0.5) * F - 1e-6), nj0 = Math.ceil((r.j0 - 0.5) * F), nj1 = Math.floor((r.j0 + h - 0.5) * F - 1e-6);
+    const rader = []; for (let j = nj0; j <= nj1; j++) { const t = r.rader[Math.round(j / F) - r.j0] || ''; let u = ''; for (let i = ni0; i <= ni1; i++) u += t[Math.round(i / F) - r.i0] || '1'; rader.push(u); }
+    const upp = []; for (const [di, dj] of (r.upp || [])) for (let j = nj0; j <= nj1; j++) if (Math.round(j / F) - r.j0 === dj) for (let i = ni0; i <= ni1; i++) if (Math.round(i / F) - r.i0 === di) upp.push([i - ni0, j - nj0]);
+    return { i0: ni0, j0: nj0, sjoKvar: r.sjoKvar, upp, rader };
+  }
+  // HAV_1520 och SJO_1520 är räknade i rutnätet med F = 1 (561 x 429 noder): på en större karta tas varje ny nod från närmaste gamla
+  function skalaNoder(L) {
+    if (F === 1) return L;
+    const NX0 = 561, NZ0 = 429, m = new Uint8Array(NX0 * NZ0); for (let q = 0; q + 1 < L.length; q += 2) for (let k = L[q]; k < L[q] + L[q + 1]; k++) m[k] = 1;
+    const ut = []; for (let j = 0; j < NZ; j++) { let st = -1; for (let i = 0; i <= NX; i++) { const on = i < NX && m[Math.min(NZ0 - 1, Math.round(j / F)) * NX0 + Math.min(NX0 - 1, Math.round(i / F))]; if (on && st < 0) st = i; if (!on && st >= 0) { ut.push(j * NX + st, i - st); st = -1; } } }
+    return ut;
+  }
   // Älvar som Natural Earth inte har med
   const EGNA_ALVAR = [
     { name: 'Norrström', w: 0.5, p: [17.677,59.3126, 17.7384,59.3251, 17.7584,59.3751, 17.8162,59.4191, 17.9046,59.4518, 18.0132,59.4691, 18.1286,59.4691, 18.2372,59.4518, 18.3256,59.4191, 18.3862,59.4251] },          // 2026-12-02: runt norra sidan av den förstorade Stadsholmen (STAD_HOLMAR), från Mälaren till Saltsjön, som den rann norr om Stadsholmen
@@ -1043,8 +1064,9 @@
     for (const p of sjoarna()) { fillPoly(land, p, 0); fillPoly(lake0, p, 1); }          // utan 1900-talets dammsjöar
     for (const p of NE_SJOO.concat(EGNA_OAR)) { fillPoly(land, p, 1); fillPoly(lake0, p, 0); }          // öarna i sjöarna
     // Kartan visar 1520, inte i dag (Johannes 2026-11-28): havet låg högre före landhöjningen, och Hjälmaren, Tåkern och Hornborgasjön var inte sänkta
-    for (let q = 0; q + 1 < HAV_1520.length; q += 2) for (let k = HAV_1520[q]; k < HAV_1520[q] + HAV_1520[q + 1]; k++) land[k] = 0;
-    for (let q = 0; q + 1 < SJO_1520.length; q += 2) for (let k = SJO_1520[q]; k < SJO_1520[q] + SJO_1520[q + 1]; k++) { land[k] = 0; lake0[k] = 1; }
+    const HAV_N = skalaNoder(HAV_1520), SJO_N = skalaNoder(SJO_1520);
+    for (let q = 0; q + 1 < HAV_N.length; q += 2) for (let k = HAV_N[q]; k < HAV_N[q] + HAV_N[q + 1]; k++) land[k] = 0;
+    for (let q = 0; q + 1 < SJO_N.length; q += 2) for (let k = SJO_N[q]; k < SJO_N[q] + SJO_N[q + 1]; k++) { land[k] = 0; lake0[k] = 1; }
     // kusten och sjöarna efter OpenStreetMap där Natural Earth är för grov (KUST_RUTOR, KUST_OMR): de gäller före allt annat här, och där läggs inget brus till
     const fast = new Uint8Array(NX * NZ), sjoKvar = new Uint8Array(NX * NZ);
     const intillVatten = (r, di, dj) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const t = (r.rader[dj + a] || '')[di + b]; if (t === '0' || t === '2') return true; } return false; };
@@ -1189,7 +1211,7 @@
     return arr[k] * (1 - u) * (1 - v) + arr[k + 1] * u * (1 - v) + arr[k + NX] * (1 - u) * v + arr[k + NX + 1] * u * v;
   }
   const Geo = V.Geo = {
-    LON0, LAT0, LON1, LAT1, S, SX, CELL, GW, GH, NX, NZ, W, H,
+    LON0, LAT0, LON1, LAT1, F, S, SX, CELL, GW, GH, NX, NZ, W, H,
     toWorld, toLonLat, fbm, vnoise, hash2, rng, smooth, segDist, smoothLine, blob,
     init() { if (!G) { G = build(); Geo.G = G; } return G; },
     heightAt(x, z) { return sample(G.height, x, z); },

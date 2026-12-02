@@ -316,12 +316,12 @@
     skicka() {
       const S = G.s, u = D.UPPDRAG[S.nasta]; if (!u || !G.kanSkicka()) return false;
       const man = S.res.man; let pts = null, dur = null, k0 = 0, fran = u.fran;
-      if (u.slag === 'flotta') { pts = W.vagFor(u).pts; dur = Math.max(10, Math.min(24, R.length(pts) / 7)) + (u.strid ? 8 : 0); if (u.strid && u.order) { const marsch = Math.max(10, Math.min(24, R.length(pts) / 7)); dur = marsch + G.slagTid(u); k0 = marsch / dur; } }          // sjöslaget med order: först seglatsen, sedan slaget
+      if (u.slag === 'flotta') { pts = W.vagFor(u).pts; dur = Math.max(10, Math.min(24, R.length(pts) / (7 * Geo.F))) + (u.strid ? 8 : 0); if (u.strid && u.order) { const marsch = Math.max(10, Math.min(24, R.length(pts) / (7 * Geo.F))); dur = marsch + G.slagTid(u); k0 = marsch / dur; } }          // sjöslaget med order: först seglatsen, sedan slaget
       else if (u.slag === 'tag' || u.slag === 'bud' || u.slag === 'rid') {
         const r = W.vagFor(u); pts = r.pts; fran = r.fran;
         const sp = u.slag === 'bud' ? 4.5 : u.slag === 'rid' ? 5 : 3.4, lim = u.slag === 'bud' ? [5, 12] : [9, 26];
-        dur = Math.max(lim[0], Math.min(lim[1], R.length(pts) / sp)) + (u.strid ? 10 : 0);
-        if (u.strid && (S.varld === 0 || u.order)) { const marsch = Math.max(6, Math.min(26, R.length(pts) / sp)), slag = u.order ? G.slagTid(u) : 12; dur = marsch + slag; k0 = marsch / dur; }
+        dur = Math.max(lim[0], Math.min(lim[1], R.length(pts) / (sp * Geo.F))) + (u.strid ? 10 : 0);          // / Geo.F: på en större karta tar resan lika lång tid som på den vanliga
+        if (u.strid && (S.varld === 0 || u.order)) { const marsch = Math.max(6, Math.min(26, R.length(pts) / (sp * Geo.F))), slag = u.order ? G.slagTid(u) : 12; dur = marsch + slag; k0 = marsch / dur; }
       }
       if (!G.skicka(dur ? dur * G.s.fartX : undefined, k0)) return false;
       W._startVis(u, pts, fran, man); W._vagKey = null;
@@ -477,7 +477,7 @@
     // Går det ingen väg dit samlas tåget strax utanför platsen där hjälten står, på den sida som vetter mot målet (annars går det rakt genom husen)
     _utanfor(id, mal) { const p = R.P[id], dx = mal.x - p.x, dz = mal.z - p.z, L = Math.hypot(dx, dz) || 1, r = Math.max(1.5, Math.min((tomt[id] ? tomt[id].R * 0.8 : 2) + 0.6, L - 6)); return [p.x + dx / L * r, p.z + dz / L * r]; },
     // Hemresan efter ett steg där hjälten själv har seglat bort (u.hem): skeppen seglar samma väg tillbaka med honom ombord, sedan rider han vidare på rundan.
-    _hemStart(pts, fran) { W._hemSlut(); const sk = []; for (let k = 0; k < 3; k++) { const s = V.skepp('sverige'); s.scale.setScalar(2.1); scene.add(s); sk.push(s); } const L = R.length(pts); W._hem = { pts, L, sk, fran, T: 0, dur: Math.max(10, Math.min(24, L / 7)), start: performance.now() }; },
+    _hemStart(pts, fran) { W._hemSlut(); const sk = []; for (let k = 0; k < 3; k++) { const s = V.skepp('sverige'); s.scale.setScalar(2.1); scene.add(s); sk.push(s); } const L = R.length(pts); W._hem = { pts, L, sk, fran, T: 0, dur: Math.max(10, Math.min(24, L / (7 * Geo.F))), start: performance.now() }; },
     _hemSlut() { const h = W._hem; if (!h) return; W._hem = null; h.sk.forEach(s => scene.remove(s)); const e = R.along(h.pts, h.L); V.Gustav.place(e.x, e.z, e.ang, 0, 0, 1, false, true); W._borta = true; W._plats = h.fran && R.P[h.fran] ? h.fran : null; },
     _hemSteg(dt, t) { const h = W._hem, ru = document.getElementById('ruta'); if (!(V.UI && V.UI.berattarUppe && V.UI.berattarUppe()) && !(ru && ru.style.display !== 'none')) h.T += dt; else h.start = performance.now();          // skeppen väntar vid Viborg tills rutorna efter steget är stängda if (h.T >= h.dur) { W._hemSlut(); return; } const f = h.T / h.dur, dist = h.L * (f * f * (3 - 2 * f));
       h.sk.forEach((s, i) => { const a2 = R.along(h.pts, Math.max(0, dist - i * 2.3)); s.position.set(a2.x + Math.cos(a2.ang) * ((i % 2) - 0.5) * 1.5, 0.02 + Math.sin(t * 1.4 + i) * 0.03, a2.z - Math.sin(a2.ang) * ((i % 2) - 0.5) * 1.5); s.rotation.y = a2.ang; s.rotation.z = Math.sin(t * 1.2 + i * 2) * 0.05; });
@@ -506,7 +506,7 @@
     _slutVis() {
       if (!vis) return; V.Gustav.slass = 0; V.Gustav.stupad = false; W._foljVis = null;
       if (vis.isMark && V.Filmstad) { V.Filmstad.aterMark(vis.isMark); paintDirty = true; } if (vis.isFri && W.friExtra) W.friExtra = W.friExtra.filter(q => vis.isFri.indexOf(q) < 0);          // isen tillbaka som sjön är
-      V.slagZon = null; Scene.cam.maxD = 560; (vis.flSkepp || []).forEach(s => scene.remove(s)); if (vis.flIn) { vis.flIn.skepp.forEach(s => scene.remove(s)); vis.flIn.folk.forEach(m => Folk.remove(m)); } vis.enh.forEach(e => Folk.remove(e)); vis.fi.forEach(e => Folk.remove(e)); vis.skepp.forEach(s => scene.remove(s)); (vis.fiende || []).forEach(s => scene.remove(s)); (vis.lagerM || []).forEach(m => scene.remove(m));
+      V.slagZon = null; Scene.cam.maxD = 560 * Geo.F; (vis.flSkepp || []).forEach(s => scene.remove(s)); if (vis.flIn) { vis.flIn.skepp.forEach(s => scene.remove(s)); vis.flIn.folk.forEach(m => Folk.remove(m)); } vis.enh.forEach(e => Folk.remove(e)); vis.fi.forEach(e => Folk.remove(e)); vis.skepp.forEach(s => scene.remove(s)); (vis.fiende || []).forEach(s => scene.remove(s)); (vis.lagerM || []).forEach(m => scene.remove(m));
       if (vis.fana) scene.remove(vis.fana); if (vis.fana2) scene.remove(vis.fana2); if (vis.stallning) scene.remove(vis.stallning); vis = null;
     },
     vis() { return vis; },

@@ -82,7 +82,7 @@
     const NX = Geo.NX, NZ = Geo.NZ, C = Geo.CELL, G = Geo.G, toI = x => Math.max(0, Math.min(NX - 1, Math.round((x + Geo.W / 2) / C))), toJ = z => Math.max(0, Math.min(NZ - 1, Math.round((z + Geo.H / 2) / C)));
     const si = toI(x0), sj = toJ(z0), ti = toI(x1), tj = toJ(z1), start = sj * NX + si, goal = tj * NX + ti;
     const smalS = sea && G.sd[start] > -0.7, smalG = sea && G.sd[goal] > -0.7;          // börjar eller slutar resan i ett smalt sund (Stockholms hamn i Saltsjön, landstigningen vid Vädla)
-    const nara = k => { const i = k % NX, j = (k - i) / NX; return (smalS && Math.hypot(i - si, j - sj) < 24) || (smalG && Math.hypot(i - ti, j - tj) < 24); };          // de sista milen in i sundet
+    const nara = k => { const i = k % NX, j = (k - i) / NX; return (smalS && Math.hypot(i - si, j - sj) < 24 * Geo.F) || (smalG && Math.hypot(i - ti, j - tj) < 24 * Geo.F); };          // de sista milen in i sundet (24 noder på den vanliga kartan, fler på en större)
     const pass = sea ? (k => G.sd[k] < -0.7 || (G.sd[k] < -0.15 && G.fresh[k] < 0.5 && (nara(k) || iSund(k)))) : (k => G.sd[k] > 0.3);          // till sjöss: öppet vatten, smala sund där resan börjar eller slutar i ett, och Öresund (SUND)
     const cost = sea ? (k => 1 + Math.max(0, 2.5 + G.sd[k]) * 1.2) : (k => 1 + Math.max(0, 1.6 - G.sd[k]) * 1.5 + Math.max(0, G.height[k] - 1.5) * 0.8 + (G.rdist[k] < 0.3 ? 2.5 : 0));
     const g = new Float32Array(NX * NZ).fill(1e9), from = new Int32Array(NX * NZ).fill(-1), closed = new Uint8Array(NX * NZ);
@@ -124,7 +124,7 @@
         else if (EXAKT[id]) p = snap(w[0], w[1], (x, z) => Geo.sdAt(x, z) > 0.8, 3) || w;
         else p = snap(w[0], w[1], (x, z) => Geo.sdAt(x, z) > (D.BASER.some(b => b.id === id && b.slag === 'slott') ? STRAND_SLOTT : STRAND), 4) || (HAMN[id] ? naraLand(w[0], w[1], [[1.5, 3.6], [0.7, 3.6]]) : naraLand(w[0], w[1], [[2.2, 99], [1.3, 99], [0.7, 99]]));
         P[id] = { id, x: p[0], z: p[1] };
-        if (HAMN[id]) { const h = (SUND_HAMN[id] && snap(p[0], p[1], (x, z) => salt(-0.15, x, z), SUND_HAMN[id])) || snap(p[0], p[1], (x, z) => salt(-1.2, x, z)); P[id].hav = { x: h[0], z: h[1] }; }
+        if (HAMN[id]) { const h = (SUND_HAMN[id] && snap(p[0], p[1], (x, z) => salt(-0.15, x, z), SUND_HAMN[id] * Geo.F)) || snap(p[0], p[1], (x, z) => salt(-1.2, x, z), 14 * Geo.F) || p; P[id].hav = { x: h[0], z: h[1] }; }          // 14 * Geo.F: på en större karta ligger Söderköpings hamn (Slätbaken) lika långt bort i mil
       }
       const bas = {}; D.BASER.forEach(b => bas[b.id] = b);
       for (const id in UTANFOR) {

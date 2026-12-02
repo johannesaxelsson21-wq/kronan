@@ -356,7 +356,7 @@
         text('Bergsmannen vågar inte ha honom kvar. Han måste vidare.', 1); await vanta(5); hooks = [];
       } else { text('Någon känner igen honom. Han måste vidare.', 1); await vanta(4.5); hooks = []; }
       // andra benet: till Isala, där en bonde gömmer honom när kungens män kommer
-      await akFard(ben2, 0, R.length(ben2), 1.05, 'Åk', 'Tryck för att åka');
+      await akFard(ben2, 0, R.length(ben2), 1.05 * Geo.F, 'Åk', 'Tryck för att åka');          // * Geo.F: på en större karta tar resan lika lång tid som på den vanliga
       if (PROV) {          // förslag 3: hölasset
         UI.film.knapp(null); I.tar = null; st = stanna(ben2); plats('Isala'); Scene.flyTo(isala.x + 0.4, isala.z + 2.6, filmD(8), 2.5);          // nära släden
         const ang = 1.571, sx = isala.x + 0.4, sz = isala.z + 1.9, fx = Math.sin(ang), fz2 = Math.cos(ang), mb = new V.MB();
@@ -387,7 +387,7 @@
       V.Gustav.g.visible = true;
       // tredje benet: till Mora, där han talar till männen
       const hopen = []; for (let k = 0; k < 18; k++) { const a = 0.5 + k / 18 * 2.2, d = 1.0 + (k % 3) * 0.42, u = Folk.add(mora.x + Math.cos(a) * d * 1.3, fz + 0.5 + Math.sin(a) * d * 0.6, 'bonde', { ang: 0 }); hopen.push(u); temp.push(u); }
-      await akFard(ben3, 0, R.length(ben3), 1.05, 'Åk', 'Tryck för att åka', { rader: [[R.length(ben3) - 12, 'Mora, julen 1520', '']] });
+      await akFard(ben3, 0, R.length(ben3), 1.05 * Geo.F, 'Åk', 'Tryck för att åka', { rader: [[R.length(ben3) - 12, 'Mora, julen 1520', '']] });
       UI.film.knapp(null); I.tar = null; hooks.push(dt => V.Gustav.place(talplats[0], talplats[1], Math.PI, 0, tid, dt, false)); plats('Mora, julen 1520'); text('Han talar till männen i Mora.');
       await tryckN('Tala', 5, n => { L.spela('sorl'); hopen.forEach((u, i) => { if (i % 3 === n % 3) { u.y = 0.08; setTimeout(() => { u.y = 0; }, 160); } }); }, 16);
       if (PROV) {          // förslag 4: männen går en i taget, tills han står ensam i snön
@@ -409,12 +409,12 @@
           { const ja = jag[0].u; aka.sikt = [ja.x, ja.z]; aka.kd = 19 + Math.min(9, Math.hypot(ja.x - V.Gustav.x, ja.z - V.Gustav.z) * 0.55); }          // kameran håller både honom och de två bakom honom i bild
           const bak = 1.6 + 15 * Math.max(0, 1 - (aka.d - D0) / (D1 - D0)); jag.forEach((j, k) => { j.d = Math.max(0, aka.d - bak - k * 1.1); const a = R.along(ben4, j.d); j.u.x = a.x + k * 0.3; j.u.z = a.z; j.u.ang = a.ang; }); });
         skylt('Sälen', () => ({ x: salen.x + 0.6, z: salen.z - 0.6 }), 1.5);
-        await akFard(ben4, 0, D1, 1.05, 'Åk', 'Tryck för att åka', { rader: [[0.5, '', 'Han ger upp och åker västerut, mot Norge.'], [D0 + 1, '', ''], [L4 - 12, 'Sälen', '']] });          // skidlöparna syns, de förklaras inte
+        await akFard(ben4, 0, D1, 1.05 * Geo.F, 'Åk', 'Tryck för att åka', { rader: [[0.5, '', 'Han ger upp och åker västerut, mot Norge.'], [D0 + 1, '', ''], [L4 - 12, 'Sälen', '']] });          // skidlöparna syns, de förklaras inte
         musikIgen();
       } else {
       hooks.push(dt => { if (!aka || aka.d < L4 - 17) return; jag.forEach((j, k) => { if (j.d < 0) j.d = aka.d - 11 - k * 1.2; j.d = Math.min(L4 - 2.4 - k * 0.7, j.d + 4.4 * dt); const a = R.along(ben4, j.d); j.u.x = a.x + k * 0.3; j.u.z = a.z; j.u.ang = a.ang; }); });
       skylt('Sälen', () => ({ x: salen.x + 0.6, z: salen.z - 0.6 }), 1.5);          // byn syns med namn redan när han åker dit
-      await akFard(ben4, 0, L4 - 1.5, 1.05, 'Åk', 'Tryck för att åka', { rader: [[0.5, '', 'Han ger upp och åker västerut, mot Norge.'], [L4 - 12, 'Sälen', 'Bakom honom kommer två skidlöpare från Mora.']] });
+      await akFard(ben4, 0, L4 - 1.5, 1.05 * Geo.F, 'Åk', 'Tryck för att åka', { rader: [[0.5, '', 'Han ger upp och åker västerut, mot Norge.'], [L4 - 12, 'Sälen', 'Bakom honom kommer två skidlöpare från Mora.']] });
       }
       UI.film.knapp(null); I.tar = null;
       await new Promise(res => hooks.push(dt => { let klara = 0; jag.forEach((j, k) => { const mal = L4 - 2.4 - k * 0.7; if (j.d < 0) j.d = L4 - 12 - k * 1.2; j.d = Math.min(mal, j.d + 6 * dt); const a = R.along(ben4, j.d); j.u.x = a.x + k * 0.3; j.u.z = a.z; j.u.ang = a.ang; if (j.d >= mal) { klara++; j.u.gar = false; j.u.lean = 0; } }); if (klara === 2) { hooks = []; res(); } }));

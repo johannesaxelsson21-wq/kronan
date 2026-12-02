@@ -471,8 +471,8 @@
         }
         let x, z, ang = 0, fart = 0, sjo = false, fots = true, syns = !!f.pos && !dold && !f.ombord && !iSlaget;
         if (f.leg) {
-          // farten: till sjöss 2,0, till häst 1,5 och till fots 0,9 enheter i sekunden. Förut 3,2 och 2,4: resorna gick så fort att man inte hann se dem (Johannes 2026-11-29).
-          const lg = f.leg; if (!film && !(lg.fly && rutor)) lg.d += dt * (lg.sjo ? 2.0 * L._stormFart(lg) : lg.fots ? 0.9 : 1.5); const a = V.Rike.along(lg.pts, Math.min(lg.d, lg.len)); x = a.x; z = a.z; ang = a.ang; fart = lg.fots ? 0.45 : 0.55; sjo = !!lg.sjo; fots = !!lg.fots; f.pos = { x, z }; syns = !dold && !iSlaget;
+          // farten: till sjöss 2,0, till häst 1,5 och till fots 0,9 enheter i sekunden (gånger kartans storlek Geo.F, så att resorna tar lika lång tid på en större karta). Förut 3,2 och 2,4: resorna gick så fort att man inte hann se dem (Johannes 2026-11-29).
+          const lg = f.leg; if (!film && !(lg.fly && rutor)) lg.d += dt * (lg.sjo ? 2.0 * L._stormFart(lg) : lg.fots ? 0.9 : 1.5) * V.Geo.F; const a = V.Rike.along(lg.pts, Math.min(lg.d, lg.len)); x = a.x; z = a.z; ang = a.ang; fart = lg.fots ? 0.45 : 0.55; sjo = !!lg.sjo; fots = !!lg.fots; f.pos = { x, z }; syns = !dold && !iSlaget;
           if (lg.d >= lg.len) { f.leg = null; f.k++; f.kom = f.k; f.pos = punkt(st[f.k][2]); f.vandra = null; if (lg.storm) f.skada = true; }          // kom = kom dit på kartan. skada: skeppet ligger lite på sidan efter stormen
         } else if (f.pos && (f.d.har || f.d.flotta)) { x = f.pos.x; z = f.pos.z; ang = f.vila === undefined ? 0 : f.vila; sjo = !!f.vatten; }          // en här ligger i läger, en flotta för ankar. vatten: skeppen från slaget, ute på vattnet
         else if (f.pos) {          // går runt i staden, stannar en stund, går vidare
