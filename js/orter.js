@@ -151,6 +151,7 @@
   // Bara det som källorna säger om orten (docs/orter.md): å eller ö när texten nämner den, borg, kloster, hamn, hytta, kvarnar, murar och kanaler som texten nämner.
   // Allt annat ritas på det vanliga sättet (en gata, eller rutnät för städer som grundas från 1580), utan egna byggnader (Johannes 2026-11-28: "Du får ALDRIG gissa något i detta spelet").
   // f = form (a = vid ån, o = på en ö, kors = där vägar möts), k = kyrka (dom = biskopssäte, tegel), x = det som står vid orten.
+  // ks: 'h' = kyrkan står på högra stranden sett nedströms (annars den vänstra): Halmstad, där S:t Nikolai vid Stora torg står väster om Nissan (sv. Wikipedia, Sankt Nikolai kyrka, Halmstad).
   const STAD = {
     sigtuna: { k: 'tegel' }, torshalla: { f: 'a' }, koping: { f: 'a' }, oregrund: { x: ['hamn'] }, norrtalje: { x: ['a'] }, vaxholm: { f: 'o', x: ['borg'] },
     eskilstuna: { x: ['a', ['kloster', 1527]] }, avesta: { f: 'a', x: ['hytta'] }, askersund: { x: ['hamn'] }, karlstad: { x: ['a'] }, kristinehamn: { x: ['hamn'] },
@@ -161,7 +162,7 @@
     kristianopel: { x: ['mur'] }, karlshamn: { x: ['hamn'] }, bjorneborg: { x: ['a'] },
     // spelets egna platser, som de ser ut innan spelet bygger dem
     stockholm: { f: 'o', x: ['borg'] }, uppsala: { k: 'dom' }, vasteras: { k: 'dom', x: ['borg'] }, orebro: { x: ['borg'] }, strangnas: { k: 'dom' }, linkoping: { k: 'dom' }, skara: { k: 'dom' },
-    kalmar: { x: ['borg'] }, halmstad: { f: 'a', x: ['hamn'] }, varberg: { x: ['borg'] }, falkenberg: { f: 'a' }, lund: { k: 'dom' }, abo: { k: 'dom', x: ['borg'] },
+    kalmar: { x: ['borg'] }, halmstad: { f: 'a', x: ['hamn'], ks: 'h' }, varberg: { x: ['borg'] }, falkenberg: { f: 'a' }, lund: { k: 'dom' }, abo: { k: 'dom', x: ['borg'] },
     borga: { f: 'a' }, raumo: { x: [['kloster', 1538], 'hamn'] }, ulvsby: { f: 'a' },
     // Visby (Johannes 2026-11-30: "Visby har ingen ringmur? Det måste den ju ha"): ringmuren med torn, Visborg från 1411 och kyrkoruinerna från 1530-talet (docs/orter.md)
     visby: { x: ['ringmur', 'hamn', ['visborg', 1679, 1411], ['ruiner', 9999, 1530]] },
@@ -307,7 +308,7 @@
     const plan = stadsplan(id, n, planerad), d = STAD[id] || {}, rnd = slump(id + 'h');
     { let ext = 0.5; for (const it of plan.ut) ext = Math.max(ext, it.typ === 'mur' || it.typ === 'ringmur' ? Math.max(it.rx, it.rz) + 0.3 : Math.hypot(it.x || 0, it.z || 0) + 0.5); if (maxR && ext * sk > maxR) sk = maxR / ext; p._r = ext * sk; }          // ingen stad flyter ihop med grannen; p._r = hur långt ut husen når (världens mått), för vägarna förbi (varld.js)
     let u = landRiktning(p.x, p.z, seed);
-    if (plan.f === 'a' || xNu(d).indexOf('a') >= 0) { const ar = aRiktning(p.x, p.z); if (ar) u = plan.f === 'a' ? [-ar[1], ar[0]] : u; }          // ån: gatorna längs ån
+    if (plan.f === 'a' || xNu(d).indexOf('a') >= 0) { const ar = aRiktning(p.x, p.z); if (ar) u = plan.f === 'a' ? (d.ks === 'h' ? [ar[1], -ar[0]] : [-ar[1], ar[0]]) : u; }          // ån: gatorna längs ån, kyrkan på vänstra stranden (sett nedströms) om inte ks: 'h'
     const rot = Math.atan2(u[0], u[1]), c = Math.cos(rot), s = Math.sin(rot), y0 = G.groundAt(p.x, p.z);
     const varld = (x, z) => [p.x + (x * c + z * s) * sk, p.z + (-x * s + z * c) * sk], torr = (x, z, m) => { const w = varld(x, z); return G.sdAt(w[0], w[1]) > (m || 0.35) && G.riverAt(w[0], w[1]) > 0.25; };
     const Y = (x, z) => { const w = varld(x, z); return (G.groundAt(w[0], w[1]) - y0) / sk; };
@@ -325,7 +326,16 @@
       if (it.typ === 'visborg') { visborg(mb, plan.ut.find(q => q.typ === 'ringmur'), torr, Y, rot); continue; }
       if (it.typ === 'mur') { for (let k = 0; k < 28; k++) { if (k % 7 === 3) continue; const a0 = k / 28 * 6.283, a1 = (k + 1) / 28 * 6.283, x0 = Math.cos(a0) * it.rx, z0 = Math.sin(a0) * it.rz, x1 = Math.cos(a1) * it.rx, z1 = Math.sin(a1) * it.rz; if (!torr((x0 + x1) / 2, (z0 + z1) / 2, 0.2)) continue; const L = Math.hypot(x1 - x0, z1 - z0); mb.push().move((x0 + x1) / 2, Y((x0 + x1) / 2, (z0 + z1) / 2), (z0 + z1) / 2).rotY(Math.atan2(-(z1 - z0), x1 - x0)); mb.box(0, 0, 0, L + 0.05, 0.3, 0.12, dansk ? '#7a8a55' : '#a49c8c', { low: dansk ? '#5c6a3e' : '#7d776a' }); mb.pop(); } continue; }
       if (it.typ === 'kanal') { mb.box(it.x, Y(it.x, it.z) + 0.005, it.z, it.w, 0.02, 0.28, '#4f7f9a', { low: '#3c6178' }); continue; }
-      if (it.typ === 'hamn') { for (let k = -1; k <= 1; k++) { const x = it.x + k * 0.9; if (torr(x, it.z + 0.5) && !torr(x, it.z - 0.4)) { mb.box(x, 0, it.z - 0.15, 0.14, 0.05, 0.9, '#7b6650'); mb.push().move(x + 0.3, Y(x + 0.3, it.z + 0.45), it.z + 0.45); B.stuga(mb, 0.42, 0.34, 0.24, 'span', { vagg: '#8a3b2a', vaggLag: '#5e2a1f', gavel: '#8a3b2a' }); mb.pop(); } } continue; }
+      if (it.typ === 'hamn') {          // bryggorna ut i vattnet med en sjöbod vid varje. En stad vid ån vänds längs ån, och ligger stranden inte åt det hållet vrids hamnen mot den
+        for (const A of [0, Math.PI / 2, -Math.PI / 2, Math.PI / 4, -Math.PI / 4, Math.PI * 3 / 4, -Math.PI * 3 / 4, Math.PI]) {
+          const ca = Math.cos(A), sa = Math.sin(A), R = (x, z) => [x * ca + z * sa, -x * sa + z * ca], tr = (x, z) => torr(...R(x, z));
+          const xs = [-1, 0, 1].map(k => it.x + k * 0.9).filter(x => tr(x, it.z + 0.5) && !tr(x, it.z - 0.4)); if (!xs.length) continue;
+          mb.push().rotY(A);
+          for (const x of xs) { mb.box(x, 0, it.z - 0.15, 0.14, 0.05, 0.9, '#7b6650'); mb.push().move(x + 0.3, Y(...R(x + 0.3, it.z + 0.45)), it.z + 0.45); B.stuga(mb, 0.42, 0.34, 0.24, 'span', { vagg: '#8a3b2a', vaggLag: '#5e2a1f', gavel: '#8a3b2a' }); mb.pop(); }
+          mb.pop(); break;
+        }
+        continue;
+      }
       if (!torr(it.x, it.z)) continue;
       const y = Y(it.x, it.z);
       if (it.typ === 'torg') { mb.push().move(it.x, y, it.z); mb.box(0, 0, 0, 1.0 + rnd() * 0.3, 0.03, 0.7 + rnd() * 0.2, '#9b8f78', { low: '#7d735f' }); mb.pop(); continue; }
