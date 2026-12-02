@@ -534,7 +534,7 @@
     for (const f of L.figs || []) {
       const nyckel = f.leg ? f.k : -1, var_ = sist[f.d.id]; sist[f.d.id] = nyckel;
       if (var_ === undefined || nu - start < 4000) continue;          // läget när världen laddas är ingen nyhet
-      if (!f.leg || var_ === nyckel || !f.syns) continue;
+      if (!f.leg || var_ === nyckel || !f.syns || f.leg.fly) continue;          // skeppen från slaget vid Vädla: man ser själv vart de seglar (Johannes 2026-12-01, förslaget: ingen text som berättar)
       const st = f.d.stopp, fran = st[f.k] && st[f.k][2], till = st[f.k + 1] && st[f.k + 1][2]; if (!fran || !till || fran === till) continue;
       const sjo = !!(st[f.k + 1][3] && st[f.k + 1][3].sjo), har = /^[hf][A-Z]/.test(f.d.id);
       const q = ko.find(x => x.fran === fran && x.till === till && nu - x.t < 3000);

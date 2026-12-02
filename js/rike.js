@@ -27,6 +27,9 @@
   // Riktiga kusten är smal på sina ställen (Öland vid Borgholm, Lovön, Stegeborg): ta hellre en plats nära stranden än en på fel ö eller fastlandet.
   function naraLand(x, z, krav) { for (const t of krav) { const p = snap(x, z, (a, b) => Geo.sdAt(a, b) > t[0] && Geo.sdAt(a, b) < t[1] && (t[1] > 50 || Geo.freshAt(a, b) < 0.5), 1.9); if (p) return p; } return snap(x, z, (a, b) => Geo.sdAt(a, b) > krav[0][0]); }
 
+  // Närmaste öppna saltvatten, som hamnarna (P[id].hav).
+  const vattnet = (x, z) => snap(x, z, (a, b) => Geo.sdAt(a, b) < -1.2 && Geo.freshAt(a, b) < 0.3);
+
   // ---- kortaste vägen över rutnätet (A*) ------------------------------------------------------
   function astar(x0, z0, x1, z1, sea) {
     const NX = Geo.NX, NZ = Geo.NZ, C = Geo.CELL, G = Geo.G, toI = x => Math.max(0, Math.min(NX - 1, Math.round((x + Geo.W / 2) / C))), toJ = z => Math.max(0, Math.min(NZ - 1, Math.round((z + Geo.H / 2) / C)));
@@ -135,6 +138,15 @@
     seaPath(a, b) {
       const key = 'hav:' + a + '|' + b; if (edges[key]) return edges[key];
       const pa = P[a].hav || P[a], pb = P[b].hav || P[b], pts = astar(pa.x, pa.z, pb.x, pb.z, true); edges[key] = pts; return pts;
+    },
+    // Sjövägen från en punkt på vattnet (ett skepp som redan är ute) till en hamn, ända in till platsen (levande.js: skeppen från slaget vid Vädla seglar vidare, 2026-12-01).
+    seaFran(x, z, b) { const pb = P[b].hav ? [P[b].hav.x, P[b].hav.z] : vattnet(P[b].x, P[b].z), pts = astar(x, z, pb[0], pb[1], true); return pb[0] === P[b].x && pb[1] === P[b].z ? pts : pts.concat([[P[b].x, P[b].z]]); },
+    // Sjövägen mellan två punkter, också till eller från en plats utan hamn: ut till närmaste öppna vatten, över havet och in till platsen.
+    seaXY(x0, z0, x1, z1) {
+      const key = 'xy:' + [x0, z0, x1, z1].map(v => v.toFixed(2)).join(','); if (edges[key]) return edges[key];
+      const a = vattnet(x0, z0), b = vattnet(x1, z1); let pts = astar(a[0], a[1], b[0], b[1], true);
+      if (a[0] !== x0 || a[1] !== z0) pts = [[x0, z0]].concat(pts); if (b[0] !== x1 || b[1] !== z1) pts = pts.concat([[x1, z1]]);
+      edges[key] = pts; return pts;
     },
     length,
     // Punkt och riktning en viss sträcka in på en väg.

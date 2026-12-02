@@ -562,7 +562,7 @@
     _foljNu() {
       const fo = W._foljer; if (!fo) return; const c = Scene.cam, p = c.user > fo.t || c.locked || V.tyst ? null : fo.pos();
       if (!p) { W._foljer = null; return; } if (c.fly) return;
-      c.tx = p.x; c.tz = p.z + (Scene.lyft ? 0 : 1); if (p.d && !(c.zoomT > (vis ? vis.start : 0))) c.td += (p.d - c.td) * 0.03;          // har spelaren själv zoomat under steget, får steget inte zooma igen (2026-11-28: man fick scrolla ut hela tiden)
+      c.tx = p.x; c.tz = p.z + (Scene.lyft ? 0 : 1); if (p.d && !(c.zoomT > (vis ? vis.start : (fo.zoomFran || 0)))) c.td += (p.d - c.td) * 0.03;          // har spelaren själv zoomat under steget, får steget inte zooma igen (2026-11-28: man fick scrolla ut hela tiden)
     },
     // Kameran följer det som är ute på uppdrag, tills spelaren själv flyttar kartan.
     _folj(x, z, d) { const im = W._inledMal; if (im) { x = im.x; z = im.z; d = im.d; } W._foljVis = { x, z, d };          /* slagets inledning styr kameran (main.js slagInled) */ const c = Scene.cam; if (V.tyst || !vis || c.fly || c.user > vis.start) return; c.tx = x; c.tz = z + (Scene.lyft ? 0 : 1); c.td += (d - c.td) * 0.03; },
@@ -601,6 +601,7 @@
         const u = d.u, p = R.P[u.plats]; if (vis && vis.u.strid === 'nederlag') { /* de stupade ligger kvar ett ögonblick */ }
         if (vis && vis.gustav && u.slag !== 'flotta') W._kvar = { x: V.Gustav.x, z: V.Gustav.z, ang: 0, t: 8, plats: u.plats };
         if (vis && vis.gustav && u.slag === 'flotta' && u.hem && vis.pts && vis.pts.length > 1) W._hemStart(vis.pts.slice().reverse(), u.fran);          // han seglar själv hem igen (Viborg 1512, Johannes 2026-11-30)          // du stannar en stund där du kom fram, sedan rider du tillbaka till rundan
+        if (vis && vis.flSkepp && vis.flSkepp.length && V.Levande && V.Levande.franSlaget) try { V.Levande.franSlaget(u.plats, vis.flSkepp.map(s => ({ x: s.position.x, z: s.position.z, ang: s.rotation.y }))); } catch (e) { /* skeppen försvinner som förut */ }          // skeppen från slaget seglar vidare på kartan (Vädla 1517)
         W._slutVis(); W.sync(false);
         if (u.ger && u.ger.bas) u.ger.bas.forEach(id => { const q = R.P[id]; Fx.guld(q.x, q.y + 0.3, q.z, 90, tomt[id].R); steg[id].forEach(m => { if (!pops.some(o => o.m === m)) W._pop(m, id, true); }); });
         else if (p) Fx.guld(p.x, (p.y || 0) + 0.3, p.z, 40, 1.5);
@@ -664,6 +665,8 @@
       { plats: 'Stockholm', varld: 0, efter: 'sBrannkyrka', tills: 'sTegel', text: 'Sommaren 1518 låg Kristian II med sin här utanför staden. Han slogs vid Brännkyrka och seglade hem.' },
       { plats: 'Stockholm', varld: 0, efter: 'sTegel', tills: 'sAsunden', text: 'Teglet från ärkebiskopens rivna borg Stäket har förts hit.' },
       { plats: 'Brännkyrka', varld: 0, efter: 'sBrannkyrka', text: 'Sommaren 1518 slog Sten Stures här Kristian II här.' },
+      // J.H. Barfod (Historisk Tidsskrift 1994) efter Danske Kancelli, brev 17/10 1517 (levande.js fMaria0)
+      { plats: 'Reval', varld: 0, efter: 'sVadla', text: 'År 1517 sökte Kristian II:s stora skepp Maria hamn här. Det hade varit med vid Stockholm och slagits sönder i en svår storm.' },
       { plats: 'Åsunden', varld: 0, efter: 'sAsunden', text: 'I januari 1520 möttes Sten Stures här och danskarna på isen. Sten Sture sköts i benet, och hans här flydde.' }
     ],
     // Vad som händer i en ort just nu (nu) och vad som har hänt där (efter). Ortens ruta läser det (ortfakta.js, namnfakta.js), så att rutan och kartan alltid säger samma sak.
@@ -709,7 +712,12 @@
       // DBL Søren Norby: Norby tog Borgholms slott i augusti 1519; ett svenskt försök att ta tillbaka det misslyckades (en. Wikipedia). Ingen brand.
       borgholm1519: { lon: 16.65, lat: 56.88, plats: 'Borgholm', ar: 'Augusti 1519',
         text: 'Søren Norby, Kristians man på Gotland, seglar till Öland och tar Borgholms slott. Nu har danskarna ett fäste mitt framför Kalmar.',
-        efter: 'I augusti 1519 tog Søren Norby slottet åt Kristian II.' }
+        efter: 'I augusti 1519 tog Søren Norby slottet åt Kristian II.' },
+      // Olaus Petri, En swensk cröneka (Klemming 1860, s. 311): danskarna "brandskattadhe Söderköping" 1517; en. Wikipedia, Dano-Swedish War (1512–1520), efter Sundberg 2002:
+      // brandskatt på Söderköping under resan mot Stockholm. Brandskatt: staden betalar för att inte brännas. Ingen brand, och månaden står inte, därför bara året (Johannes 2026-12-01).
+      soderkoping1517: { lon: 16.32, lat: 58.485, plats: 'Söderköping', ar: '1517',
+        text: 'Danskarna kommer till Söderköping. Staden måste betala dem brandskatt, annars bränner de den.',
+        efter: 'År 1517 måste staden betala brandskatt till danskarna, för att de inte skulle bränna den.' }
     },
     harjar(id, tyst) {
       const S = G.s, e = W.HARJ[id]; if (!e || S.varld !== 0) return; S.harj = S.harj || {}; if (S.harj[id]) return; S.harj[id] = 1;
@@ -1203,7 +1211,9 @@
       for (let r = 2; r <= 16 && !bast; r += 0.5) for (let k = 0; k <= 12 && !bast; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.17, x = cx + Math.sin(a) * r, z = cz + Math.cos(a) * r; if (vatten(x, z) && vatten(x + Math.sin(a) * 1.5, z + Math.cos(a) * 1.5)) bast = { a, r }; }
       if (!bast) return; const ux = Math.sin(bast.a), uz = Math.cos(bast.a), px = -uz, pz = ux;
       vis.hamn = { x: cx + ux * (bast.r - 0.6), z: cz + uz * (bast.r - 0.6), ux, uz }; vis.flSkepp = [];
-      for (let k = 0; k < 3; k++) { const s = V.skepp('danmark'); s.scale.setScalar(2.1); const x = cx + ux * (bast.r + 1.3 + (k % 2) * 0.9) + px * (k - 1) * 2.0, z = cz + uz * (bast.r + 1.3 + (k % 2) * 0.9) + pz * (k - 1) * 2.0; s.position.set(x, 0.02, z); s.rotation.y = bast.a + 1.5708; s.userData.p0 = [x, z]; scene.add(s); vis.flSkepp.push(s); }
+      // Fyra skepp, nummer 1 är Kristians stora skepp Maria. Efter slaget seglar de vidare på kartan (levande.js franSlaget): två hem till Köpenhamn, Maria mot Reval
+      // och Søren Norby till Visby (Johannes 2026-12-01; källor i levande.js vid hDansk0, fDansk0 och fMaria0).
+      for (let k = 0; k < 4; k++) { const s = V.skepp('danmark', k === 1); s.scale.setScalar(2.1); const x = cx + ux * (bast.r + 1.3 + (k % 2) * 0.9) + px * (k - 1.5) * 1.8, z = cz + uz * (bast.r + 1.3 + (k % 2) * 0.9) + pz * (k - 1.5) * 1.8; s.position.set(x, 0.02, z); s.rotation.y = bast.a + 1.5708; s.userData.p0 = [x, z]; scene.add(s); vis.flSkepp.push(s); }
     },
     // Efter slaget: de som lever går ner till stranden och ombord, sedan seglar skeppen ut.
     // Fiendens flotta kommer in och lägger till vid Södermalm, männen går i land till lägret. Visas en gång före slagets titelkort (main.js slagInled).
