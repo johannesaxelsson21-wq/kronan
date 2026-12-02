@@ -299,7 +299,7 @@
     // figuren siktar på målet, eller på nästa hörn av vägen runt husen, och svänger mjukt dit i stället för att vända tvärt. Ser den förbi
     // hörnet till nästa punkt tar den genvägen dit. Står ett hus i vägen glider den längs väggen, och väjer för dem den möter.
     // I filmerna och under introt går den som förut, exakt där koden säger (fritt() = false).
-    const tx = p.mx, tz = p.mz, bx = p.rx, bz = p.rz, fl = fritt() && !o._film, lang = rid ? RID_L : 0;
+    p.bx0 = p.rx; p.bz0 = p.rz; const tx = p.mx, tz = p.mz, bx = p.rx, bz = p.rz, fl = fritt() && !o._film, lang = rid ? RID_L : 0;
     let steg = Math.max(p.v * 1.6, gar ? 0.9 : 0.6) * dt + 1e-4;
     const l = Math.hypot(tx - p.rx, tz - p.rz);
     if (l < 1e-5) { p.vag = null; p.fast = 0; }
@@ -400,7 +400,7 @@
   // hjältarna och personerna på kartan
   const plac0 = V.Gustav.place;
   V.Gustav.place = function (x, z, ang, fart, t, dt, tillSjoss, tillFots) {
-    if (!tillSjoss) { try { const fl = fritt(); this._rid = !tillFots; this._r = 0.2; const p = folj(this, x, z, fl || tillFots ? 0.2 : 0.3, Math.max(0.001, Math.min(0.1, dt || 0.016)), fart > 0.05, !tillFots); if (p) { x = p.rx; z = p.rz; if (!(fart > 0.05) && p.rv > 0.25) { fart = Math.min(0.5, p.rv); ang = Math.atan2(p.ux, p.uz); } else if (fl && fart > 0.05 && p.rv > 0.2 && Math.hypot(p.sx, p.sz) > 0.004) ang = Math.atan2(p.sx, p.sz); } } catch (e) { /* som förut */ } }          // kliver den ut ur ett hus eller fram dit den syns går den; och han ser åt det håll han faktiskt rider, också runt ett hus
+    if (!tillSjoss) { try { const fl = fritt(); this._rid = !tillFots; this._r = 0.2; const p = folj(this, x, z, fl || tillFots ? 0.2 : 0.3, Math.max(0.001, Math.min(0.1, dt || 0.016)), fart > 0.05, !tillFots); if (p) { x = p.rx; z = p.rz; if (!(fart > 0.05) && p.rv > 0.25 && Math.hypot(p.rx - p.bx0, p.rz - p.bz0) > 0.004) { fart = Math.min(0.5, p.rv); if (!fl || Math.hypot(p.mx - p.rx, p.mz - p.rz) > 0.3) ang = Math.atan2(p.sx || p.ux, p.sz || p.uz); } else if (fl && fart > 0.05 && p.rv > 0.2 && Math.hypot(p.sx, p.sz) > 0.004) ang = Math.atan2(p.sx, p.sz); } } catch (e) { /* som förut */ } }          // kliver den ut ur ett hus eller fram dit den syns går den; och han ser åt det håll han faktiskt rider, också runt ett hus          // står han och bara rättar till sig (i hären, i ett slag) vänder han sig inte efter varje litet kliv (Johannes 2026-12-02: kungen snurrar i slagen)
     else if (this._fot) this._fot.syns = false;
     if (fritt() && !this.stupad) { const d = Math.max(0.001, Math.min(0.1, dt || 0.016)); if (this._vang === undefined || this._vangT < (t || 0) - 0.5) this._vang = ang; let da = ang - this._vang; while (da > Math.PI) da -= 6.2832; while (da < -Math.PI) da += 6.2832; const m = (tillFots ? 5 : 3.5) * d; this._vang += Math.max(-m, Math.min(m, da)); this._vangT = t || 0; ang = this._vang; }          // vänder sig lugnt, hästen lugnast (Johannes 2026-12-01)
     else this._vang = undefined;
