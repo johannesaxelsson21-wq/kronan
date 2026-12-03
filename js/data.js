@@ -32,7 +32,7 @@
     { id: 'uppsala', namn: 'Uppsala', rad: 'Ärkebiskopens stad med rikets största kyrka', slag: 'stad', ger: 'mark', p0: 320, c0: 60000, r: 1.3, dom: 2, borg: 'liten' },
     { id: 'vadstena', namn: 'Vadstena', rad: 'Östergötlands folk samlas vid klostret', slag: 'bygd', ger: 'man', p0: 2.5, c0: 4000, r: 1.2, kloster: 1, hamn: 1 },
     { id: 'kalmar', namn: 'Kalmar', rad: 'Slott och stad vid sundet mot Öland. Tull och sjöfart', slag: 'stad', ger: 'mark', p0: 1900, c0: 8e5, r: 1.3, borg: 'kalmar', hamn: 1, mur: 1 },
-    { id: 'stockholm', namn: 'Stockholm', rad: 'Rikets största stad. Hit kommer handeln och skatten', slag: 'stad', ger: 'mark', p0: 11000, c0: 1e7, r: 1.3, borg: 'stockholm', dom: 1, hamn: 1, mur: 1, stor: 1 },
+    { id: 'stockholm', namn: 'Stockholm', rad: 'Rikets största stad. Hit kommer handeln och skatten', slag: 'stad', ger: 'mark', p0: 11000, c0: 1e7, r: 1.3, borg: 'stockholm', dom: 1, hamn: 1, mur: 1, mur0: 1, stor: 1 },          // mur0: muren står från början och alla hus står innanför den (Johannes 2026-12-03; en. Wikipedia, Walls of Stockholm: muren runt Stadsholmen från 1200-talet, den yngre runt hela staden på 1400–1500-talen)
     { id: 'abo', namn: 'Åbo', rad: 'Finlands folk samlas vid Åbo slott', slag: 'bygd', ger: 'man', p0: 5, c0: 12000, r: 1.2, borg: 'liten', dom: 1, hamn: 1 },
     { id: 'sala', namn: 'Sala silvergruva', kort: 'Sala gruva', rad: 'Silvergruvan, rikets skattkammare', slag: 'gruva', ger: 'mark', p0: 7e4, c0: 1.4e8, r: 1.3, silver: 1 },
     { id: 'gripsholm', namn: 'Gripsholm', rad: 'Kungens nya slott vid Mälaren. Hit kommer skatten från trakten', slag: 'slott', ger: 'mark', p0: 4.5e5, c0: 2e9, r: 1.3, borg: 'gripsholm' },

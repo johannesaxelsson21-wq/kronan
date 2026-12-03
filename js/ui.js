@@ -383,7 +383,7 @@
         const tio = D.TIOTAL && D.TIOTAL[id] && D.TIOTAL[id][s - 1]; if (tio) n = tio.namn;          // orterna som ger män har egna särskilda nivåer (D.TIOTAL, 2026-11-29)
         else if (b.slag === 'bygd') n = s === 1 ? (b.kyrka && !b.kloster ? 'klocktorn av trä, gårdar och lada' : 'nya gårdar och lada') : s === 2 ? 'gårdar, förrådsbodar och marknadsstånd' : s === 3 ? 'stora gårdar och lador' : 'nya gårdar';
         else if (b.slag === 'gruva') n = s === 1 ? 'ny smälthytta och kolmilor' : 'ny smälthytta, stugor och kolmilor';
-        else if (b.slag === 'stad') n = s === 2 && b.mur ? 'stadsmur och nya hus' : s === 1 || s === 3 ? 'nya hus och torgstånd' : 'nya hus';
+        else if (b.slag === 'stad') n = s === 2 && b.mur && !b.mur0 ? 'stadsmur och nya hus' : s === 1 || s === 3 ? 'nya hus och torgstånd' : 'nya hus';
         else n = s <= 3 ? 'slottet byggs ut' : 'nya gårdar vid slottet';
       }
       return n;

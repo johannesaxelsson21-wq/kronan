@@ -16,8 +16,11 @@
   // gruvorna) har inget sådant tak, bara taket mot grannen. Antalet hus: fyra gånger fler invånare ger dubbelt så många hus (Johannes godkände
   // det på bilderna), så att Hedemora inte blir tre hus och Stockholm inte hundra gånger Västerås.
   const FOLK = { stockholm: [9100, 8900], uppsala: [1714, 1710], kalmar: [1445, 1456], vasteras: [948, 980], hedemora: [304, 342], gavle: [924, 1530], vadstena: [1031, 1033], nykoping: [1301, 1956], helsingfors: [800, 800], abo: [2000, 3000] };
+  // Stockholm före 1523 (Johannes 2026-12-03): 5 000–7 000 invånare i slutet av 1400-talet (en. Wikipedia, Stockholm during the Middle Ages, efter
+  // Nilsson och Rye, Staden på vattnet 1, 2002), mitt emellan 6 000 = 81 hus. Liljas tal från 1570-talet gäller efter Gustavs intåg 1523.
+  const FOLK_FORE = { stockholm: [1523, 6000] };
   const arNu = () => { try { return V.kalender ? V.kalender().ar : 1530; } catch (e) { return 1530; } };
-  const histTak = id => FOLK[id] ? Math.round(1.05 * Math.sqrt(FOLK[id][arNu() < 1600 ? 0 : 1])) : 1e9;
+  const histTak = id => { const y = arNu(), f = FOLK_FORE[id] && y < FOLK_FORE[id][0] ? FOLK_FORE[id][1] : FOLK[id] && FOLK[id][y < 1600 ? 0 : 1]; return f ? Math.round(1.05 * Math.sqrt(f)) : 1e9; };
 
   // Husens färgprogram: snö på taken, flaggor som vajar, och en målad yta i stället för platt färg
   // (plankor och stenar skiftar lite i ton, och taken har rader av spån). slat = utan den målade ytan, för gubbar och vapen.
@@ -268,7 +271,7 @@
       if (this._plan) return this._plan;
       const b = this.b, p = this.p, k = b.stor ? 1.45 : 1, Rw = this.R / K * 0.92, rnd = Geo.rng(b.id.length * 131 + b.id.charCodeAt(0) * 7 + 17);
       const P = this._plan = { hus: [], torg: null };
-      const ell = (x, z) => Math.sqrt((x * x) / (Rw * Rw) + (z * z) / (Rw * Rw * 0.72)) * Rw, inne = (x, z) => b.mur ? (ell(x, z) < Rw - 0.55 || (ell(x, z) > Rw + 0.55 && Math.hypot(x, z) < this.R / K * 1.25)) : Math.hypot(x, z) < this.R / K * (b.slag === 'stad' ? 1.6 : 1.15) && Math.hypot(x, z) * K < this.takR();          // en stad får förstäder längre ut när den växer          // är staden omgiven av en mur står husen innanför, och när det blir fullt där växer förstäder utanför (som på malmarna kring Stockholm)
+      const ell = (x, z) => Math.sqrt((x * x) / (Rw * Rw) + (z * z) / (Rw * Rw * 0.72)) * Rw, inne = (x, z) => b.mur ? (ell(x, z) < Rw - 0.55 || (!b.mur0 && ell(x, z) > Rw + 0.55 && Math.hypot(x, z) < this.R / K * 1.25)) : Math.hypot(x, z) < this.R / K * (b.slag === 'stad' ? 1.6 : 1.15) && Math.hypot(x, z) * K < this.takR();          // en stad får förstäder längre ut när den växer          // är staden omgiven av en mur står husen innanför, och när det blir fullt där växer förstäder utanför (som på malmarna kring Stockholm)
       // en tomt: läge, vart dörren vetter (fx, fz), ordning (d) och gatbiten framför huset (seg)
       const lot = (x, z, fx, fz, d, seg) => { if (inne(x, z)) P.hus.push({ x: x + (rnd() - 0.5) * 0.03, z: z + (rnd() - 0.5) * 0.03, a: Math.atan2(fx, fz) + (rnd() - 0.5) * 0.06, d, seg }); };
       const vagar = (V.Rike.vagarVid ? V.Rike.vagarVid(b.id) : []).map(pts => pts.map(q => [(q[0] - p.x) / K, (q[1] - p.z) / K])).filter(l => l.length > 1);
@@ -456,9 +459,9 @@
         else if (b.kyrka) { const [kx, kz] = t.land([-0.6, -1.8], 0.6, 1.4); t.kyrkaPos = [kx, kz]; t.take(kx, kz, 1.1); if (!(V.Kanda && V.Kanda.egenKyrka && V.Kanda.egenKyrka(t, kx, kz))) put(kx, kz, 0, kyrka); }          // en kyrka som byggs om medan man spelar (Hedemoras torn 1523) ritar kanda.js för sig
         if (b.mynt) { const [mx, mz] = t.land([1.4, -0.9], 0.45, 1.4); t.myntPos = [mx, mz]; t.take(mx, mz, 0.7); put(mx, mz, 0, m => { m.box(0, 0, 0, 0.9, 0.5, 0.7, '#9a948a', { low: '#6a655d', noTop: true }); m.gable(0, 0.5, 0, 0.9, 0.4, 0.7, TAK.tegel.c, { gable: '#9a948a' }); m.box(0.25, 0.5, 0, 0.18, 0.6, 0.18, '#7a746b'); dorr(m, -0.1, 0.356, 0.3, 0.14); }); addSmoke(t, mx + 0.25, 1.2, mz, 'rok'); }
         if (b.hamn && t.p.hav && !b.ny) hamn(t, mb, b.stor ? 3 : 2);          // en nygrundad stad har ingen hamn förrän den byggs (Hamnen i D.BYGGNADER)
-        t.torg(); husN(b.stor ? 11 : 6);
+        t.torg(); husN(b.stor ? 11 : 6); if (b.mur0) stadsmur(t, mb, put);          // Stockholms mur fanns från början (mur0 i data.js)
       } else if (s === 1) { husN(4); stand2(2); }          // ett kvarter var femte nivå: först runt torget, sedan längs gatorna och till sist förstäderna utanför muren
-      else if (s === 2) { husN(4); if (b.mur) stadsmur(t, mb, put); }
+      else if (s === 2) { husN(4); if (b.mur && !b.mur0) stadsmur(t, mb, put); }
       else { husN(4 + (s > 8 ? 1 : 0)); if (s === 3) stand2(2); }
       if (paint && t._nyGata) { for (const g of t._nyGata) { if (g === 'torg') { if (!t._torgRitat) { t._torgRitat = 1; const T = t.plan().torg; paint.yard(t.p.x, t.p.z + T.z * K, (Math.max(T.TU, T.TV) + 0.35) * K); } } else paint.road(g.map(q => [t.p.x + q[0] * K, t.p.z + q[1] * K]), 0.2); } t._nyGata = null; }          // gatorna syns på marken
       if (b.ny && s === 0) { /* en nygrundad stad har inga gamla hus */ }
