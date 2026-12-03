@@ -245,7 +245,7 @@
     if (fas === 'av') return;
     const k = ev.code; if (!(k === 'Space' || k === 'Enter' || k === 'Escape' || k === 'NumpadEnter')) return;
     ev.preventDefault(); ev.stopImmediatePropagation(); if (ev.repeat) return;
-    if (fas === 'port') T._starta(); else if (fas === 'film') { if (k === 'Escape') T.hoppa(); else T.vidare(); } else if (fas === 'meny' && k !== 'Escape') { const f = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.kp-fana') : null; if (f) f.click(); else T.valj(0); }          // på kampanjsidan: fanan man står på, annars Sturarna
+    if (fas === 'port') T._starta(); else if (fas === 'film15') { if (k === 'Escape' && V.Film1512) V.Film1512.hoppa(); } else if (fas === 'film') { if (k === 'Escape') T.hoppa(); else T.vidare(); } else if (fas === 'meny' && k !== 'Escape') { const f = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.kp-fana') : null; if (f) f.click(); else T.valj(0); }          // på kampanjsidan: fanan man står på, annars Sturarna
   }
 
   // ---- berättelsens gång ---------------------------------------------------------------------------------
@@ -292,6 +292,14 @@
     T._kaps = fl.length ? fl : null;
   }
   function slutFilm() { iSpelet(true); }
+  // Introfilmen 1512 (js/film1512.js, Johannes 2026-12-03: "Den är så bra! Publicera den"): Västerås, Arboga och Stockholm i människoskala, på en egen duk
+  // ovanpå spelet. Den ersätter berättelsen 1397–1512 (SCENER ovan, som bara finns kvar för proven). Spelets musik tystnar medan filmen har sin egen,
+  // och när filmen är slut eller hoppad över börjar spelet hos Sten Sture efter en kort svart bild, som när man hoppade över berättelsen.
+  function filmen() {
+    if (!V.Film1512) { visa(E.hoppa, true); nastaScen(); return; }
+    fas = 'film15'; visa(E.hoppa, false); const musik = musikPa(); if (V.Musik) V.Musik.satt(false);
+    V.Film1512.kor(() => { if (V.Musik) V.Musik.satt(musikPa()); iSpelet(true); }, { musik: musik ? 'audio/music/isen.mp3' : null });
+  }
   // Titelskärmen: Stockholm vintern 1512, där spelet börjar. Kameran glider sakta runt staden.
   function titelKam(t) { const p = R.P.stockholm; return { x: p.x + 0.6, z: p.z - 0.4, d: 40 - Math.min(6, t * 0.12), p: 22, y: 146 - t * 0.6, h: 0 }; }
   function menyn(snabbt) {
@@ -331,7 +339,7 @@
     // inte behövs vara med hela tiden under spelet"). Ett tryck eller Esc tar bort den efter en stund; Hoppa över syns först när den är borta.
     _not() {
       const t0 = Date.now(); let klart = false, tm = 0;
-      const ut = () => { if (klart || Date.now() - t0 < 2500) return; klart = true; clearTimeout(tm); T._notUt = null; E.not.style.opacity = 0; setTimeout(() => { if (fas === 'film') { visa(E.hoppa, true); nastaScen(); } }, 1300); };
+      const ut = () => { if (klart || Date.now() - t0 < 2500) return; klart = true; clearTimeout(tm); T._notUt = null; E.not.style.opacity = 0; setTimeout(() => { if (fas === 'film') filmen(); }, 1300); };
       T._notUt = ut; setTimeout(() => { if (fas === 'film' && !klart) E.not.style.opacity = 1; }, 700); tm = setTimeout(ut, 5500);
     },
     _notUt: null,

@@ -783,6 +783,8 @@
       const hur = [['<span class="knapp">' + knapp + '</span>', 'Tryck', 'den runda knappen'], [M[varld === 1 ? 'man' : 'mark'], varld === 1 ? 'Män' : 'Mark', varld === 1 ? 'samla folk' : 'rikets pengar'], [M[varld === 1 ? 'bygd' : 'stad'], 'Bygg ut', KLICKA + ' på en ' + (varld === 1 ? 'by' : 'stad')], [M.krona, 'Nästa steg', 'när du har råd']];
       const text = varld >= 2
         ? D.VARLDAR[varld].startText
+        : varld === 0 && !igen && V.Film1512 && V.Film1512.sett          // efter introfilmen: bara vem du är och målet, filmen har redan berättat resten
+        ? '<h2>Sverige 1512</h2><p>Du är <b>Sten Sture</b>.</p><p class="mal">Vinn slotten och folket, och håll riket.</p><p class="syfte">Du spelar dig fram genom Sveriges historia, ett steg i taget.</p>'
         : varld === 0
         ? '<h2>Sverige 1512</h2><p>Du är <b>Sten Sture</b>, inte ens tjugo år. Din far styrde riket i kungens ställe, och nu är han död. Rådet vill ge hans plats åt en vän till Danmark.</p><p class="mal">Vinn slotten och folket, och håll riket.</p><p class="syfte">Du spelar dig fram genom Sveriges historia, ett steg i taget.</p>'
         : '<h2>Dalarna 1521</h2><p>Du är <b>Gustav Eriksson</b>, 24 år. Kristian II av Danmark lät halshugga din far i Stockholm. Nu har dalkarlarna valt dig till ledare.</p><p class="mal">Samla folk, ta Kopparberget och driv ut danskarna.</p>';
