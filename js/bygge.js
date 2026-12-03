@@ -1,4 +1,4 @@
-﻿// Husen: timrade stugor, kyrkor, borgar, gruvor och städer. Allt byggs av enkla former med kraftiga proportioner.
+// Husen: timrade stugor, kyrkor, borgar, gruvor och städer. Allt byggs av enkla former med kraftiga proportioner.
 // En bas växer i steg (var tionde nivå): varje steg är ett eget nät som poppar upp och sedan står kvar.
 (function () {
   'use strict';
@@ -282,43 +282,39 @@
       if (p.hav) { const dx = p.hav.x - p.x, dz = p.hav.z - p.z, L = Math.hypot(dx, dz) || 1; ux = -dz / L; uz = dx / L; }
       else if (vagar[0]) { const q = vagar[0].find(q => Math.hypot(q[0], q[1]) > 2) || vagar[0][vagar[0].length - 1], L = Math.hypot(q[0], q[1]) || 1; ux = q[0] / L; uz = q[1] / L; }
       const sp = V.Stadsplan ? V.Stadsplan(b.id, p) : null; if (sp && sp.u) { ux = sp.u[0]; uz = sp.u[1]; }          // stadens egen plan efter verkligheten (orter.js): gatorna längs ån eller stranden
-      const vx = -uz, vz = ux, TU = 0.9 * k, TV = 0.7 * k, cz = 0.2, T = P.torg = { x: 0, z: cz, ux, uz, vx, vz, TU, TV, a: Math.atan2(ux, uz) };
-      const UV = (u, v) => [u * ux + v * vx, cz + u * uz + v * vz];
-      T.stand = [[-0.6, -0.45], [0.6, 0.45], [0.6, -0.45], [-0.6, 0.45]].map(q => UV(q[0] * TU, q[1] * TV));
-      for (const s of [-1, 1]) {
-        for (let u = -TU + 0.33; u <= TU - 0.32; u += 0.66) { const q = UV(u, s * (TV + 0.42)); lot(q[0], q[1], -s * vx, -s * vz, -2 + Math.abs(u), 'torg'); }
-        for (let v = -TV + 0.33; v <= TV - 0.32; v += 0.66) { const q = UV(s * (TU + 0.42), v); lot(q[0], q[1], -s * ux, -s * uz, -1.5 + Math.abs(v), 'torg'); }
+      // PROV (tydlig stadsplan): ett enda gatunät i torgets riktning. Gatorna går längs u (längs ån eller stranden) var GS:e längdenhet,
+      // gränderna tvärs över var AL:e. Torget är ett obebyggt kvarter mitt i staden, med husen runt om vända mot det. Husen står
+      // i rader med gaveln mot gatan, alla i gatans riktning. Inga hus längs vägarna in utanför nätet: vägarna hålls fria (tomtens occ).
+      let cx = sp && sp.torg ? sp.torg[0] : 0, cz = sp && sp.torg ? sp.torg[1] : 0.2;
+      const vx = -uz, vz = ux, GS = b.stor ? 1.75 : 2.1, AL = 2.6, RAD = b.stor ? 0.5 : 0.62, TU = AL / 2 - 0.2, TV = GS / 2 - 0.2, T = P.torg = { x: cx, z: cz, ux, uz, vx, vz, TU, TV, a: Math.atan2(ux, uz) };
+      // står torget i ån eller i vattnet (Uppsala: Fyrisån går genom mitten) flyttas det till närmaste torra plats, inte där slottet eller domkyrkan står
+      { const tor = (x, z) => [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1], [1, 0], [-1, 0]].every(c => this.torr(x + c[0] * TU * ux + c[1] * TV * vx, z + c[0] * TU * uz + c[1] * TV * vz, 0.12)) && ![sp && sp.borg, sp && sp.dom].some(q => q && Math.hypot(q[0] - x, q[1] - z) < 2.4);
+        if (!(sp && sp.torg) && !tor(cx, cz)) { let bd = 1e9, bq = null; for (let x = -3.5; x <= 3.5; x += 0.25) for (let z = -3.5; z <= 3.5; z += 0.25) { const d = Math.hypot(x - cx, z - cz); if (d < bd && tor(x, z)) { bd = d; bq = [x, z]; } } if (bq) { cx = T.x = bq[0]; cz = T.z = bq[1]; } } }
+      const ore = sp && sp.oregelbunden, bojd = (u, j) => ore ? 0.16 * Math.sin(u * 0.33 + j * 1.7) * Math.min(1, Math.abs(u) / 3) : 0, lut = (u, j) => ore ? 0.16 * 0.33 * Math.cos(u * 0.33 + j * 1.7) * Math.min(1, Math.abs(u) / 3) : 0;          // gatorna böjer sig mjukt utanför torget, båda sidor lika
+      const UV = (u, v) => [cx + u * ux + v * vx, cz + u * uz + v * vz];
+      T.stand = [[-0.55, -0.4], [0.55, 0.4], [0.55, -0.4], [-0.55, 0.4]].map(q => UV(q[0] * TU, q[1] * TV));
+      T.brunn = UV(0, 0);
+      for (let j = -4; j <= 5; j++) for (const s of [-1, 1]) for (let i = -13; i <= 13; i++) {
+        const gv = (j - 0.5) * GS, u = i * 0.66 + 0.33, m = ((u + AL / 2) % AL + AL) % AL; if (m < 0.5 || m > AL - 0.5) continue;          // gränden
+        const v = gv + s * RAD + bojd(u, j); if (Math.abs(u) < TU + 0.25 && Math.abs(v) < TV + 0.1) continue;          // torget är fritt
+        const q = UV(u, v), fx = -s * vx + lut(u, j) * ux * -s, fz = -s * vz + lut(u, j) * uz * -s, vidTorg = Math.abs(u) < TU + 0.9 && Math.abs(v) < TV + 0.9;
+        lot(q[0], q[1], fx, fz, (vidTorg ? -3 : 0) + Math.hypot(u, v * 1.2) + (b.mur && ell(q[0], q[1]) > Rw ? 6 : 0), vidTorg ? 'torg' : [UV(u - 0.36, gv + bojd(u, j)), UV(u + 0.36, gv + bojd(u, j))]);
       }
-      // huvudgatorna: vägarna in, med hus tätt på båda sidor. Var 2,3 längdenhet går en gränd ut åt båda håll.
-      const fran = Math.hypot(TU, TV) + 0.55, GR = 2.3, glangd = 3.0 * k;
-      vagar.forEach(pts => {
-        let acc = 0, nasta = fran, gnasta = fran + 1.0;
+      // vägarna in genom staden blir dess huvudgator: hus tätt längs dem med gaveln mot vägen (som förut, men utan gränder åt sidorna).
+      // Rutnätets tomter som skulle stå på vägen eller i vägen för husen längs den tas bort, så att raderna inte krockar.
+      const vagHus = [];
+      vagar.forEach(pts => { let acc = 0, nasta = 0.4;
         for (let i = 1; i < pts.length; i++) {
           const ax = pts[i - 1][0], az = pts[i - 1][1], bx = pts[i][0], bz = pts[i][1], L = Math.hypot(bx - ax, bz - az); if (L < 1e-6) continue;
-          const tx = (bx - ax) / L, tz = (bz - az) / L, nx = -tz, nz = tx, vid = f => [ax + (bx - ax) * f, az + (bz - az) * f];
-          while (Math.min(nasta, gnasta) <= acc + L) {
-            if (gnasta <= nasta) {
-              const [x, z] = vid((gnasta - acc) / L);
-              for (const s of [-1, 1]) for (let e = 1.5; e <= glangd; e += 0.66) {
-                const seg = [[x + nx * s * (e - 0.4), z + nz * s * (e - 0.4)], [x + nx * s * (e + 0.33), z + nz * s * (e + 0.33)]];
-                for (const r of [-1, 1]) lot(x + nx * s * e + tx * r * 0.62, z + nz * s * e + tz * r * 0.62, -tx * r, -tz * r, gnasta + e * 1.1, seg);
-              }
-              gnasta += GR;
-            } else {
-              const [x, z] = vid((nasta - acc) / L);
-              if (Math.abs(nasta - (gnasta - GR)) > 0.45 && Math.abs(nasta - gnasta) > 0.45) for (const s of [-1, 1]) lot(x + nx * s * 0.68, z + nz * s * 0.68, -nx * s, -nz * s, nasta, null);
-              nasta += 0.66;
-            }
-          }
-          acc += L; if (Math.hypot(ax, az) > this.R / K * 1.2) break;
-        }
-      });
-      // rutnätet fyller ut mellan vägarna: gator i torgets riktning med hus på båda sidor, och gränder tvärs över var 2,6 längdenhet
-      const GS = 2.1, AL = 2.6;
-      for (let j = -4; j <= 4; j++) for (const s of [-1, 1]) for (let i = -13; i <= 13; i++) {
-        const u = i * 0.66, v = j * GS + s * 0.62 + (sp && sp.oregelbunden ? 0.22 * Math.sin(u * 0.45 + j * 1.9) * (1 + Math.abs(j) * 0.35) : 0), m = ((u % AL) + AL) % AL; if (sp && sp.oregelbunden && rnd() < 0.12) continue;          // medeltida städer: gatorna slingrar och kvarteren är ojämna if (Math.abs(m - AL / 2) < 0.4 || (j === 0 && Math.abs(u) < TU + 0.5)) continue;
-        const q = UV(u, v); lot(q[0], q[1], -s * vx, -s * vz, Math.hypot(u, v) + 0.5 + (b.mur && ell(q[0], q[1]) > Rw ? 6 : 0), [UV(u - 0.36, j * GS), UV(u + 0.36, j * GS)]);
-      }
+          const nx = -(bz - az) / L, nz = (bx - ax) / L;
+          while (nasta <= acc + L) { const f = (nasta - acc) / L, x = ax + (bx - ax) * f, z = az + (bz - az) * f; nasta += 0.66;
+            for (const s of [-1, 1]) { const hx = x + nx * s * 0.7, hz = z + nz * s * 0.7, dx = hx - cx, dz = hz - cz;
+              if (Math.abs(dx * ux + dz * uz) < TU + 0.4 && Math.abs(dx * vx + dz * vz) < TV + 0.4) continue;          // inte på torget
+              if (this.vag.some(q => Math.hypot(q[0] - hx, q[1] - hz) < 0.62)) continue;          // inte på en annan väg
+              if (!inne(hx, hz)) continue; vagHus.push({ x: hx, z: hz, a: Math.atan2(-nx * s, -nz * s), d: Math.hypot(dx, dz) * 1.05 + 1.5, seg: null }); } }
+          acc += L; if (Math.hypot(ax, az) > this.R / K * 1.6) break;
+        } });
+      P.hus = P.hus.filter(q => !this.vag.some(r => Math.hypot(r[0] - q.x, r[1] - q.z) < 0.62) && !vagHus.some(r => Math.hypot(r.x - q.x, r.z - q.z) < 0.6)).concat(vagHus);
       P.hus.sort((a, c) => a.d - c.d);
       return P;
     }
@@ -331,7 +327,7 @@
       }
       return null;
     }
-    torg() { const T = this.plan().torg; for (let u = -T.TU * 0.75; u <= T.TU * 0.75 + 1e-6; u += T.TU * 0.375) for (let v = -T.TV * 0.5; v <= T.TV * 0.5 + 1e-6; v += T.TV * 0.5) this.take(u * T.ux + v * T.vx, T.z + u * T.uz + v * T.vz, 0.32); }
+    torg() { const T = this.plan().torg; for (let u = -T.TU * 0.75; u <= T.TU * 0.75 + 1e-6; u += T.TU * 0.375) for (let v = -T.TV * 0.5; v <= T.TV * 0.5 + 1e-6; v += T.TV * 0.5) this.take(T.x + u * T.ux + v * T.vx, T.z + u * T.uz + v * T.vz, 0.32); }
   }
   const fire = [], smoke = [];        // lägereldar och skorstenar (världskoordinater), läses av Folk
   function addSmoke(t, x, y, z, slag) { smoke.push({ x: t.p.x + x * K, y: t.p.y + y * K, z: t.p.z + z * K, slag: slag || 'rok', bas: t.b.id }); }
@@ -386,9 +382,9 @@
   // Stadens detaljer i tur och ordning: marknadsstånd, kålgård, brunn, och ett trähus som byggs om till stenhus
   function stadDetalj(t, put, rnd) {
     const nr = (t._detalj = (t._detalj || 0) + 1) % 4;
-    if (nr === 1) { const q = t.find(1.0, 3.2, 0.35); if (q) put(q[0], q[1], t.vand(q[0], q[1]), stand); }
-    else if (nr === 2) { const q = t.find(2.2, 4.4, 0.62); if (q) put(q[0], q[1], t.vand(q[0], q[1]), kalgard); }
-    else if (nr === 3) { const q = t.find(1.0, 3.2, 0.22); if (q) put(q[0], q[1], 0, brunn); }
+    if (nr === 1) { const T = t.plan().torg; if (T.stand.length) { const q = T.stand.shift(); put(q[0], q[1], T.a, stand); } }          // PROV: stånden bara på torget
+    else if (nr === 2) { if (!byggPa(t, put, rnd)) { /* inget */ } }          // PROV: inga kålgårdar mitt i staden
+    else if (nr === 3) { const T = t.plan().torg; if (T.brunn && !T.harBrunn) { T.harBrunn = 1; put(T.brunn[0], T.brunn[1], 0, brunn); t.take(T.brunn[0], T.brunn[1], 0.22); } }          // PROV: brunnen mitt på torget
     else if (liten(t.b.id)) { const q = t.find(2.2, 4.4, 0.62); if (q) put(q[0], q[1], t.vand(q[0], q[1]), kalgard); }
     else { const o = t.byggda.find(o => o.puts === '#7b6650'); if (o) { o.w += 0.03; o.d += 0.03; o.h += 0.08; o.puts = PUTS[Math.floor(rnd() * PUTS.length)]; o.tk = 'tegel'; put(o.x, o.z, o.a, m => stadshus(m, o.w, o.d, o.h, o.puts, o.tk)); } }
   }
@@ -465,7 +461,7 @@
       } else if (s === 1) { husN(4); stand2(2); }          // ett kvarter var femte nivå: först runt torget, sedan längs gatorna och till sist förstäderna utanför muren
       else if (s === 2) { husN(4); if (b.mur && !b.mur0) stadsmur(t, mb, put); }
       else { husN(4 + (s > 8 ? 1 : 0)); if (s === 3) stand2(2); }
-      if (paint && t._nyGata) { for (const g of t._nyGata) { if (g === 'torg') { if (!t._torgRitat) { t._torgRitat = 1; const T = t.plan().torg; paint.yard(t.p.x, t.p.z + T.z * K, (Math.max(T.TU, T.TV) + 0.35) * K); } } else paint.road(g.map(q => [t.p.x + q[0] * K, t.p.z + q[1] * K]), 0.2); } t._nyGata = null; }          // gatorna syns på marken
+      if (paint && t._nyGata) { for (const g of t._nyGata) { if (g === 'torg') { if (!t._torgRitat) { t._torgRitat = 1; const T = t.plan().torg; for (let v = -T.TV - 0.15; v <= T.TV + 0.16; v += 0.3) paint.road([[T.x + (-T.TU - 0.15) * T.ux + v * T.vx, T.z + (-T.TU - 0.15) * T.uz + v * T.vz], [T.x + (T.TU + 0.15) * T.ux + v * T.vx, T.z + (T.TU + 0.15) * T.uz + v * T.vz]].map(q => [t.p.x + q[0] * K, t.p.z + q[1] * K]), 0.36); } } else paint.road(g.map(q => [t.p.x + q[0] * K, t.p.z + q[1] * K]), 0.2); } t._nyGata = null; }          // gatorna syns på marken
       if (b.ny && s === 0) { /* en nygrundad stad har inga gamla hus */ }
     } else if (b.slag === 'slott') {
       if (s === 0) t.take(0, -0.3, 1.9);

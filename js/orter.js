@@ -448,11 +448,11 @@
   // 2026-11-29: garnisonen vid slottet syntes inte bakom kyrkan). Åbo är en bygd i spelet; bygge.js läser läget där också.
   // Sedan havet går in till Åbo (geo.js KUST_OMR, 2026-12-02) står slottet på stranden sydväst om staden: borgR är hur långt det ska vara torrt runt
   // platsen (bygge.js Tomt.land, annars 0,75), så att slottet får stå vid vattnet och inte flyttas till andra sidan staden.
-  const LAGE = { uppsala: { dom: [-1.7, -0.3], borg: [-2.0, 1.7] }, stockholm: { borg: [2.85, -2.0], dom: [1.5, -0.45] }, vasteras: { borg: [0.4, 2.1], dom: [-0.4, -1.9] },
+  const LAGE = { uppsala: { dom: [-1.7, -0.3], borg: [-2.0, 1.7] }, stockholm: { borg: [2.85, -2.0], dom: [1.5, -0.45], torg: [1.3, 1.15] }, vasteras: { borg: [0.4, 2.1], dom: [-0.4, -1.9] },
     kalmar: { borg: [0.3, 2.3] }, viborg: { borg: [-2.3, -0.6] }, reval: { borg: [-2.4, 0.2] }, narva: { borg: [2.2, 0.2] }, abo: { borg: [-0.8, 1.75], borgR: 0.4, dom: [1.0, -1.5] } };
   V.Stadsplan = function (id, p) {
     const d = STAD[id]; if (!d) return null;
-    const ut = { oregelbunden: d.f !== 'rutnat' }, lg = LAGE[id]; if (lg) { ut.borg = lg.borg; ut.borgR = lg.borgR; ut.dom = lg.dom; }
+    const ut = { oregelbunden: d.f !== 'rutnat' }, lg = LAGE[id]; if (lg) { ut.borg = lg.borg; ut.borgR = lg.borgR; ut.dom = lg.dom; ut.torg = lg.torg; }
     if (d.f === 'a' || xNu(d).indexOf('a') >= 0) { const r = aRiktning(p.x, p.z); if (r) ut.u = r; }
     return ut;
   };
