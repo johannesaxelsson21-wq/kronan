@@ -44,8 +44,9 @@
     del(0, 0); b.box(0, 0.226, 0, 0.19, 0.028, 0.128, knekt ? '#d9b030' : '#2e2118');                                             // bälte
     if (typ === 'dansk') b.box(0, 0.262, 0.002, 0.196, 0.135, 0.14, STAL, { low: STAL2 });                                       // bröstharnesk
     for (const [s, part] of [[-1, 3], [1, 4]]) {                                          // armar och händer
-      del(part, knekt ? 6 : 5); b.box(s * 0.14, 0.235, 0, knekt ? 0.078 : 0.062, 0.16, knekt ? 0.088 : 0.074, '#e8e8e8', { low: '#c2c2c2' });
-      del(part, 0); b.box(s * 0.14, 0.188, 0.006, 0.056, 0.052, 0.062, HUD, { low: HUD2 });
+      // ärmen och handen har botten: när armen svänger fram syns undersidan, och utan botten såg handen ihålig ut framifrån (Johannes 2026-12-03)
+      del(part, knekt ? 6 : 5); b.box(s * 0.14, 0.235, 0, knekt ? 0.078 : 0.062, 0.16, knekt ? 0.088 : 0.074, '#e8e8e8', { low: '#c2c2c2', bottom: true });
+      del(part, 0); b.box(s * 0.14, 0.188, 0.006, 0.056, 0.052, 0.062, HUD, { low: HUD2, bottom: true });
     }
     del(0, 0); b.box(0, 0.395, 0, 0.07, 0.03, 0.06, HUD2);                                                                          // hals
     del(7, 0); b.blob(0, 0.492, 0, 0.09, 0.094, 0.088, HUD, { low: HUD2, snow: 0 });                                                           // huvud
@@ -593,12 +594,13 @@ vec3 folkPose(vec3 p, inout vec3 n) {
     const munY = sk2 === 'tvar' ? 0.044 : sk2 === 'fyrkant' ? 0.026 : 0.03, mun = [-1, 1].map(s => { const m = del(b => { b.push().rotY(s * lutM); b.box(s * 0.012, -0.004, -0.007, 0.026, 0.008, 0.014, '#341612'); b.pop(); }); m.position.set(0, munY, framM + 0.0012); huvud.add(m); return m; });
     const ansikte = (k, styrka) => { const f = styrka === undefined ? 1 : styrka, A = { lugn: [0, 0, 0, 1], arg: [-0.42, -0.006, 0.12, 1], sorg: [0.38, 0.004, 0.32, 1], glad: [0, 0.008, -0.34, 1.3], skrik: [0.22, 0.014, 0, 3.4] }[k] || [0, 0, 0, 1];
       bryn[0].rotation.z = A[0] * f; bryn[1].rotation.z = -A[0] * f; bryn[0].position.y = bryn[1].position.y = 0.134 + A[1] * f; mun[0].rotation.z = A[2] * f; mun[1].rotation.z = -A[2] * f; mun[0].scale.y = mun[1].scale.y = 1 + (A[3] - 1) * f; };
+    // Handen och skon har också botten (Johannes 2026-12-03: händerna såg ihåliga ut framifrån när armen var lyft).
     // Ärmen har en botten och handens framsida ligger en aning innanför ärmens (Johannes 2026-12-02: ärmarna "fladdrade" i närbild när armarna låg på bordet:
     // två ytor i samma plan vid handleden flimrade, och genom glipan runt handen syntes rakt igenom ärmen).
     const arm = s => del(b => { const x0 = s * 0.035 - 0.0425, x1 = s * 0.035 + 0.0425; b.box(s * 0.035, -0.22, 0, 0.085, 0.24, 0.1, d.rock, { low: d.rock2 });
-      b.quad([x0, -0.22, -0.05], [x1, -0.22, -0.05], [x1, -0.22, 0.05], [x0, -0.22, 0.05], d.rock2, d.rock2, 0); b.box(s * 0.035, -0.285, 0.004, 0.074, 0.07, 0.08, HUD, { low: HUD2 }); });
+      b.quad([x0, -0.22, -0.05], [x1, -0.22, -0.05], [x1, -0.22, 0.05], [x0, -0.22, 0.05], d.rock2, d.rock2, 0); b.box(s * 0.035, -0.285, 0.004, 0.074, 0.07, 0.08, HUD, { low: HUD2, bottom: true }); });
     const stav = () => del(b => { b.box(0, -0.62, 0.02, 0.02, 0.62, 0.02, '#6b5743'); b.cyl(0, -0.58, 0.02, 0.05, 0.05, 0.012, 6, '#3a2a1e', { cap: '#3a2a1e', capSnow: 0 }); });
-    const ben = s => del(b => { b.box(0, -0.25, 0, 0.1, 0.27, 0.112, '#4a3b2d', { low: '#3a2c20' }); b.box(0, -0.33, 0.02, 0.112, 0.085, 0.16, '#2a2018'); });
+    const ben = s => del(b => { b.box(0, -0.25, 0, 0.1, 0.27, 0.112, '#4a3b2d', { low: '#3a2c20' }); b.box(0, -0.33, 0.02, 0.112, 0.085, 0.16, '#2a2018', { bottom: true }); });
     const skida = () => del(b => { b.box(0, 0, 0.1, 0.055, 0.018, 1.15, '#9a7648', { low: '#7a5a34' }); b.push().move(0, 0.016, 0.66).rotX(-0.5); b.box(0, 0, 0, 0.055, 0.018, 0.1, '#9a7648'); b.pop(); });
     bal.position.y = 0.42; huvud.position.y = 0.72; kropp.add(bal, huvud);
     if (lang !== 1) { kropp.scale.y = lang; huvud.scale.y = 1 / lang; } if (u.smal) bal.scale.x = u.smal;

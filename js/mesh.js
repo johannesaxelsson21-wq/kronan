@@ -39,7 +39,7 @@
       const i0 = this._v(a[0], a[1], a[2], n.x, n.y, n.z, cc, snow), i1 = this._v(b[0], b[1], b[2], n.x, n.y, n.z, cc, snow), i2 = this._v(c[0], c[1], c[2], n.x, n.y, n.z, cc, snow);
       this.i.push(i0, i1, i2); return this;
     }
-    // Låda med mitten av bottnen i (x, y, z). hexTop = färg på ovansidan, hexLow = mörkare nederkant på väggarna.
+    // Låda med mitten av bottnen i (x, y, z). hexTop = färg på ovansidan, hexLow = mörkare nederkant på väggarna. Ingen botten om inte opt.bottom.
     box(x, y, z, w, h, d, hex, opt) {
       opt = opt || {}; const x0 = x - w / 2, x1 = x + w / 2, y0 = y, y1 = y + h, z0 = z - d / 2, z1 = z + d / 2, lo = opt.low || hex, top = opt.top || hex;
       this.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], lo, hex, 0);
@@ -47,6 +47,7 @@
       this.quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], lo, hex, 0);
       this.quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], lo, hex, 0);
       if (!opt.noTop) this.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], top, top, opt.snowTop === undefined ? 1 : opt.snowTop);
+      if (opt.bottom) this.quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], lo, lo, 0);          // botten, bara där den kan synas (gubbarnas händer och ärmar)
       return this;
     }
     // Sadeltak över en låda: nocken går längs x. over = taksprång, hexGable = gavelspetsarnas färg.
