@@ -1271,6 +1271,17 @@
       for (const a of A) for (const b of B) { const mid = W._sjoIn(a[0], a[1], b[0], b[1]); if (mid) return [[x0, z0]].concat(mid, [[x1, z1]]); }
       return null;
     },
+    // En rak bit väg på land som går genom en stad (Kristian 1520 från hamnen öster om Stockholm till lägret på andra sidan, levande.js): runt muren i stället,
+    // åt det håll där mest är land. null om biten inte går genom någon stad.
+    runtStad(A, B) {
+      for (const id in tomt) { const t = tomt[id], st = R.P[id]; if (!t || !st || !t.R) continue; const Rm = t.R + 1.2, dx = B[0] - A[0], dz = B[1] - A[1], L2 = dx * dx + dz * dz || 1, q = Math.max(0, Math.min(1, ((st.x - A[0]) * dx + (st.z - A[1]) * dz) / L2));
+        if (Math.hypot(st.x - A[0] - dx * q, st.z - A[1] - dz * q) >= Rm || Math.hypot(A[0] - st.x, A[1] - st.z) < t.R * 0.6 || Math.hypot(B[0] - st.x, B[1] - st.z) < t.R * 0.6) continue;          // vägen ut ur den egna staden (Söderköping till sin hamn) får gå rakt
+        const ac = Math.atan2(A[0] - st.x, A[1] - st.z), as = Math.atan2(B[0] - st.x, B[1] - st.z), rc = Math.hypot(A[0] - st.x, A[1] - st.z), rs = Math.hypot(B[0] - st.x, B[1] - st.z), da = Math.atan2(Math.sin(as - ac), Math.cos(as - ac));
+        const bage = dd => { const ut = [A], n = Math.max(4, Math.ceil(Math.abs(dd) * Rm / 0.5)); for (let k = 1; k < n; k++) { const f = k / n, a = ac + dd * f, r = Math.max(Rm, rc + (rs - rc) * f); ut.push([st.x + Math.sin(a) * r, st.z + Math.cos(a) * r]); } ut.push(B); return ut; };
+        const v1 = bage(da), v2 = bage(da > 0 ? da - 2 * Math.PI : da + 2 * Math.PI), vatten = v => v.filter(p => Geo.sdAt(p[0], p[1]) < 0.2).length / v.length;
+        return vatten(v2) < vatten(v1) ? v2 : v1; }
+      return null;
+    },
     // Där Kristians fyra skepp ankrar vid lägret på Södermalm 1518: i slaget vid Brännkyrka (W._flottaStart) och på kartan medan man samlar (levande.js ankrar).
     sodermalmAnkar() {
       const so = W.sodermalm(); if (!so) return null; const b = so.best, px = -b.uz, pz = b.ux, a = Math.atan2(-b.ux, -b.uz) + Math.PI / 2, ut = [];
