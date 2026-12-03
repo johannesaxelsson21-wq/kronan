@@ -366,11 +366,11 @@
     },
     // Slagfältet är öppen mark: träden krymper bort på fältet där båda leden står, från fiendens bakersta led till de egnas, och lite runt omkring.
     // Johannes 2026-12-03 ("slagen ska göras om"): på den större kartan hamnade Brunnbäck och Stora Tuna inne i skogen, och Kisa och Virserum stod i skog redan förut.
-    // Isen vid Åsunden har sin egen glänta (W._isBred), och vid Kisa är skogen själva slaget (u.skog: "genom de djupa skogarna"). Gäller slagen på land med två led.
+    // Isen vid Åsunden har sin egen glänta (W._isBred), där röjs bara stranden där de egna står. Vid Kisa är skogen själva slaget (u.skog: "genom de djupa skogarna"). Gäller slagen på land med två led.
     _falt(kaps) {
-      if (!vis || !vis.u || !vis.u.strid || vis.u.paIs || vis.u.skog || vis.stopS === undefined || !vis.fi.length || !vis.pts) return;
+      if (!vis || !vis.u || !vis.u.strid || vis.u.skog || vis.stopS === undefined || !vis.fi.length || !vis.pts) return;
       const e = R.along(vis.pts, vis.stopS), fx = Math.sin(e.ang), fz = Math.cos(e.ang), br = vis.bredd || 8, b = br * 0.32 / 2;
-      const bak = Math.ceil(vis.enh.length / br) * 0.4 + 0.8, fram = 2.2 + Math.ceil(vis.fi.length / br) * 0.4 + 0.8, r = (b + 1.4) * 2;          // helt fritt inom halva radien, sedan glesare ut mot kanten
+      const bak = Math.ceil(vis.enh.length / br) * 0.4 + 0.8, fram = vis.u.paIs ? 0.6 : 2.2 + Math.ceil(vis.fi.length / br) * 0.4 + 0.8, r = (b + 1.4) * 2;          // Åsunden: bara stranden där Sten Stures här står vid Bogesund (den stod förr inne i skogen); isen har sin egen glänta (W._isBred)          // helt fritt inom halva radien, sedan glesare ut mot kanten
       kaps([e.x - fx * bak, e.z - fz * bak, e.x + fx * fram, e.z + fz * fram, -r]);
     },
     // Gläntan kring ett tåg i förspelet: fyra kapslar längs kolonnen på vägen, och en kring båda leden i slaget, efter var gubbarna står.
@@ -1620,6 +1620,7 @@
       });
       if (strid && gf > 0.6) { const r = (vis.bredd || 8) * 0.32 * 0.5 + 3.2; V.slagZon = { x: lead.x + fx * 1.1, z: lead.z + fz * 1.1, r2: r * r }; vis.enh.forEach(e => { e.iSlag = 1; }); vis.fi.forEach(m => { m.iSlag = 1; }); } else V.slagZon = null;          // slagfältet: här syns bara de som slåss
       if (vis.fana) { const e0 = vis.enh[0]; vis.fana.position.set(e0.x, Geo.groundAt(e0.x, e0.z) + 0.1, e0.z); }
+      if (vis.isVag && !vis.land && !kamp) { vis.fi.forEach(m => { m.vis = false; }); if (vis.fana2) vis.fana2.visible = false; } else if (vis.isVag && !vis.land && vis.fana2) vis.fana2.visible = vis.fi.some(m => m.vis);          // de som ska komma över isen (Åsunden) eller ut från lägret står inte på fältet medan de egna tågar dit: förr stod de där och försvann när inledningen började
       if (vis.fana2) { const m0 = vis.fi.find(q => !q.dod) || vis.fi[0]; if (!(vinst > 0.05)) vis.fana2.position.set(m0.x, Geo.groundAt(m0.x, m0.z) + 0.1, m0.z); vis.fana2.rotation.z = -Math.min(1.45, vinst * 2.5); }          // fiendens fana faller när slaget är vunnet
       if (!kamp) return;
       W._narstrid(dt, a, u, ps, fred, flykt, vinst, forlust); W._kanonSkott(dt, a, u);
