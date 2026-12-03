@@ -1221,6 +1221,7 @@
       if (m && u.verk) { const e = R.along(vis.pts, vis.stopS); W._verkStart(e, 1.2); }
       if (u.typ === 'overfall' && m) W._overfallStart(u, pts);
       if (m && u.tillSkepp) W._skeppStart();
+      if (m && u.landFran && vis.flSkepp) W._landStart(u);
       if (m && u.flottaIn) W._flottaStart(u);
       if (m && u.order && u.order.some(o => /kanon/i.test(o.rad || '')) && !u.belagring) W._kanonStart();          // står det kanoner i raderna, så står det kanoner på fältet
     },
@@ -1234,6 +1235,66 @@
       // Fyra skepp, nummer 1 är Kristians stora skepp Maria. Efter slaget seglar de vidare på kartan (levande.js franSlaget): två hem till Köpenhamn, Maria mot Reval
       // och Søren Norby till Visby (Johannes 2026-12-01; källor i levande.js vid hDansk0, fDansk0 och fMaria0).
       for (let k = 0; k < 4; k++) { const s = V.skepp('danmark', k === 1); s.scale.setScalar(2.1); const x = cx + ux * (bast.r + 1.3 + (k % 2) * 0.9) + px * (k - 1.5) * 1.8, z = cz + uz * (bast.r + 1.3 + (k % 2) * 0.9) + pz * (k - 1.5) * 1.8; s.position.set(x, 0.02, z); s.rotation.y = bast.a + 1.5708; s.userData.p0 = [x, z]; scene.add(s); vis.flSkepp.push(s); }
+    },
+    // Vädla 1517 (Johannes 2026-12-03: "slagen ska göras om", och 2026-12-01: "alla fiender kommer med båt, ingen står i land i förväg"). Innan Sten Sture går ut
+    // seglar den danska flottan in genom Saltsjön, ankrar bakom Vädla gärde och männen går i land och ställer upp. Det är stegets egen ordning: "De går i land strax
+    // intill Stockholm. Sten Sture går ut från staden med sina män för att möta dem" (sv. Wikipedia, Slaget vid Vädla; en. Wikipedia, Dano-Swedish War (1512–1520)
+    // efter Sundberg 2002: landstigningen vid Gärdet). Flottan kommer från Söderköping (u.landFran), där den låg på kartan (levande.js hDansk0, Olaus Petri).
+    // Var skeppen lade till och hur landstigningen gick till står ingenstans: skeppen ankrar där vattnet är närmast bakom deras led (W._skeppStart), och det är spelets bild.
+    // Klockan står still medan det pågår (a.lasa), och ett tryck hoppar fram till när alla står i led (W.landKlar).
+    _landStart(u) {
+      const a = G.s.aktivt; if (!vis.hamn || !vis.flSkepp.length || !a || a.t > 0.05 || V.tyst) return;
+      const fr = R.P[u.landFran], sk = vis.flSkepp, n = sk.length; let cx = 0, cz = 0; sk.forEach(s => { cx += s.userData.p0[0] / n; cz += s.userData.p0[1] / n; });
+      const hav = fr && (fr.hav || fr), vag = hav ? W._sjoIn(hav.x, hav.z, cx, cz) : null, L = vag ? R.length(vag) : 0, ls = 10 * Geo.F; if (!vag || L < ls * 0.5) return;
+      const svans = s0 => { const b0 = R.along(vag, s0), ut = [[b0.x, b0.z]]; let acc = 0; for (let i = 1; i < vag.length; i++) { acc += Math.hypot(vag[i][0] - vag[i - 1][0], vag[i][1] - vag[i - 1][1]); if (acc > s0 && Math.hypot(vag[i][0] - cx, vag[i][1] - cz) > 3) ut.push(vag[i]); } return ut; };          // de sista milen in genom farleden, utan punkterna närmast ankarplatsen
+      const F0 = svans(Math.max(0, L - ls)).pop(), ordning = sk.map((s, k) => k).sort((p, q) => Math.hypot(sk[q].userData.p0[0] - F0[0], sk[q].userData.p0[1] - F0[1]) - Math.hypot(sk[p].userData.p0[0] - F0[0], sk[p].userData.p0[1] - F0[1]));          // det skepp som ska längst in seglar först, så att inget måste förbi ett som redan ligger för ankar
+      const land = vis.land = { T: 0, skepp: [], stig: [] };
+      sk.forEach((s, k) => { const r = ordning.indexOf(k), p = svans(Math.max(0, L - ls - r * 2.8)).concat([s.userData.p0]); land.skepp.push({ s, p, L: R.length(p), ank: s.rotation.y, d: 0, t0: 0, r, kom: -1 }); });          // i kölvattnet på varandra, 2,8 enheter emellan
+      sk.forEach((s, k) => { const h = vis.hamn, px = -h.uz, pz = h.ux; let x = h.x + px * (k - (n - 1) / 2) * 1.8, z = h.z + pz * (k - (n - 1) / 2) * 1.8;          // där männen från skepp k kliver i land: stranden mitt för skeppet
+        for (let d = 0; d < 6 && Geo.sdAt(x, z) < 0.3; d += 0.3) { x -= h.ux * 0.3; z -= h.uz * 0.3; } land.stig.push({ x, z }); });
+      vis.fi.forEach((m, i) => { m.ang0 = m.ang; m.vis = false; const k = i % n, j = Math.floor(i / n); m.land = { k, j, sx: land.stig[k].x + (j % 3 - 1) * 0.22, sz: land.stig[k].z }; });
+      a.lasa = 1; W._landGa(0, 0);
+    },
+    // Sjövägen in till en ankarplats i ett smalt sund (Vädla vid Stockholm): Rike.seaXY går bara genom smala sund nära en hamn, och drog annars en rak linje över land
+    // och staden. Här får skeppen gå genom allt salt vatten, också där det är smalt, men helst där det är djupt. Bara inom en ruta runt de två punkterna. null: ingen väg.
+    _sjoIn(x0, z0, x1, z1) {
+      const G = Geo.G, NX = Geo.NX, NZ = Geo.NZ, C = Geo.CELL, toI = x => Math.max(0, Math.min(NX - 1, Math.round((x + Geo.W / 2) / C))), toJ = z => Math.max(0, Math.min(NZ - 1, Math.round((z + Geo.H / 2) / C)));
+      const si = toI(x0), sj = toJ(z0), ti = toI(x1), tj = toJ(z1), M = 45, i0 = Math.max(0, Math.min(si, ti) - M), i1 = Math.min(NX - 1, Math.max(si, ti) + M), j0 = Math.max(0, Math.min(sj, tj) - M), j1 = Math.min(NZ - 1, Math.max(sj, tj) + M), bw = i1 - i0 + 1, N = bw * (j1 - j0 + 1);
+      const g = new Float32Array(N).fill(1e9), fr = new Int32Array(N).fill(-1), st = new Uint8Array(N), hp = [], hk = [], gk = (i, j) => (j - j0) * bw + (i - i0);
+      const push = (f, k) => { let i = hp.length; hp.push(f); hk.push(k); while (i > 0) { const q = (i - 1) >> 1; if (hp[q] <= f) break; hp[i] = hp[q]; hk[i] = hk[q]; i = q; } hp[i] = f; hk[i] = k; };
+      const pop = () => { const top = hk[0], f = hp.pop(), k = hk.pop(), n = hp.length; if (n) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && hp[c + 1] < hp[c]) c++; if (hp[c] >= f) break; hp[i] = hp[c]; hk[i] = hk[c]; i = c; } hp[i] = f; hk[i] = k; } return top; };
+      const ok = (i, j) => { const k = j * NX + i; return G.sd[k] < -0.15 && G.fresh[k] < 0.5; }, cost = (i, j) => 1 + Math.max(0, 2.5 + G.sd[j * NX + i]) * 1.2;
+      const a = gk(si, sj), b = gk(ti, tj); g[a] = 0; push(Math.hypot(si - ti, sj - tj), a); let hit = false;
+      while (hp.length) { const k = pop(); if (st[k]) continue; st[k] = 1; if (k === b) { hit = true; break; } const i = k % bw + i0, j = Math.floor(k / bw) + j0;
+        for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ni = i + di, nj = j + dj; if ((!di && !dj) || ni < i0 || nj < j0 || ni > i1 || nj > j1) continue; const nk = gk(ni, nj); if (st[nk] || (!ok(ni, nj) && nk !== b)) continue;
+          const ng = g[k] + (di && dj ? 1.414 : 1) * cost(ni, nj); if (ng < g[nk]) { g[nk] = ng; fr[nk] = k; push(ng + Math.hypot(ni - ti, nj - tj), nk); } } }
+      if (!hit) return null; const pts = []; for (let k = b; k >= 0; k = fr[k]) { pts.push([-Geo.W / 2 + (k % bw + i0) * C, -Geo.H / 2 + (Math.floor(k / bw) + j0) * C]); if (k === a) break; } pts.reverse();
+      if (pts.length < 3) return null; pts[0] = [x0, z0]; pts[pts.length - 1] = [x1, z1];
+      const gles = [pts[0]]; for (let q = 3; q < pts.length - 2; q += 3) gles.push(pts[q]); gles.push(pts[pts.length - 1]); return Geo.smoothLine(gles, 0.45, 0);          // glesa ut och runda av, som Rike
+    },
+    landKlar() { const l = vis && vis.land; if (!l || l.klar) return false; l.T = 99; return true; },          // ett tryck: alla står i led, och Sten Sture går ut
+    _landGa(dt, t) {
+      const l = vis.land; if (!l || l.klar) return; l.T += dt; const T = l.T, a = G.s.aktivt, V0 = 3.6, DD = 3.5;          // full fart som flottorna på kartan, och de saktar in de sista 3,5 enheterna
+      let mx = 0, mz = 0, alla = true;
+      l.skepp.forEach((o, k) => {          // skeppen seglar i kölvattnet på varandra och håller avstånd: ett skepp väntar hellre än går in i ett annat (Johannes 2026-11-29: allt solitt)
+        if (T >= o.t0 && o.d < o.L) { const v = Math.max(0.3, V0 * Math.min(1, Math.sqrt(Math.max(0, o.L - o.d) / DD))), nd = Math.min(o.L, o.d + v * dt), e = R.along(o.p, nd);
+          const narmar = l.skepp.some(q => q !== o && q.r < o.r && Math.hypot(q.s.position.x - e.x, q.s.position.z - e.z) < 1.6 && Math.hypot(q.s.position.x - e.x, q.s.position.z - e.z) < Math.hypot(q.s.position.x - o.s.position.x, q.s.position.z - o.s.position.z));
+          if (!narmar || dt === 0) o.d = nd; }
+        if (o.d >= o.L - 0.35 && o.kom < 0) o.kom = T; if (o.kom < 0) alla = false;
+        const e = R.along(o.p, o.d), v = Math.max(0, Math.min(1, 1 - (o.L - o.d) / 2.5));          // de sista 2,5 enheterna vänder skeppet sidan mot stranden, som det ligger för ankar
+        o.s.visible = T >= o.t0; o.s.position.set(e.x, 0.02 + Math.sin(t * 1.3 + k) * 0.03, e.z); o.s.rotation.y = e.ang + Math.atan2(Math.sin(o.ank - e.ang), Math.cos(o.ank - e.ang)) * v * v * (3 - 2 * v); o.s.rotation.z = Math.sin(t * 1.1 + k * 2) * 0.04;
+        if (T >= o.t0) { mx += e.x; mz += e.z; } });
+      const ns = l.skepp.filter(o => T >= o.t0).length || 1; mx /= ns; mz /= ns; if (alla && l.allaT === undefined) l.allaT = T;
+      let klar = alla;
+      vis.fi.forEach(m => { const g = m.land, o = g && l.skepp[g.k]; if (!g) return; if (o.kom < 0) { m.vis = false; klar = false; return; }          // männen kliver i land när deras skepp ligger stilla
+        const t0 = o.kom - 0.2 + g.j * 0.15, L = Math.hypot(m.bx - g.sx, m.bz - g.sz), q = Math.max(0, Math.min(1, (T - t0) * 1.8 / Math.max(0.5, L)));
+        m.vis = T >= t0; m.x = g.sx + (m.bx - g.sx) * q; m.z = g.sz + (m.bz - g.sz) * q; m.gar = m.vis && q < 1; m.ang = q < 1 ? Math.atan2(m.bx - g.sx, m.bz - g.sz) : m.ang0; if (q < 1) klar = false; });
+      if (vis.fana2) { const m0 = vis.fi[0]; vis.fana2.visible = !!(m0 && m0.vis); }
+      let fx = 0, fz = 0; vis.fi.forEach(m => { fx += m.bx / vis.fi.length; fz += m.bz / vis.fi.length; });
+      const fram = l.allaT === undefined || T < l.allaT + 0.4;          // kameran följer flottan in, och sedan landstigningen
+      if (!V.tyst) W._inledMal = fram ? { x: mx, z: mz + 0.6, d: 30 - 4 * Math.min(1, T / 6) } : { x: (fx + vis.hamn.x) / 2, z: (fz + vis.hamn.z) / 2 + 0.6, d: 23 };
+      if (klar || T > 30) { l.klar = true; vis.fi.forEach(m => { m.vis = true; m.x = m.bx; m.z = m.bz; m.gar = false; m.ang = m.ang0; m.land = null; }); l.skepp.forEach(o => { o.s.visible = true; o.s.position.set(o.s.userData.p0[0], 0.02, o.s.userData.p0[1]); o.s.rotation.y = o.ank; });
+        if (vis.fana2) vis.fana2.visible = true; W._inledMal = null; if (a) a.lasa = 0; }
     },
     // Efter slaget: de som lever går ner till stranden och ombord, sedan seglar skeppen ut.
     // Fiendens flotta kommer in och lägger till vid Södermalm, männen går i land till lägret. Visas en gång före slagets titelkort (main.js slagInled).
@@ -1492,7 +1553,7 @@
     },
     _tag0(dt, t, a, u) {
       if (u.typ === 'overfall' && vis.of) return W._overfall(dt, t, a, u);
-      const lu = W._lugn(dt, a); if (vis.flIn) W._flottaGa(dt, t); if (vis.isVag && (a.lasa || a.t > a.dur * (a.k0 || G.KAMP))) vis.isT = (vis.isT || 0) + dt;
+      const lu = W._lugn(dt, a); if (vis.flIn) W._flottaGa(dt, t); if (vis.land && !vis.land.klar) W._landGa(dt, t); if (vis.isVag && (a.lasa || a.t > a.dur * (a.k0 || G.KAMP))) vis.isT = (vis.isT || 0) + dt;
       const Gu = V.Gustav, f = Math.min(1, a.t / a.dur), strid = !!u.strid, K0 = a.k0 || G.KAMP, gf = strid ? Math.min(1, f / K0) : f, kamp = strid && f > K0, kf = strid ? Math.max(0, (f - K0) / (1 - K0)) : 0, forlust = u.strid === 'nederlag';
       // utan slag stannar täten en femtedel av vägen före målet, högst 1,8: på korta vägar (Stockholm–Stäket 3,6) gick den förut bara halva vägen och de bakre leden syntes knappt (2026-11-29)
       const DR = 0.4, DK = 0.32, stopp = strid ? 0.9 : Math.min(1.8, vis.len * 0.2), dist = (vis.stopS !== undefined && strid ? vis.stopS : Math.max(0, vis.len - stopp)) * gf, lead = R.along(vis.pts, dist), fx = Math.sin(lead.ang), fz = Math.cos(lead.ang), sx = Math.cos(lead.ang), sz = -Math.sin(lead.ang);
@@ -1508,7 +1569,7 @@
       if (kamp) { vis.kampT = (vis.kampT || 0) + dt; const st = vis.bredd > 14, d = (vinst > 0.3 || flykt > 0.3) ? (st ? 32 : 26) : vis.kampT < 4 ? (st ? 20 : 18) : (st ? 22 : 20);          // nära när leden möts, högt över fältet när det är avgjort (förut 11 och 14: för inzoomat, Johannes 2026-11-28)
         W._folj(lead.x + fx * 1.1, lead.z + fz * 1.1 + 0.4, d); if (!vis.iSlag) { vis.iSlag = true; W.foljUppdraget(); } } else W._folj(lead.x, lead.z, 30);
       if (vis.hamn && kamp && flyT > 1) { const sk = vis.flSkepp[1] || vis.flSkepp[0], k = Math.max(0, Math.min(1, (flyT - 6) / 3)), hx = (lead.x + vis.hamn.x) / 2, hz = (lead.z + vis.hamn.z) / 2; W._folj(hx + (sk.position.x - hx) * k, hz + (sk.position.z - hz) * k + 0.4, 30); }          // kameran följer dem ner till skeppen och ut
-      if (vis.flSkepp) W._skeppGa(flyT, t); if (vis.verk) W._verkGa(a);
+      if (vis.flSkepp && !(vis.land && !vis.land.klar)) W._skeppGa(flyT, t); if (vis.verk) W._verkGa(a);
       if (vis.gustav) { const hf = kamp ? A - 0.55 - (a.kula ? 3.2 * Math.max(0, flykt - 0.15) : flykt * 2) : 0; Gu.slass = kamp && !fred && ps.narkamp && !flykt && !a.kula ? 1 : 0; const trf = !!a.kula && vis.kulaNed !== false; Gu.stupad = trf; Gu.place(lead.x + fx * hf, lead.z + fz * hf, lead.ang, gf < 1 ? (strid ? 0.9 : 0.35) : 0, t, dt, false, trf); }          // utan slag rider han i skritt framför männen (Johannes 2026-11-29: "gör så att han går lugnt dit, och har med sig mannar")
       if (u.rader && kamp) { const nr = Math.min(u.rader.length - 1, Math.floor(kf * u.rader.length)); if (vis.radNr !== nr) { vis.radNr = nr; if (!V.tyst) V.UI.text(u.rader[nr], 4.5); } }          // ett slag där du inte är med: raderna säger vad som händer
       const bak0 = vis.gustav ? 0.95 : 0;

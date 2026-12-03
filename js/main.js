@@ -204,6 +204,7 @@
     let hjT = 0; const hjDubbel = () => { const n = performance.now(), d = n - hjT < 500; hjT = d ? 0 : n; return d; };          // två tryck på kungen inom en halv sekund öppnar hans sida
     Scene.onClick = (e, g) => {
       if (inled && inled.steg === 0) { Varld.flottaKlar && Varld.flottaKlar(); return; }
+      if (Varld.landKlar && Varld.landKlar()) return;          // Vädla: ett tryck medan flottan seglar in och männen går i land hoppar fram till när alla står i led
       if (inled && inled.steg === 2) { if (performance.now() - inled.t0 > 700) inled.vidare(); return; }          /* samma tryck som stängde rutan räknas inte */
       { const a = G.s.aktivt, b = a && a.lasa && document.getElementById('berattar'), kn = b && b.style.display !== 'none' && b.querySelector('button'); if (kn) { kn.click(); return; } }          // rutan före slaget försvinner när man trycker på slagfältet, som den säger (Johannes 2026-11-29)
       if (spelar && G.skede() === 'strid' && (G.uppdrag() || {}).order) { const tr = Varld.slagKlick(e.clientX, e.clientY);          /* kameran ligger kvar där den är när man trycker på fienden (Johannes 2026-11-28) */ if (tr === 'traff') { tryck(false, 'ring'); return; } if (tr === 'ring') { tryck(false, 'ring'); return; } if (tr === 'miss') return; tryck(false, 'karta'); return; }          // slagen 2026-11-28: man trycker direkt på fienden (belägringarna har kvar sina ringar)          // ett tryck på ringen räknas, annars inte          // i ett slag i förspelet är varje tryck på kartan en order
