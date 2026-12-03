@@ -1169,6 +1169,9 @@
       },
       // Februari 1520. Sten Sture körs hem i släde över Mälarens is och dör på vägen.
       async isen() {
+        // Färden över isen i människoskala (js/film1512.js): spelaren kör släden, och hans andedräkt blir svagare tills släden stannar på Björkfjärden.
+        // Johannes 2026-12-03: "kör klart alla filmerna för sten sture". Kartscenen nedan spelas bara om filmen saknas.
+        if (V.Film1512) { await I._storFilm('isen'); return; }
         const a0 = R.P.strangnas, a1 = R.P.stockholm, rak = [[a0.x, a0.z], [a1.x, a1.z]], l0 = R.length(rak), Bu = V.Bud, sk = Bu.g.scale.x; Scene.setSeason(0.09); V.Gustav.g.visible = false;
         Folk.units.forEach(u => { if (u.slag === 'dansk' && u.vis !== false) { u.vis = false; dolda.push(u); } });          // danskarna som väntar i Uppsala inför april syns inte i februari (Johannes 2026-11-30)
         // Han dör på Björkfjärden (SBL), halvvägs mot Stockholm: släden kommer aldrig fram (Johannes 2026-11-30). Varje punkt läggs ute på öppen is.

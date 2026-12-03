@@ -20,6 +20,7 @@
   }
   document.addEventListener('pointerdown', ev => { const b = ev.target.closest && ev.target.closest('.filmknapp, #ak'); if (b) studs(b, ev.clientX, ev.clientY); }, true);
   // mellanslaget räknas som ett tryck på knappen som syns
-  document.addEventListener('keydown', ev => { if (ev.code !== 'Space' || ev.repeat) return; const b = document.querySelector('#film-knapp .filmknapp') || document.getElementById('ak'); if (b && b.offsetParent) studs(b); }, true);
+  // (inte medan en film i människoskala ligger över spelet: där har filmen en egen knapp)
+  document.addEventListener('keydown', ev => { if (ev.code !== 'Space' || ev.repeat || (window.VASA.Film1512 && window.VASA.Film1512.aktiv())) return; const b = document.querySelector('#film-knapp .filmknapp') || document.getElementById('ak'); if (b && b.offsetParent) studs(b); }, true);
   window.VASA.Tryck = { studs };
 })();

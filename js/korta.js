@@ -91,7 +91,9 @@
     sRiv: 'Innan året är slut ger Gustav Trolle upp på Stäket och förs bort som fånge. Men bara påven får avsätta en ärkebiskop.',
     sBrannkyrka: 'Kristian II är slagen vid Brännkyrka. Han seglar hem med gisslan, bland dem Gustav Eriksson, 22 år.',
     sTegel: 'Stäket är rivet. Påven lyser Sten Sture i bann. Gustav Eriksson rymmer från Danmark till Lübeck.',
-    sAsunden: 'En kanonkula träffar Sten Sture på Åsundens is. Den 3 februari dör han på hemvägen, på Mälarens is.',
+    // Filmen (isen) visar färden och döden, så kortet säger det nya. SBL Sten Sture d.y. (34642): "Genom S:s död blev Sverige ett herrelöst land. Kristina Nilsdotter
+    // sökte få någon av rådet att överta riksföreståndarskapet, men förgäves."
+    sAsunden: 'Sverige står utan ledare. Hans änka Kristina Gyllenstierna försöker få någon i rådet att ta över som riksföreståndare, men förgäves.',
     sUppsala: 'Bönderna har förlorat i Uppsala. Kristina Gyllenstierna håller fortfarande Stockholm.',
     sStockholm: 'Kristina ger upp slottet. Kristian har lovat att ingen ska straffas.',
     // ---- Gustav Vasa ----

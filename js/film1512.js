@@ -32,7 +32,10 @@
       // 1517: biskop Hans Brask (inget samtida porträtt: kläderna och dragen är filmens bild), riksmötets borgare och bönder
       brask: [{ rock: '#6a2a7a', rock2: '#521f5e', hatt: '#5a2268', mantel: '#3e1a46', svard: 0 }],
       borgare: [{ rock: '#3a3a46', rock2: '#2a2a34', hatt: '#1e1c22', mantel: null, svard: 0 }], borgare2: [{ rock: '#5a3a2a', rock2: '#442c20', hatt: '#2a2420', mantel: null, svard: 0 }],
-      bonde: [{ rock: '#7a6e5a', rock2: '#5e5444', hatt: '#5a4a38', mantel: null, svard: 0 }], bonde2: [{ rock: '#6a6a5e', rock2: '#525248', hatt: '#3a3a32', mantel: null, svard: 0 }]
+      bonde: [{ rock: '#7a6e5a', rock2: '#5e5444', hatt: '#5a4a38', mantel: null, svard: 0 }], bonde2: [{ rock: '#6a6a5e', rock2: '#525248', hatt: '#3a3a32', mantel: null, svard: 0 }],
+      // 1520: kusken och två av Stens svenner på isen (filmens bild)
+      kusk: [{ rock: '#6a5e4e', rock2: '#524838', hatt: '#4a3c2e', mantel: null, svard: 0 }],
+      svenn1: [{ rock: '#4a5560', rock2: '#38424c', hatt: '#2a2a30', mantel: '#5a4a3a', svard: 1 }], svenn2: [{ rock: '#5e4a36', rock2: '#463626', hatt: '#3a2e24', mantel: '#3a4a5a', svard: 1 }]
     });
     Object.assign(V.DRAG, {
       eriktrolle: [{ har: '#6a4a30', skagg: 'kort' }],
@@ -42,7 +45,8 @@
       stadsbo: [{ har: '#8a6a44', skagg: 'kort', hatt: 'ingen', frisyr: 'kort' }],
       brask: [{ har: '#b4aea4', skagg: 'ingen', frisyr: 'kort' }],
       borgare: [{ har: '#6a4a30', skagg: 'kort' }], borgare2: [{ har: '#b08a5a', skagg: 'hel' }],
-      bonde: [{ har: '#8a6a44', skagg: 'kort', hatt: 'ingen', frisyr: 'kort' }], bonde2: [{ har: '#c0a070', skagg: 'hel', hatt: 'ingen' }]
+      bonde: [{ har: '#8a6a44', skagg: 'kort', hatt: 'ingen', frisyr: 'kort' }], bonde2: [{ har: '#c0a070', skagg: 'hel', hatt: 'ingen' }],
+      kusk: [{ har: '#7a6048', skagg: 'hel' }], svenn1: [{ har: '#5a4030', skagg: 'hel' }], svenn2: [{ har: '#8a6a44', skagg: 'kort' }]
     });
   }
 
@@ -133,7 +137,8 @@
   function sta(g, t, fas) { const d = g.userData; d.kropp.position.y = 0.02 + Math.sin(t * 1.6 + (fas || 0)) * 0.004; }
 
   // ---- kameran: mjuka åk ------------------------------------------------------------------------------------
-  const kam = { p: new THREE.Vector3(), m: new THREE.Vector3(), fran: null, till: null, mfran: null, mtill: null, t: 0, dur: 1, gung: 0.006 };
+  // bas = en punkt som kameran följer (släden på isen): fran och mot räknas då från den
+  const kam = { p: new THREE.Vector3(), m: new THREE.Vector3(), fran: null, till: null, mfran: null, mtill: null, t: 0, dur: 1, gung: 0.006, bas: null }, _km = new THREE.Vector3();
   let skott = 0;
   function kamera(fran, till, mfran, mtill, dur, fov) {
     kam.fran = new THREE.Vector3(...fran); kam.till = new THREE.Vector3(...(till || fran)); kam.mfran = new THREE.Vector3(...mfran); kam.mtill = new THREE.Vector3(...(mtill || mfran));
@@ -142,7 +147,8 @@
   function kamUpp(dt) {
     kam.t = Math.min(kam.dur, kam.t + dt); const e = ease(kam.t / kam.dur);
     if (kam.fran) { kam.p.lerpVectors(kam.fran, kam.till, e); kam.m.lerpVectors(kam.mfran, kam.mtill, e); }
-    const tt = nu() / 1000, g = kam.gung; cam.position.set(kam.p.x + Math.sin(tt * 0.7) * g, kam.p.y + Math.sin(tt * 0.9) * g * 0.6, kam.p.z + Math.cos(tt * 0.6) * g); cam.lookAt(kam.m);
+    const tt = nu() / 1000, g = kam.gung, b = kam.bas; cam.position.set(kam.p.x + Math.sin(tt * 0.7) * g, kam.p.y + Math.sin(tt * 0.9) * g * 0.6, kam.p.z + Math.cos(tt * 0.6) * g); _km.copy(kam.m);
+    if (b) { cam.position.add(b); _km.add(b); } cam.lookAt(_km);
   }
 
   // ---- tid ---------------------------------------------------------------------------------------------------
@@ -176,13 +182,18 @@
   #f15 .tryck button { position: relative; width: 86px; height: 86px; border-radius: 50%; border: none; cursor: pointer; touch-action: manipulation;
     background: radial-gradient(circle at 42% 36%, #d0564a, #9a2620 58%, #6a1612); box-shadow: 0 0 0 5px rgba(140,30,24,0.35), 0 8px 20px rgba(0,0,0,0.6), inset 0 -5px 9px rgba(0,0,0,0.35); animation: f15puls 1.7s ease-in-out infinite; }
   #f15 .tryck button::before { content: ''; position: absolute; inset: 13px; border-radius: 50%; border: 3px solid rgba(70,10,8,0.55); box-shadow: inset 0 1px 0 rgba(255,190,170,0.25); }
-  #f15 .tryck button::after { content: '♛'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 30px; color: rgba(70,10,8,0.7); text-shadow: 0 1px 0 rgba(255,190,170,0.3); }
+  #f15 .tryck button::after { content: attr(data-g); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 30px; color: rgba(70,10,8,0.7); text-shadow: 0 1px 0 rgba(255,190,170,0.3); }
   #f15 .tryck button.tryckt { animation: f15tryck 0.32s ease-out; }
   #f15 .tryck button:focus-visible { outline: 2px solid #e8c040; outline-offset: 4px; }
   #f15 .tryck span { font-family: 'Cinzel', 'Palatino Linotype', serif; font-size: 16px; letter-spacing: 0.12em; color: #f2e6c8; text-shadow: 0 1px 4px #000; padding: 2px 12px; border-radius: 6px; background: rgba(10,8,6,0.4); box-shadow: 0 0 12px 5px rgba(10,8,6,0.4); }
   #f15 .prickar { display: flex; gap: 8px; } #f15 .prickar i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(242,230,200,0.7); background: rgba(0,0,0,0.3); transition: background 0.3s; }
   #f15 .prickar i.full { background: #c23a2e; border-color: #f2c0a8; }
   @keyframes f15puls { 0%, 100% { box-shadow: 0 0 0 5px rgba(140,30,24,0.35), 0 8px 20px rgba(0,0,0,0.6), inset 0 -5px 9px rgba(0,0,0,0.35); } 50% { box-shadow: 0 0 0 11px rgba(200,60,40,0.22), 0 8px 20px rgba(0,0,0,0.6), inset 0 -5px 9px rgba(0,0,0,0.35); } }
+  #f15 .tryck.is button { background: radial-gradient(circle at 42% 36%, #9aaac6, #52627e 58%, #2c3650); animation-name: f15pulsIs; box-shadow: 0 0 0 5px rgba(120,150,200,0.3), 0 8px 20px rgba(0,0,0,0.6), inset 0 -5px 9px rgba(0,0,0,0.35); }
+  #f15 .tryck.is button::before { border-color: rgba(20,30,52,0.5); box-shadow: inset 0 1px 0 rgba(220,235,255,0.25); }
+  #f15 .tryck.is button::after { color: rgba(236,244,255,0.9); text-shadow: 0 1px 3px rgba(0,0,0,0.55); font-size: 40px; padding-bottom: 5px; }
+  #f15 .tryck.is .prickar i.full { background: #b8cce8; border-color: #eef4ff; }
+  @keyframes f15pulsIs { 0%, 100% { box-shadow: 0 0 0 5px rgba(120,150,200,0.3), 0 8px 20px rgba(0,0,0,0.6), inset 0 -5px 9px rgba(0,0,0,0.35); } 50% { box-shadow: 0 0 0 11px rgba(170,200,240,0.2), 0 8px 20px rgba(0,0,0,0.6), inset 0 -5px 9px rgba(0,0,0,0.35); } }
   @keyframes f15tryck { 0% { transform: scale(0.86); } 100% { transform: scale(1); } }
   @media (max-width: 700px) {
     #f15 .tryck { bottom: calc(8vh + 12px); right: max(16px, env(safe-area-inset-right, 0px)); } #f15 .tryck button { width: 74px; height: 74px; }
@@ -193,7 +204,7 @@
   function byggDom() {
     if (!document.getElementById('f15-css')) { const s = document.createElement('style'); s.id = 'f15-css'; s.textContent = CSS; document.head.appendChild(s); }
     const r = document.createElement('div'); r.id = 'f15';
-    r.innerHTML = '<div class="vinj"></div><div class="svart"></div><div class="rand upp"></div><div class="rand ner"></div><div class="kort"><div class="ort"></div><div class="streck"></div><div class="ar"></div></div><div class="text"></div><div class="tryck"><button aria-label="Tryck"></button><div class="prickar"></div><span></span></div><button class="hoppa">Hoppa över ▸▸</button>';
+    r.innerHTML = '<div class="vinj"></div><div class="svart"></div><div class="rand upp"></div><div class="rand ner"></div><div class="kort"><div class="ort"></div><div class="streck"></div><div class="ar"></div></div><div class="text"></div><div class="tryck"><button aria-label="Tryck" data-g="♛"></button><div class="prickar"></div><span></span></div><button class="hoppa">Hoppa över ▸▸</button>';
     document.body.appendChild(r); r.prepend(renderer.domElement);
     const $ = s => r.querySelector(s);
     dom = { r, svart: $('.svart'), kort: $('.kort'), ort: $('.ort'), ar: $('.ar'), text: $('.text'), hoppa: $('.hoppa'), tryck: $('.tryck') };
@@ -239,7 +250,11 @@
     // ett steg mot trägolvet, vaxet som trycks till ett sigill, pergament som rör sig
     steg(v) { if (!ac) return; brus(ac.currentTime, 0.07, 600, 150, 0.022 * (v || 1), 'lowpass'); },
     sigill() { if (!ac) return; const t = ac.currentTime; brus(t, 0.13, 420, 90, 0.09, 'lowpass'); ton(64, t, 0.24, 'sine', 0.07); },
-    papper() { if (!ac) return; brus(ac.currentTime, 0.4, 3400, 1800, 0.02, 'bandpass'); }
+    papper() { if (!ac) return; brus(ac.currentTime, 0.4, 3400, 1800, 0.02, 'bandpass'); },
+    // släden: medarna som väser över snön, tömmarna som smäller, hästen som frustar
+    mede(v) { if (!ac) return; brus(ac.currentTime, 0.62, 2200, 1500, 0.011 * (v || 1), 'bandpass'); },
+    snart() { if (!ac) return; const t = ac.currentTime; brus(t, 0.05, 4200, 2200, 0.08, 'bandpass'); brus(t + 0.06, 0.1, 2600, 900, 0.035, 'bandpass'); },
+    frust() { if (!ac) return; const t = ac.currentTime; brus(t, 0.75, 1200, 260, 0.06, 'bandpass'); brus(t + 0.1, 0.5, 500, 140, 0.04, 'lowpass'); }
   };
 
   // =====================================================================================================
@@ -1036,11 +1051,208 @@
     text(''); musikVol(0, 3); svart(1, 2.4); await vanta(2.8);
   }
 
+  // =====================================================================================================
+  // Mälarens is, februari 1520: Sten Sture dör i släden på väg hem (spelets steg sAsunden, scenen 'isen')
+  // =====================================================================================================
+  // SBL Sten Sture d.y. (34642): "På Åsundens is träffades han av en kanonkula och fördes svårt sårad mot Sthlm. I Strängnäs sammanträffade S [...] med biskop Matthias [...]
+  //   På sin fortsatta färd mot Sthlm avled emellertid S." Död "3 febr 1520 (Westin 1946) på Björkfjärden i Mälaren", född "1492 eller 1493": 26–28 år, därför "inte ens trettio år".
+  // Kanonkulan och såret har spelaren just sett i slaget, så filmen säger det inte igen. Släden, hästen, kusken, ryttarna, vädret och ljuset är filmens bild och sägs aldrig i text.
+  // Spelaren kör själv, som i kartans scen förut: varje tryck driver hästen framåt. Andedräkten syns i kylan, och hans blir svagare. Till sist stannar släden.
+  const mbDel = fn => { const b = new V.MB(); b.snow = 0; fn(b); const m = new THREE.Mesh(b.geometry(), V.Bygge.material(true)); m.castShadow = true; return m; };
+  // en rak stång mellan två punkter (tömmarna)
+  function stang(c, tj) { const m = new THREE.Mesh(BOX, mat(c)); m.castShadow = true; m.userData.tj = tj; scene.add(m); return m; }
+  function stangMellan(m, a, b) { m.position.copy(a).add(b).multiplyScalar(0.5); m.scale.set(m.userData.tj, m.userData.tj, Math.max(0.001, a.distanceTo(b))); m.lookAt(b); }
+  // ett slumptal som blir detsamma varje gång (samma is och samma stränder i varje visning)
+  let fro = 7; const slump = () => (fro = (fro * 16807) % 2147483647) / 2147483647;
+
+  // Hästen som drar släden: spelets häst (gubbar.js), men med bogträ och grimma i stället för sadel och schabrak
+  function dragHast() {
+    const g = person('bud'), d = g.userData; d.kropp.visible = false; d.hast.visible = true;
+    const pals = '#6a4a32', pals2 = '#4f3624', man = '#2e2118', LADER = '#2a1e16';
+    const kr = mbDel(b => {
+      b.box(0, 0.42, 0, 0.3, 0.3, 0.78, pals, { low: pals2 }); b.box(0, 0.5, -0.36, 0.26, 0.2, 0.1, pals, { low: pals2 });
+      b.box(0, 0.405, -0.04, 0.31, 0.33, 0.07, LADER);          // bukgjorden
+      b.push().move(0, 0.66, 0.34).rotX(-0.75); b.box(0, 0, 0, 0.17, 0.36, 0.2, pals, { low: pals2 }); b.box(0, 0.02, -0.105, 0.05, 0.34, 0.05, man); b.box(0, 0.0, 0, 0.23, 0.08, 0.26, '#5a3a26'); b.box(0, 0.075, 0, 0.21, 0.05, 0.24, LADER); b.pop();          // hals och man, bogträet
+      b.push().move(0, 0.94, 0.56).rotX(0.35); b.box(0, -0.06, 0, 0.15, 0.16, 0.3, pals, { low: pals2 }); b.box(-0.055, 0.09, -0.1, 0.035, 0.07, 0.04, pals2); b.box(0.055, 0.09, -0.1, 0.035, 0.07, 0.04, pals2);
+      b.box(-0.076, 0.03, 0.02, 0.012, 0.03, 0.03, '#1a1410'); b.box(0.076, 0.03, 0.02, 0.012, 0.03, 0.03, '#1a1410'); b.box(0, -0.035, 0.07, 0.16, 0.035, 0.1, LADER); b.pop();          // huvud, öron, ögon, grimman
+    });
+    d.hast.remove(d.hast.children[0]); d.hast.add(kr);
+    return g;
+  }
+  // hästen går (f = 0..1) i skritt, och i trav (trav = 0..1) går benen parvis i kors
+  function hastGa(g, w, f, trav) {
+    const d = g.userData, ph = [Math.PI / 2, Math.PI * 1.5, 0, Math.PI], pt = [0, Math.PI, Math.PI, 0], A = (0.34 + 0.14 * trav) * f;
+    for (let i = 0; i < 4; i++) d.hb[i].rotation.x = Math.sin(w + mix(ph[i], pt[i], trav)) * A;
+    d.hast.position.y = Math.abs(Math.sin(w)) * (0.008 + 0.02 * trav) * f; d.hast.rotation.x = Math.sin(w * 2) * 0.012 * f; d.svans.rotation.x = 0.35 + Math.sin(w * 0.7) * 0.06 + 0.12 * trav * f;
+  }
+
+  // Släden: medar med järnskor, korg av trä, halm, fällar, skaklar fram till hästen. Den går mot +x.
+  const HAST_X = 2.45;
+  function slade() {
+    const K = new Klossar(), TRA = '#6e5034', TRA2 = '#4e3824', JARN = '#3a3a40';
+    for (const z of [-0.42, 0.42]) {
+      K.add(2.3, 0.05, 0.07, JARN, -0.05, 0.025, z); K.add(0.46, 0.05, 0.07, JARN, 1.27, 0.14, z, 0, 0, 0.62);          // meden och dess uppböjda nos
+      for (const x of [-0.95, -0.35, 0.3, 0.9]) K.add(0.06, 0.24, 0.06, TRA2, x, 0.17, z);          // stöttorna
+      K.add(2.14, 0.3, 0.05, TRA, 0, 0.47, z * 1.1); K.add(2.18, 0.05, 0.09, TRA2, 0, 0.645, z * 1.1);          // sidan och relingen
+    }
+    K.add(2.14, 0.05, 0.98, TRA2, 0, 0.31, 0);          // botten
+    K.add(0.06, 0.62, 0.98, TRA, -1.06, 0.6, 0); K.add(0.09, 0.05, 1.02, TRA2, -1.06, 0.935, 0);          // ryggstödet
+    K.add(0.06, 0.22, 0.98, TRA, 1.06, 0.43, 0);          // framstycket
+    K.add(0.3, 0.05, 0.94, TRA2, 0.85, 0.66, 0);          // kuskens bräda
+    K.add(1.9, 0.08, 0.86, '#b89a5a', -0.05, 0.37, 0);          // halmen
+    K.add(0.42, 0.26, 0.86, '#6a5646', -0.86, 0.56, 0, 0, 0, -0.55); K.add(0.3, 0.12, 0.6, '#8a7a68', -0.9, 0.8, 0, 0, 0, -0.55);          // fällen och dynan bakom hans rygg
+    K.add(0.95, 0.22, 0.84, '#5a483a', 0.1, 0.53, 0); K.add(0.92, 0.04, 0.8, '#7a6656', 0.1, 0.66, 0);          // fällen över benen
+    // skaklarna: från framstycket till bogträet, en på var sida om hästen
+    for (const s of [-1, 1]) { const a = [1.0, 0.45, s * 0.44], b = [HAST_X + 0.5, 0.95, s * 0.2], dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], h = Math.hypot(dx, dz), L = Math.hypot(h, dy);
+      K.add(L, 0.06, 0.06, TRA2, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, 0, -Math.atan2(dz, dx), Math.atan2(dy, h)); }
+    return K.mesh();
+  }
+
+  // Fjärden: snö på isen, blanka fläckar av is, drivor längs vinden, skruvis, låga stränder med skog långt borta. Låg sol bakom släden.
+  function fjarden() {
+    matFarg = matUte; fro = 7;
+    scene = new THREE.Scene(); scene.background = himmel('#46506a', '#9298ac', '#dcb08a'); scene.fog = new THREE.Fog(lin('#a6a9b9'), 40, 330);
+    const hemi = new THREE.HemisphereLight(lin('#a8b4d0'), lin('#3a4052'), 0.64); scene.add(hemi);
+    const sol = new THREE.DirectionalLight(lin('#f2b884'), 0.52); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
+    Object.assign(sol.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 120 }); sol.shadow.bias = -0.0006; scene.add(sol, sol.target);
+    const mark = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1000), mat('#c9d0dd')); mark.rotation.x = -Math.PI / 2; mark.receiveShadow = true; scene.add(mark);
+    const K = new Klossar();
+    for (let k = 0; k < 170; k++) { const x = -260 + slump() * 620, z = (slump() - 0.5) * 300; if (Math.abs(z) < 4) continue; K.add(4 + slump() * 18, 0.02, 1.5 + slump() * 6, slump() < 0.5 ? '#afbbd0' : '#a4b2c8', x, 0.012 + (k % 9) * 0.004, z, 0, 0.3 + (slump() - 0.5) * 0.5, 0); }          // blank is, nästan lika ljus som snön
+    for (let k = 0; k < 150; k++) { const x = -260 + slump() * 620, z = (slump() - 0.5) * 300; if (Math.abs(z) < 2.2) continue; K.add(5 + slump() * 14, 0.05 + slump() * 0.08, 0.4 + slump(), '#dfe4ee', x, 0.04, z, 0, 0.3 + (slump() - 0.5) * 0.2, 0); }          // drivor
+    for (let k = 0; k < 70; k++) { const x = -120 + k * 4.2 + slump() * 2, z = -34 + Math.sin(k * 0.35) * 6 + slump() * 1.5; K.add(0.8 + slump() * 1.3, 0.09, 0.5 + slump() * 0.8, slump() < 0.5 ? '#a9bad2' : '#c2cee0', x, 0.12 + slump() * 0.12, z, (slump() - 0.5) * 1.2, slump() * 3, (slump() - 0.5) * 1.2); }          // skruvis i en lång rad
+    // stränderna: låg snötäckt mark och granskog, i norr närmare och i söder längre bort, och några holmar
+    const strand = (z0, dz, glest) => { K.add(1400, 2.4, 80, '#d6dce6', 60, 0.0, z0 + dz * 40); for (let x = -330; x < 560; x += glest) for (const r of [0, 1]) { const z = z0 + dz * (4 + r * 9 + slump() * 6); gran(K, x + slump() * glest * 0.8, z, 7 + slump() * 7); } };
+    strand(-150, -1, 6); strand(210, 1, 9);
+    for (const [hx, hz, hr] of [[64, -46, 12], [-70, 58, 16], [170, 42, 18], [262, -58, 22], [-150, -66, 10], [120, 95, 14]]) {
+      K.add(hr * 2, 1.0, hr * 1.4, '#d4dae4', hx, 0.1, hz, 0, slump() * 0.6, 0); K.add(hr * 1.3, 0.8, hr * 0.9, '#d8dee8', hx + hr * 0.2, 0.5, hz, 0, slump() * 0.6, 0);
+      for (let k = 0; k < hr * 1.2; k++) { const a = slump() * 6.28, r = Math.sqrt(slump()) * hr * 0.8; gran(K, hx + Math.cos(a) * r, hz + Math.sin(a) * r * 0.6, 5 + slump() * 7); }
+    }
+    const km = K.mesh(); km.castShadow = false; scene.add(km);
+    // solen lågt i sydväst, bakom släden: ett varmt sken vid horisonten
+    const sken = new THREE.Sprite(new THREE.SpriteMaterial({ map: glodTex('rgba(255,214,160,0.9)', 'rgba(255,180,120,0.35)', 'rgba(255,160,110,0)'), transparent: true, depthWrite: false, fog: false, opacity: 0.85 }));
+    sken.scale.setScalar(150); scene.add(sken);
+
+    // ---- släden, hästen, kusken, Sten och ryttarna ----
+    const sl = slade(); scene.add(sl);
+    const hast = dragHast(); hast.rotation.y = Math.PI / 2; scene.add(hast);
+    // Sten halvligger i släden med ryggen mot fällen och benen under fällen. Höften är vridpunkten: W (plats och riktning) > W2 (lutningen bakåt) > personen.
+    const S = person('sten'), Sd = S.userData, W = new THREE.Group(), W2 = new THREE.Group(), HOFT = 0.545;
+    W.position.set(-0.25, 0.48, 0); W.rotation.y = Math.PI / 2; W2.rotation.x = -0.85; S.position.y = -HOFT; W2.add(S); W.add(W2); sl.add(W);
+    sitt(S); Sd.benV.rotation.set(-0.72, 0, 0.04); Sd.benH.rotation.set(-0.72, 0, -0.04); Sd.armV.rotation.set(-0.62, 0, 0.3); Sd.armH.rotation.set(-0.62, 0, -0.3); Sd.huvud.rotation.x = 0.5; Sd.ansikte('sorg', 0.35);
+    // ögonlocken: de sluts till sist (lika hudfärg som ansiktet), och ljusglimten i ögonen släcks
+    const lock = [-1, 1].map(s => { const g = new THREE.Group(); g.position.set(s * 0.044, 0.127, 0.1105); g.add(mbDel(b => b.box(0, -0.034, 0, 0.031, 0.034, 0.006, '#e2b48e', { low: '#d0a07c' }))); g.scale.y = 0.001; Sd.huvud.add(g); return g; });
+    // kusken på brädan längst fram, med tömmarna i händerna
+    const ku = person('kusk'), Kd = ku.userData, KW = new THREE.Group(); KW.position.set(0.83, 0.14, 0); KW.rotation.y = Math.PI / 2; KW.add(ku); sl.add(KW);
+    sitt(ku); Kd.benV.rotation.set(-1.25, 0, 0.08); Kd.benH.rotation.set(-1.25, 0, -0.08);
+    const tommar = [stang('#2a1e16', 0.022), stang('#2a1e16', 0.022)];
+    // två ryttare på släden vänstra sida, den ena före och den andra efter (kameran står mest på den högra)
+    const ryttare = [[person('svenn1'), 6.2, -3.3, 0.4], [person('svenn2'), -6.0, -2.2, 2.1]].map(([g, dx, dz, fas]) => { g.rotation.y = Math.PI / 2; scene.add(g); return { g, dx, dz, fas }; });
+    // spåren efter medarna
+    const spar = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat('#aab3c6'), 1600); spar.count = 0; spar.receiveShadow = true; spar.frustumCulled = false; scene.add(spar);
+    const sparAdd = (x, z, w, d) => { if (spar.count >= 1600) return; _m.compose(_p.set(x, 0.006, z), _q.identity(), _s.set(w, 0.012, d)); spar.setMatrixAt(spar.count++, _m); spar.instanceMatrix.needsUpdate = true; };
+    const flingor = sno(1500, [0, 0, 0], [40, 16, 30], { v: 0.9, vind: 1.5, size: 0.075 }, '#e8eef8'); flingor.material.opacity = 0.45;
+    const tunga = sno(900, [0, 0, 0], [30, 14, 24], { v: 1.6, vind: 3.2, size: 0.1 }, '#eef2f8'); tunga.material.opacity = 0;
+
+    // ---- andedräkten: små moln i kylan ----
+    const andT = glodTex('rgba(255,255,255,0.9)', 'rgba(240,244,250,0.45)', 'rgba(255,255,255,0)');
+    function puff(p, dir, storlek, styrka) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: andT, color: lin('#eef2f8'), transparent: true, opacity: 0, depthWrite: false })); s.position.copy(p); scene.add(s); let t = 0; const v = dir.clone();
+      uppdat.push(dt => { t += dt; const f = t / 2.0; s.position.addScaledVector(v, dt * (1 - f * 0.7)); s.position.y += dt * 0.07; s.scale.setScalar(storlek * (0.3 + f * 1.4)); s.material.opacity = styrka * Math.min(1, t * 5) * Math.pow(1 - f, 1.5);
+        if (t >= 2.0) { scene.remove(s); s.material.dispose(); return true; } });
+    }
+    const _mun = new THREE.Vector3(), _fram = new THREE.Vector3();
+    const munPos = (g, z) => { g.userData.huvud.localToWorld(_mun.set(0, 0.035, 0.16)); g.userData.huvud.localToWorld(_fram.set(0, 0.0, 0.16 + (z || 0.5))); return _fram.sub(_mun).normalize(); };
+
+    // ---- läget ----
+    const T = { s: -30, v: 0, vMal: 0, vGa: 1.05, vRyck: 2.4, ryckT: 0, stopp: false, w: 0, kraft: 1, vader: 0, lever: true, andS: 0.8, andK: 2.2, andH: 1.4, sparX: -31, hovW: 0, medT: 0, ryck: 0, lock: 0, sjunk: 0, vand: 0 };
+    const pos = new THREE.Vector3(T.s, 0, 0), _h = new THREE.Vector3(), _b = new THREE.Vector3();
+    uppdat.push(dt => {
+      const t = nu() / 1000;
+      T.vMal = T.stopp ? 0 : nu() < T.ryckT ? T.vRyck : T.vGa;          // ett tryck: hästen travar en stund, sedan skritt igen
+      T.v += klamp(T.vMal - T.v, -dt * 0.8, dt * 1.5); if (T.v < 0.003 && T.stopp) T.v = 0;
+      T.s += T.v * dt; pos.x = T.s; sl.position.x = T.s; hast.position.set(T.s + HAST_X, 0, 0);
+      const f = klamp(T.v / 0.9, 0, 1), trav = klamp((T.v - 1.15) / 1.0, 0, 1), w0 = T.w; T.w += dt * (1.2 + T.v * 2.9) * (f > 0.01 ? 1 : 0);
+      hastGa(hast, T.w, f, trav);
+      if (f > 0.15 && Math.floor(T.w / (Math.PI / 2)) !== Math.floor(w0 / (Math.PI / 2))) Ljud.hov(0.5 + 0.6 * trav);
+      T.medT -= dt; if (T.v > 0.2 && T.medT <= 0) { T.medT = 0.5; Ljud.mede(Math.min(1, T.v / 1.6)); }
+      // ryttarna följer med i samma takt
+      for (const r of ryttare) { r.g.position.set(T.s + r.dx, 0, r.dz); rida(r.g, T.w * 0.96 + r.fas); for (let i = 0; i < 4; i++) r.g.userData.hb[i].rotation.x *= f; r.g.userData.hast.position.y *= f; }
+      // spåren efter de två medarna
+      while (T.sparX + 0.34 < T.s) { T.sparX += 0.34; sparAdd(T.sparX + 0.9, -0.42, 0.36, 0.075); sparAdd(T.sparX + 0.9, 0.42, 0.36, 0.075); }
+      // kusken: tömmarna i händerna, ett ryck när spelaren driver på
+      T.ryck = Math.max(0, T.ryck - dt * 3.2); const ry = Math.sin(T.ryck * Math.PI);
+      if (T.vand <= 0) { Kd.armV.rotation.set(-1.05 - 0.4 * ry, 0, 0.12); Kd.armH.rotation.set(-1.05 - 0.4 * ry, 0, -0.12); Kd.kropp.rotation.x = 0.06 + 0.06 * ry; Kd.kropp.position.y = SITT_Y + Math.sin(t * 1.5) * 0.003; }
+      else { const v = mjuk(klamp(T.vand, 0, 1)); Kd.huvud.rotation.y = -1.15 * v; Kd.kropp.rotation.y = -0.6 * v; Kd.armV.rotation.set(-1.05 + 0.55 * v, 0, 0.12); Kd.armH.rotation.set(-1.05 + 0.55 * v, 0, -0.12); Kd.huvud.rotation.x = 0.22 * v; Kd.ansikte('sorg', 0.7 * v); }
+      sl.updateMatrixWorld(true); hast.updateMatrixWorld(true);
+      for (const s of [0, 1]) { const arm = s ? 'armH' : 'armV'; _h.copy(handPos(ku, arm)); hast.userData.hast.localToWorld(_b.set(s ? 0.08 : -0.08, 0.84, 0.66)); stangMellan(tommar[s], _h, _b); }
+      // andedräkten: hästens, kuskens och Stens. Hans blir svagare.
+      T.andH -= dt; if (T.andH <= 0) { T.andH = T.v > 1.2 ? 1.0 : 1.9; const hh = hast.userData.hast; hh.localToWorld(_h.set(0, 0.86, 0.76)); hh.localToWorld(_b.set(0, 0.7, 1.2)); puff(_h, _b.sub(_h).normalize().multiplyScalar(0.35), 0.5, 0.42); }
+      T.andK -= dt; if (T.andK <= 0) { T.andK = 2.8; const d = munPos(ku); puff(_mun, d.multiplyScalar(0.22), 0.28, 0.3); }
+      T.andS -= dt; if (T.lever && T.andS <= 0) { T.andS = 2.1 + (1 - T.kraft) * 2.6; const d = munPos(S); puff(_mun, d.multiplyScalar(0.16 + 0.14 * T.kraft), 0.26 + 0.36 * T.kraft, 0.32 + 0.45 * T.kraft); Ljud.andas(0.12 + 0.25 * T.kraft); }
+      // ögonen sluts och huvudet sjunker åt sidan
+      for (const l of lock) l.scale.y = Math.max(0.001, mjuk(klamp(T.lock, 0, 1))); Sd.glimt.visible = T.lock < 0.6;
+      { const k = mjuk(klamp(T.sjunk, 0, 1)); Sd.huvud.rotation.set(0.5 + 0.05 * k, 0.22 * k, 0.34 * k); Sd.ansikte('sorg', 0.35 * (1 - k)); }
+      // vädret: mer snö och mindre ljus ju längre färden går
+      const vd = T.vader; flingor.material.opacity = 0.45 + 0.4 * vd; tunga.material.opacity = 0.75 * vd; scene.fog.far = mix(330, 140, vd); scene.fog.near = mix(40, 18, vd); sol.intensity = mix(0.52, 0.12, vd); hemi.intensity = mix(0.64, 0.5, vd); sken.material.opacity = mix(0.85, 0.15, vd);
+      flingor.position.set(T.s, 0, 0); tunga.position.set(T.s, 0, 0);
+      sol.position.set(T.s - 45, 20, 36); sol.target.position.set(T.s, 0, 0); sken.position.set(T.s - 280, 14, 190);
+    });
+    const huvud = () => Sd.huvud.localToWorld(new THREE.Vector3(0, 0.36, 0));
+    return { T, pos, sten: S, kusk: ku, huvud, ryttare };
+  }
+
+  async function isFilm() {
+    svartV = svartM = 1; uppdat = []; skyltar.forEach(s => s.e.remove()); skyltar = []; kam.bas = null;
+    kort('Mälarens is', 'Februari 1520'); vind(0.6); musikVol(0.6, 4); await vanta(3.4); kort(null); await vanta(0.9); if (hopp) return;
+    const R = fjarden(), T = R.T; T.v = T.vGa;
+    kam.bas = R.pos;
+    // 1. Långt ute: släden och ryttarna är små mitt på den vita fjärden.
+    kamera([-24, 10, 30], [-18, 7.5, 23], [5, 0.4, 0], [5, 0.6, 0], 10, 32); svart(0, 2.4);
+    const sk = skylt('Sten Sture', R.huvud); await vanta(1.8); sk.visa(); await vanta(0.6);
+    text('Från Strängnäs förs Sten Sture vidare mot Stockholm, över Mälarens is.'); await vanta(6.6); if (hopp) return;
+    text(''); sk.gom(); await vanta(0.5);
+    // 2. Spelaren kör. Kameran följer släden: från sidan, bakifrån över kuskens axel, och till sist nära Sten.
+    musikVol(0.42, 3);
+    kamera([3.2, 1.25, 4.5], [2.6, 1.15, 3.9], [0.0, 0.8, 0], [0.2, 0.82, 0], 9, 40);
+    const t0 = nu(); let klipp = 0;
+    uppdat.push(() => {
+      const t = (nu() - t0) / 1000; if (hopp) return true;
+      T.kraft = 1 - 0.68 * klamp(t / 23, 0, 1); T.vader = klamp((t - 4) / 20, 0, 1); T.vGa = mix(1.05, 0.78, klamp(t / 23, 0, 1));          // hästen går tyngre, snön tätnar, och hans andetag blir svagare
+      if (klipp === 0 && t > 8) { klipp = 1; kamera([-3.3, 1.78, -1.35], [-2.7, 1.68, -1.05], [3.0, 0.9, 0.25], [3.3, 0.9, 0.25], 8, 42); }
+      if (klipp === 1 && t > 16) { klipp = 2; R.ryttare[1].g.visible = false; kamera([0.62, 1.47, 1.12], [0.48, 1.43, 1.0], [-0.72, 0.93, 0], [-0.73, 0.92, 0], 10, 36); }
+      if (T.klar) return true;
+    });
+    await tryck('Kör', 8, () => { T.ryck = 1; Ljud.snart(); T.vRyck = mix(2.4, 1.7, 1 - T.kraft); T.ryckT = nu() + 1700; }, 6, 2.6, { glyf: '»', stil: 'is' });
+    while (!hopp && (nu() - t0) / 1000 < 21) await vanta(0.2);
+    if (hopp) return;
+    // 3. Släden stannar. Hästen frustar. Han andas en sista gång, ögonen sluts.
+    T.klar = true; T.stopp = true; T.kraft = 0.3;
+    R.ryttare[1].g.visible = false; kamera([0.5, 1.3, 1.0], [0.36, 1.22, 0.88], [-0.73, 0.96, 0], [-0.74, 0.95, 0], 11, 34);
+    await vanta(3.2); if (hopp) return; Ljud.frust(); musikVol(0.85, 5);
+    await vanta(2.6); if (hopp) return;
+    T.andS = 0; T.kraft = 0.12; await vanta(0.3); T.lever = false;
+    { let t = 0; uppdat.push(dt => { if (hopp) return true; t += dt; T.lock = t / 2.2; T.sjunk = (t - 1.2) / 2.6; if (t > 4) return true; }); }
+    await vanta(5.2); if (hopp) return;
+    // 4. Kusken vänder sig om, och vi ser det han ser.
+    kamera([2.4, 1.5, 1.7], [2.3, 1.48, 1.6], [0.2, 1.05, 0], [0.15, 1.03, 0], 4.5, 36);
+    { let t = 0; uppdat.push(dt => { if (hopp) return true; t += dt; T.vand = (t - 0.6) / 1.8; if (t > 3) return true; }); }
+    await vanta(4.2); if (hopp) return;
+    kamera([1.4, 1.72, 0.95], [1.32, 1.7, 0.9], [-0.72, 0.92, 0.02], [-0.73, 0.9, 0.02], 5, 36);
+    await vanta(4.6); if (hopp) return;
+    // 5. Högt över fjärden: släden står stilla i snön. En klocka långt borta.
+    R.ryttare[1].g.visible = true; kamera([-5, 2.6, 7.2], [-15, 15, 27], [0.6, 0.7, 0], [2.2, 0, 0], 13, 36);
+    await vanta(1.6); Ljud.klocka(92, 0.14); await vanta(0.6);
+    text('Den 3 februari dör Sten Sture här, på Björkfjärden. Han är inte ens trettio år gammal.'); await vanta(3.0); Ljud.klocka(92, 0.12); await vanta(5.0); if (hopp) return;
+    text(''); musikVol(0, 4); svart(1, 2.8); vind(0); await vanta(3.0);
+  }
+
   // knappen: ett rött sigill att trycka på (eller mellanslag/Enter). n tryck; fn(k) för varje. Den som inte trycker får det gjort åt sig:
   // först efter forst sekunder, sedan ett efter vart sedan sekunder.
-  function tryck(etikett, n, fn, forst, sedan) {
+  // o.glyf = tecknet på knappen, o.stil = 'is' för en kall blå knapp (släden på isen).
+  function tryck(etikett, n, fn, forst, sedan, o) {
     return new Promise(r => {
       const e = dom.tryck, knapp = e.querySelector('button'), prick = e.querySelector('.prickar'); e.querySelector('span').textContent = etikett; prick.innerHTML = '<i></i>'.repeat(n);
+      knapp.dataset.g = (o && o.glyf) || '♛'; e.classList.toggle('is', !!(o && o.stil === 'is'));
       let k = 0, sist = nu(), vant = forst; e.classList.add('syns');
       const slut = () => { e.classList.remove('syns'); knapp.removeEventListener('pointerdown', tr); removeEventListener('keydown', tang); r(); };
       const ett = sjalv => { if (k >= n) return; k++; sist = nu(); if (sjalv) vant = Math.max(vant, forst * 0.75); else vant = sedan; prick.children[k - 1].classList.add('full'); knapp.classList.remove('tryckt'); void knapp.offsetWidth; knapp.classList.add('tryckt'); fn(k - 1); if (k >= n) setTimeout(slut, 350); };
@@ -1073,7 +1285,8 @@
       cam = new THREE.PerspectiveCamera(38, 16 / 9, 0.05, 400);
       mater();
       byggDom(); kontur(); storlek(); addEventListener('resize', storlek); ljudStart(); sist = 0; loop();
-      try { if (film === 'sigill') { await sigillFilm(); F.sett = !hopp; } else { if (!o.scen || o.scen === 1) await vasteras(); if (!hopp && (!o.scen || o.scen === 2)) await arboga(); if (!hopp && (!o.scen || o.scen === 3)) await stockholmScen(); F.sett = !hopp && !o.scen; } } catch (e) { console.error('Film 1512', e); }
+      kam.bas = null;
+      try { if (film === 'sigill') { await sigillFilm(); F.sett = !hopp; } else if (film === 'isen') { await isFilm(); F.sett = !hopp; } else { if (!o.scen || o.scen === 1) await vasteras(); if (!hopp && (!o.scen || o.scen === 2)) await arboga(); if (!hopp && (!o.scen || o.scen === 3)) await stockholmScen(); F.sett = !hopp && !o.scen; } } catch (e) { console.error('Film 1512', e); }
       F.slut();
     },
     hoppa() { hopp = true; },
@@ -1090,7 +1303,7 @@
     prov(namn, fran, mot, fov) {
       if (!renderer) { aktiv = true; renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(1); renderer.outputEncoding = THREE.sRGBEncoding; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         cam = new THREE.PerspectiveCamera(38, 16 / 9, 0.05, 400); mater(); byggDom(); kontur(); storlek(); sist = 0; loop(); }
-      uppdat = []; skyltar.forEach(s => s.e.remove()); skyltar = []; F._t = { stalle, grepp, handPos, tittaMot, lyftLage, LYFT_Z }; F._R = ({ slottet, kammaren, arbogaUte, arbogaSal, stockholm, sal1517 })[namn](); F._scene = scene; F._renderer = renderer; svartV = svartM = 0; kamera(fran, fran, mot, mot, 1, fov || 38); kam.gung = 0; return F._R;
+      uppdat = []; skyltar.forEach(s => s.e.remove()); skyltar = []; F._t = { stalle, grepp, handPos, tittaMot, lyftLage, LYFT_Z }; F._R = ({ slottet, kammaren, arbogaUte, arbogaSal, stockholm, sal1517, fjarden })[namn](); F._scene = scene; F._renderer = renderer; svartV = svartM = 0; kamera(fran, fran, mot, mot, 1, fov || 38); kam.gung = 0; return F._R;
     }
   };
 })();
