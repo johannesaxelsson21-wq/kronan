@@ -83,19 +83,21 @@
     sAbo: 'Tönne Eriksson håller Viborg åt Sten Sture. Nils Bosson får fara hem tomhänt.',
     sAllmoge: 'Bönderna står bakom Sten Sture, och rådet ger med sig. Han är riksföreståndare.',
     sNykoping: 'Nyköpings slott är ditt. I Stockholm bekänner Sten Kristiernsson att han har förhandlat med Danmarks kung, och att ärkebiskopen och Erik Trolle var med.',
-    sStaket: 'Nu står Sten Stures män runt ärkebiskopens borg Stäket. Sten Sture kräver att han lyder och svarar för anklagelserna om förräderi.',
+    // Scenen visar lägret runt borgen, så kortet säger det nya. SBL 34642: S hävdar att lydnaden till honom är ovillkorlig.
+    sStaket: 'Sten Sture kräver att ärkebiskopen lyder honom, utan villkor.',
     sVadla: 'Kristian II:s soldater viker vid Vädla. Segern är Sten Stures.',
     // Filmen visar beslutet, så kortet säger bara det nya (Johannes 2026-12-01: "man vill ha ny text i varje ruta"; valde "Ett kort med det nya"). Brasks lapp är en sägen och
     // står bara under Läs mer. sv. Wikipedia, Stäkets rivning: "Ärkebiskopen tvingades kapitulera före årsskiftet 1518 och fängslades"; sv. Wikipedia, Gustav Trolle:
     // "tillfångatogs Trolle och avsattes". Var han hölls fången skiljer sig mellan källorna (Västerås slott resp. Stockholm), därför nämns ingen plats. Påven: data.js sRiv.vet.
     sRiv: 'Innan året är slut ger Gustav Trolle upp på Stäket och förs bort som fånge. Men bara påven får avsätta en ärkebiskop.',
-    sBrannkyrka: 'Kristian II är slagen vid Brännkyrka. Han seglar hem med gisslan, bland dem Gustav Eriksson, 22 år.',
-    sTegel: 'Stäket är rivet. Påven lyser Sten Sture i bann. Gustav Eriksson rymmer från Danmark till Lübeck.',
+    // Scenen (gisslan) visar att de sex förs bort, och att Gustav Eriksson är en av dem. SBL Gustav I (13315): "internering" hos en frände på Kalø slott i östra Jylland.
+    sBrannkyrka: 'Gustav Eriksson hålls fången hos en släkting på Kalø slott i Jylland.',
+    sTegel: 'Stäket är rivet. Påven lyser Sten Sture i bann.',          // flykten till Lübeck har scenen (kalo) visat
     // Filmen (isen) visar färden och döden, så kortet säger det nya. SBL Sten Sture d.y. (34642): "Genom S:s död blev Sverige ett herrelöst land. Kristina Nilsdotter
     // sökte få någon av rådet att överta riksföreståndarskapet, men förgäves."
     sAsunden: 'Sverige står utan ledare. Hans änka Kristina Gyllenstierna försöker få någon i rådet att ta över som riksföreståndare, men förgäves.',
     sUppsala: 'Bönderna har förlorat i Uppsala. Kristina Gyllenstierna håller fortfarande Stockholm.',
-    sStockholm: 'Kristina ger upp slottet. Kristian har lovat att ingen ska straffas.',
+    sStockholm: 'Kristina öppnar portarna. Men Sten Sture och hans män är fortfarande i kyrkans bann.',          // löftet om att ingen ska straffas har scenen (vallen) sagt
     // ---- Gustav Vasa ----
     budRattvik: 'Mora har valt Gustav Eriksson till hövitsman. Nu går Rättvik med.',
     budLeksand: 'Leksand följer efter. Folket kring Siljan reser sig mot kung Kristian.',

@@ -1050,7 +1050,7 @@
         text('Tryck för att slå läger runt borgen');
         await tryckN('Slå läger', 6, k => { for (let j = 0; j < per; j++) talt(); L.spela('hammare'); L.spela('trumma'); if (k === 2) text(''); }, 18);
         while (satta < ring.length) talt();
-        text('Ärkebiskopen sitter instängd i sin borg vid Stäksundet. Striden gäller om Stäkets län ska höra till kyrkan eller till riket, och ärkebiskopen vägrar svära Sten Sture trohet.'); await vanta(8);
+        text('Striden gäller också Stäkets län: ska det höra till kyrkan eller till riket?'); await vanta(7);          // bara det nya: att han är instängd och vägrar svära trohet har raden ovan sagt (Johannes 2026-12-01: inga upprepningar)
         text('Från Danmark kommer rykten: kungen tänker skicka soldater till hans hjälp.'); await vanta(6);
       },
       // November 1517. Riksmötet har avsatt ärkebiskopen, och alla sätter sitt sigill under brevet. Biskop Brask ska ha lagt en lapp under sitt.
@@ -1134,7 +1134,8 @@
         [[k.x + dx * 1.08 - dz * 0.26, k.z + dz * 1.08 + dx * 0.26], [k.x + dx * 1.08 + dz * 0.26, k.z + dz * 1.08 - dx * 0.26]].forEach(q => temp.push(Folk.add(q[0], q[1], 'dansk', { pike: true, ang: Math.atan2(dx, dz) })));          // vakterna vid porten ser ut över dämningen
         const flykt = [[g.x, g.z], port, [k.x + dx * RH, k.z + dz * RH], land, ut];
         Scene.jump(k.x + 2.2, k.z + 1.0, filmD(18)); plats('Kalø slott i Danmark, 1519');          // lite österut: kartan slutar strax väster om Jylland
-        await vanta(2); text('Gustav Eriksson har suttit fången här i nästan ett år.'); await vanta(6);
+        // SBL Gustav I (13315): efter nära ett års "internering" hos en frände på Kalø "avvek han under de danska förberedelserna för ett nytt härtåg mot Sverige"
+        await vanta(2); text('Gustav Eriksson har suttit fången här i nästan ett år. Nu rustar Danmark för ett nytt krig mot Sverige.'); await vanta(7);
         await akFard(flykt, 0, R.length(flykt) - 0.2, 0.8, 'Rym', 'Tryck för att rymma', { kd: 17, ljud: 'steg', satt: (a, v) => { g.x = a.x; g.z = a.z; g.ang = a.ang; g.v = v; } });
         UI.film.knapp(null); I.tar = null; g.v = 0; text('Han tar sig till Lübeck, en fri och rik handelsstad i Tyskland.'); await vanta(5.5);
         UI.film.svart(1, 0.8); text(''); plats(''); await vanta(1.1); hooks = []; rensa();
@@ -1202,8 +1203,8 @@
         const folk = [], stall = (x, z, slag, o) => { const u = Folk.add(x, z, slag, o); folk.push(u); temp.push(u); };
         for (let j = 0; j < 4; j++) for (const s of [-1, 1]) stall(kx + s * (0.6 + j * 0.56), kz + 0.04 + (j % 2) * 0.14, j % 2 ? 'borgare' : 'knekt', { pike: j % 2 === 0, ang: 0 });          // i rad framför slottsmuren, där hon står
         for (let i = 0; i < 4; i++) stall(kx - 3.1 - (i % 2) * 0.5, kz + 0.5 + Math.floor(i / 2) * 0.5, i % 2 ? 'knekt' : 'borgare', { pike: i === 1, ang: 1.3 });
-        Scene.jump(kx - 0.4, kz + 2.0, filmD(19)); plats('Stockholms slott, sommaren 1520'); skylt('Kristina', () => kr || { x: kx, z: kz }, 1.5);
-        await vanta(2); text('September 1520. Stockholm har hållit ut hela sommaren, men ingen hjälp har kommit.'); await vanta(7);
+        Scene.jump(kx - 0.4, kz + 2.0, filmD(19)); plats('Stockholms slott, september 1520'); skylt('Kristina', () => kr || { x: kx, z: kz }, 1.5);
+        await vanta(2); text('Stockholm har hållit ut hela sommaren, men ingen hjälp har kommit.'); await vanta(7);
         if (!V.Game.s.aktivt || !V.Game.s.aktivt.val) {          // spelas scenen för sig själv (?scen=vallen) manar man som förut
         text('Tryck för att mana dem');
         await tryckN('Mana', 8, k => {
