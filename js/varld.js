@@ -1056,7 +1056,7 @@
       const H = V.Hinder, kv = vis.kram || (vis.kram = []), k = kv[rad] || (kv[rad] = { s: 1, n: -1 });
       if (k.n === vis.kramN) return k.s; k.n = vis.kramN; let mal = 1;
       if (H && H.fri) { const w = ((vis.marschK || 4) - 1) / 2 * DK, cx = Math.cos(back.ang), cz = -Math.sin(back.ang), ok = f => H.fri(back.x + cx * w * f, back.z + cz * w * f, 0.16) && H.fri(back.x - cx * w * f, back.z - cz * w * f, 0.16);
-        mal = 0.15; for (const f of [1, 0.75, 0.5, 0.3]) if (ok(f)) { mal = f; break; } }
+        mal = 0; for (const f of [1, 0.75, 0.5, 0.3, 0.15]) if (ok(f)) { mal = f; break; } }          // trångt mellan husen: på en rad, i stället för att trängas (Johannes 2026-12-03: "här fastnar alla stockholmare i en klump")
       k.s += (mal - k.s) * Math.min(1, (dt || 0.016) * (mal < k.s ? 10 : 2.5)); return k.s;
     },
     _slagNamn() {

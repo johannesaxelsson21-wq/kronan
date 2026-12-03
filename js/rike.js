@@ -12,7 +12,7 @@
     ['brunnback', 'sala'], ['sala', 'vasteras'], ['sala', 'uppsala'], ['gavle', 'uppsala'], ['uppsala', 'brunkeberg'], ['brunkeberg', 'stockholm'], ['vasteras', 'orebro'], ['vasteras', 'strangnas'],
     ['strangnas', 'gripsholm'], ['gripsholm', 'rafsnas'], ['rafsnas', 'strangnas'], ['rafsnas', 'nykoping'], ['gripsholm', 'stockholm'], ['nykoping', 'soderkoping'], ['soderkoping', 'stegeborg'], ['soderkoping', 'vadstena'], ['orebro', 'vadstena'],
     ['soderkoping', 'kisa'], ['kisa', 'virserum'], ['virserum', 'smaland'], ['smaland', 'kalmar'], ['vadstena', 'skara'], ['skara', 'alvsborg'], ['mora', 'oxberg'], ['oxberg', 'evertsberg'], ['evertsberg', 'salen'],
-    ['salen', 'lima'], ['gavle', 'halsingland'], ['staket', 'stockholm'], ['vadla', 'stockholm'], ['brannkyrka', 'stockholm'], ['brannkyrka', 'nykoping'], ['vasteras', 'uppsala'], ['kalmar', 'kronoberg'], ['kronoberg', 'halmstad'], ['halmstad', 'mared'], ['mared', 'getaryggen'], ['getaryggen', 'vadstena'], ['halmstad', 'axtorna'], ['axtorna', 'varberg'], ['varberg', 'alvsborg'], ['arboga', 'vasteras'], ['arboga', 'orebro'], ['reval', 'wesenberg'], ['wesenberg', 'narva'], ['reval', 'wenden'], ['viborg', 'kexholm'], ['uppsala', 'orbyhus'], ['soderkoping', 'linkoping'], ['linkoping', 'vadstena'], ['riga', 'kirkholm'], ['vasteras', 'skultuna'], ['orebro', 'filipstad'], ['kalmar', 'ryssby'], ['norrkoping', 'soderkoping'], ['norrkoping', 'nykoping'], ['kivinebb', 'novgorod'], ['skara', 'bogesund'], ['abo', 'helsingfors'], ['helsingfors', 'viborg'], ['viborg', 'kivinebb'], ['lubeck', 'lubeck']];
+    ['salen', 'lima'], ['gavle', 'halsingland'], ['staket', 'stockholm'], ['vadla', 'stockholm'], ['brannkyrka', 'stockholm'], ['brannkyrka', 'nykoping'], ['stockholm', 'nykoping'], ['vasteras', 'uppsala'], ['kalmar', 'kronoberg'], ['kronoberg', 'halmstad'], ['halmstad', 'mared'], ['mared', 'getaryggen'], ['getaryggen', 'vadstena'], ['halmstad', 'axtorna'], ['axtorna', 'varberg'], ['varberg', 'alvsborg'], ['arboga', 'vasteras'], ['arboga', 'orebro'], ['reval', 'wesenberg'], ['wesenberg', 'narva'], ['reval', 'wenden'], ['viborg', 'kexholm'], ['uppsala', 'orbyhus'], ['soderkoping', 'linkoping'], ['linkoping', 'vadstena'], ['riga', 'kirkholm'], ['vasteras', 'skultuna'], ['orebro', 'filipstad'], ['kalmar', 'ryssby'], ['norrkoping', 'soderkoping'], ['norrkoping', 'nykoping'], ['kivinebb', 'novgorod'], ['skara', 'bogesund'], ['abo', 'helsingfors'], ['helsingfors', 'viborg'], ['viborg', 'kivinebb'], ['lubeck', 'lubeck']];
   // Vägarna som de gick (Johannes 2026-12-02, tråden "Gör vägarna till riktiga vägar": "de ska vara riktiga vägar, och om de inte finns exakt
   // så får man gissa efter hur vägarna går nu och anta"). Punkter i longitud och latitud, så att samma väg passar den vanliga kartan och provkartan
   // i 1,5× (prov15). Vägen börjar och slutar vid platserna där spelet ställer dem (rike.js P): den kapas där den kommer närmast och går sista biten dit.
@@ -29,19 +29,28 @@
   //  - Uppsala–Sala: ANTAGANDE hela vägen, efter dagens väg 72 förbi Läby och Vittinge. Ingen källa om den äldre vägen.
   //  - Uppsala–Örbyhus: ANTAGANDE hela vägen: samma väg som mot Gävle till norr om Björklinge, sedan österut genom Vendels socken (där Örbyhus
   //    ligger) till Örbyhus, som dagens vägar går (OSRM 2026-12-02). Vägen över Vattholma blev ett sicksack fram och tillbaka.
+  const GOTA = [[18.0718, 59.3157], [18.0745, 59.3076], [18.0760, 59.3037], [18.0466, 59.2951], [18.0208, 59.2873], [18.0221, 59.2782], [18.0077, 59.2699], [18.0134, 59.2551], [17.9856, 59.2372], [17.9514, 59.2229], [17.9180, 59.2232], [17.9030, 59.2280], [17.8778, 59.2501], [17.8532, 59.2528], [17.8342, 59.2402], [17.7894, 59.2273], [17.7726, 59.2138], [17.7218, 59.2108], [17.6619, 59.1999], [17.6300, 59.1960],
+    [17.6420, 59.1760], [17.6492, 59.1673], [17.6455, 59.1347], [17.6115, 59.1136], [17.5960, 59.0864], [17.5923, 59.0739], [17.5664, 59.0483], [17.5289, 58.9780], [17.4849, 58.9624], [17.4476, 58.9573], [17.4256, 58.9372], [17.3837, 58.9215], [17.2687, 58.8931], [17.2299, 58.8748], [17.2035, 58.8517], [17.1197, 58.8065], [17.0280, 58.7736], [17.0100, 58.7550]];
   const VAG_LL = {
     'uppsala|brunkeberg': [[17.6336, 59.8582], [17.6836, 59.8386], [17.7033, 59.8139], [17.6616, 59.7753], [17.6545, 59.7463], [17.6844, 59.7329], [17.7273, 59.7228], [17.7376, 59.7007], [17.7549, 59.6591], [17.8062, 59.6403], [17.8502, 59.6274], [17.8944, 59.6061], [17.8994, 59.5503], [17.9265, 59.5232], [17.9117, 59.4765], [17.9239, 59.4398], [17.9239, 59.4234], [18.0002, 59.3885], [18.0285, 59.3591], [18.0642, 59.3381]],
     'gavle|uppsala': [[17.1381, 60.6727], [17.1579, 60.6616], [17.1916, 60.6493], [17.2674, 60.6453], [17.3260, 60.6513], [17.3693, 60.6486], [17.4025, 60.6382], [17.4335, 60.6080], [17.4611, 60.5974], [17.4551, 60.5707], [17.4443, 60.5517], [17.4283, 60.5209], [17.4207, 60.4698], [17.4040, 60.4459], [17.4707, 60.4049], [17.4814, 60.3782], [17.4741, 60.3507], [17.4666, 60.2992], [17.4514, 60.2858], [17.4625, 60.2433], [17.4818, 60.2097], [17.4790, 60.1828], [17.5102, 60.1219], [17.5531, 60.1002], [17.5401, 60.0742], [17.5525, 60.0270], [17.5960, 59.9400], [17.6336, 59.8582]],
     'vasteras|uppsala': [[16.5413, 59.6125], [16.5816, 59.6114], [16.6171, 59.6068], [16.6782, 59.6237], [16.8108, 59.6223], [16.8859, 59.6399], [16.9451, 59.6391], [16.9852, 59.6490], [17.0516, 59.6439], [17.0779, 59.6356], [17.1455, 59.6462], [17.1708, 59.6531], [17.2301, 59.6607], [17.2676, 59.6635], [17.2792, 59.7160], [17.3092, 59.7426], [17.3517, 59.7509], [17.3825, 59.7638], [17.4560, 59.8057], [17.4890, 59.8175], [17.5285, 59.8398], [17.5926, 59.8541], [17.6336, 59.8582]],
     'sala|uppsala': [[16.5784, 59.9060], [16.6194, 59.9102], [16.6388, 59.9168], [16.6707, 59.9259], [16.7108, 59.9281], [16.7552, 59.9397], [16.8040, 59.9363], [16.9463, 59.9363], [17.0000, 59.9177], [17.0584, 59.9037], [17.2387, 59.8807], [17.2814, 59.8786], [17.3764, 59.8586], [17.4551, 59.8510], [17.5233, 59.8486], [17.5926, 59.8541], [17.6336, 59.8582]],
-    'uppsala|orbyhus': [[17.6336, 59.8582], [17.5960, 59.9400], [17.5525, 60.0270], [17.5401, 60.0742], [17.5531, 60.1002], [17.5450, 60.1300], [17.5410, 60.1530], [17.5650, 60.1720], [17.6300, 60.1750], [17.6630, 60.1800], [17.6840, 60.1920], [17.7091, 60.2000]]
+    'uppsala|orbyhus': [[17.6336, 59.8582], [17.5960, 59.9400], [17.5525, 60.0270], [17.5401, 60.0742], [17.5531, 60.1002], [17.5450, 60.1300], [17.5410, 60.1530], [17.5650, 60.1720], [17.6300, 60.1750], [17.6630, 60.1800], [17.6840, 60.1920], [17.7091, 60.2000]],
+    // Göta landsväg, Stockholm–Södertälje (fanns "redan under medeltiden" och var till 1660-talet den enda landvägen söderut: skylten om Göta landsväg,
+    // Stockholms stadsmuseum och Länsstyrelsen 1998; en. Wikipedia, Göta highway): från Götgatan på Södermalm över Skanstull, Årsta, Långbro, Huddinge,
+    // Flottsbro vid sundet mellan Albysjön och Tullingesjön, till Södertälje. Mellan de platserna och vidare söderut förbi Järna och Vagnhärad till
+    // Nyköping: ANTAGANDE efter dagens äldre väg (OSRM 2026-12-02); ingen källa vi läst ger vägen söder om Södertälje.
+    // Johannes 2026-12-03: vägen Stockholm–Nyköping krökte runt vattnet vid Södertälje (A* över terrängen). Samma linje ger vägen till Brännkyrka (som står
+    // där spelet ställer den, en stickväg från landsvägen) och den direkta vägen Stockholm–Nyköping (VAGAR), så att den som ska förbi inte går in till Brännkyrka.
+    'stockholm|nykoping': GOTA, 'brannkyrka|stockholm': GOTA, 'brannkyrka|nykoping': GOTA
   };
   // Vägen efter punkterna i VAG_LL, från plats a till plats b (null om den inte finns).
   function vagLL(a, b) {
     let ll = VAG_LL[a + '|' + b], vand = false; if (!ll) { ll = VAG_LL[b + '|' + a]; vand = true; } if (!ll) return null;
     let w = ll.map(q => Geo.toWorld(q[0], q[1])); if (vand) w.reverse();
     const pa = [P[a].x, P[a].z], pb = [P[b].x, P[b].z], nar = q => { let bi = 0, bd = 1e9; w.forEach((r, i) => { const d = Math.hypot(r[0] - q[0], r[1] - q[1]); if (d < bd) { bd = d; bi = i; } }); return bi; };
-    const i0 = nar(pa), i1 = nar(pb); if (i1 <= i0) return null;
+    let i0 = nar(pa), i1 = nar(pb); if (i1 < i0) { w.reverse(); i0 = nar(pa); i1 = nar(pb); } if (i1 <= i0) return null;          // linjen kan gå åt vilket håll som helst (GOTA delas av flera vägar)
     w = [pa].concat(w.slice(i0, i1 + 1), [pb]);
     // tätare punkter och mjukare kurvor; går en bit över vatten (1500-talets strand, sjöarna) räknas den om över land
     const ut = [w[0]], land = (x, z) => Geo.sdAt(x, z) > 0.3;
@@ -231,6 +240,15 @@
       const chain = [b]; while (chain[0] !== a) chain.unshift(prev[chain[0]]);
       let pts = []; for (let q = 0; q + 1 < chain.length; q++) { const e = edges[chain[q] + '|' + chain[q + 1]]; pts = pts.concat(q ? e.slice(1) : e); }
       return pts;
+    },
+    // Ligger (x, z) närmare en landsväg än r? Johannes 2026-12-03: "det ska vara öppet där det är väg, inga stånd eller hus i vägen". Husen i städerna
+    // (bygge.js Tomt.ok) och i de små orterna (orter.js) ställs inte där, så att det alltid finns en fri gata där vägen går genom en ort.
+    naraVag(x, z, r) {
+      if (!R._vagRuta) { const ruta = R._vagRuta = new Map(); for (const [a, b] of VAGAR) { const e = a !== b && edges[a + '|' + b]; if (!e) continue;
+        for (let k = 1; k < e.length; k++) { const A = e[k - 1], B = e[k]; for (let i = Math.floor(Math.min(A[0], B[0]) / 2) - 1; i <= Math.floor(Math.max(A[0], B[0]) / 2) + 1; i++) for (let j = Math.floor(Math.min(A[1], B[1]) / 2) - 1; j <= Math.floor(Math.max(A[1], B[1]) / 2) + 1; j++) { const n = i + ',' + j; let l = ruta.get(n); if (!l) ruta.set(n, l = []); l.push(A[0], A[1], B[0], B[1]); } } } }
+      const l = R._vagRuta.get(Math.floor(x / 2) + ',' + Math.floor(z / 2)); if (!l) return false;
+      for (let k = 0; k < l.length; k += 4) { const ax = l[k], az = l[k + 1], dx = l[k + 2] - ax, dz = l[k + 3] - az, L2 = dx * dx + dz * dz; let t = L2 ? ((x - ax) * dx + (z - az) * dz) / L2 : 0; t = Math.max(0, Math.min(1, t)); if (Math.hypot(x - ax - dx * t, z - az - dz * t) < r) return true; }
+      return false;
     },
     edgeLen(a, b) { const e = edges[a + '|' + b]; return e._len || (e._len = length(e)); },
     // Sjövägen mellan två hamnar eller platser till sjöss.

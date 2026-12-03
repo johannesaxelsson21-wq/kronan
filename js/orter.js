@@ -328,7 +328,8 @@
     let kp = null; if (kandaHar) { const k = kandaPlats(p); kp = [k.x, k.z]; }
     for (const it of plan.ut) {
       if (kandaHar && (it.typ === 'borg' || (it.typ === 'kyrka' && kandaKyrka && !it.extra))) continue;
-      if (it.typ === 'hus' && Math.hypot(it.x, it.z) * sk < 1.0) continue;          // mitt i staden står personerna i historien: inga hus där som skymmer dem
+      if (it.typ === 'hus' && Math.hypot(it.x, it.z) * sk < 1.0) continue;
+      if (it.typ === 'hus' && V.Rike.naraVag) { const w = varld(it.x || 0, it.z || 0); if (V.Rike.naraVag(w[0], w[1], 0.45 * sk + 0.12)) continue; }          // inga hus där landsvägen går genom orten (Johannes 2026-12-03)          // mitt i staden står personerna i historien: inga hus där som skymmer dem
       if (kp && it.typ !== 'mur' && it.typ !== 'ringmur' && it.typ !== 'visborg') { const w = varld(it.x || 0, it.z || 0); if (Math.hypot(w[0] - kp[0], w[1] - kp[1]) < 1.35) continue; }
       if (it.typ === 'ringmur') { ringmur(mb, it, varld, torr, Y, rot); continue; }
       if (it.typ === 'visborg') { visborg(mb, plan.ut.find(q => q.typ === 'ringmur'), torr, Y, rot); continue; }

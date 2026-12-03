@@ -230,7 +230,9 @@
       this.rnd = Geo.rng(base.id.length * 7919 + base.id.charCodeAt(0) * 131 + base.id.charCodeAt(1)); this.R = R0; }
     ok(x, z, r) {
       const wx = this.p.x + x * K, wz = this.p.z + z * K; if (Geo.sdAt(wx, wz) < 0.45 || Geo.riverAt(wx, wz) < 0.3) return false;
-      for (const o of this.occ) if (Math.hypot(o[0] - x, o[1] - z) < o[2] + r) return false; return true;
+      for (const o of this.occ) if (Math.hypot(o[0] - x, o[1] - z) < o[2] + r) return false;
+      if (V.Rike.naraVag && V.Rike.naraVag(wx, wz, (0.36 + r) * K)) return false;          // inga hus på någon landsväg, också de som bara går förbi (rike.js naraVag)
+      return true;
     }
     // Står en byggnad med halva bredden r (tomtens mått) helt på land? Mitten och åtta punkter runt om får inte ligga i vattnet eller i ån.
     torr(x, z, r) { for (let k = -1; k < 8; k++) { const a = k * 0.785, d = k < 0 ? 0 : r, wx = this.p.x + (x + Math.cos(a) * d) * K, wz = this.p.z + (z + Math.sin(a) * d) * K; if (Geo.sdAt(wx, wz) < 0.3 || Geo.riverAt(wx, wz) < 0.15) return false; } return true; }
