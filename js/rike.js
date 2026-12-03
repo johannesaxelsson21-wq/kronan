@@ -31,6 +31,9 @@
   //    ligger) till Örbyhus, som dagens vägar går (OSRM 2026-12-02). Vägen över Vattholma blev ett sicksack fram och tillbaka.
   const GOTA = [[18.0718, 59.3157], [18.0745, 59.3076], [18.0760, 59.3037], [18.0466, 59.2951], [18.0208, 59.2873], [18.0221, 59.2782], [18.0077, 59.2699], [18.0134, 59.2551], [17.9856, 59.2372], [17.9514, 59.2229], [17.9180, 59.2232], [17.9030, 59.2280], [17.8778, 59.2501], [17.8532, 59.2528], [17.8342, 59.2402], [17.7894, 59.2273], [17.7726, 59.2138], [17.7218, 59.2108], [17.6619, 59.1999], [17.6300, 59.1960],
     [17.6420, 59.1760], [17.6492, 59.1673], [17.6455, 59.1347], [17.6115, 59.1136], [17.5960, 59.0864], [17.5923, 59.0739], [17.5664, 59.0483], [17.5289, 58.9780], [17.4849, 58.9624], [17.4476, 58.9573], [17.4256, 58.9372], [17.3837, 58.9215], [17.2687, 58.8931], [17.2299, 58.8748], [17.2035, 58.8517], [17.1197, 58.8065], [17.0280, 58.7736], [17.0100, 58.7550]];
+  // Västerås–Kolbäck–Köping (genom staden)–Arboga–Fellingsbro–Glanshammar–Örebro (källor vid Mälardalen i VAG_LL nedan).
+  const NORR = [[16.5416, 59.6122], [16.5150, 59.6203], [16.4467, 59.6040], [16.4204, 59.5921], [16.3535, 59.5817], [16.3391, 59.5575], [16.3062, 59.5633], [16.2369, 59.5657], [16.2240, 59.5623], [16.0959, 59.5718], [16.0190, 59.5497], [15.9930, 59.5140], [15.9188, 59.4913], [15.8985, 59.4636], [15.8877, 59.3974], [15.8343, 59.3902],
+    [15.8224, 59.4042], [15.8082, 59.4038], [15.7840, 59.4128], [15.6820, 59.4170], [15.5787, 59.4303], [15.5640, 59.4192], [15.5361, 59.4153], [15.5386, 59.4069], [15.5216, 59.4009], [15.4990, 59.4039], [15.4461, 59.3934], [15.4304, 59.3658], [15.3951, 59.3526], [15.4036, 59.3276], [15.3970, 59.3201], [15.4116, 59.3096], [15.2687, 59.3069], [15.2423, 59.2971], [15.2263, 59.2968], [15.2100, 59.2750]];
   const VAG_LL = {
     'uppsala|brunkeberg': [[17.6336, 59.8582], [17.6836, 59.8386], [17.7033, 59.8139], [17.6616, 59.7753], [17.6545, 59.7463], [17.6844, 59.7329], [17.7273, 59.7228], [17.7376, 59.7007], [17.7549, 59.6591], [17.8062, 59.6403], [17.8502, 59.6274], [17.8944, 59.6061], [17.8994, 59.5503], [17.9265, 59.5232], [17.9117, 59.4765], [17.9239, 59.4398], [17.9239, 59.4234], [18.0002, 59.3885], [18.0285, 59.3591], [18.0642, 59.3381]],
     'gavle|uppsala': [[17.1381, 60.6727], [17.1579, 60.6616], [17.1916, 60.6493], [17.2674, 60.6453], [17.3260, 60.6513], [17.3693, 60.6486], [17.4025, 60.6382], [17.4335, 60.6080], [17.4611, 60.5974], [17.4551, 60.5707], [17.4443, 60.5517], [17.4283, 60.5209], [17.4207, 60.4698], [17.4040, 60.4459], [17.4707, 60.4049], [17.4814, 60.3782], [17.4741, 60.3507], [17.4666, 60.2992], [17.4514, 60.2858], [17.4625, 60.2433], [17.4818, 60.2097], [17.4790, 60.1828], [17.5102, 60.1219], [17.5531, 60.1002], [17.5401, 60.0742], [17.5525, 60.0270], [17.5960, 59.9400], [17.6336, 59.8582]],
@@ -43,7 +46,25 @@
     // Nyköping: ANTAGANDE efter dagens äldre väg (OSRM 2026-12-02); ingen källa vi läst ger vägen söder om Södertälje.
     // Johannes 2026-12-03: vägen Stockholm–Nyköping krökte runt vattnet vid Södertälje (A* över terrängen). Samma linje ger vägen till Brännkyrka (som står
     // där spelet ställer den, en stickväg från landsvägen) och den direkta vägen Stockholm–Nyköping (VAGAR), så att den som ska förbi inte går in till Brännkyrka.
-    'stockholm|nykoping': GOTA, 'brannkyrka|stockholm': GOTA, 'brannkyrka|nykoping': GOTA
+    'stockholm|nykoping': GOTA, 'brannkyrka|stockholm': GOTA, 'brannkyrka|nykoping': GOTA,
+    // Mälardalen (Johannes valde området 2026-12-03). BELAGT är bara stråken; vägens läge mellan orterna är ANTAGANDE efter dagens äldre vägar (OSRM 2026-12-03):
+    //  - Stockholm–Stäket: Enköpingsvägen (över Solna, Spånga, Barkarby, Järfälla) fanns redan på medeltiden (sv. Wikipedia, Enköpingsvägen).
+    //  - Västerås–Köping–Arboga–Örebro: Eriksgatan gick Örebro–Arboga–Köping–Västerås–Enköping (Västmanlands läns museum, Geografi på medeltid; Eriksgatan
+    //    var ett begrepp, inte en fast väg), och Kungsvägen Arboga–Fellingsbro–Glanshammar–Örebro var huvudvägen från medeltiden (RAÄ/Kultur Lindesberg).
+    //  - Västerås–Strängnäs: över Kvicksund (färja) och Eskilstuna. "Den stora landsvägen mellan Södermanland och Västmanland över sundet" står hos Grau
+    //    (1700-talet); osäkert om den gick där redan på medeltiden.
+    //  - Stockholm–Gripsholm: Göta landsväg till Södertälje (se ovan), sedan längs Mälarens södra sida till Mariefred: ANTAGANDE.
+    //  - Gripsholm–Strängnäs, Gripsholm–Räfsnäs, Räfsnäs–Strängnäs, Räfsnäs–Nyköping (över Stjärnhov), Västerås–Sala, Västerås–Skultuna: ANTAGANDE hela vägen.
+    'staket|stockholm': [[17.8252, 59.4683], [17.8559, 59.4123], [17.8710, 59.4047], [17.9137, 59.4197], [17.9299, 59.4148], [17.9386, 59.4175], [18.0014, 59.3880], [18.0713, 59.3252]],
+    'gripsholm|stockholm': [[17.2147, 59.2462], [17.2079, 59.2295], [17.2883, 59.2207], [17.3658, 59.2020], [17.4782, 59.1874], [17.5387, 59.1850], [17.5636, 59.1883], [17.5771, 59.1970]].concat(GOTA.slice(0, 20).reverse()),
+    'gripsholm|strangnas': [[17.2147, 59.2462], [17.1799, 59.2417], [17.1603, 59.2495], [17.0920, 59.2979], [17.0204, 59.3290], [17.0336, 59.3440], [17.0271, 59.3551]],
+    'gripsholm|rafsnas': [[17.2147, 59.2462], [17.1799, 59.2417], [17.1646, 59.2482], [17.2146, 59.2589], [17.2223, 59.3012], [17.2263, 59.2982]],
+    'rafsnas|strangnas': [[17.2263, 59.2982], [17.2223, 59.3012], [17.2146, 59.2589], [17.1646, 59.2482], [17.1603, 59.2495], [17.0920, 59.2979], [17.0204, 59.3290], [17.0336, 59.3440], [17.0271, 59.3551]],
+    'rafsnas|nykoping': [[17.2263, 59.2982], [17.2223, 59.3012], [17.2146, 59.2589], [17.1646, 59.2482], [17.1791, 59.2417], [17.1645, 59.2232], [17.1935, 59.2041], [17.1843, 59.1946], [17.1893, 59.1649], [17.1660, 59.1440], [17.1521, 59.1408], [17.1318, 59.1219], [17.1229, 59.0907], [17.1593, 59.0689], [17.1547, 59.0479], [17.1770, 59.0015], [17.0992, 58.9263], [17.0895, 58.8833], [17.0606, 58.8587], [17.0817, 58.8131], [17.0830, 58.7990], [17.0711, 58.7868], [17.0757, 58.7762], [17.0680, 58.7674], [17.0355, 58.7552], [17.0102, 58.7548]],
+    'vasteras|orebro': NORR, 'arboga|vasteras': NORR, 'arboga|orebro': NORR,
+    'vasteras|strangnas': [[16.5416, 59.6122], [16.5150, 59.6203], [16.4467, 59.6040], [16.4204, 59.5921], [16.3535, 59.5817], [16.3505, 59.5671], [16.3212, 59.5354], [16.3218, 59.5177], [16.3044, 59.5031], [16.3049, 59.4784], [16.3213, 59.4501], [16.3566, 59.4361], [16.3729, 59.4064], [16.4160, 59.4060], [16.4682, 59.3927], [16.4677, 59.3828], [16.5160, 59.3686], [16.6892, 59.3683], [16.7770, 59.3805], [16.8348, 59.3740], [16.9060, 59.3568], [16.9373, 59.3678], [16.9538, 59.3668], [16.9776, 59.3779], [17.0295, 59.3769]],
+    'sala|vasteras': [[16.5998, 59.9201], [16.5882, 59.9216], [16.5851, 59.9079], [16.5455, 59.8784], [16.5301, 59.8341], [16.5644, 59.7960], [16.5554, 59.7498], [16.5836, 59.7119], [16.5778, 59.6556], [16.5416, 59.6122]],
+    'vasteras|skultuna': [[16.5416, 59.6122], [16.5245, 59.6204], [16.5155, 59.6381], [16.4611, 59.6835], [16.4306, 59.6983], [16.4295, 59.7204]]
   };
   // Vägen efter punkterna i VAG_LL, från plats a till plats b (null om den inte finns).
   function vagLL(a, b) {
@@ -53,7 +74,7 @@
     let i0 = nar(pa), i1 = nar(pb); if (i1 < i0) { w.reverse(); i0 = nar(pa); i1 = nar(pb); } if (i1 <= i0) return null;          // linjen kan gå åt vilket håll som helst (GOTA delas av flera vägar)
     w = [pa].concat(w.slice(i0, i1 + 1), [pb]);
     // tätare punkter och mjukare kurvor; går en bit över vatten (1500-talets strand, sjöarna) räknas den om över land
-    const ut = [w[0]], land = (x, z) => Geo.sdAt(x, z) > 0.3;
+    const ut = [w[0]], land = (x, z) => Geo.sdAt(x, z) > 0.05;          // smal landtunga räcker (Kvicksund på prov15); A* kräver 0,3
     for (let k = 1; k < w.length; k++) {
       const A = ut[ut.length - 1], B = w[k], L = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.max(1, Math.ceil(L / 0.2)); let torr = true;
       for (let j = 1; j < n && torr; j++) if (!land(A[0] + (B[0] - A[0]) * j / n, A[1] + (B[1] - A[1]) * j / n)) torr = false;
