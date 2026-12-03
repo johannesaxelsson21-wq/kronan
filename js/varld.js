@@ -35,6 +35,7 @@
     // Se till att världen stämmer med spelets läge (vid start, efter laddning och efter varje uppdrag).
     sync(tyst) {
       const S = G.s; if (!S.bas[sistaBas]) sistaBas = Object.keys(S.bas)[0];
+      if (S.kartaF !== Geo.F) { S.kartaF = Geo.F; delete S.husPos3; }          // kartan blev 1,5 gånger större 2026-12-03 (Johannes): husen i ett äldre sparat spel får nya platser en gång, så att inget hamnar i vattnet där kusten nu är finare
       if (S.husPos3) for (const id in S.husPos3) { const h = D.BYGGNADER.find(q => q.id === id); if (h) W._husTa(h, S.husPos3[id]); } if (V.Gustav.klad) V.Gustav.klad(S.titel);          // stadens byggnader står kvar där de byggdes, och inga andra hus på deras platser
       for (const b of D.BASER) {
         // det som byggdes i förspelet står kvar, också i Kristians händer
@@ -354,6 +355,7 @@
       const noll = true, max = noll ? World.FRI_N : 8, l = [], G0 = V.Gustav, Bu = V.Bud, kaps = q => { if (q && l.length < max) l.push(q); }, lagg = (x, z, r) => kaps([x, z, x, z, noll ? r : -r]), krymp = (x, z, r) => kaps([x, z, x, z, -r]);
       if (W._byggda && W._byggda.ladugard) { const q = W.byggPlats('ladugard'); krymp(q.x + 0.4, q.z + 0.4, 4.2); }          // och inga genom kungsladugården
       if (G0.g && G0.g.visible) lagg(G0.x, G0.z, 1.0); if (Bu.g && Bu.g.visible) lagg(Bu.x, Bu.z, 0.9);
+      W._falt(kaps);
       if (vis && vis.noll) W._friTag(kaps);
       else {
         if (vis && vis.enh.length) { const e = vis.enh; lagg(e[0].x, e[0].z, 1.3); if (e.length > 6) { const m = e[e.length >> 1], s = e[e.length - 1]; lagg(m.x, m.z, 1.3); lagg(s.x, s.z, 1.3); } }
@@ -361,6 +363,15 @@
       }
       (skattVis || []).forEach(v => { if (v.enh[0]) lagg(v.enh[0].x, v.enh[0].z, 1.0); });
       (W.friExtra || []).forEach(q => krymp(q[0], q[1], q[2])); World.fri(l);
+    },
+    // Slagfältet är öppen mark: träden krymper bort på fältet där båda leden står, från fiendens bakersta led till de egnas, och lite runt omkring.
+    // Johannes 2026-12-03 ("slagen ska göras om"): på den större kartan hamnade Brunnbäck och Stora Tuna inne i skogen, och Kisa och Virserum stod i skog redan förut.
+    // Isen vid Åsunden har sin egen glänta (W._isBred), och vid Kisa är skogen själva slaget (u.skog: "genom de djupa skogarna"). Gäller slagen på land med två led.
+    _falt(kaps) {
+      if (!vis || !vis.u || !vis.u.strid || vis.u.paIs || vis.u.skog || vis.stopS === undefined || !vis.fi.length || !vis.pts) return;
+      const e = R.along(vis.pts, vis.stopS), fx = Math.sin(e.ang), fz = Math.cos(e.ang), br = vis.bredd || 8, b = br * 0.32 / 2;
+      const bak = Math.ceil(vis.enh.length / br) * 0.4 + 0.8, fram = 2.2 + Math.ceil(vis.fi.length / br) * 0.4 + 0.8, r = (b + 1.4) * 2;          // helt fritt inom halva radien, sedan glesare ut mot kanten
+      kaps([e.x - fx * bak, e.z - fz * bak, e.x + fx * fram, e.z + fz * fram, -r]);
     },
     // Gläntan kring ett tåg i förspelet: fyra kapslar längs kolonnen på vägen, och en kring båda leden i slaget, efter var gubbarna står.
     _friTag(kaps) {
