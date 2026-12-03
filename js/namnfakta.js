@@ -519,7 +519,7 @@
   'use strict';
   const V = window.VASA;
   const sist = {}, ko = []; let start = 0;
-  const namnPa = id => (V.UI && V.UI.platsnamn ? V.UI.platsnamn(id) : id);
+  const namnPa = id => { const n = V.UI && V.UI.platsnamn ? V.UI.platsnamn(id) : id; return n === id && V.Levande && V.Levande.visNamn ? V.Levande.visNamn(id) || id : n; };          // lägren och Åsundens södra strand har namn i levande.js (förut stod id:t, "till sodermalm")
   const lista = n => n.length > 1 ? n.slice(0, -1).join(', ') + ' och ' + n[n.length - 1] : n[0];
   function koppla() {
     const L = V.Levande; if (!L || !L.update || L._notis) return; L._notis = 1;

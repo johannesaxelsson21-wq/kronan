@@ -232,7 +232,8 @@
         [1518, 6.75, 'sodermalm', { sjo: 'danmark', fore: 'sBrannkyrka', ankrar: 1, mer: 'Danskarna har kommit till Stockholm vid midsommar och belägrar staden. Lägret ligger på Södermalm.' }],          // Johannes 2026-12-01: man ska se dem komma med skeppen medan man samlar till Brännkyrka. Lägret först på Norrmalm, sedan Södermalm (sv. Wikipedia); hur de flyttade vet man inte, så här syns bara Södermalm, som i stegets text
         [1518, 10.1, 'kopenhamn', { sjo: 'danmark', mer: 'Efter Brännkyrka seglar hären hem igen.' }],
         [1519, 12, 'halmstad', { sjo: 'danmark', mer: 'En stor här av legoknektar samlas i Halland, under Otto Krumpen.' }],
-        [1520, 1.0, 'asundenS', { via: ['falkenberg'], mer: 'Hären har gått över gränsen in i Västergötland och står vid södra änden av sjön Åsunden. På andra sidan sjön, vid Bogesund, väntar Sten Stures folk.' }],          // Johannes 2026-11-30/12-01: danskarna kommer över isen söderifrån; förut stod de vid Bogesund, där Sten står. Västsverige.com: hären samlas i Halland vintern 1519–20 och går upp, troligen längs Ätran (därav via Falkenberg vid Ätrans mynning); slaget 19 jan 1520. Exakt dag för ankomsten är okänd: 1.0 så att man ser tåget medan man samlar till steget (datumet når högst ~1520.1.27 före steget)
+        // fore (2026-12-03): som vid Vädla och Brännkyrka. Kalendern når 1 januari 1520 vid ungefär 85 % av samlandet (från Kaløscenen i september 1519), och när man kan trycka skyndar hären (×3), så att den står på södra stranden innan man trycker Stå emot.
+        [1520, 1.0, 'asundenS', { via: ['falkenberg'], fore: 'sAsunden', mer: 'Hären har gått över gränsen in i Västergötland och står vid södra änden av sjön Åsunden. På andra sidan sjön, vid Bogesund, väntar Sten Stures folk.' }],          // Johannes 2026-11-30/12-01: danskarna kommer över isen söderifrån; förut stod de vid Bogesund, där Sten står. Västsverige.com: hären samlas i Halland vintern 1519–20 och går upp, troligen längs Ätran (därav via Falkenberg vid Ätrans mynning); slaget 19 jan 1520. Exakt dag för ankomsten är okänd: 1.0 så att man ser tåget medan man samlar till steget (datumet når högst ~1520.1.27 före steget)
         [1520, 2.2, 'tiveden', { mer: 'Danskarna tar sig igenom skogarna i Tiveden, där svenskarna har fällt träd över vägen.' }],
         [1520, 3, 'strangnas', { mer: 'Hären går mot Mälardalen.' }],
         // byter: hären tar orten, och flaggan byts (Varld.ortByter). Den 6 mars 1520 hyllar rådsherrarna Kristian i Uppsala (SBL Kristian II, sv. Wikipedia). Johannes 2026-11-30.
@@ -374,6 +375,10 @@
     const o = ORT[id]; if (!o) return null; const w = V.Geo.toWorld(o[0], o[1]); return { x: w[0], z: w[1] };
   }
   const platsNamn = id => { const b = D.BASER.find(q => q.id === id); return b ? b.namn : NAMN[id] || (ORT[id] && ORT[id][2]) || ''; };
+  // Platser som bara finns för härarnas resor (lägren och Åsundens södra strand): namn i rutan och i notisen om att de ger sig av, men ingen skylt på kartan.
+  // Förut stod id:t i notisen ("seglar från Köpenhamn till sodermalm") och rutan sa bara "På väg till" (2026-12-03).
+  const RESNAMN = { sodermalm: 'Södermalm', stockholmLager: 'lägret vid Stockholm', asundenS: 'södra änden av Åsunden' };
+  const visNamn = id => platsNamn(id) || RESNAMN[id] || '';
   // vägen mellan två stopp: via de platser som stoppet anger, landsväg eller sjöväg
   function vag(fran, till, sjo, via) {
     const R = V.Rike, kedja = [fran].concat(via || [], [till]); let pts = [];
@@ -694,9 +699,10 @@
         e.style.display = syns ? 'flex' : 'none';
       }
     },
+    visNamn: id => visNamn(id),
     mer(f) {
       const st = f.d.stopp, s = f.leg ? st[f.k + 1] : st[Math.max(0, f.k)], o = (s && s[3]) || {}, d = V.Game.datum();
-      const var_ = f.leg ? 'På väg till ' + platsNamn(s[2]) : s && !s[2] && o.okand ? 'Okänt var' : platsNamn(s[2]);
+      const vn = s && visNamn(s[2]), var_ = f.leg ? 'På väg till ' + vn : s && !s[2] && o.okand ? 'Okänt var' : vn ? vn[0].toUpperCase() + vn.slice(1) : '';
       V.UI.ruta('<h2>' + f.d.namn + '</h2><p class="mal">' + var_ + ', ' + d.ar + '</p><p>' + ((f.leg && o.paVag) || o.mer || '') + '</p><button class="stang">Stäng</button>', false); V.UI._paus = true;          // paVag: vad de gör på vägen dit
     },
     // ortsskyltarna: platser som den här världens texter nämner, och platser där personerna är, som inte redan har ett namn på kartan

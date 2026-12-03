@@ -190,7 +190,7 @@
     Varld.sync(true);
     arstid = hade && G.s.arstid >= 0 && !q.has('fusk') ? G.s.arstid % 1 : ((senaste().man - 1) / 12) % 1; Scene.setSeason(q.has('season') ? +q.get('season') : arstid);
     const p = q.has('lon') ? Geo.place(+q.get('lon'), +q.get('lat')) : hemma(); Scene.jump(p.x, p.z + 1.5, +q.get('d') || 30);
-    if ((hoppat || hoppFusk) && !q.has('lon')) forsok('testhoppet', () => { const w = Varld.gustavVid(); Scene.jump(w.x, w.z + 1.5, 30); });          // efter ett testhopp: där hjälten är
+    if ((hoppat || hoppFusk) && !q.has('lon')) { const tj = n => forsok('testhoppet', () => { const w = Varld.gustavVid(); if (!w.x && !w.z && n < 90) { requestAnimationFrame(() => tj(n + 1)); return; } Scene.jump(w.x, w.z + 1.5, 30); }); tj(0); }          // efter ett testhopp: där hjälten är. Hjälten har ingen plats förrän världen har ritats en gång; på stora kartan (2026-12-03) hamnade kameran därför ute på havet vid 0,0
     UI.onTryck = tryck; UI.onSkicka = () => Varld.skicka(); UI.onSkatt = () => G.skatt();
     UI.hittaLage = () => { const slag = Varld.slagNu && Varld.slagNu(), c = Scene.cam, m = slag ? Varld._foljVis : Varld.gustavVid(); return { text: slag ? 'Till slaget' : 'Hitta mig', langt: !!m && (Math.hypot(c.tx - m.x, c.tz - m.z) > 9 || c.td > (slag ? 55 : 90)) }; };          // knappen säger vart den tar en, och lyser när man är långt från det som händer (Johannes 2026-11-30)
     UI.onHitta = () => { if (Varld.slagNu && Varld.slagNu()) { Scene.cam.user = 0; Varld._foljMig = 0; Scene.cam.td = Math.min(Scene.cam.td, 30); return; }          // under ett slag får man zooma ut fritt (Johannes 2026-11-30); Hitta mig tar en tillbaka till slaget
