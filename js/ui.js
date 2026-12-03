@@ -764,7 +764,8 @@
       // med Läs mer till en fördjupning. Stegen och ekonomin påverkas inte.
       const nyh = V.FORDJUP && V.FORDJUP.nyheter && V.FORDJUP.nyheter[u.id];
       if (nyh && !V.tyst) { const sen = UI.efter; UI.efter = () => {
-        UI.efter = sen; const visa = () => { UI.berattar(nyh.plats, nyh.ar, nyh.text, [], nyh.fd ? () => UI.fordjup(nyh.fd) : null); UI._logga && UI._logga('<b>' + nyh.ar + '.</b> ' + nyh.text); };
+        UI.efter = sen; const visa = () => { if (nyh.sedan) { const s2 = UI.efter, n2 = nyh.sedan; UI.efter = () => { UI.efter = s2; UI.berattar(n2.plats, n2.ar, n2.text, [], n2.fd ? () => UI.fordjup(n2.fd) : null); UI._logga && UI._logga('<b>' + n2.ar + '.</b> ' + n2.text); }; }          // sedan: en andra nyhet direkt efter den första (freden med Ryssland efter kung Hans död)
+        UI.berattar(nyh.plats, nyh.ar, nyh.text, [], nyh.fd ? () => UI.fordjup(nyh.fd) : null); UI._logga && UI._logga('<b>' + nyh.ar + '.</b> ' + nyh.text); };
         // Se först, läs sen (Johannes 2026-11-29): kameran flyger dit det brinner, och rutan kommer när man har sett röken. Sedan styr man fritt därifrån
         // (Johannes 2026-11-30: "Man ska komma till bränderna så ska inforutan kommma upp, så får man styra fritt sen"). Kameran fick förut hoppa tillbaka mellan
         // flygningarna, när den följde en vald stad eller hjälten (Varld._foljer): flygningen räknas därför som spelarens egen, och då släpper all följning.

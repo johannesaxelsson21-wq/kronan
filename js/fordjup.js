@@ -644,8 +644,13 @@
       // Carta marina tryckt i Venedig 1539 (SBL Olaus Magnus 7681, källor vid amnen.cartamarina). Kommer efter steget pyhy (1538), före orebro (1540).
       pyhy: { plats: 'Venedig', ar: '1539', fd: 'cartamarina',
         text: 'I Venedig trycks en stor karta över Norden. Den är gjord av Olaus Magnus, en präst från Linköping som bor utomlands. På kartan finns riket med sina landskap, sjöar och socknar, ända bort till Holmedal vid gränsen mot Norge.' },
+      // Freden med Ryssland (Johannes 2026-12-03: "Bara freden med ryssland"). Bergström 1943 s. 6: Stens sändebud slöt fred i Novgorod 9 maj 1513, 60 år.
+      // Hjärne, De äldsta svensk-ryska legationsakterna (1884, Runeberg hhsvery/0003): utkast till "Sten Sture den yngres sändebuds ratifikationsbref af år 1513
+      // å fredstraktaten af år 1510". Diplomatarium Fennicum 5645 (30 mars 1513): sändebud avfärdade till Ryssland. Dag, ort och längd står bara hos Bergström,
+      // därför säger rutan bara det alla tre håller med om: våren 1513, sändebuden i Ryssland, freden från 1510 bekräftas. Inget samband med Viborgsresan 1512.
       sAbo: { plats: 'Danmark', ar: 'Februari 1513', fd: 'kristian1513',
-        text: 'Ett bud kommer från Danmark: kung Hans är död. Hans son Kristian har länge varit hyllad som tronföljare, och nu ska han bli kung i Danmark och Norge. Enligt freden 1509 ska Sverige ta Kristian till kung, eller betala skatt till Danmark varje år.' }
+        text: 'Ett bud kommer från Danmark: kung Hans är död. Hans son Kristian har länge varit hyllad som tronföljare, och nu ska han bli kung i Danmark och Norge. Enligt freden 1509 ska Sverige ta Kristian till kung, eller betala skatt till Danmark varje år.',
+        sedan: { plats: 'Ryssland', ar: 'Våren 1513', text: 'Sten Stures sändebud har rest till Ryssland. Där bekräftar de freden som Sverige och Ryssland slöt år 1510.' } }
     },
     // stegets id -> rutorna som hör till steget, i den ordning de visas
     ort: { abo: { 1: 'finland' }, viborg: { 0: 'viborgstod' }, nykoping: { 0: 'stenshar' }, mora: { 1: 'dalkarlar' }, rattvik: { 1: 'dalkarlar' }, leksand: { 1: 'dalkarlar' } },          // orter som ger män: Läs mer om vad de ger härskaren, per värld (ui.js _ortLas). Övriga visar ortens fakta.
