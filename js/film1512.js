@@ -1056,7 +1056,8 @@
   // =====================================================================================================
   // SBL Sten Sture d.y. (34642): "På Åsundens is träffades han av en kanonkula och fördes svårt sårad mot Sthlm. I Strängnäs sammanträffade S [...] med biskop Matthias [...]
   //   På sin fortsatta färd mot Sthlm avled emellertid S." Död "3 febr 1520 (Westin 1946) på Björkfjärden i Mälaren", född "1492 eller 1493": 26–28 år, därför "inte ens trettio år".
-  // Kanonkulan och såret har spelaren just sett i slaget, så filmen säger det inte igen. Släden, hästen, kusken, ryttarna, vädret och ljuset är filmens bild och sägs aldrig i text.
+  // Såret sägs ändå i första raden, så att den som missade kanonkulan i slaget vet varför han dör (Johannes 2026-12-03: "Skadad av kanonkulan dras han hem mot Stockholm på släden").
+  // "Mälarens is" står redan på kortet. Hästen, kusken, ryttarna, vädret och ljuset är filmens bild och sägs aldrig i text.
   // Spelaren kör själv, som i kartans scen förut: varje tryck driver hästen framåt. Andedräkten syns i kylan, och hans blir svagare. Till sist stannar släden.
   const mbDel = fn => { const b = new V.MB(); b.snow = 0; fn(b); const m = new THREE.Mesh(b.geometry(), V.Bygge.material(true)); m.castShadow = true; return m; };
   // en rak stång mellan två punkter (tömmarna)
@@ -1209,7 +1210,7 @@
     // 1. Långt ute: släden och ryttarna är små mitt på den vita fjärden.
     kamera([-24, 10, 30], [-18, 7.5, 23], [5, 0.4, 0], [5, 0.6, 0], 10, 32); svart(0, 2.4);
     const sk = skylt('Sten Sture', R.huvud); await vanta(1.8); sk.visa(); await vanta(0.6);
-    text('Från Strängnäs förs Sten Sture vidare mot Stockholm, över Mälarens is.'); await vanta(6.6); if (hopp) return;
+    text('Svårt sårad av en kanonkula vid Åsunden dras Sten Sture på släden hem mot Stockholm.'); await vanta(7); if (hopp) return;
     text(''); sk.gom(); await vanta(0.5);
     // 2. Spelaren kör. Kameran följer släden: från sidan, bakifrån över kuskens axel, och till sist nära Sten.
     musikVol(0.42, 3);
