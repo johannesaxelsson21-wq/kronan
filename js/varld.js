@@ -1235,18 +1235,24 @@
       vis.hamn = { x: cx + ux * (bast.r - 0.6), z: cz + uz * (bast.r - 0.6), ux, uz }; vis.flSkepp = [];
       // Fyra skepp, nummer 1 är Kristians stora skepp Maria. Efter slaget seglar de vidare på kartan (levande.js franSlaget): två hem till Köpenhamn, Maria mot Reval
       // och Søren Norby till Visby (Johannes 2026-12-01; källor i levande.js vid hDansk0, fDansk0 och fMaria0).
-      for (let k = 0; k < 4; k++) { const s = V.skepp('danmark', k === 1); s.scale.setScalar(2.1); const x = cx + ux * (bast.r + 1.3 + (k % 2) * 0.9) + px * (k - 1.5) * 1.8, z = cz + uz * (bast.r + 1.3 + (k % 2) * 0.9) + pz * (k - 1.5) * 1.8; s.position.set(x, 0.02, z); s.rotation.y = bast.a + 1.5708; s.userData.p0 = [x, z]; scene.add(s); vis.flSkepp.push(s); }
+      // Har flottan redan lagt till på kartan medan man samlade (levande.js, fore/ankrar, Johannes 2026-12-02), ligger skeppen kvar precis där, i kölvattnet på varandra som de kom.
+      // Efter slaget seglar de då ut samma väg som de kom in (userData.vag).
+      const lv = V.Levande && V.Levande.ankrade && V.Levande.ankrade(vis.u.plats), la = lv && lv.framme && lv.skepp.length >= 4 ? lv : null;
+      for (let k = 0; k < 4; k++) { const s = V.skepp('danmark', k === 1), q = la && la.skepp[k]; s.scale.setScalar(q ? 1.8 : 2.1); const x = q ? q.x : cx + ux * (bast.r + 1.3 + (k % 2) * 0.9) + px * (k - 1.5) * 1.8, z = q ? q.z : cz + uz * (bast.r + 1.3 + (k % 2) * 0.9) + pz * (k - 1.5) * 1.8; s.position.set(x, 0.02, z); s.rotation.y = q ? q.a : bast.a + 1.5708; s.userData.p0 = [x, z]; s.userData.rot0 = s.rotation.y; if (q && la.vag && q.s !== undefined) { s.userData.vag = la.vag; s.userData.s = q.s; } scene.add(s); vis.flSkepp.push(s); }
     },
-    // Vädla 1517 (Johannes 2026-12-03: "slagen ska göras om", och 2026-12-01: "alla fiender kommer med båt, ingen står i land i förväg"). Innan Sten Sture går ut
-    // seglar den danska flottan in genom Saltsjön, ankrar bakom Vädla gärde och männen går i land och ställer upp. Det är stegets egen ordning: "De går i land strax
-    // intill Stockholm. Sten Sture går ut från staden med sina män för att möta dem" (sv. Wikipedia, Slaget vid Vädla; en. Wikipedia, Dano-Swedish War (1512–1520)
-    // efter Sundberg 2002: landstigningen vid Gärdet). Flottan kommer från Söderköping (u.landFran), där den låg på kartan (levande.js hDansk0, Olaus Petri).
-    // Var skeppen lade till och hur landstigningen gick till står ingenstans: skeppen ankrar där vattnet är närmast bakom deras led (W._skeppStart), och det är spelets bild.
-    // Klockan står still medan det pågår (a.lasa), och ett tryck hoppar fram till när alla står i led (W.landKlar).
+    // Vädla 1517 (Johannes 2026-12-01: "alla fiender kommer med båt, ingen står i land i förväg", och 2026-12-02: "skeppen ska inte komma vid slaget, utan segla sakta
+    // medan man väntar innan man tryckt Möt"). Flottan seglar in från Söderköping och lägger till på kartan medan man samlar (levande.js hDansk0, fore/ankrar). Det är
+    // stegets egen ordning: "De går i land strax intill Stockholm. Sten Sture går ut från staden med sina män för att möta dem" (sv. Wikipedia, Slaget vid Vädla;
+    // en. Wikipedia, Dano-Swedish War (1512–1520) efter Sundberg 2002: framme 3 augusti, landstigningen vid Gärdet). Är flottan framme när slaget börjar ligger skeppen
+    // kvar där de lade till, och hären tågar ut från lägret i land till sina platser, som vid Brännkyrka (W._uppStart). Bara om man trycker innan flottan har hunnit fram
+    // seglar den sista biten in här, därifrån den var på kartan (u.landFran om den inte syntes). Var skeppen lade till och hur landstigningen gick till står ingenstans:
+    // det är spelets bild. Klockan står still medan det pågår (a.lasa), och ett tryck hoppar fram till när alla står i led (W.landKlar).
     _landStart(u) {
       const a = G.s.aktivt; if (!vis.hamn || !vis.flSkepp.length || !a || a.t > 0.05 || V.tyst) return;
+      const lv = V.Levande && V.Levande.ankrade ? V.Levande.ankrade(u.plats) : null;
+      if (lv && lv.framme) { vis.isVag = [[lv.lager.x, lv.lager.z]]; W._uppStart(); return; }
       const fr = R.P[u.landFran], sk = vis.flSkepp, n = sk.length; let cx = 0, cz = 0; sk.forEach(s => { cx += s.userData.p0[0] / n; cz += s.userData.p0[1] / n; });
-      const hav = fr && (fr.hav || fr), vag = hav ? W._sjoIn(hav.x, hav.z, cx, cz) : null, L = vag ? R.length(vag) : 0, ls = 10 * Geo.F; if (!vag || L < ls * 0.5) return;
+      const pv = lv && lv.pos && Geo.sdAt(lv.pos.x, lv.pos.z) < -0.15, hav = pv ? lv.pos : fr && (fr.hav || fr), vag = hav ? W._sjoIn(hav.x, hav.z, cx, cz) : null, L = vag ? R.length(vag) : 0, ls = pv ? Math.min(L, 45) : 10 * Geo.F;          // pv: från där flottan var på kartan, hela vägen in om den inte är för lång if (!vag || L < ls * 0.5) return;
       const svans = s0 => { const b0 = R.along(vag, s0), ut = [[b0.x, b0.z]]; let acc = 0; for (let i = 1; i < vag.length; i++) { acc += Math.hypot(vag[i][0] - vag[i - 1][0], vag[i][1] - vag[i - 1][1]); if (acc > s0 && Math.hypot(vag[i][0] - cx, vag[i][1] - cz) > 3) ut.push(vag[i]); } return ut; };          // de sista milen in genom farleden, utan punkterna närmast ankarplatsen
       const F0 = svans(Math.max(0, L - ls)).pop(), ordning = sk.map((s, k) => k).sort((p, q) => Math.hypot(sk[q].userData.p0[0] - F0[0], sk[q].userData.p0[1] - F0[1]) - Math.hypot(sk[p].userData.p0[0] - F0[0], sk[p].userData.p0[1] - F0[1]));          // det skepp som ska längst in seglar först, så att inget måste förbi ett som redan ligger för ankar
       const land = vis.land = { T: 0, skepp: [], stig: [] };
@@ -1255,6 +1261,21 @@
         for (let d = 0; d < 6 && Geo.sdAt(x, z) < 0.3; d += 0.3) { x -= h.ux * 0.3; z -= h.uz * 0.3; } land.stig.push({ x, z }); });
       vis.fi.forEach((m, i) => { m.ang0 = m.ang; m.vis = false; const k = i % n, j = Math.floor(i / n); m.land = { k, j, sx: land.stig[k].x + (j % 3 - 1) * 0.22, sz: land.stig[k].z }; });
       a.lasa = 1; W._landGa(0, 0);
+    },
+    // Sjövägen mellan två platser som ligger på land eller i trånga farleder (levande.js, när Rike.seaXY går över land): ut till närmaste salta vatten vid båda
+    // ändarna och genom vattnet emellan (W._sjoIn). null om det inte finns någon väg.
+    sjoVag(x0, z0, x1, z1) {
+      const salt = (x, z) => Geo.sdAt(x, z) < -0.5 && Geo.freshAt(x, z) < 0.5;
+      const nara = (x, z) => { const ut = []; if (salt(x, z)) ut.push([x, z]); for (let r = 0.5; r <= 16 && ut.length < 4; r += 0.5) for (let k = 0; k < 32 && ut.length < 4; k++) { const a = k / 32 * 6.2832, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (salt(px, pz) && !ut.some(q => Math.hypot(q[0] - px, q[1] - pz) < 2)) ut.push([px, pz]); } return ut; };          // de fyra närmaste ställena med salt vatten: det närmaste kan vara en vik som inte når ut (Slätbaken vid Söderköping på kartans rutnät)
+      const A = nara(x0, z0), B = nara(x1, z1);
+      for (const a of A) for (const b of B) { const mid = W._sjoIn(a[0], a[1], b[0], b[1]); if (mid) return [[x0, z0]].concat(mid, [[x1, z1]]); }
+      return null;
+    },
+    // Där Kristians fyra skepp ankrar vid lägret på Södermalm 1518: i slaget vid Brännkyrka (W._flottaStart) och på kartan medan man samlar (levande.js ankrar).
+    sodermalmAnkar() {
+      const so = W.sodermalm(); if (!so) return null; const b = so.best, px = -b.uz, pz = b.ux, a = Math.atan2(-b.ux, -b.uz) + Math.PI / 2, ut = [];
+      for (let k = 0; k < 4; k++) ut.push({ x: so.w.x + b.ux * (0.6 + (k % 2) * 1.4) + px * (k - 1.5) * 1.9, z: so.w.z + b.uz * (0.6 + (k % 2) * 1.4) + pz * (k - 1.5) * 1.9, a });
+      return ut;
     },
     // Sjövägen in till en ankarplats i ett smalt sund (Vädla vid Stockholm): Rike.seaXY går bara genom smala sund nära en hamn, och drog annars en rak linje över land
     // och staden. Här får skeppen gå genom allt salt vatten, också där det är smalt, men helst där det är djupt. Bara inom en ruta runt de två punkterna. null: ingen väg.
@@ -1345,7 +1366,7 @@
     },
     _flottaStart(u) {
       const so = W.sodermalm(); if (!so) return; const c = so.c, best = so.best; const f = vis.flIn = { c, w: { x: best.wx, z: best.wz }, ux: best.ux, uz: best.uz, strand: { x: c.x + best.ux * (best.r - 0.7), z: c.z + best.uz * (best.r - 0.7) }, t: -1, skepp: [], folk: [] };
-      const px = -best.uz, pz = best.ux; for (let k = 0; k < 4; k++) { const s = V.skepp('danmark'); s.scale.setScalar(2.1); s.userData.ank = [f.w.x + best.ux * (0.6 + (k % 2) * 1.4) + px * (k - 1.5) * 1.9, f.w.z + best.uz * (0.6 + (k % 2) * 1.4) + pz * (k - 1.5) * 1.9]; s.visible = false; scene.add(s); f.skepp.push(s); }
+      const ank = W.sodermalmAnkar(); for (let k = 0; k < 4; k++) { const s = V.skepp('danmark'); s.scale.setScalar(2.1); s.userData.ank = [ank[k].x, ank[k].z]; s.visible = false; scene.add(s); f.skepp.push(s); }          // samma platser som på kartan
       f.lager = lager(c, 8); f.lager.visible = false; scene.add(f.lager); vis.lagerM = (vis.lagerM || []).concat([f.lager]);
       if (u && u.flottaIn === 2) {          // flottan har redan kommit på kartan medan man samlade till steget (levande.js, Johannes 2026-12-01: "alla kommer med båten"): skeppen ligger för ankar vid lägret, och hären tågar från lägret ut till slagfältet under inledningen
         f.t = 11; f.skepp.forEach(s => { const a = s.userData.ank; s.visible = true; s.position.set(a[0], 0.02, a[1]); s.rotation.y = Math.atan2(-f.ux, -f.uz) + Math.PI / 2; }); f.lager.visible = true;
@@ -1406,7 +1427,9 @@
       const tx = h.x + (i % 5 - 2) * 0.25 * -h.uz, tz = h.z + (i % 5 - 2) * 0.25 * h.ux; m.x = m.sx + (tx - m.sx) * k; m.z = m.sz + (tz - m.sz) * k; m.ang = Math.atan2(tx - m.sx, tz - m.sz); m.gar = k > 0 && k < 1; m.strid = false; m.vis = k < 1;
     },
     _skeppGa(flyT, t) {
-      const h = vis.hamn, ut = Math.max(0, flyT - 7.5); vis.flSkepp.forEach((s, k) => { const p = s.userData.p0, d = ut * ut * 0.12 + ut * 0.5; s.position.set(p[0] + h.ux * d, 0.02 + Math.sin(t * 1.3 + k) * 0.03, p[1] + h.uz * d); s.rotation.y = Math.atan2(h.ux, h.uz) + Math.PI / 2 * Math.max(0, 1 - ut * 0.6) * 1; s.rotation.z = Math.sin(t * 1.1 + k * 2) * 0.04; });
+      const h = vis.hamn, ut = Math.max(0, flyT - 7.5); vis.flSkepp.forEach((s, k) => { const u = s.userData, p = u.p0, d = ut * ut * 0.12 + ut * 0.5, w = Math.min(1, ut * 0.6); let x, z, mal;
+        if (u.vag) { const b = R.along(u.vag, Math.max(0, u.s - d)); x = b.x; z = b.z; mal = b.ang + Math.PI; } else { x = p[0] + h.ux * d; z = p[1] + h.uz * d; mal = Math.atan2(h.ux, h.uz); }          // vag: tillbaka ut genom farleden de kom in genom
+        const r0 = u.rot0 === undefined ? mal + Math.PI / 2 : u.rot0; s.position.set(x, 0.02 + Math.sin(t * 1.3 + k) * 0.03, z); s.rotation.y = mal + Math.atan2(Math.sin(r0 - mal), Math.cos(r0 - mal)) * (1 - w); s.rotation.z = Math.sin(t * 1.1 + k * 2) * 0.04; });
     },
     // Var husen står runt en plats: ett rutnät (0,25 i rutan) av allt i scenen som reser sig över marken (hus, kyrkor, borgar, murar), utom figurerna själva.
     _upptaget(cx, cz, R0) {
