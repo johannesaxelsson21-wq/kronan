@@ -292,6 +292,15 @@
       if (I.hoppar || !(I.aktiv || I.ifilm)) return; I.hoppar = true; const f = UI.film; f.svart(1, 0.3); f.text(''); f.plats(''); f.knapp(null); hoppKnapp();
       I._hf = { svart: f.svart, text: f.text, plats: f.plats, knapp: f.knapp, tal: f.tal }; f.svart = () => {}; f.text = () => {}; f.plats = () => {}; f.knapp = () => {}; if (f.tal) f.tal = () => {};          // allt som syns står still bakom det svarta
     },
+    // En film i människoskala (js/film1512.js) på en egen duk ovanpå kartan, mitt i en scen. Spelets musik tystnar medan filmen har sin egen
+    // (ingen alls för den som stängt av musiken), Escape hoppar över, och scenen går vidare när duken är borta.
+    _storFilm(film) {
+      return new Promise(r => {
+        const S = V.Game.s, musik = S.ljud !== false && S.musik !== false, esc = e => { if (e.key === 'Escape') V.Film1512.hoppa(); };
+        if (V.Musik) V.Musik.satt(false); addEventListener('keydown', esc, true);
+        V.Film1512.kor(() => { removeEventListener('keydown', esc, true); if (V.Musik) V.Musik.satt(musik); r(); }, { film, musik: musik ? 'audio/music/' + film + '.mp3' : null });
+      });
+    },
     _slapp() { if (!I._hf) return; Object.assign(UI.film, I._hf); I._hf = null; UI.film.tal && UI.film.tal(null); },
     tar: null, fart: +new URLSearchParams(location.search).get('introfart') || 1,          // ?introfart=4 spolar filmen (för prov)
     // Ett helt nytt spel börjar med trailern och titelskärmen Kronan (js/titel.js). Sedan börjar förspelet direkt.
@@ -1046,6 +1055,9 @@
       },
       // November 1517. Riksmötet har avsatt ärkebiskopen, och alla sätter sitt sigill under brevet. Biskop Brask ska ha lagt en lapp under sitt.
       async sigill() {
+        // Brasklappen i människoskala (js/film1512.js, Johannes 2026-12-03: "Den är klar"): salen i Stockholm, herrarnas sigill och Brasks lapp, på en egen duk
+        // ovanpå kartan. Kartscenen nedan spelas bara om filmen saknas.
+        if (V.Film1512) { await I._storFilm('sigill'); return; }
         // På en öppen plats nära torget (Johannes 2026-11-28: "de står i husen och det är otydligt"): bordet med brevet i mitten, Sten Sture bakom det,
         // herrarna i en båge framför. Var och en går fram till bordet när man trycker, sätter sitt röda sigill och går tillbaka.
         const K = B.K, T = torgVid('stockholm'), tx = T.x, tz = T.z, gy = Geo.groundAt(tx, tz); Scene.setSeason(0.87);

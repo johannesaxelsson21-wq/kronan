@@ -28,14 +28,21 @@
       herre1: herre('#283c62', '#1e2e4c', '#1c1a20', '#5a1a1e', 1), herre2: herre('#2c4a34', '#203828', '#2a2420', '#3a2a22', 0), herre3: herre('#3a2e2a', '#2a201c', '#5a1a1e', '#1e2a40', 1),
       herre4: herre('#6a5a3a', '#4e422a', '#1c1a20', '#2a3550', 0), herre5: herre('#7a2228', '#5c181c', '#1c1a20', '#3a2a22', 1),
       biskop1: herre('#efe9dc', '#cfc6b4', '#5a2a5a', '#5a2a5a', 0), biskop2: herre('#e9e2d2', '#c9bfac', '#4a2450', '#4a2450', 0),
-      stadsbo: [{ rock: '#6a5a48', rock2: '#4e4236', hatt: '#4a3a2c', mantel: null, svard: 0 }]
+      stadsbo: [{ rock: '#6a5a48', rock2: '#4e4236', hatt: '#4a3a2c', mantel: null, svard: 0 }],
+      // 1517: biskop Hans Brask (inget samtida porträtt: kläderna och dragen är filmens bild), riksmötets borgare och bönder
+      brask: [{ rock: '#6a2a7a', rock2: '#521f5e', hatt: '#5a2268', mantel: '#3e1a46', svard: 0 }],
+      borgare: [{ rock: '#3a3a46', rock2: '#2a2a34', hatt: '#1e1c22', mantel: null, svard: 0 }], borgare2: [{ rock: '#5a3a2a', rock2: '#442c20', hatt: '#2a2420', mantel: null, svard: 0 }],
+      bonde: [{ rock: '#7a6e5a', rock2: '#5e5444', hatt: '#5a4a38', mantel: null, svard: 0 }], bonde2: [{ rock: '#6a6a5e', rock2: '#525248', hatt: '#3a3a32', mantel: null, svard: 0 }]
     });
     Object.assign(V.DRAG, {
       eriktrolle: [{ har: '#6a4a30', skagg: 'kort' }],
       herre1: [{ har: '#4a3424', skagg: 'hel' }], herre2: [{ har: '#9a8a78', skagg: 'kort' }], herre3: [{ har: '#2e2420', skagg: 'ingen' }],
       herre4: [{ har: '#b08050', skagg: 'ingen' }], herre5: [{ har: '#5a3a24', skagg: 'spets' }],
       biskop1: [{ har: '#d6d0c4', skagg: 'ingen', nasa: 'liten' }], biskop2: [{ har: '#7a6a5a', skagg: 'ingen' }],
-      stadsbo: [{ har: '#8a6a44', skagg: 'kort', hatt: 'ingen', frisyr: 'kort' }]
+      stadsbo: [{ har: '#8a6a44', skagg: 'kort', hatt: 'ingen', frisyr: 'kort' }],
+      brask: [{ har: '#b4aea4', skagg: 'ingen', frisyr: 'kort' }],
+      borgare: [{ har: '#6a4a30', skagg: 'kort' }], borgare2: [{ har: '#b08a5a', skagg: 'hel' }],
+      bonde: [{ har: '#8a6a44', skagg: 'kort', hatt: 'ingen', frisyr: 'kort' }], bonde2: [{ har: '#c0a070', skagg: 'hel', hatt: 'ingen' }]
     });
   }
 
@@ -164,7 +171,21 @@
   #f15 .skylt.syns { opacity: 1; }
   #f15 .hoppa { position: absolute; right: 18px; top: calc(11vh + 16px); z-index: 6; font-family: 'Cinzel', 'Palatino Linotype', serif; font-size: 14px; letter-spacing: 0.1em; color: #e9dcc0; background: rgba(0,0,0,0.35);
     border: 1px solid rgba(233,220,192,0.35); border-radius: 5px; padding: 6px 12px; cursor: pointer; }
+  #f15 .tryck { position: absolute; right: calc(max(18px, env(safe-area-inset-right, 0px)) + 4vw); bottom: calc(11vh + 22px); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: 0; transition: opacity 0.8s; pointer-events: none; }
+  #f15 .tryck.syns { opacity: 1; pointer-events: auto; }
+  #f15 .tryck button { position: relative; width: 86px; height: 86px; border-radius: 50%; border: none; cursor: pointer; touch-action: manipulation;
+    background: radial-gradient(circle at 42% 36%, #d0564a, #9a2620 58%, #6a1612); box-shadow: 0 0 0 5px rgba(140,30,24,0.35), 0 8px 20px rgba(0,0,0,0.6), inset 0 -5px 9px rgba(0,0,0,0.35); animation: f15puls 1.7s ease-in-out infinite; }
+  #f15 .tryck button::before { content: ''; position: absolute; inset: 13px; border-radius: 50%; border: 3px solid rgba(70,10,8,0.55); box-shadow: inset 0 1px 0 rgba(255,190,170,0.25); }
+  #f15 .tryck button::after { content: '♛'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 30px; color: rgba(70,10,8,0.7); text-shadow: 0 1px 0 rgba(255,190,170,0.3); }
+  #f15 .tryck button.tryckt { animation: f15tryck 0.32s ease-out; }
+  #f15 .tryck button:focus-visible { outline: 2px solid #e8c040; outline-offset: 4px; }
+  #f15 .tryck span { font-family: 'Cinzel', 'Palatino Linotype', serif; font-size: 16px; letter-spacing: 0.12em; color: #f2e6c8; text-shadow: 0 1px 4px #000; padding: 2px 12px; border-radius: 6px; background: rgba(10,8,6,0.4); box-shadow: 0 0 12px 5px rgba(10,8,6,0.4); }
+  #f15 .prickar { display: flex; gap: 8px; } #f15 .prickar i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(242,230,200,0.7); background: rgba(0,0,0,0.3); transition: background 0.3s; }
+  #f15 .prickar i.full { background: #c23a2e; border-color: #f2c0a8; }
+  @keyframes f15puls { 0%, 100% { box-shadow: 0 0 0 5px rgba(140,30,24,0.35), 0 8px 20px rgba(0,0,0,0.6), inset 0 -5px 9px rgba(0,0,0,0.35); } 50% { box-shadow: 0 0 0 11px rgba(200,60,40,0.22), 0 8px 20px rgba(0,0,0,0.6), inset 0 -5px 9px rgba(0,0,0,0.35); } }
+  @keyframes f15tryck { 0% { transform: scale(0.86); } 100% { transform: scale(1); } }
   @media (max-width: 700px) {
+    #f15 .tryck { bottom: calc(8vh + 12px); right: max(16px, env(safe-area-inset-right, 0px)); } #f15 .tryck button { width: 74px; height: 74px; }
     #f15 .rand { height: 8vh; } #f15 .ort { font-size: 26px; } #f15 .ar { font-size: 17px; }
     #f15 .text { max-width: calc(100vw - 32px); padding: 6px 12px 8px; bottom: calc(8vh + 12px); font-size: 17.5px; }
     #f15 .hoppa { top: calc(8vh + 10px); right: 16px; }
@@ -172,10 +193,10 @@
   function byggDom() {
     if (!document.getElementById('f15-css')) { const s = document.createElement('style'); s.id = 'f15-css'; s.textContent = CSS; document.head.appendChild(s); }
     const r = document.createElement('div'); r.id = 'f15';
-    r.innerHTML = '<div class="vinj"></div><div class="svart"></div><div class="rand upp"></div><div class="rand ner"></div><div class="kort"><div class="ort"></div><div class="streck"></div><div class="ar"></div></div><div class="text"></div><button class="hoppa">Hoppa över ▸▸</button>';
+    r.innerHTML = '<div class="vinj"></div><div class="svart"></div><div class="rand upp"></div><div class="rand ner"></div><div class="kort"><div class="ort"></div><div class="streck"></div><div class="ar"></div></div><div class="text"></div><div class="tryck"><button aria-label="Tryck"></button><div class="prickar"></div><span></span></div><button class="hoppa">Hoppa över ▸▸</button>';
     document.body.appendChild(r); r.prepend(renderer.domElement);
     const $ = s => r.querySelector(s);
-    dom = { r, svart: $('.svart'), kort: $('.kort'), ort: $('.ort'), ar: $('.ar'), text: $('.text'), hoppa: $('.hoppa') };
+    dom = { r, svart: $('.svart'), kort: $('.kort'), ort: $('.ort'), ar: $('.ar'), text: $('.text'), hoppa: $('.hoppa'), tryck: $('.tryck') };
     dom.hoppa.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); F.hoppa(); });
   }
   let svartV = 1, svartM = 1, svartFart = 1;
@@ -214,7 +235,11 @@
     blas() { if (!ac) return; brus(ac.currentTime, 0.5, 1600, 300, 0.05, 'bandpass'); },
     // en hov i snön: en dov duns. Stolen som skrapar mot stengolvet.
     hov(v) { if (!ac) return; brus(ac.currentTime, 0.11, 520, 110, 0.05 * (v || 1), 'lowpass'); },
-    skrap() { if (!ac) return; brus(ac.currentTime, 0.42, 900, 380, 0.035, 'bandpass'); }
+    skrap() { if (!ac) return; brus(ac.currentTime, 0.42, 900, 380, 0.035, 'bandpass'); },
+    // ett steg mot trägolvet, vaxet som trycks till ett sigill, pergament som rör sig
+    steg(v) { if (!ac) return; brus(ac.currentTime, 0.07, 600, 150, 0.022 * (v || 1), 'lowpass'); },
+    sigill() { if (!ac) return; const t = ac.currentTime; brus(t, 0.13, 420, 90, 0.09, 'lowpass'); ton(64, t, 0.24, 'sine', 0.07); },
+    papper() { if (!ac) return; brus(ac.currentTime, 0.4, 3400, 1800, 0.02, 'bandpass'); }
   };
 
   // =====================================================================================================
@@ -747,13 +772,293 @@
     await vanta(9.0); musikVol(0, 4); svart(1, 2.6); vind(0); await vanta(2.8);
   }
 
+  // =====================================================================================================
+  // Stockholm, november 1517: brevet om ärkebiskopen beseglas (spelets steg sRiv, scenen 'sigill')
+  // =====================================================================================================
+  // SBL Sten Sture d.y. (34642): i Stockholm i nov 1517 "uttalade råd och riksmöte enigt sin dom": ärkebiskop Gustav Trolle dömdes "förlustig sitt ämbete. Stäkets slott skulle nedbrytas".
+  // SBL Hans Brask (16873): "Efter danskarnas nederlag beslöt ett riksmöte, att Staket skulle rivas och ärkebiskopen avsättas", och Brask satte sitt sigill under med "sin berömda protest".
+  // Lappen under sigillet ("Härtill är jag nödd och tvungen") är en sägen. Filmen visar den i nutid, som filmerna gör, och spelets Läs mer (djup.js sRiv) säger att det är en sägen.
+  // Trolle själv sitter belägrad på Stäket och syns inte (stegets text före filmen har redan förhöret). Var i Stockholm mötet hölls, salen, herrarnas kläder,
+  // hur många sigill brevet fick och hur de sattes dit är filmens bild och sägs aldrig i text. Hängande sigill i remsor: Johannes val 2026-11-29.
+  const vrid = (a, b, max) => { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return a + klamp(d, -max, max); };
+  // en kort rörelse över dur sekunder: fn(0..1). Löftet löses när den är klar (eller när filmen hoppas över).
+  const anim = (dur, fn) => new Promise(r => { let t = 0; uppdat.push(dt => { if (hopp) { r(); return true; } t = Math.min(dur, t + dt); fn(t / dur); if (t >= dur) { r(); return true; } }); });
+
+  // Salen: vitkalkade väggar med mörk träpanel och ett rött målat band, två höga fönster i skymningen, en ljuskrona över bordet, ett rött kläde bakom Sten.
+  function sal1517() {
+    matFarg = matInne; const mi = c => new THREE.MeshToonMaterial({ color: lin(c), gradientMap: gradInne });
+    scene = new THREE.Scene(); scene.background = new THREE.Color(lin('#05060a')); scene.fog = null;
+    const hemi = new THREE.HemisphereLight(lin('#8a96c0'), lin('#2a2018'), 0.3); scene.add(hemi);
+    const K = new Klossar(), XV = 4.0, Z0 = -3.0, Z1 = 6.0, HT = 4.6, ZM = (Z0 + Z1) / 2, ZL = Z1 - Z0;
+    const KALK = '#c4baa4', KALK2 = '#b6ac96', PANEL = '#4e3622', PANEL2 = '#5e4229', TRA = '#5e4128', TRA2 = '#4a321e', BAND = '#8a3a26';
+    // golvet: breda plankor
+    for (let k = -12; k <= 12; k++) K.add(0.335, 0.06, ZL + 0.4, k % 2 ? '#5a3e26' : '#523822', k * 0.335, -0.03, ZM);
+    // väggarna. Vänster vägg har två fönster i djupa nischer.
+    K.add(XV * 2 + 0.4, HT, 0.4, KALK, 0, HT / 2, Z0 - 0.2); K.add(XV * 2 + 0.4, HT, 0.4, KALK, 0, HT / 2, Z1 + 0.2); K.add(0.4, HT, ZL, KALK2, XV + 0.2, HT / 2, ZM);
+    const FON = [-1.3, 2.5], FW = 1.0, FY0 = 1.4, FY1 = 3.35;
+    let zz = Z0; for (const fz of FON) { K.add(0.6, HT, fz - FW / 2 - zz, KALK2, -XV - 0.3, HT / 2, (zz + fz - FW / 2) / 2); K.add(0.6, FY0, FW, KALK2, -XV - 0.3, FY0 / 2, fz); K.add(0.6, HT - FY1, FW, KALK2, -XV - 0.3, (HT + FY1) / 2, fz); zz = fz + FW / 2; }
+    K.add(0.6, HT, Z1 - zz, KALK2, -XV - 0.3, HT / 2, (zz + Z1) / 2);
+    for (const fz of FON) { K.add(0.62, 0.07, FW + 0.1, '#8a8072', -XV - 0.28, FY0 + 0.035, fz); for (let k = -1; k <= 1; k++) K.add(0.05, FY1 - FY0, 0.04, '#1e1a16', -XV - 0.12, (FY0 + FY1) / 2, fz + k * FW / 2.3); for (let k = 1; k <= 4; k++) K.add(0.05, 0.04, FW, '#1e1a16', -XV - 0.12, FY0 + k * (FY1 - FY0) / 5, fz); }
+    // träpanelen runt väggarna, med lister
+    K.add(XV * 2, 1.15, 0.05, PANEL, 0, 0.575, Z0 + 0.025); K.add(XV * 2, 0.07, 0.09, PANEL2, 0, 1.18, Z0 + 0.045);
+    K.add(0.05, 1.15, ZL, PANEL, XV - 0.025, 0.575, ZM); K.add(0.09, 0.07, ZL, PANEL2, XV - 0.045, 1.18, ZM);
+    K.add(0.05, 1.15, ZL, PANEL, -XV + 0.025, 0.575, ZM); K.add(0.09, 0.07, ZL, PANEL2, -XV + 0.045, 1.18, ZM);
+    for (let x = -XV + 0.5; x < XV; x += 0.8) K.add(0.09, 1.1, 0.07, PANEL2, x, 0.56, Z0 + 0.035);
+    for (let z = Z0 + 0.5; z < Z1; z += 0.8) { K.add(0.07, 1.1, 0.09, PANEL2, XV - 0.035, 0.56, z); K.add(0.07, 1.1, 0.09, PANEL2, -XV + 0.035, 0.56, z); }
+    // det målade bandet högt uppe, ovanför fönstren
+    K.add(XV * 2, 0.24, 0.03, BAND, 0, 3.72, Z0 + 0.015); K.add(0.03, 0.24, ZL, BAND, XV - 0.015, 3.72, ZM); K.add(0.03, 0.24, ZL, BAND, -XV + 0.015, 3.72, ZM);
+    // taket och bjälkarna
+    K.add(XV * 2 + 0.8, 0.2, ZL + 0.4, '#2a1f14', 0, HT + 0.1, ZM); for (let z = Z0 + 0.7; z < Z1; z += 1.25) K.add(XV * 2, 0.3, 0.32, '#3a2a1a', 0, HT - 0.15, z);
+    // klädet bakom Sten, med en himmel över
+    K.add(2.4, 2.9, 0.04, '#7a1f24', 0, 2.05, Z0 + 0.07); K.add(2.1, 2.6, 0.045, '#6a1a20', 0, 2.05, Z0 + 0.075);
+    for (const y of [0.62, 3.48]) K.add(2.5, 0.1, 0.05, '#a8843a', 0, y, Z0 + 0.08); for (const x of [-1.22, 1.22]) K.add(0.1, 2.96, 0.05, '#a8843a', x, 2.05, Z0 + 0.08);
+    K.add(2.6, 0.1, 0.8, '#6a1a20', 0, 3.62, Z0 + 0.4); K.add(2.62, 0.26, 0.05, '#7a1f24', 0, 3.47, Z0 + 0.8); K.add(2.64, 0.05, 0.06, '#a8843a', 0, 3.36, Z0 + 0.8);
+    // en dörr i högra väggen och en bänk längs den
+    K.add(0.08, 2.3, 1.3, '#3a2818', XV - 0.06, 1.15, 3.3); for (const y of [0.5, 1.75]) K.add(0.1, 0.07, 1.2, '#26201c', XV - 0.08, y, 3.3);
+    K.add(0.42, 0.06, 3.0, TRA, XV - 0.3, 0.45, -0.6); for (const z of [-1.9, -0.6, 0.7]) K.add(0.34, 0.42, 0.08, TRA2, XV - 0.3, 0.21, z);
+    // bordet med rött kläde
+    const TT = 0.8, TW = 1.9, TD = 0.95, TOPP = TT + 0.012;
+    K.add(TW, 0.06, TD, TRA, 0, TT - 0.03, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.add(0.08, TT - 0.06, 0.08, TRA2, sx * (TW / 2 - 0.1), (TT - 0.06) / 2, sz * (TD / 2 - 0.1));
+    K.add(TW + 0.04, 0.012, TD + 0.04, '#7a2026', 0, TT + 0.006, 0); K.add(TW + 0.05, 0.28, 0.014, '#6a1a20', 0, TT - 0.13, TD / 2 + 0.027); K.add(TW + 0.05, 0.28, 0.014, '#6a1a20', 0, TT - 0.13, -TD / 2 - 0.027);
+    for (const s of [-1, 1]) K.add(0.014, 0.28, TD + 0.05, '#6a1a20', s * (TW / 2 + 0.027), TT - 0.13, 0);
+    // bläckhorn och penna
+    K.add(0.06, 0.06, 0.06, '#1a1612', 0.6, TOPP + 0.03, 0.1); K.add(0.008, 0.008, 0.2, '#e8e2d2', 0.62, TOPP + 0.07, 0.04, 0.5, 0.3, 0);
+    scene.add(K.mesh());
+
+    // dagsljuset som håller på att ta slut, genom fönstren
+    for (const fz of FON) {
+      const ute = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.4), new THREE.MeshBasicMaterial({ color: lin('#3a4a7a') })); ute.position.set(-XV - 0.7, (FY0 + FY1) / 2, fz); ute.rotation.y = Math.PI / 2; scene.add(ute);
+      const sp = new THREE.SpotLight(lin('#8ea2dc'), 0.55, 14, 0.62, 0.6, 1.2); sp.position.set(-XV - 1.6, 3.6, fz + 0.2); sp.target.position.set(0.4, 0.5, fz); sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); sp.shadow.bias = -0.002; sp.shadow.normalBias = 0.04; scene.add(sp, sp.target);
+    }
+    // ljuskronan: en järnring med åtta ljus, i en stång från taket
+    const lagaM = new THREE.MeshBasicMaterial({ color: lin('#ffe0a0'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+    const glodT = glodTex('rgba(255,214,150,0.9)', 'rgba(255,170,80,0.3)', 'rgba(255,140,60,0)'), jarn = mi('#26221e'), vax = mi('#eee8d8'), lagor = [];
+    const KY = 2.95, KR = 0.5;
+    const stang = new THREE.Mesh(new THREE.BoxGeometry(0.035, HT - KY, 0.035), jarn); stang.position.set(0, (HT + KY) / 2, 0); scene.add(stang);
+    for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, b = new THREE.Mesh(new THREE.BoxGeometry(KR * 2 * Math.PI / 16 * 1.06, 0.045, 0.035), jarn); b.position.set(Math.sin(a) * KR, KY, Math.cos(a) * KR); b.rotation.y = a + Math.PI / 2; scene.add(b); }
+    for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2 + Math.PI / 4, b = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, KR), jarn); b.position.set(Math.sin(a) * KR / 2, KY + 0.02, Math.cos(a) * KR / 2); b.rotation.y = a; scene.add(b); }
+    const ljusVid = (x, y, z, h, glodS) => {
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, h, 8), vax); st.position.set(x, y + h / 2, z); scene.add(st);
+      const l = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.065, 6), lagaM); l.position.set(x, y + h + 0.04, z); scene.add(l);
+      const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: glodT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); g.scale.set(glodS, glodS, 1); g.position.copy(l.position); scene.add(g);
+      lagor.push({ l, g, f: Math.random() * 6 });
+    };
+    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; const sk = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.02, 0.03, 8), jarn); sk.position.set(Math.sin(a) * KR, KY + 0.035, Math.cos(a) * KR); scene.add(sk); ljusVid(Math.sin(a) * KR, KY + 0.05, Math.cos(a) * KR, 0.13, 0.3); }
+    const kronL = new THREE.PointLight(lin('#ffc88c'), 1.35, 9, 1.6); kronL.position.set(0, KY + 0.12, 0); kronL.castShadow = true; kronL.shadow.mapSize.set(1536, 1536); kronL.shadow.bias = -0.004; kronL.shadow.normalBias = 0.03; kronL.shadow.camera.near = 0.1; scene.add(kronL);
+    // två ljusstakar på bordet
+    const bordL = [];
+    for (const x of [-0.72, 0.72]) {
+      const stake = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.075, 0.2, 8), mi('#c9a648')); stake.position.set(x, TOPP + 0.1, -0.25); scene.add(stake);
+      ljusVid(x, TOPP + 0.2, -0.25, 0.2, 0.36);
+      const l = new THREE.PointLight(lin('#ffc88c'), 0.45, 4, 2); l.position.set(x, TOPP + 0.5, -0.25); scene.add(l); bordL.push(l);
+    }
+    const fyll = new THREE.PointLight(lin('#c8a888'), 0.32, 12, 1); fyll.position.set(0.5, 2.4, 3.6); scene.add(fyll);
+    uppdat.push(() => { const t = nu() / 1000;
+      for (const q of lagor) { const fl = 0.9 + 0.06 * Math.sin(t * 12.7 + q.f) + 0.04 * Math.sin(t * 21.3 + q.f); q.l.scale.y = 0.8 + 0.3 * fl; q.g.material.opacity = fl; }
+      const fl = 0.93 + 0.04 * Math.sin(t * 9.1) + 0.03 * Math.sin(t * 15.7 + 1); kronL.intensity = 1.35 * fl; for (const l of bordL) l.intensity = 0.45 * fl; });
+
+    // ---- brevet: pergament med skrift och ett vikt band nertill, sju remsor med sigill. Det ligger på bordet med skriften mot herrarna. ----
+    // Brevets eget plan: överkanten i y 0, skriften åt +z. Remsorna sitter i bandet nertill och fortsätter i brevets plan; när brevet lyfts hänger de.
+    const BW = 0.52, BH = 0.42, SL = 0.17, brev = new THREE.Group(), pb = new Klossar();
+    pb.add(BW, BH, 0.004, '#e6d8b4', 0, -BH / 2, 0);
+    for (let i = 0; i < 11; i++) { const w = i === 10 ? 0.26 : i === 0 ? BW - 0.22 : BW - 0.1; pb.add(w, 0.009, 0.002, '#8a7856', -(BW - 0.1 - w) / 2 + (i === 0 ? 0.06 : 0), -0.055 - i * 0.027, 0.0025); }
+    pb.add(BW, 0.05, 0.007, '#d8c9a2', 0, -BH + 0.025, 0.0045);
+    brev.add(pb.mesh());
+    const remsor = [], vaxM = mi('#9a2420'), vaxM2 = mi('#b4362c');
+    for (let k = 0; k < 7; k++) {
+      const x = -0.216 + k * 0.072, h = new THREE.Group(); h.position.set(x, -BH + 0.012, 0); brev.add(h);
+      const rk = new Klossar(); rk.add(0.026, SL, 0.003, '#e2d4ae', 0, -SL / 2, 0); h.add(rk.mesh());
+      // sigillet: en vaxkaka med ett upphöjt avtryck, liggande i remsans plan
+      const s = new THREE.Group(); s.position.set(0, -SL + 0.004, 0.0068); h.add(s);
+      const kaka = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.031, 0.013, 16), vaxM); kaka.rotation.x = Math.PI / 2; s.add(kaka);
+      const avtryck = new THREE.Group(); s.add(avtryck);
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.003, 16), vaxM2); ring.rotation.x = Math.PI / 2; ring.position.z = 0.0075; avtryck.add(ring);
+      const vapen = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.02, 0.004), vaxM); vapen.position.z = 0.0085; avtryck.add(vapen);
+      s.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
+      s.visible = false; avtryck.visible = false; remsor.push({ h, s, avtryck, x });
+    }
+    // Brasks lapp: ett litet vitt papper under hans sigill (remsan i mitten)
+    const lk = new Klossar(); lk.add(0.044, 0.03, 0.002, '#f4efe2', 0, 0, 0); for (let i = 0; i < 3; i++) lk.add(0.032, 0.004, 0.0015, '#6a6050', 0, 0.009 - i * 0.008, 0.0012);
+    const lapp = lk.mesh(); lapp.position.set(0, -SL + 0.004, 0.0018); lapp.visible = false; remsor[3].h.add(lapp);
+    const BZ = -0.27;          // brevets överkant på bordet (närmast Sten)
+    brev.position.set(0, TOPP + 0.002, BZ); brev.rotation.x = -Math.PI / 2; scene.add(brev);
+    const sigillPos = k => { brev.updateMatrixWorld(true); return remsor[k].s.localToWorld(new THREE.Vector3(0, 0, 0.007)); };
+
+    // ---- personerna ----
+    const fas = () => Math.random() * 6;
+    const sten = person('sten', 1); sten.position.set(-0.5, 0, -1.0); const stenGang = vandare(sten); scene.add(sten); sten.userData.ansikte('arg', 0.2); sten.userData.fas = 0.4;
+    // de sju som sätter sigill: hem = platsen i bågen framför bordet, k = remsan, arm = handen närmast mitten
+    const C = [0, 0.3], RB = 2.0, bage = a => [C[0] + Math.sin(a) * RB, C[1] + Math.cos(a) * RB];
+    const herrar = [['herre1', -0.36, 2], ['biskop1', 0.36, 4], ['herre2', -0.76, 1], ['herre3', 0.76, 5], ['biskop2', -1.16, 0], ['herre4', 1.16, 6]].map(([n, a, k]) => {
+      const g = person(n), [x, z] = bage(a); g.position.set(x, 0, z); g.rotation.y = Math.atan2(C[0] - x, -0.1 - z); scene.add(g); g.userData.ansikte('lugn');
+      return { g, k, hem: [x, z, g.rotation.y], arm: x < 0 ? 'armV' : 'armH', fas: fas(), titta: 0.7, s: vandare(g) };
+    });
+    const brask = (() => { const g = person('brask'), x = -0.3, z = 2.6; g.position.set(x, 0, z); g.rotation.y = Math.atan2(-x, -0.1 - z); scene.add(g); g.userData.ansikte('sorg', 0.25); return { g, k: 3, hem: [x, z, g.rotation.y], arm: 'armV', fas: fas(), titta: 0.7, s: vandare(g) }; })();
+    const h5 = person('herre5'); h5.position.set(0.45, 0, 2.72); h5.rotation.y = Math.atan2(-0.45, -0.1 - 2.72); scene.add(h5);
+    // riksmötets män: borgare och bönder längs väggarna och bakom herrarna
+    const folk = [['borgare', -2.6, 3.4], ['bonde', -1.7, 4.0], ['stadsbo', 1.8, 3.95], ['bonde2', 2.7, 3.3], ['borgare2', -3.2, 2.0], ['bonde', 3.25, 1.6], ['stadsbo', -1.05, 4.45], ['borgare', 1.1, 4.55]].map(([n, x, z]) => {
+      const g = person(n); g.position.set(x, 0, z); g.rotation.y = Math.atan2(-x, -0.2 - z); scene.add(g); return { g, fas: fas(), titta: 0, max: 0.5 }; });
+    const alla = [...herrar, brask, { g: h5, fas: fas(), titta: 0.7 }, ...folk];
+    // var de tittar: brevet, eller den som går fram
+    const F = { fokus: new THREE.Vector3(0, TOPP, 0.1), stenFokus: new THREE.Vector3(0, TOPP, 0.1), stenFolj: null }; let stenT = 0;
+    uppdat.push(dt => { const t = nu() / 1000;
+      for (const L of alla) { if (L.s) L.s.upp(dt); const d = L.g.userData;
+        if (L.upptagen || (L.s && L.s.rör)) { const a = Math.max(0, 1 - dt * 2.5); d.huvud.rotation.y *= a; L.titta = 0; }
+        else { L.titta = Math.min(L.max || 0.7, L.titta + dt * 0.8); sta(L.g, t, L.fas); tittaMot(L.g, F.fokus, L.titta, -0.12); }
+        d.bal.scale.z = 1 + Math.sin(t * 1.5 + L.fas) * 0.012; }
+      stenGang.upp(dt); if (stenGang.rör) stenT = 0; else if (!sten.userData.upptagen) { sta(sten, t, 0.4); stenT += klamp(0.6 - stenT, -dt, dt); if (F.stenFolj) F.stenFolj.getWorldPosition(F.stenFokus); tittaMot(sten, F.stenFokus, stenT, -0.1); }
+    });
+    return { sten, stenGang, herrar, brask, h5, folk, brev, remsor, lapp, sigillPos, TOPP, BZ, BW, BH, F, huvud: g => () => g.userData.huvud.localToWorld(new THREE.Vector3(0, 0.3, 0)) };
+  }
+
+  // går till en punkt på golvet och vänder sig sist åt ett håll. Vänder sig mjukt (ingen figur snurrar), saktar in i svängarna. Stegen hörs mot plankorna.
+  function vandare(g) {
+    const s = { mal: null, vinkel: null, w: Math.random() * 6, f: 0, klar: null, rör: false };
+    s.ga = (x, z, vinkel) => new Promise(r => { s.mal = x === null ? null : [x, z]; s.vinkel = vinkel === undefined ? null : vinkel; s.klar = r; s.rör = true; });
+    s.upp = dt => {
+      let gar = 0;
+      if (s.mal) {
+        const dx = s.mal[0] - g.position.x, dz = s.mal[1] - g.position.z, L = Math.hypot(dx, dz);
+        if (L < 0.015) s.mal = null;
+        else { const h = Math.atan2(dx, dz); g.rotation.y = vrid(g.rotation.y, h, dt * 2.6); let sk = h - g.rotation.y; while (sk > Math.PI) sk -= Math.PI * 2; while (sk < -Math.PI) sk += Math.PI * 2;
+          const v = Math.min(0.85, 0.2 + L * 2.2) * Math.max(0, Math.cos(sk)) * (0.35 + 0.65 * s.f), steg = Math.min(L, v * dt);
+          g.position.x += Math.sin(g.rotation.y) * steg; g.position.z += Math.cos(g.rotation.y) * steg; gar = 1; }
+      }
+      if (!s.mal && s.vinkel !== null) { const a = vrid(g.rotation.y, s.vinkel, dt * 2.0); let rest = s.vinkel - a; while (rest > Math.PI) rest -= Math.PI * 2; while (rest < -Math.PI) rest += Math.PI * 2;
+        g.rotation.y = a; if (Math.abs(rest) < 0.004) { g.rotation.y = s.vinkel; s.vinkel = null; } else gar = 0.4; }
+      s.f += klamp(gar - s.f, -dt * 4, dt * 4);
+      if (s.rör) { const w0 = s.w; s.w += dt * 5.4 * Math.max(0.55, s.f); ga(g, s.w, s.f); if (s.f > 0.3 && Math.floor(s.w / Math.PI) !== Math.floor(w0 / Math.PI)) Ljud.steg(s.f); }
+      if (!s.mal && s.vinkel === null && s.f < 0.01 && s.rör) { s.rör = false; ga(g, s.w, 0); const k = s.klar; s.klar = null; if (k) k(); }
+    };
+    return s;
+  }
+  // var brevets överkant ska vara när Sten håller upp det: mellan händerna, en aning ovanför dem (han står ett steg bakom bordet, armarna lyfta och lite inåt)
+  const LYFT_Z = 0.075;
+  function lyftLage(S) {
+    const d = S.userData, z0 = S.position.z, s = [d.kropp.rotation.x, d.armV.rotation.x, d.armH.rotation.x, d.armV.rotation.z, d.armH.rotation.z];
+    S.position.z = -1.5; d.kropp.rotation.x = 0; d.armV.rotation.x = d.armH.rotation.x = -1.9; d.armV.rotation.z = LYFT_Z; d.armH.rotation.z = -LYFT_Z; S.updateMatrixWorld(true);
+    const a = d.armV.localToWorld(new THREE.Vector3(-0.035, -0.285, 0.004)), b = d.armH.localToWorld(new THREE.Vector3(0.035, -0.285, 0.004)), m = a.add(b).multiplyScalar(0.5);
+    S.position.z = z0; [d.kropp.rotation.x, d.armV.rotation.x, d.armH.rotation.x, d.armV.rotation.z, d.armH.rotation.z] = s; S.updateMatrixWorld(true);
+    return new THREE.Vector3(0, m.y + 0.03, m.z);
+  }
+  // lutar sig över bordet med ena handen ner mot brevet: f 0..1, A = armens vinkel
+  function grepp(g, arm, f, A) { const d = g.userData; d.kropp.rotation.x = 0.13 * f; d.kropp.position.y = 0.02; d[arm].rotation.x = A * f; d.huvud.rotation.x = 0.34 * f; }
+  const handPos = (g, arm) => { g.updateMatrixWorld(true); return g.userData[arm].localToWorld(new THREE.Vector3(arm === 'armV' ? -0.035 : 0.035, -0.315, 0.004)); };
+  // var han ska stå och hur armen ska vinklas för att handen ska nå punkten p på bordet
+  function stalle(L, p) {
+    const g = L.g, d = g.userData, pos = g.position.clone(), r = g.rotation.y, ky = d.kropp.rotation.y, hy = d.huvud.rotation.y; g.position.set(0, 0, 0); g.rotation.y = Math.PI; d.kropp.rotation.y = 0; let lo = -1.4, hi = -0.1, A = -0.8, h = null;
+    for (let i = 0; i < 20; i++) { A = (lo + hi) / 2; grepp(g, L.arm, 1, A); h = handPos(g, L.arm); if (h.y > p.y + 0.02) lo = A; else hi = A; }
+    grepp(g, L.arm, 0, A); d.kropp.rotation.y = ky; d.huvud.rotation.y = hy; g.position.copy(pos); g.rotation.y = r; g.updateMatrixWorld(true);
+    return { x: p.x - h.x, z: p.z - h.z, A };
+  }
+
+  async function sigillFilm() {
+    svartV = svartM = 1; uppdat = []; skyltar.forEach(s => s.e.remove()); skyltar = [];
+    kort('Stockholm', 'November 1517'); musikVol(0.6, 3); await vanta(3.4); kort(null); await vanta(0.9); if (hopp) return;
+    const R = sal1517(), S = R.sten, Sd = S.userData;
+    // 1. Från salens bortre ände, över riksmötets huvuden mot bordet.
+    kamera([0.35, 3.0, 5.6], [0.25, 2.55, 4.6], [0.0, 1.0, -0.7], [0.0, 1.05, -0.7], 11, 36); svart(0, 1.8);
+    const sk = skylt('Sten Sture', R.huvud(S));
+    await vanta(1.6); sk.visa(); await vanta(0.4);
+    text('Rådet och riksmötet är eniga. Gustav Trolle ska inte längre vara ärkebiskop, och hans borg Stäket ska rivas.'); await vanta(7.0); if (hopp) return;
+    text(''); sk.gom(); await vanta(0.5);
+    // 2. Brevet på bordet, med sju tomma remsor.
+    kamera([0.42, 1.42, 1.08], [0.3, 1.3, 0.92], [0.0, R.TOPP, 0.06], [0.0, R.TOPP, 0.08], 5, 32);
+    await vanta(4.4); if (hopp) return;
+    // 3. Över Stens axel: herrarna kommer fram en i taget. Spelaren trycker på sigillet.
+    kamera([0.72, 1.85, -2.35], [0.66, 1.82, -2.22], [-0.05, 0.92, 0.6], [-0.05, 0.94, 0.62], 30, 40);
+    await vanta(0.8); if (hopp) return;
+    let kedja = Promise.resolve(); const hem = [];
+    const besegla = L => { L.upptagen = true; const sp = R.sigillPos(L.k), st = stalle(L, sp); let fri;
+      const friP = new Promise(r => { fri = r; });
+      const hela = (async () => {
+        R.F.stenFolj = L.g.userData.huvud;
+        await L.s.ga(st.x, st.z, Math.PI); if (hopp) { fri(); return; }
+        R.F.stenFolj = null; R.F.stenFokus.copy(sp);
+        await anim(0.75, f => grepp(L.g, L.arm, mjuk(f), st.A)); fri();
+        const s = R.remsor[L.k]; s.s.visible = true; s.s.scale.set(0.2, 0.2, 2.2); Ljud.sigill();
+        await anim(0.5, f => { const e = mjuk(f); s.s.scale.set(mix(0.6, 1, e), mix(0.6, 1, e), mix(2.2, 1, e)); grepp(L.g, L.arm, 1, st.A); L.g.userData.kropp.rotation.x = 0.13 + 0.03 * Math.sin(Math.PI * f); }); s.avtryck.visible = true;
+        await anim(0.7, f => grepp(L.g, L.arm, 1 - mjuk(f), st.A));
+        L.upptagen = false; await L.s.ga(L.hem[0], L.hem[1], L.hem[2]);
+      })(); hem.push(hela); return friP; };
+    await tryck('Sätt sigillen', 6, k => { const L = R.herrar[k]; kedja = kedja.then(() => besegla(L)); }, 8, 2.2);
+    await kedja; if (hopp) return;
+    await vanta(0.6); if (hopp) return;
+    // 4. Biskop Hans Brask kommer sist. Under sitt sigill lägger han en lapp.
+    const B = R.brask, sb = skylt('Biskop Hans Brask', R.huvud(B.g)); B.upptagen = true;
+    const sp = R.sigillPos(3), st = stalle(B, sp); R.F.stenFolj = B.g.userData.huvud;
+    await vanta(0.3); sb.visa(); await B.s.ga(st.x, st.z, Math.PI); if (hopp) return;
+    sb.gom();
+    kamera([0.17, 1.52, -0.12], [0.15, 1.48, -0.08], [0.0, R.TOPP, 0.37], [0.0, R.TOPP, 0.37], 9, 30);
+    R.F.stenFolj = null; R.F.stenFokus.copy(sp); await anim(0.8, f => grepp(B.g, B.arm, mjuk(f), st.A)); if (hopp) return;
+    R.lapp.visible = true; Ljud.papper(); await vanta(0.2);
+    await anim(0.9, f => grepp(B.g, B.arm, mix(1, 0.72, mjuk(f)), st.A)); if (hopp) return;
+    await vanta(0.5); text('På lappen står det: "Härtill är jag nödd och tvungen."'); await vanta(2.6); if (hopp) return;
+    await anim(0.7, f => grepp(B.g, B.arm, mix(0.72, 1, mjuk(f)), st.A)); if (hopp) return;
+    { const s = R.remsor[3]; s.s.visible = true; s.s.scale.set(0.2, 0.2, 2.2); Ljud.sigill();
+      await anim(0.5, f => { const e = mjuk(f); s.s.scale.set(mix(0.6, 1, e), mix(0.6, 1, e), mix(2.2, 1, e)); grepp(B.g, B.arm, 1, st.A); }); s.avtryck.visible = true; }
+    await anim(0.8, f => grepp(B.g, B.arm, mix(1, 0.6, mjuk(f)), st.A)); await vanta(1.4); if (hopp) return;
+    text('');
+    // 5. Hans ansikte när han rätar på sig och ser på Sten.
+    const bh = B.g.userData.huvud.localToWorld(new THREE.Vector3(0, 0.09, 0.05));
+    kamera([bh.x + 0.55, bh.y + 0.05, bh.z - 1.25], [bh.x + 0.5, bh.y + 0.08, bh.z - 1.1], [bh.x, bh.y - 0.02, bh.z], [bh.x, bh.y + 0.04, bh.z], 5, 28);
+    { const d = B.g.userData, sH = Sd.huvud.getWorldPosition(new THREE.Vector3());
+      anim(1.0, f => grepp(B.g, B.arm, 0.6 * (1 - mjuk(f)), st.A)).then(() => anim(1.6, f => { tittaMot(B.g, sH, mjuk(f) * 0.8, 0.05); d.ansikte('sorg', 0.25 + 0.2 * mjuk(f)); })); }
+    R.F.stenFolj = B.g.userData.huvud;
+    await vanta(4.2); if (hopp) return;
+    // 6. Han går tillbaka. Sju sigill ligger på bordet.
+    B.upptagen = false; const bTillbaka = B.s.ga(B.hem[0], B.hem[1], B.hem[2]); R.F.stenFolj = null; R.F.stenFokus.set(0, R.TOPP, 0.2);
+    kamera([0.95, 1.95, -1.65], [0.9, 1.9, -1.55], [-0.05, 0.85, 0.45], [-0.05, 0.86, 0.45], 6, 34);
+    await bTillbaka; await vanta(0.8); if (hopp) return;
+    // 7. Sten kliver fram till bordet och lyfter brevet.
+    kamera([0.1, 2.0, 2.3], [0.08, 1.95, 2.1], [0.0, 1.0, -0.8], [0.0, 1.05, -0.8], 10, 32);
+    R.F.fokus.set(0, 1.0, -0.6); R.F.stenFolj = null;
+    await R.stenGang.ga(0, -0.9, 0); if (hopp) return;
+    Sd.upptagen = true;
+    const brev = R.brev, b0 = brev.position.clone(), b1 = lyftLage(S), hy0 = Sd.huvud.rotation.y, hx0 = Sd.huvud.rotation.x, ky0 = Sd.kropp.rotation.y;
+    await anim(1.0, f => { const e = mjuk(f); Sd.kropp.rotation.x = 0.2 * e; Sd.kropp.rotation.y = ky0 * (1 - e); Sd.armV.rotation.x = Sd.armH.rotation.x = -1.0 * e; Sd.huvud.rotation.x = mix(hx0, 0.3, e); Sd.huvud.rotation.y = hy0 * (1 - e); }); if (hopp) return;
+    Ljud.papper();
+    let sving = 0; const t0 = nu() / 1000; R.haenger = 0;
+    uppdat.push(dt => { sving = Math.max(0, sving - dt * 0.16); const t = nu() / 1000 - t0, th = brev.rotation.x;
+      R.remsor.forEach((s, k) => { s.h.rotation.x = -th * R.haenger + Math.sin(t * 2.3 + k * 0.7) * 0.09 * sving; }); });
+    let w = 0;
+    await anim(2.2, f => { const e = mjuk(f), u = mjuk(klamp((f - 0.15) / 0.85, 0, 1)), bak = mjuk(klamp((f - 0.25) / 0.6, 0, 1));
+      S.position.z = mix(-0.9, -1.5, bak); w += 0.14; const steg = Math.sin(Math.PI * klamp((f - 0.25) / 0.6, 0, 1)); Sd.benV.rotation.x = -Math.sin(w) * 0.34 * steg; Sd.benH.rotation.x = Math.sin(w) * 0.34 * steg;
+      Sd.kropp.rotation.x = 0.2 * (1 - e); Sd.armV.rotation.x = Sd.armH.rotation.x = mix(-1.0, -1.9, e); Sd.armV.rotation.z = mix(0.1, LYFT_Z, e); Sd.armH.rotation.z = -Sd.armV.rotation.z; Sd.huvud.rotation.x = 0.3 * (1 - e) - 0.04 * e;
+      brev.position.lerpVectors(b0, b1, e); brev.rotation.x = mix(-Math.PI / 2, -0.08, u); R.haenger = klamp((brev.position.y - b0.y) / 0.3, 0, 1); sving = 1; });
+    Sd.benV.rotation.x = Sd.benH.rotation.x = 0;
+    if (hopp) return;
+    await vanta(1.6); if (hopp) return;
+    // 8. Närmare: brevet med de sju sigillen som hänger i sina remsor.
+    kamera([0.32, 1.72, 1.3], [0.22, 1.66, 1.0], [0.0, 1.08, -1.05], [0.0, 1.1, -1.05], 10, 34);
+    musikVol(0.85, 3);
+    await vanta(1.0); text('Den som har sitt sigill under brevet har varit med om att avsätta en ärkebiskop.'); await vanta(6.8); if (hopp) return;
+    text(''); musikVol(0, 3); svart(1, 2.4); await vanta(2.8);
+  }
+
+  // knappen: ett rött sigill att trycka på (eller mellanslag/Enter). n tryck; fn(k) för varje. Den som inte trycker får det gjort åt sig:
+  // först efter forst sekunder, sedan ett efter vart sedan sekunder.
+  function tryck(etikett, n, fn, forst, sedan) {
+    return new Promise(r => {
+      const e = dom.tryck, knapp = e.querySelector('button'), prick = e.querySelector('.prickar'); e.querySelector('span').textContent = etikett; prick.innerHTML = '<i></i>'.repeat(n);
+      let k = 0, sist = nu(), vant = forst; e.classList.add('syns');
+      const slut = () => { e.classList.remove('syns'); knapp.removeEventListener('pointerdown', tr); removeEventListener('keydown', tang); r(); };
+      const ett = sjalv => { if (k >= n) return; k++; sist = nu(); if (sjalv) vant = Math.max(vant, forst * 0.75); else vant = sedan; prick.children[k - 1].classList.add('full'); knapp.classList.remove('tryckt'); void knapp.offsetWidth; knapp.classList.add('tryckt'); fn(k - 1); if (k >= n) setTimeout(slut, 350); };
+      const tr = ev => { ev.preventDefault(); ev.stopPropagation(); ett(true); };
+      const tang = ev => { if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); ett(true); } };
+      knapp.addEventListener('pointerdown', tr); addEventListener('keydown', tang);
+      uppdat.push(() => { if (k >= n) return true; if (!aktiv || hopp) { slut(); return true; } if (nu() - sist > vant * 1000) ett(false); });
+    });
+  }
+
   // ---- loopen --------------------------------------------------------------------------------------------------
   let sist = 0;
   function loop() {
     if (!aktiv) return; requestAnimationFrame(loop);
     const t = nu(), dt = Math.min(0.05, (t - (sist || t)) / 1000); sist = t;
     svartV += klamp(svartM - svartV, -svartFart * dt, svartFart * dt); dom.svart.style.opacity = svartV.toFixed(3);
-    for (const f of uppdat) f(dt); ljudUpp(dt);
+    for (let i = 0; i < uppdat.length; i++) if (uppdat[i](dt) === true) { uppdat.splice(i, 1); i--; }
+    ljudUpp(dt);
     if (scene) { kamUpp(dt); rita(); skyltUpp(); }
   }
   function storlek() { if (!renderer) return; const w = dom ? dom.r.clientWidth : innerWidth, h = dom ? dom.r.clientHeight : innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
@@ -762,13 +1067,13 @@
     // kor(klar, o): o.rot = sökvägen till audio/, o.musik = musikfilen (null: ingen musik, för den som har stängt av musiken i spelet).
     // klar(sett) körs när filmen är slut eller hoppad över, och duken är borta. sett = filmen gick till slutet.
     async kor(klar, o) {
-      o = o || {}; rot = o.rot || ''; musikFil = o.musik === undefined ? rot + 'audio/isen.mp3' : o.musik; klarFn = klar; aktiv = true; hopp = false; uppdat = []; skyltar = []; F.sett = false;
+      o = o || {}; rot = o.rot || ''; const film = o.film || '1512'; musikFil = o.musik === undefined ? rot + (film === 'sigill' ? 'audio/sigill.mp3' : 'audio/isen.mp3') : o.musik; klarFn = klar; aktiv = true; hopp = false; uppdat = []; skyltar = []; F.sett = false;
       renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       cam = new THREE.PerspectiveCamera(38, 16 / 9, 0.05, 400);
       mater();
       byggDom(); kontur(); storlek(); addEventListener('resize', storlek); ljudStart(); sist = 0; loop();
-      try { if (!o.scen || o.scen === 1) await vasteras(); if (!hopp && (!o.scen || o.scen === 2)) await arboga(); if (!hopp && (!o.scen || o.scen === 3)) await stockholmScen(); F.sett = !hopp && !o.scen; } catch (e) { console.error('Film 1512', e); }
+      try { if (film === 'sigill') { await sigillFilm(); F.sett = !hopp; } else { if (!o.scen || o.scen === 1) await vasteras(); if (!hopp && (!o.scen || o.scen === 2)) await arboga(); if (!hopp && (!o.scen || o.scen === 3)) await stockholmScen(); F.sett = !hopp && !o.scen; } } catch (e) { console.error('Film 1512', e); }
       F.slut();
     },
     hoppa() { hopp = true; },
@@ -785,7 +1090,7 @@
     prov(namn, fran, mot, fov) {
       if (!renderer) { aktiv = true; renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(1); renderer.outputEncoding = THREE.sRGBEncoding; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         cam = new THREE.PerspectiveCamera(38, 16 / 9, 0.05, 400); mater(); byggDom(); kontur(); storlek(); sist = 0; loop(); }
-      uppdat = []; skyltar.forEach(s => s.e.remove()); skyltar = []; F._R = ({ slottet, kammaren, arbogaUte, arbogaSal, stockholm })[namn](); F._scene = scene; F._renderer = renderer; svartV = svartM = 0; kamera(fran, fran, mot, mot, 1, fov || 38); kam.gung = 0; return F._R;
+      uppdat = []; skyltar.forEach(s => s.e.remove()); skyltar = []; F._t = { stalle, grepp, handPos, tittaMot, lyftLage, LYFT_Z }; F._R = ({ slottet, kammaren, arbogaUte, arbogaSal, stockholm, sal1517 })[namn](); F._scene = scene; F._renderer = renderer; svartV = svartM = 0; kamera(fran, fran, mot, mot, 1, fov || 38); kam.gung = 0; return F._R;
     }
   };
 })();
