@@ -1223,6 +1223,7 @@
       if (m && u.tillSkepp) W._skeppStart();
       if (m && u.landFran && vis.flSkepp) W._landStart(u);
       if (m && u.flottaIn) W._flottaStart(u);
+      if (m && u.flottaIn === 2 && vis.isVag) W._uppStart();
       if (m && u.order && u.order.some(o => /kanon/i.test(o.rad || '')) && !u.belagring) W._kanonStart();          // står det kanoner i raderna, så står det kanoner på fältet
     },
     // Fiendens skepp vid stranden bakom deras led (Johannes 2026-11-29: "hit sprang danskarna, till sina skepp, men jag såg inga skepp?"). Närmaste vatten bakom dem.
@@ -1272,9 +1273,26 @@
       if (pts.length < 3) return null; pts[0] = [x0, z0]; pts[pts.length - 1] = [x1, z1];
       const gles = [pts[0]]; for (let q = 3; q < pts.length - 2; q += 3) gles.push(pts[q]); gles.push(pts[pts.length - 1]); return Geo.smoothLine(gles, 0.45, 0);          // glesa ut och runda av, som Rike
     },
-    landKlar() { const l = vis && vis.land; if (!l || l.klar) return false; l.T = 99; return true; },          // ett tryck: alla står i led, och Sten Sture går ut
+    // Brännkyrka 1518 (Johannes 2026-12-03): danskarna står inte på fältet från början. Hären tågar ut från lägret på Södermalm, där flottan ligger för ankar sedan
+    // den kom på kartan (levande.js hDansk0), runt staden och ställer upp bakom sina försvarsverk vid Brännkyrka. Sedan kommer Sten Sture söderifrån längs landsvägen,
+    // som i stegets text. Hur de tågade dit står inte i källorna: vägen runt muren är spelets. Samma klocka och samma tryck som landstigningen vid Vädla.
+    _uppStart() {
+      const a = G.s.aktivt; if (!vis.isVag || !vis.fi.length || !a || a.t > 0.05 || V.tyst) return;
+      vis.land = { T: 0, upp: true }; vis.fi.forEach(m => { m.ang0 = m.ang; m.vis = false; }); a.lasa = 1; W._landGa(0, 0);
+    },
+    landKlar() { const l = vis && vis.land; if (!l || l.klar) return false; l.T = 99; if (l.upp) vis.isT = Math.max(vis.isT || 0, 60); return true; },          // ett tryck: alla står i led, och Sten Sture går ut
+          // ett tryck: alla står i led, och Sten Sture går ut
     _landGa(dt, t) {
-      const l = vis.land; if (!l || l.klar) return; l.T += dt; const T = l.T, a = G.s.aktivt, V0 = 3.6, DD = 3.5;          // full fart som flottorna på kartan, och de saktar in de sista 3,5 enheterna
+      const l = vis.land; if (!l || l.klar) return; l.T += dt; const T = l.T, a = G.s.aktivt, V0 = 3.6, DD = 3.5;
+      if (l.upp) {          // hären tågar från lägret: samma ström som över isen vid Åsunden (W._overIsen), vis.isT går medan klockan står still
+        let klar = true, hx = 0, hz = 0, nh = 0; vis.fi.forEach((m, i) => { m.x = m.bx; m.z = m.bz; W._overIsen(m, i, false); if (m.vis && m.x === m.bx && m.z === m.bz) { m.gar = false; m.ang = m.ang0; } else { klar = false; if (m.vis) { hx += m.x; hz += m.z; nh++; } } });
+        if (vis.fana2) { const m0 = vis.fi[0]; vis.fana2.visible = !!(m0 && m0.vis); }
+        const c = vis.isVag[0]; let fx = 0, fz = 0; vis.fi.forEach(m => { fx += m.bx / vis.fi.length; fz += m.bz / vis.fi.length; });
+        if (!V.tyst) W._inledMal = nh ? { x: hx / nh, z: hz / nh + 0.6, d: 26 } : klar ? { x: fx, z: fz + 0.6, d: 24 } : { x: c[0], z: c[1] + 0.6, d: 26 };
+        if (klar && l.slutT === undefined) l.slutT = T;
+        if ((klar && T > l.slutT + 0.8) || T > 40) { l.klar = true; vis.isT = Math.max(vis.isT || 0, 60); vis.fi.forEach(m => { m.vis = true; m.x = m.bx; m.z = m.bz; m.gar = false; m.ang = m.ang0; }); if (vis.fana2) vis.fana2.visible = true; W._inledMal = null; if (a) a.lasa = 0; }
+        return;
+      }          // full fart som flottorna på kartan, och de saktar in de sista 3,5 enheterna
       let mx = 0, mz = 0, alla = true;
       l.skepp.forEach((o, k) => {          // skeppen seglar i kölvattnet på varandra och håller avstånd: ett skepp väntar hellre än går in i ett annat (Johannes 2026-11-29: allt solitt)
         if (T >= o.t0 && o.d < o.L) { const v = Math.max(0.3, V0 * Math.min(1, Math.sqrt(Math.max(0, o.L - o.d) / DD))), nd = Math.min(o.L, o.d + v * dt), e = R.along(o.p, nd);
@@ -1307,12 +1325,21 @@
     // Södermalm: lägret (c, första fasta mark söder om staden mot Brännkyrka) och där skeppen ankrar (w, öppet vatten utåt). Används också av danska hären på kartan (levande.js).
     sodermalm() {
       if (W._sod) return W._sod; const st = R.P.stockholm, bk = R.P.brannkyrka; if (!st || !bk) return null; const L = Math.hypot(bk.x - st.x, bk.z - st.z) || 1, dx = (bk.x - st.x) / L, dz = (bk.z - st.z) / L, R0 = (tomt.stockholm ? tomt.stockholm.R : 8) + 1.5;
-      let c = null; for (let d = R0; d < R0 + 10 && !c; d += 0.6) { const x = st.x + dx * d, z = st.z + dz * d; if (Geo.sdAt(x, z) > 1.0) c = { x, z }; } if (!c) return null;
-      const vatten = (x, z) => Geo.sdAt(x, z) < -0.9; let best = null;
-      for (let r = 1.5; r <= 9 && !best; r += 0.5) for (let k = 0; k < 24 && !best; k++) { const a = k / 24 * 6.2832, ux = Math.sin(a), uz = Math.cos(a), wx = c.x + ux * r, wz = c.z + uz * r; if (!vatten(wx, wz)) continue; let fri = true; for (let q = 0.5; q <= 14 && fri; q += 0.7) fri = vatten(wx + ux * q, wz + uz * q); if (fri) best = { wx, wz, ux, uz, r }; }
-      if (!best) {          // inget öppet hav nära (Stockholm vid Saltsjön sedan 2026-12-02): skeppen ankrar där sunden är så breda att alla fyra får plats på vattnet
-        const salt = (x, z) => Geo.sdAt(x, z) < -0.1 && Geo.freshAt(x, z) < 0.3, plats = (wx, wz, ux, uz) => { for (let k = 0; k < 4; k++) if (!salt(wx + ux * (0.6 + (k % 2) * 1.4) - uz * (k - 1.5) * 1.9, wz + uz * (0.6 + (k % 2) * 1.4) + ux * (k - 1.5) * 1.9)) return false; return true; };
-        for (let r = 1.5; r <= 12 && !best; r += 0.5) for (let k = 0; k < 24 && !best; k++) { const a = k / 24 * 6.2832, ux = Math.sin(a), uz = Math.cos(a), wx = c.x + ux * r, wz = c.z + uz * r; if (salt(wx, wz) && plats(wx, wz, ux, uz)) best = { wx, wz, ux, uz, r }; }
+      const ank = (c, rMax) => {          // där skeppen ankrar nära lägret c: öppet vatten utåt, annars där sunden är så breda att alla fyra får plats
+        const vatten = (x, z) => Geo.sdAt(x, z) < -0.9; let best = null;
+        for (let r = 1.5; r <= Math.min(9, rMax) && !best; r += 0.5) for (let k = 0; k < 24 && !best; k++) { const a = k / 24 * 6.2832, ux = Math.sin(a), uz = Math.cos(a), wx = c.x + ux * r, wz = c.z + uz * r; if (!vatten(wx, wz)) continue; let fri = true; for (let q = 0.5; q <= 14 && fri; q += 0.7) fri = vatten(wx + ux * q, wz + uz * q); if (fri) best = { wx, wz, ux, uz, r }; }
+        if (!best) {          // inget öppet hav nära (Stockholm vid Saltsjön sedan 2026-12-02): skeppen ankrar där sunden är så breda att alla fyra får plats på vattnet
+          const salt = (x, z) => Geo.sdAt(x, z) < -0.1 && Geo.freshAt(x, z) < 0.3, plats = (wx, wz, ux, uz) => { for (let k = 0; k < 4; k++) if (!salt(wx + ux * (0.6 + (k % 2) * 1.4) - uz * (k - 1.5) * 1.9, wz + uz * (0.6 + (k % 2) * 1.4) + ux * (k - 1.5) * 1.9)) return false; return true; };
+          for (let r = 1.5; r <= rMax && !best; r += 0.5) for (let k = 0; k < 24 && !best; k++) { const a = k / 24 * 6.2832, ux = Math.sin(a), uz = Math.cos(a), wx = c.x + ux * r, wz = c.z + uz * r; if (salt(wx, wz) && plats(wx, wz, ux, uz)) best = { wx, wz, ux, uz, r }; }
+        }
+        return best;
+      };
+      let c = null; for (let d = R0; d < R0 + 10 && !c; d += 0.6) { const x = st.x + dx * d, z = st.z + dz * d; if (Geo.sdAt(x, z) > 1.0) c = { x, z }; }
+      let best = c && ank(c, 12);
+      if (!best) {          // stora kartan (2026-12-03): staden ritas så stor att Södermalm ligger innanför muren och Brännkyrka vid muren. Lägret står då utanför muren på stadens södra sida, så nära Brännkyrka som går, där skeppen får plats i Saltsjön
+        const a0 = Math.atan2(dx, dz), kand = [];
+        for (let o = -1.6; o <= 1.6; o += 0.1) for (let d = R0; d <= R0 + 3; d += 0.5) { const x = st.x + Math.sin(a0 + o) * d, z = st.z + Math.cos(a0 + o) * d; if (Geo.sdAt(x, z) > 1.0) kand.push({ x, z, v: Math.hypot(x - bk.x, z - bk.z) }); }
+        kand.sort((p, q) => p.v - q.v); for (const k of kand) { const b = ank(k, 7); if (b) { c = { x: k.x, z: k.z }; best = b; break; } }
       }
       if (!best) return null; return (W._sod = { c, best, w: { x: best.wx, z: best.wz } });
     },
@@ -1323,6 +1350,8 @@
       if (u && u.flottaIn === 2) {          // flottan har redan kommit på kartan medan man samlade till steget (levande.js, Johannes 2026-12-01: "alla kommer med båten"): skeppen ligger för ankar vid lägret, och hären tågar från lägret ut till slagfältet under inledningen
         f.t = 11; f.skepp.forEach(s => { const a = s.userData.ank; s.visible = true; s.position.set(a[0], 0.02, a[1]); s.rotation.y = Math.atan2(-f.ux, -f.uz) + Math.PI / 2; }); f.lager.visible = true;
         const e = R.along(vis.pts, vis.stopS), sl = { x: e.x + Math.sin(e.ang) * 2.6, z: e.z + Math.cos(e.ang) * 2.6 }; vis.isVag = [[c.x, c.z], [c.x + (sl.x - c.x) * 0.4, c.z + (sl.z - c.z) * 0.4], [c.x + (sl.x - c.x) * 0.8, c.z + (sl.z - c.z) * 0.8]];
+        const st = R.P.stockholm, Rm = (tomt.stockholm ? tomt.stockholm.R : 8) + 1.2, ac = Math.atan2(c.x - st.x, c.z - st.z), as = Math.atan2(sl.x - st.x, sl.z - st.z), rc = Math.hypot(c.x - st.x, c.z - st.z), rs = Math.hypot(sl.x - st.x, sl.z - st.z), da = Math.atan2(Math.sin(as - ac), Math.cos(as - ac));
+        if (Math.min(rc, rs) * Math.cos(Math.abs(da) / 2) < Rm) { vis.isVag = []; for (let k = 0; k <= 5; k++) { const q = k / 6, a = ac + da * q, r = Math.max(Rm, rc + (rs - rc) * q); vis.isVag.push([st.x + Math.sin(a) * r, st.z + Math.cos(a) * r]); } }          // stora kartan: lägret ligger på andra sidan staden, så hären tågar runt muren och inte genom husen
       }
     },
     // Brännkyrka 1518 (u.verk): danskarna står bakom en befäst linje, med stenar till vänster och häckar till höger (sv. Wikipedia, Världens historia efter Werman).
