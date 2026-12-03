@@ -318,10 +318,18 @@
       P.hus.sort((a, c) => a.d - c.d);
       return P;
     }
+    // Står tomten framför kyrkan eller domkyrkan, sett från kameran (som alltid tittar norrut)? Där byggs inga hus, så att kyrkan syns
+    // (Johannes 2026-12-03: "Gillar inte husen som täcker kyrkan"). Domkyrkan är ungefär 2,4 × skalan lång, sockenkyrkan ungefär 2.
+    framfor(x, z) {
+      const s = this.b.stor ? 0.8 : 0.72, k = [];
+      if (this.domPos) k.push([this.domPos[0], this.domPos[1], 1.75 * s + 0.1, 3.6]);          // tornet står i väster: gången är lite bredare åt det hållet
+      if (this.kyrkaPos) k.push([this.kyrkaPos[0], this.kyrkaPos[1], 1.25, 3.0]);
+      return k.some(c => x - c[0] > -c[2] - 0.5 && x - c[0] < c[2] + 0.2 && z - c[1] > -0.3 && z - c[1] < c[3]);
+    }
     // Nästa lediga tomt i planen. Gatan framför huset målas på marken när huset byggs.
     lott() {
       for (const q of this.plan().hus) {
-        if (q.tagen || !this.ok(q.x, q.z, 0.25)) continue; q.tagen = 1; this.take(q.x, q.z, 0.4);
+        if (q.tagen || !this.ok(q.x, q.z, 0.25) || this.framfor(q.x, q.z)) continue; q.tagen = 1; this.take(q.x, q.z, 0.4);
         if (q.seg) (this._nyGata || (this._nyGata = [])).push(q.seg);
         return q;
       }
