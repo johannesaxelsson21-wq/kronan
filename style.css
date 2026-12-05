@@ -43,6 +43,7 @@ button { font-family: inherit; cursor: pointer; }
 #upp-knapp:disabled { filter: grayscale(0.85) brightness(0.6); cursor: default; }
 #upp-knapp:not(:disabled):hover, .ruta-in button:hover, .filmknapp:hover, #berattar button:hover { filter: brightness(1.1); }
 #upp-knapp:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+#uppdrag.vantar #upp-knapp { color: #f3e6c4; background: linear-gradient(180deg, rgba(74, 52, 26, 0.95), rgba(46, 31, 14, 0.95)); border-color: rgba(232, 192, 64, 0.55); box-shadow: 0 2px 0 #2a1b08; font-style: italic; letter-spacing: 0.02em; }          /* fienden är på väg: knappen visar den på kartan (Johannes 2026-12-05) */
 #uppdrag.redo { box-shadow: 0 0 0 2px var(--guld2) inset, 0 0 16px rgba(242, 207, 90, 0.5); animation: glod 1.5s ease-in-out infinite; }
 #uppdrag.val #upp-knapp { animation: glod 0.9s ease-in-out infinite; background: linear-gradient(180deg, #ff9b7a, #b8312a); color: #fff; text-shadow: 0 1px 0 #5a120d; }
 @keyframes glod { 50% { box-shadow: 0 0 0 2px var(--guld2) inset, 0 0 26px rgba(242, 207, 90, 0.9); } }

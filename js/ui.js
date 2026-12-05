@@ -96,7 +96,7 @@
         <div id="film"><div class="rand upp"></div><div class="rand ner"></div><div id="film-plats"></div><div id="film-text"></div><div id="film-tal"></div><div id="film-knapp"></div><div id="film-svart"></div></div>
         <div id="ruta" style="display:none"></div>`;
       $('ak').addEventListener('pointerdown', e => { e.preventDefault(); UI.onTryck && UI.onTryck(); });
-      const uppGor = () => { const a = G.s.aktivt; if (a && a.val) { G.valj(); V.Ljud && V.Ljud.spela('klocka'); } else UI.onSkicka && UI.onSkicka(); };          // stegets knapp: skicka, eller välj
+      const uppGor = () => { const a = G.s.aktivt, vf = !a && UI._vantar(); if (a && a.val) { G.valj(); V.Ljud && V.Ljud.spela('klocka'); } else if (vf) V.Levande.gaTill({ f: vf.f }); else UI.onSkicka && UI.onSkicka(); };          // vf: fienden är på väg, knappen visar den på kartan          // stegets knapp: skicka, eller välj
       const uppNere = e => $('upp-knapp').style.display !== 'none' && e.clientY >= $('upp-titel').getBoundingClientRect().bottom;          // stegets nedre del (vägen, priset, mätaren och knappen) är knappen, den övre delen är Läs mer (Johannes 2026-11-28)
       $('uppdrag').addEventListener('click', e => { if (e.target.closest && e.target.closest('#upp-knapp')) return; const ko = $('upp-kost'); if (ko._hallen && e.target.closest('#upp-kost')) { ko._hallen = false; return; } if (G.s.slut && G.s.varld >= 1 && !G.s.slutKvar) { UI.slut(); return; } if (uppNere(e)) { const kn = $('upp-knapp'); if (kn.disabled) UI._nej(kn); else uppGor(); return; } const u = G.uppdrag(); if (u && u.mer) UI.merInfo(u); });          // när världen är slut tar kortet fram rutan om arvet igen          // ett tryck högt upp på steget: läs mer om varför
       $('upp-knapp').addEventListener('click', uppGor);
@@ -142,9 +142,9 @@
         } else {
           let h = ''; for (const r of ['man', 'mark']) if (k[r] > 0) { const ok = S.res[r] >= k[r]; h += '<span class="chip' + (ok ? ' ok' : '') + '">' + IK[r] + tal(k[r]) + (r === 'man' ? (u.slag === 'bygg' ? ' dagsverken' : ' män') : ' mark') + '</span>'; }
           if (u.lan) h = '<span class="chip ok">' + IK.skuld + 'på kredit</span>'; if (!h) h = '<span class="chip ok">' + IK.krona + 'ditt ord' + '</span>';
-          const ok = G.kanSkicka(); box.className = ok ? 'redo' : ''; UI._uppKost(h); $('upp-fyll').style.width = G.framsteg(u) * 100 + '%';
+          const ok = G.kanSkicka(), vf = ok && UI._vantar(); box.className = vf ? 'vantar' : ok ? 'redo' : ''; UI._uppKost(h); $('upp-fyll').style.width = G.framsteg(u) * 100 + '%';
           $('upp-knapp').style.display = ''; $('upp-knapp').disabled = !ok;
-          { const kt = /^Skicka bud/.test(u.titel) ? 'Skicka budet' : u.titel.split(' ')[0]; if ($('upp-knapp').textContent !== kt) $('upp-knapp').textContent = kt; }          // vad som fattas står inte på knappen: det ser man själv på priset och mätaren (Johannes 2026-11-29)
+          { const kt = vf ? vf.text + ' ▸' : /^Skicka bud/.test(u.titel) ? 'Skicka budet' : u.titel.split(' ')[0]; if ($('upp-knapp').textContent !== kt) $('upp-knapp').textContent = kt; }          // vf: man har allt, men fienden har inte kommit fram än. Knappen säger vad som sker och visar det på kartan (Johannes 2026-12-05)          // vad som fattas står inte på knappen: det ser man själv på priset och mätaren (Johannes 2026-11-29)
         }
       }
       if (kortNu && kortNu.row === $('upp-kost') && !UI._kostKort()) kortNu = null;          // steget har börjat: rutan om priset går bort
@@ -515,6 +515,7 @@
       if (!u || ['bud', 'flotta', 'tag', 'rid'].indexOf(u.slag) < 0) return ''; if (u.vag) return u.vag;
       const f = G.s.varld !== 0 && !u.fran && !u.med && u.slag !== 'rid' ? null : V.Varld.franId(u); return f && f !== u.plats ? 'Från ' + UI.platsnamn(f) + ' till ' + UI.platsnamn(u.plats) : 'Till ' + UI.platsnamn(u.plats);
     },
+    _vantar() { try { return V.Levande && V.Levande.vantar ? V.Levande.vantar() : null; } catch (e) { return null; } },          // fienden på väg till nästa steg (levande.js vantar)
     platsnamn(id) { const b = G.BAS[id]; if (b) return b.namn; return ({ brunnback: 'Brunnbäcks färja', brunkeberg: 'Brunkeberg', stegeborg: 'Stegeborg', orebro: 'Örebro', strangnas: 'Strängnäs', soderkoping: 'Söderköping', malmo: 'Malmö', lubeck: 'Lübeck', storatuna: 'Stora Tuna', skara: 'Västergötland', smaland: 'Småland', kisa: 'Kisa', virserum: 'Virserum', bornholm: 'Bornholm', staket: 'Stäket', vadla: 'Vädla', brannkyrka: 'Brännkyrka', bogesund: 'Åsundens is', alvsborg: 'Älvsborg', wesenberg: 'Wesenberg', wenden: 'Wenden', kexholm: 'Kexholm', orbyhus: 'Örbyhus', borgholm: 'Borgholm', drottningholm: 'Drottningholm', linkoping: 'Linköping', teusina: 'Teusina', nokia: 'Nokia', olandsudde: 'Ölands norra udde', getaryggen: 'Getaryggen', arboga: 'Arboga', halmstad: 'Halmstad', varberg: 'Varberg', axtorna: 'Axtorna', mared: 'Mared', visby: 'Visby', kopenhamn: 'Köpenhamn', rafsnas: 'Räfsnäs', nykoping: 'Nyköping' })[id] || id; },
 
     // ---- varje bildruta: pilar över baser som går att bygga ut -----------------------------------

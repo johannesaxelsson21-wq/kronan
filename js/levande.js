@@ -55,7 +55,7 @@
       { id: 'kristian', namn: 'Kristian II', sort: 'kristian', sok: 'Kristian', kalla: 'sv. Wikipedia, Kristian II och Slaget vid Brännkyrka', stopp: [
         [1512, 1, 'kopenhamn', { mer: 'Kristian är son till kung Hans av Danmark och tronföljare i Danmark och Norge. Han vill ha Sverige tillbaka i unionen.' }],
         [1513, 2.7, 'kopenhamn', { mer: 'Kung Hans är död, och Kristian ska bli kung i Danmark och Norge. Han vill ha Sverige tillbaka i unionen, med sig själv som kung.' }],          // SBL Kristian II: Hans d. 20 febr 1513, Kristian vald sommaren 1513
-        [1518, 6.75, 'sodermalm', { sjo: 'danmark', fore: 'sBrannkyrka', mer: 'Kristian II har kommit själv med flotta och här. Han belägrar Stockholm från midsommar, och hans läger ligger på Södermalm.' }],          // Ingen källa sätter honom själv i striden vid Brännkyrka (DBL: hans andel omtvistad), så han stannar i lägret
+        [1518, 6.75, 'sodermalm', { sjo: 'danmark', fore: 'sBrannkyrka', vantar: 'Kristians flotta seglar in', mer: 'Kristian II har kommit själv med flotta och här. Han belägrar Stockholm från midsommar, och hans läger ligger på Södermalm.' }],          // Ingen källa sätter honom själv i striden vid Brännkyrka (DBL: hans andel omtvistad), så han stannar i lägret
         [1518, 10.2, 'kopenhamn', { sjo: 'danmark', mer: 'Belägringen har misslyckats. Kristian seglar hem till Köpenhamn med sex svenska gisslan ombord.' }],
         [1520, 5.5, 'stockholmLager', { sjo: 'danmark', mer: 'Kristian II kommer med sin flotta i slutet av maj, och Stockholm stängs in till lands och sjöss.' }]] },
       { id: 'trolle', namn: 'Gustav Trolle', sort: 'trolle', sok: 'Gustav Trolle', kalla: 'sv. Wikipedia, Gustav Trolle och Almarestäkets borg', stopp: [
@@ -223,17 +223,17 @@
         // slaget: skeppen från slaget (varld.js _skeppStart) som är den här flottan när slaget är slut (V.Levande.franSlaget). efter: stoppet räknas först när steget är klart.
         // fore/ankrar (Johannes 2026-12-02, regeln från Brännkyrka): flottan seglar in och lägger till medan man samlar till Vädla, inte när slaget börjar. Skeppen ligger
         // sedan för ankar där de kom, och hären står i land. Att de var framme vid Stockholm den 3 augusti och gick i land vid Gärdet: en. Wikipedia, efter Sundberg 2002.
-        [1517, 8.1, 'vadla', { sjo: 'danmark', slaget: [0, 2], fore: 'sVadla', ankrar: 1, paVag: 'Skeppen seglar mot Stockholm. Kristian II har skickat dem för att undsätta ärkebiskopen på Stäket.', mer: 'Den danska hären har gått i land vid Vädla, nära Stockholm. Skeppen ligger för ankar bakom dem.' }],
+        [1517, 8.1, 'vadla', { sjo: 'danmark', slaget: [0, 2], fore: 'sVadla', ankrar: 1, vantar: 'Danskarna seglar in', paVag: 'Skeppen seglar mot Stockholm. Kristian II har skickat dem för att undsätta ärkebiskopen på Stäket.', mer: 'Den danska hären har gått i land vid Vädla, nära Stockholm. Skeppen ligger för ankar bakom dem.' }],
         // Efter Vädla (Johannes 2026-12-01: "Jag vill se de hela vägen när de flyr och var de flyr"). Søren Nørby, Marinehistorisk Tidsskrift 2009 nr 3 (Marinens Bibliotek):
         // "hovedparten af den overlevende danske styrke returnerede til København, satte Søren Norby kurs mod Visby". Olaus Petri: "the Danske moste så dragha til baka igen".
         // SBL och sv. Wikipedia säger inte vart. Vägen till sjöss och dagen de seglar står ingenstans: sjövägen är spelets. Två av fyra skepp: de flesta går hem.
         [1517, 8.1, 'kopenhamn', { sjo: 'danmark', efter: 'sVadla', skepp: 2, paVag: 'Efter Vädla seglar de flesta av skeppen hem till Köpenhamn.', mer: 'De flesta av skeppen från Vädla har kommit hem till Köpenhamn.' }],
         [1518, 6, 'kopenhamn', { mer: 'Kristian II samlar en ny och större här, och leder den själv.' }],
-        [1518, 6.75, 'sodermalm', { sjo: 'danmark', fore: 'sBrannkyrka', ankrar: 1, mer: 'Danskarna har kommit till Stockholm vid midsommar och belägrar staden. Lägret ligger på Södermalm.' }],          // Johannes 2026-12-01: man ska se dem komma med skeppen medan man samlar till Brännkyrka. Lägret först på Norrmalm, sedan Södermalm (sv. Wikipedia); hur de flyttade vet man inte, så här syns bara Södermalm, som i stegets text
+        [1518, 6.75, 'sodermalm', { sjo: 'danmark', fore: 'sBrannkyrka', ankrar: 1, vantar: 'Kristians flotta seglar in', mer: 'Danskarna har kommit till Stockholm vid midsommar och belägrar staden. Lägret ligger på Södermalm.' }],          // Johannes 2026-12-01: man ska se dem komma med skeppen medan man samlar till Brännkyrka. Lägret först på Norrmalm, sedan Södermalm (sv. Wikipedia); hur de flyttade vet man inte, så här syns bara Södermalm, som i stegets text
         [1518, 10.1, 'kopenhamn', { sjo: 'danmark', mer: 'Efter Brännkyrka seglar hären hem igen.' }],
         [1519, 12, 'halmstad', { sjo: 'danmark', mer: 'En stor här av legoknektar samlas i Halland, under Otto Krumpen.' }],
         // fore (2026-12-03): som vid Vädla och Brännkyrka. Kalendern når 1 januari 1520 vid ungefär 85 % av samlandet (från Kaløscenen i september 1519), och när man kan trycka skyndar hären (×3), så att den står på södra stranden innan man trycker Stå emot.
-        [1520, 1.0, 'asundenS', { via: ['falkenberg'], fore: 'sAsunden', mer: 'Hären har gått över gränsen in i Västergötland och står vid södra änden av sjön Åsunden. På andra sidan sjön, vid Bogesund, väntar Sten Stures folk.' }],          // Johannes 2026-11-30/12-01: danskarna kommer över isen söderifrån; förut stod de vid Bogesund, där Sten står. Västsverige.com: hären samlas i Halland vintern 1519–20 och går upp, troligen längs Ätran (därav via Falkenberg vid Ätrans mynning); slaget 19 jan 1520. Exakt dag för ankomsten är okänd: 1.0 så att man ser tåget medan man samlar till steget (datumet når högst ~1520.1.27 före steget)
+        [1520, 1.0, 'asundenS', { via: ['falkenberg'], fore: 'sAsunden', vantar: 'Danskarna tågar fram', mer: 'Hären har gått över gränsen in i Västergötland och står vid södra änden av sjön Åsunden. På andra sidan sjön, vid Bogesund, väntar Sten Stures folk.' }],          // Johannes 2026-11-30/12-01: danskarna kommer över isen söderifrån; förut stod de vid Bogesund, där Sten står. Västsverige.com: hären samlas i Halland vintern 1519–20 och går upp, troligen längs Ätran (därav via Falkenberg vid Ätrans mynning); slaget 19 jan 1520. Exakt dag för ankomsten är okänd: 1.0 så att man ser tåget medan man samlar till steget (datumet når högst ~1520.1.27 före steget)
         [1520, 2.2, 'tiveden', { mer: 'Danskarna tar sig igenom skogarna i Tiveden, där svenskarna har fällt träd över vägen.' }],
         [1520, 3, 'strangnas', { mer: 'Hären går mot Mälardalen.' }],
         // byter: hären tar orten, och flaggan byts (Varld.ortByter). Den 6 mars 1520 hyllar rådsherrarna Kristian i Uppsala (SBL Kristian II, sv. Wikipedia). Johannes 2026-11-30.
@@ -458,6 +458,19 @@
     // man tryckt Möt"). Dit hinner de inte med datumet: kalendern når aldrig stegets eget datum medan man samlar, och vid Vädla kom flottan bara tio dagar före slaget.
     // Därför räknas stoppet som nått när man har samlat det mesta (S.datum, som aldrig går bakåt). Kartan visar bara årstiden, så inget datum blir fel.
     _fore() { const S = V.Game.s, u = D.UPPDRAG[S.nasta]; return u && !S.aktivt && (S.datum || 0) >= 0.85 ? u.id : null; },
+    // Fienden som ska vara framme före nästa steg (fore) är fortfarande på väg dit: stegets knapp väntar tills den har kommit, och
+    // säger vad som sker på kartan (Johannes 2026-12-05: "man ska vänta och det ska hänvisa till det som sker på kartan"). Förut kunde man
+    // trycka Stoppa vid Vädla innan flottan hade lagt till, och då seglade skeppen in när slaget började. { f, text } eller null.
+    // Fastnar en figur väntar knappen inte längre än 90 s i spelet; slaget låter då skeppen segla sista biten (varld.js _landStart).
+    vantar() {
+      const S = V.Game.s, u = !S.aktivt && !S.slut && D.UPPDRAG[S.nasta];
+      let ut = null;
+      if (u && L._fore() === u.id) for (const f of figs) {
+        if (!f.pos || !(f.syns || f.leg) || f.k === undefined) continue; const st = f.d.stopp, j = st.findIndex(q => q[3] && q[3].fore === u.id); if (j < 0 || f.k >= j) continue;          // syns är falskt en stund när skeppen lämnar en hamn inne i land (Söderköping): flottan är ändå på väg
+        if (!ut || (f.d.har && !ut.f.d.har)) ut = { f, text: st[j][3].vantar || (st[j][3].sjo ? 'Skeppen seglar in' : 'Fienden är på väg') };          // hären före personen (Brännkyrka: Kristian och hans här seglar tillsammans)
+      }
+      return ut && (L._redoT || 0) < 90 ? ut : null;          // _redoT: sekunder i spelet sedan man fick ihop allt (update), så att en flik i bakgrunden inte räknas
+    },
     _klart(id) { const i = D.UPPDRAG.findIndex(u => u.id === id); return i >= 0 && V.Game.s.nasta > i; },          // är steget klart?
     // Det som händer när personen kommer till ett stopp: en ort byter ägare (byter), danskarna härjar (harj). tyst = personen kom inte dit på kartan.
     _vid(st, j, tyst) { const o = j >= 0 && st[j] && st[j][3], W = V.Varld; if (!o || !W) return; if (o.byter && W.ortByter) W.ortByter(o.byter[0], o.byter[1], tyst); if (o.harj && W.harjar) W.harjar(o.harj, tyst); },
@@ -478,7 +491,7 @@
     update(dt, t) {
       if (!scene || !figs.length) return;
       const S = V.Game.s, nu = datumNu(), film = !!(V.Intro && (V.Intro.aktiv || V.Intro.ifilm)), dold = film || S.slut || V.Game.skede() === 'strid';
-      const nu0 = !S.aktivt && D.UPPDRAG[S.nasta], redo = !!nu0 && V.Game.framsteg(nu0) >= 1;          // redo: man kan trycka på nästa steg. Fienden som ska vara framme före det (fore) seglar då fortare, så att man hinner se den lägga till
+      const nu0 = !S.aktivt && D.UPPDRAG[S.nasta], redo = !!nu0 && V.Game.framsteg(nu0) >= 1; L._redoT = redo ? (L._redoT || 0) + (film ? 0 : dt) : 0;          // redo: man kan trycka på nästa steg. Fienden som ska vara framme före det (fore) seglar då fortare, så att man hinner se den lägga till
       const akt = S.aktivt && D.UPPDRAG.find(u => u.id === S.aktivt.id), UI = V.UI, rutor = !!(UI && ((UI.berattarUppe && UI.berattarUppe()) || (UI.pausar && UI.pausar())));          // rutor: skeppen från slaget väntar medan rutorna efter steget läses (som W._hemSteg)
       // Medan en film går står resorna still och ingen ger sig av, så att man ser resan på kartan efteråt (Gustav Erikssons flykt från Kalø till Lübeck efter filmen om den).
       for (const f of figs) {
@@ -503,7 +516,7 @@
         let x, z, ang = 0, fart = 0, sjo = false, fots = true, syns = !!f.pos && !dold && !f.ombord && !iSlaget;
         if (f.leg) {
           // farten: till sjöss 2,0, till häst 1,5 och till fots 0,9 enheter i sekunden (gånger kartans storlek Geo.F, så att resorna tar lika lång tid på en större karta). Förut 3,2 och 2,4: resorna gick så fort att man inte hann se dem (Johannes 2026-11-29).
-          const lg = f.leg, hast = redo && st.some((s, i) => i > f.k && s[3] && s[3].fore === nu0.id) ? 3 : 1; if (!film && !(lg.fly && rutor)) lg.d += dt * (lg.sjo ? 2.0 * L._stormFart(lg) : lg.fots ? 0.9 : 1.5) * V.Geo.F * hast; const a = V.Rike.along(lg.pts, Math.min(lg.d, lg.len)); x = a.x; z = a.z; ang = a.ang; fart = lg.fots ? 0.45 : 0.55; sjo = !!lg.sjo; fots = !!lg.fots; f.pos = { x, z }; syns = !dold && !iSlaget;
+          const lg = f.leg, bas = (lg.sjo ? 2.0 * L._stormFart(lg) : lg.fots ? 0.9 : 1.5) * V.Geo.F, hast = redo && st.some((s, i) => i > f.k && s[3] && s[3].fore === nu0.id); if (hast && !lg.hastV) lg.hastV = Math.max(3 * bas, (lg.len - lg.d) / 25); if (!film && !(lg.fly && rutor)) lg.d += dt * (hast ? lg.hastV : bas); const a = V.Rike.along(lg.pts, Math.min(lg.d, lg.len)); x = a.x; z = a.z; ang = a.ang; fart = lg.fots ? 0.45 : 0.55; sjo = !!lg.sjo; fots = !!lg.fots; f.pos = { x, z }; syns = !dold && !iSlaget;          // när man väntar på knappen (levande.js vantar) är fienden framme inom ungefär 25 s, också från Köpenhamn till Södermalm (2026-12-05)
           if (sjo && (f.h || f.u) && V.Geo.sdAt(x, z) > 0.15) { sjo = false; fots = true; fart = 0.45; }          // en person på en sjöresa går den bit som är på land (från staden ner till hamnen, från stranden upp till lägret): inga skepp på land (stora kartan, 2026-12-03)
           if (lg.d >= lg.len) { f.leg = null; f.k++; f.kom = f.k; f.pos = punkt(st[f.k][2]); f.vandra = null; if (lg.storm) f.skada = true; }          // kom = kom dit på kartan. skada: skeppet ligger lite på sidan efter stormen
         } else if (f.pos && (f.d.har || f.d.flotta)) { x = f.pos.x; z = f.pos.z; ang = f.vila === undefined ? 0 : f.vila; sjo = !!f.vatten; }          // en här ligger i läger, en flotta för ankar. vatten: skeppen från slaget, ute på vattnet
@@ -680,7 +693,7 @@
     gaTill(m) {
       const UI = V.UI, W = V.Varld, Sc = V.Scene, G = V.Game; UI.stang(); V.Ljud && V.Ljud.vakna && V.Ljud.vakna();
       const d = Math.min(Sc.cam.d, 34);
-      if (m.f) { const f = m.f; Sc.flyTo(f.sx, f.sz + 1.2, d, 1.0); W._foljer = { t: performance.now(), pos: () => f.syns ? { x: f.sx, z: f.sz } : null }; return; }
+      if (m.f) { const f = m.f; Sc.flyTo(f.sx, f.sz + 1.2, d, 1.0); W._foljer = { t: performance.now(), pos: () => f.syns || f.leg ? { x: f.sx, z: f.sz } : null }; return; }          // f.leg: kameran tappar inte flottan när skeppen ett ögonblick inte syns i ett smalt sund (2026-12-05)
       if (m.hjalte) { W.foljHjalten(); const h = V.Gustav; if (h && h.g) Sc.flyTo(h.g.position.x, h.g.position.z + 1.2, d, 1.0); return; }
       if (G.s.bas[m.plats] && UI.onVisaBas) { UI.visaStad(m.plats); UI.onVisaBas(m.plats); return; }
       const p = punkt(m.plats); if (!p) return; Sc.flyTo(p.x, p.z + 1.2, Math.min(Sc.cam.d, 40), 1.0); W._foljer = { t: performance.now(), pos: () => ({ x: p.x, z: p.z }) };

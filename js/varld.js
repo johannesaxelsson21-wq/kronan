@@ -315,7 +315,7 @@
     },
     // Räkna ut vägen och hur lång tid färden tar, och be spelet skicka iväg dem.
     skicka() {
-      const S = G.s, u = D.UPPDRAG[S.nasta]; if (!u || !G.kanSkicka()) return false;
+      const S = G.s, u = D.UPPDRAG[S.nasta]; if (!u || !G.kanSkicka() || (V.UI && V.UI._vantar && V.UI._vantar())) return false;          // fienden har inte kommit fram än (levande.js vantar, Johannes 2026-12-05)
       const man = S.res.man; let pts = null, dur = null, k0 = 0, fran = u.fran;
       if (u.slag === 'flotta') { pts = W.vagFor(u).pts; dur = Math.max(10, Math.min(24, R.length(pts) / (7 * Geo.F))) + (u.strid ? 8 : 0); if (u.strid && u.order) { const marsch = Math.max(10, Math.min(24, R.length(pts) / (7 * Geo.F))); dur = marsch + G.slagTid(u); k0 = marsch / dur; } }          // sjöslaget med order: först seglatsen, sedan slaget
       else if (u.slag === 'tag' || u.slag === 'bud' || u.slag === 'rid') {
