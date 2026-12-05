@@ -354,7 +354,12 @@
         else { const a = Math.max(-wmax, Math.min(wmax, ad)), c = Math.cos(a), s = Math.sin(a), nx = hx * c - hz * s, nz = hx * s + hz * c; hx = nx; hz = nz; }
         const st = Math.min(steg, al);
         // fritt framåt? Annars rakt mot punkten, annars längs väggen, annars står den kvar en stund (och försöker igen)
-        const prova = (vx, vz, k) => { const x = p.rx + vx * st * k, z = p.rz + vz * st * k; if (kropp(x, z, r * 0.9, vx, vz, lang) || (!fri(p.rx, p.rz, r * 0.9) && avst(x, z) > avst(p.rx, p.rz))) { p.rx = x; p.rz = z; return true; } return false; };
+        // Prövningen får inte bero på hur många bilder datorn visar per sekund (Johannes 2026-12-05, resan till Nyköping: "gubben gick senare än kameran visade").
+        // Avståndet till husen finns i rutor om 0,1. På en skärm med 144 bilder/s är varje kliv bara 0,05, så i en smal passage mellan två hus landade alla kliv
+        // i samma ruta som var en hårsmån för nära, och mannen stod fast medan kameran och gläntan gick vidare. Nu prövas också platsen ett kliv bort i 60 bilder/s
+        // (som förut), och har han stått fast en kvarts sekund tränger han sig förbi (som vägsökningen redan gör när det är trångt).
+        const rr = (p.blockt || 0) > 0.25 ? Math.max(0.12, r * 0.6) : r * 0.9, k60 = Math.min(al, Math.max(p.v * 1.6, gar ? 0.9 : 0.6) / 60);
+        const prova = (vx, vz, k) => { const s = st * k, x = p.rx + vx * s, z = p.rz + vz * s, q = Math.max(s, k60 * k), qx = p.rx + vx * q, qz = p.rz + vz * q; if (kropp(x, z, rr, vx, vz, lang) || (q > s && kropp(qx, qz, rr, vx, vz, lang)) || (!fri(p.rx, p.rz, rr) && Math.max(avst(x, z), avst(qx, qz)) > avst(p.rx, p.rz))) { p.rx = x; p.rz = z; return true; } return false; };
         let gick = prova(hx, hz, 1) || prova(dx, dz, 1);
         if (!gick) { const g = grad(p.rx, p.rz); if (g) { const t1 = [-g[1], g[0]], sg = t1[0] * dx + t1[1] * dz >= 0 ? 1 : -1; gick = prova(t1[0] * sg, t1[1] * sg, 0.8); } }
         if (gick) { p.hx = hx; p.hz = hz; p.blockt = 0; }
