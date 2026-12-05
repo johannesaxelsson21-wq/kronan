@@ -961,3 +961,5 @@ button { font-family: inherit; cursor: pointer; }
 .bas.ort.fullfart .bas-bar i { background: linear-gradient(90deg, #d9a92e, #f7dc7a); }
 .bas.ort.fullfart .k-lev-t { color: var(--guld2); }
 .flik-res .ks > i:empty, #kassa .ks > i:empty { display: none; }
+.tip.under::after, .tip.under.nytt::after { top: -7px; bottom: auto; border: 7px solid transparent; border-bottom-color: #5a4634; border-top: 0; }          /* får rutan inte plats ovanför det den gäller står den under, med pilen upp (Johannes 2026-12-05: alla tips likadana) */
+#ak.peka-mal.puls { animation: puls 0.16s ease-out !important; }          /* den runda knappen gungar vid tryck också när den lyser för ett tips */
