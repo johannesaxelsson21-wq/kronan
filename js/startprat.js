@@ -7,10 +7,10 @@
   const RADER = {
     // repliker i rollen, inget om knappar (Johannes 2026-11-28: förklaringar bryter inlevelsen, det gör guldrutorna). Han ville ändå ha fler än en:
     // "Jag fick bara bubbla över sten sture? Ska de inte vara flera?" Raderna bygger på stegets text i data.js (sVasteras, sv. Wikipedia Sten Sture den yngre).
-    0: ['Min far är död. Riket får inte gå förlorat.', 'Rådet vill ha en annan man i fars ställe. Men slotten är lovade åt mig, och den som har slotten har makten.', 'Jag måste skicka ett bud till slottet i Västerås.', 'Budet ska ha lön för resan. Det kostar mark.', 'Jag ska vinna slotten och folket, och hålla riket samman.'],
+    0: ['Min far är död. Riket får inte gå förlorat.', 'Rådet vill ha en annan man i fars ställe. Men den som har slotten har makten.', 'Jag måste skicka ett bud till slottet i Västerås.', 'Budet ska ha lön för resan. Det kostar mark.', 'Jag ska vinna slotten och folket, och hålla riket samman.'],
     // Efter introfilmen (js/film1512.js) vet man redan att fadern är död och att rådet har valt en annan, och målet står i rutan efteråt:
     // bara det som är nytt (Johannes 2026-12-01: samma besked får inte komma flera gånger i rad). Hoppar man över filmen gäller raderna ovan.
-    film0: ['Slotten är lovade åt mig, och den som har slotten har makten.', 'Jag måste skicka ett bud till slottet i Västerås.', 'Budet ska ha lön för resan. Det kostar mark.']
+    film0: ['Den som har slotten har makten.', 'Jag måste skicka ett bud till slottet i Västerås.', 'Budet ska ha lön för resan. Det kostar mark.']
   };
   let stil = false;
   function css() {

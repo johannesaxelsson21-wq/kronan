@@ -166,9 +166,9 @@
  flik = f; G.s.flik = f; V.Ljud && V.Ljud.vakna(); UI.tick(); if (ks.classList.contains('ks-skepp')) { const v = $('varv'); if (v) { v.classList.remove('glod-ny'); void v.offsetWidth; v.classList.add('glod-ny'); setTimeout(() => v.classList.remove('glod-ny'), 2500); } } }); }          // ett tryck på män eller mark öppnar dess flik, skeppen visar varvet
         if (k._n !== nyck) { k._n = nyck; k.innerHTML = (sk ? '<div class="ks ks-skepp" title="Skepp byggs av männen du sätter på varvet vid Björkenäs (kortet Varvet under Män). Flottan tar tull av fartygen på Östersjön.">' + IK.skepp + '<b></b><span>skepp</span><i></i></div>' : ''); }
         const sv = (sel, txt) => { const e = document.querySelector(sel); if (e && e._t !== txt) { e._t = txt; e.textContent = txt; } }, bv = (sel, p) => { const e = document.querySelector(sel); if (e) e.style.width = p.toFixed(1) + '%'; };
-        UI._rulla('.ks-man b', S.res.man); sv('.ks-man span', 'av ' + tal(tak) + ' män'); sv('.ks-man i', '+' + tal(G.takt('man') * 60) + ' /min'); { const km1 = document.querySelector('.ks-man'), bt = G.bondeTakt(), tt = bt > 0 ? 'Bönderna hemma: +' + tal(bt * 60) + ' mark/min' : ''; if (km1 && km1._tt !== tt) { km1._tt = tt; km1.title = tt; } } UI._strom('man', G.takt('man'), S.res.man < tak * 0.999); bv('.ks-man u u', Math.min(100, S.res.man / tak * 100)); { const km0 = document.querySelector('.ks-man'); if (km0) km0.classList.toggle('fullt', S.res.man >= tak * 0.999); }
+        UI._rulla('.ks-man b', S.res.man); sv('.ks-man span', 'av ' + tal(tak) + ' män'); sv('.ks-man i', ''); { const km1 = document.querySelector('.ks-man'), bt = G.bondeTakt(), tt = bt > 0 ? 'Bönderna hemma: +' + tal(bt * 60) + ' mark/min' : ''; if (km1 && km1._tt !== tt) { km1._tt = tt; km1.title = tt; } } UI._strom('man', G.takt('man'), S.res.man < tak * 0.999); bv('.ks-man u u', Math.min(100, S.res.man / tak * 100)); { const km0 = document.querySelector('.ks-man'); if (km0) km0.classList.toggle('fullt', S.res.man >= tak * 0.999); }
         const nu = D.UPPDRAG[S.nasta], km = nu && !S.aktivt ? (G.kostnad(nu).mark || 0) : 0;
-        UI._rulla('.ks-mark b', S.res.mark); sv('.ks-mark i', '+' + tal((G.takt('mark') + G.bondeTakt()) * 60) + ' /min'); UI._strom('mark', G.takt('mark') + G.bondeTakt(), true);          // med marken från bönderna hemma bv('.ks-mark u u', km > 1 ? Math.min(100, S.res.mark / km * 100) : 0);
+        UI._rulla('.ks-mark b', S.res.mark); sv('.ks-mark i', ''); UI._strom('mark', G.takt('mark') + G.bondeTakt(), true);          // med marken från bönderna hemma bv('.ks-mark u u', km > 1 ? Math.min(100, S.res.mark / km * 100) : 0);
         if (sk) { const kv = G.skeppKvar(); sv('.ks-skepp b', String(G.skepp())); sv('.ks-skepp i', isFinite(kv) ? 'nästa om ' + (kv < 60 ? Math.ceil(kv) + ' s' : Math.ceil(kv / 60) + ' min') : G.efter('eHorn') ? '+' + Math.round((G.tullX() - 1) * 100) + ' % mark' : 'ingen tull än'); }
       } }
       if (UI._kungOppen) { if ($('ruta').style.display === 'none') UI._kungOppen = false; else UI._kungKort(); }
@@ -186,9 +186,10 @@
       }
       for (const id of ids) for (const r of [rows[id], rows2[id]]) { if (!r) continue;          // staden står både under männen eller marken och i sin egen flik
         const L = S.bas[id], res = G.prisRes(id), pris = G.pris(id), max = G.maxad(id), stopp = G.stoppad(id), dub = G.rad(id), dv = G.dagsverke(id), mk = !!S.marknad && S.marknad.bas === id;
-        uppd(r, { namn: G.BAS[id].kort || G.BAS[id].namn, niva: L, v: mk ? 'Marknad! Tryck här' : stopp ? D.UPPROR[stopp].namn : '<b class="k-ps">+' + tal(G.levStorlek(id)) + ' ' + ger(id) + '</b>' + (max ? ' <small class="k-mer">full</small>' : ' <small class="k-mer">' + (dub ? dubKort() : '+' + tal(G.levStorlek(id, L + 1) - G.levStorlek(id, L))) + '</small>'),
+        { const lv = stopp ? '' : '+' + tal(G.levStorlek(id)) + ' ' + ger(id), lt = S.full ? ({ 2: 'Dubbelt', 3: 'Tre gånger', 4: 'Fyra gånger' }[G.fullX()] || G.fullX() + ' gånger') + ' så fort' : 'Nästa leverans'; if (r.lev && r._lv !== lv) { r._lv = lv; r.lev.textContent = lv; } if (r.levT && r._lt !== lt) { r._lt = lt; r.levT.textContent = lt; } }
+        uppd(r, { namn: G.BAS[id].kort || G.BAS[id].namn, niva: L, v: mk ? 'Marknad! Tryck här' : stopp ? D.UPPROR[stopp].namn : max ? 'Kan inte bli större' : '<span class="k-upp">Bygg ut:</span> <b class="k-ps">' + (dub ? dubKort() : '+' + tal(G.levStorlek(id, L + 1) - G.levStorlek(id, L))) + '</b>',
           k: mk || max || stopp ? '' : IK[res] + tal(pris) + (dv ? ' ' + IK.man + tal(dv) : ''), ok: mk || (S.res[res] >= pris && S.res.man >= dv && !max && !stopp), snart: dub && !max && !stopp && !mk, bar: stopp ? 0 : G.levFas(id) * 100, mot: (L % 10) / 10 });
-        r.row.classList.toggle('dags', dv > 0 && !mk && !stopp); r.row.classList.toggle('stopp', !!stopp); r.row.classList.toggle('vald', valdBas === id); r.row.classList.toggle('marknad', mk); r.row.classList.toggle('fogde', !!S.fogde[id]); r.row.classList.toggle('last', max && !mk);
+        r.row.classList.toggle('dags', dv > 0 && !mk && !stopp); r.row.classList.toggle('stopp', !!stopp); r.row.classList.toggle('vald', valdBas === id); r.row.classList.toggle('marknad', mk); r.row.classList.toggle('fogde', !!S.fogde[id]); r.row.classList.toggle('last', max && !mk); r.row.classList.toggle('fullfart', !!S.full && !stopp);
       }
       for (const id in (UI._lrows || {})) { const fxl = S.full ? G.fullX() : 1; uppd(UI._lrows[id], { namn: D.LAN[id].namn, v: '<b class="k-ps">+' + tal(G.lanProd(id) * fxl * G.varvTid(id)) + ' mark</b> <small class="k-mer">' + (D.LAN[id].kort || 'skatt från länet') + '</small>', k: '', ok: true, bar: G.levFas(id) * 100 }); }          // länen
       for (const id in (UI._arows || {})) { const n = G.arb(id), full = G.arbMax(id); uppd(UI._arows[id], { namn: 'Gruvarbetare', niva: n, v: full ? 'armén är för liten än' : '+10 % i ' + (G.BAS[id].kort || G.BAS[id].namn), k: full ? '' : IK.man + tal(G.arbPris(id)), ok: G.kanArb(id), bar: 0 }); }
@@ -253,16 +254,18 @@
         r.vx = () => Object.keys(S.fogde).some(id => S.fogde[id] && f.ids().indexOf(id) >= 0) ? { namn: 'Fogdarna bygger', v: S.fogdeAv ? '<b>Av</b> · tryck för att slå på' : '<b>På</b> · tryck för att slå av', k: '', ok: true } : null; (UI._vx || (UI._vx = [])).push(r); };
       const bas = (sida, id, karta) => {
         const b = G.BAS[id];
-        (karta || rows)[id] = kort(sida, '', SLAG[b.slag], () => {
+        const r0 = (karta || rows)[id] = kort(sida, 'ort', SLAG[b.slag], () => {
           const L = S.bas[id], res = G.prisRes(id), enh = ger(id), fx = S.full ? G.fullX() : 1, dub = G.rad(id), stopp = G.stoppad(id);
-          const nu = G.prod(id) * fx, sen = G.prod(id, L + 1) * fx, max = G.maxad(id), renh = res === 'man' ? 'män' : 'mark';          // Johannes 2026-11-29: samma uppställning som byggnaderna
+          const nu = G.levStorlek(id), sen = G.levStorlek(id, L + 1), max = G.maxad(id), renh = res === 'man' ? 'män' : 'mark';          // per leverans, som kortet (Johannes 2026-12-05)          // Johannes 2026-11-29: samma uppställning som byggnaderna
           return '<div class="kr-topp"><b>' + b.namn + '</b><span class="kr-niva">nivå ' + L + '</span>' + (UI._ortLas(id) ? '<span class="kr-mer" title="Läs mer" data-fd="ort:' + id + '">' + IK.bok + '</span>' : '') + '</div>' + (stopp ? '<p class="kort-f">' + D.UPPROR[stopp].namn + '. Platsen ger ingenting just nu.</p>' : '') +
-            (max ? '<div class="kr-stor">Kan inte bli större<small>än armén tillåter</small></div>' : dub ? '<div class="kr-stor">' + dubOrd(res).replace(/^./, c => c.toUpperCase()) + ' ' + renh + '<small>' + (UI.byggNamn(id, L + 1) ? 'Nivå ' + (L + 1) + ': ' + UI.byggNamn(id, L + 1) : 'på nivå ' + (L + 1)) + '</small></div>' : '<div class="kr-stor">+' + tal(sen - nu) + ' ' + enh + '<small>mer i sekunden från ' + b.namn + '</small></div>') +
+            (max ? '<div class="kr-stor">Kan inte bli större<small>än armén tillåter</small></div>' : dub ? '<div class="kr-stor">' + dubOrd(res).replace(/^./, c => c.toUpperCase()) + ' ' + renh + '<small>' + (UI.byggNamn(id, L + 1) ? 'Nivå ' + (L + 1) + ': ' + UI.byggNamn(id, L + 1) : 'på nivå ' + (L + 1)) + '</small></div>' : '<div class="kr-stor">+' + tal(sen - nu) + ' ' + enh + '<small>mer i varje leverans från ' + b.namn + '</small></div>') +
             (max ? '' : '<div class="kr-nn"><span><small>Nu</small>' + tal(nu) + '</span><i>\u279c</i><span class="kr-sen"><small>Nivå ' + (L + 1) + '</small>' + tal(sen) + '</span></div>') +
             (G.dagsverke(id) && !max ? '<p class="kr-dag">' + IK.man + '<span>Stort bygge: ' + tal(G.dagsverke(id)) + ' män gör dagsverken</span></p>' : '') +
             '<p class="kr-ber">' + b.rad + '.' + (S.fogde[id] ? ' En fogde bygger ut här åt dig.' : '') + '</p>' + (V.pek ? '' : '<p class="kr-hint">Håll in musen på kortet för att se platsen på kartan.</p>');
         }, row => { valdBas = id; if (G.s.marknad && G.s.marknad.bas === id) { G.marknadTa(); return; } if (!UI.kop(id)) { UI._nej(row); if (G.maxad(id)) UI.text(b.namn + ' kan inte bli större än armén tillåter.', 6); } },
         () => { valdBas = id; UI.onVisaBas && UI.onVisaBas(id); });
+        { const row = r0.row, lev = el('div', 'k-lev', '<span class="k-lev-t">Nästa leverans</span><b class="k-lev-n"></b>'), bar = row.querySelector('.bas-bar');          // Johannes 2026-12-05: det ska synas vad nästa leverans ger, inte priset
+          row.dataset.id = id; row.insertBefore(lev, row.querySelector('.k-rad')); row.insertBefore(bar, row.querySelector('.k-rad')); r0.lev = lev.querySelector('.k-lev-n'); r0.levT = lev.querySelector('.k-lev-t'); }
       };
       const konstKort = (s, kd) => { const id = kd.id;
         krows[id] = kort(s, 'konst', IK.krona, () => { const L = S.konst[id], i = konstInfo(id), max = L >= G.konstMax(id); return '<b>' + UI.konst(id)[0] + '</b><span class="kort-n">nivå ' + L + '</span><p>' + UI.konst(id)[1] + '</p>' + (S.varld === 0 && kd.fran0 ? '<p class="svag">' + (kd.bygg0 ? 'Den kommer från ' : 'Du har den ') + kd.fran0 + '.</p>' : '') + '<p class="kort-g">Nu: ' + i.nu + '</p>' + (max ? '' : '<p class="kort-x">Nästa nivå: ' + i.nasta + '</p><p class="kort-p">Kostar ' + IK.mark + tal(G.konstPris(id)) + ' mark</p>'); },
@@ -498,7 +501,7 @@
         const o = e._r[id]; if (!o) continue;
         const L = S.bas[id], res = G.prisRes(id), max = G.maxad(id), stopp = G.stoppad(id), mk = !!S.marknad && S.marknad.bas === id, dv = G.dagsverke(id), ok = !max && !stopp && !mk && G.kanKopa(id), dub = G.rad(id) && !max && !stopp;
         if (ok) kan++;
-        const nv = String(L), gv = stopp ? D.UPPROR[stopp].namn : tal(G.prod(id) * fx * 60) + ' ' + (G.BAS[id].ger === 'man' ? 'män' : 'mark') + ' /min';          // per minut, som flikarna och korten (2026-11-29)
+        const nv = String(L), gv = stopp ? D.UPPROR[stopp].namn : '+' + tal(G.levStorlek(id)) + ' ' + (G.BAS[id].ger === 'man' ? 'män' : 'mark') + ' per leverans';          // per minut, som flikarna och korten (2026-11-29)
         if (o._n !== nv) { o._n = nv; o.niva.textContent = nv; }
         if (o._g !== gv) { o._g = gv; o.ger.textContent = gv; }
         o.r.classList.toggle('kan', ok || mk); o.r.classList.toggle('dubbel', dub); o.r.classList.toggle('stopp', !!stopp); o.r.classList.toggle('full', !!max && !mk); o.r.classList.toggle('vald', UI.stadVald(id) || (flik !== 'stad' && valdBas === id));
@@ -585,7 +588,7 @@
       for (const r of ['mark', 'man']) { if (r === 'mark' ? !S.las.mark : !D.BASER.some(b => S.bas[b.id] !== undefined && b.ger === r)) continue; let n = Math.max(1 + S.konst.sigill * 0.25, G.takt(r) * G.tryckSek()); if (r === 'man') n = Math.max(0, Math.min(n, G.tak() - S.res.man)); if (n >= 1) g.push(IK[r] + tal(n) + (r === 'mark' ? ' mark' : ' män')); }
       return '<b>' + namn + '</b><p>Namnet följer det du gör i historien just nu.</p>'
         + (g.length ? '<p class="kort-g">Ett tryck ger ' + g.join(' och ') + '.</p>' : '')
-        + '<p>Trycken fyller ringen runt knappen. När den är full får du in ' + xo + ' så mycket, det är fart ×' + x + '. Slutar du trycka sjunker ringen sakta.</p>'
+        + '<p>Trycken fyller ringen runt knappen. När den är full kommer leveranserna ' + xo + ' så fort. Slutar du trycka sjunker ringen sakta.</p>'
         + (G.lopare() >= 3 ? '<p class="kort-g">Dina löpare håller ringen full av sig själva.</p>' : '')
         + '<p class="kort-x">' + (V.pek ? 'Håll fingret på knappen' : 'Håll in knappen eller mellanslag') + ', så trycker den själv i jämn takt.</p>';
     },
@@ -790,6 +793,16 @@
         : varld === 0
         ? '<h2>Sverige 1512</h2><p>Du är <b>Sten Sture</b>, inte ens tjugo år. Din far styrde riket i kungens ställe, och nu är han död. Rådet vill ge hans plats åt en vän till Danmark.</p><p class="mal">Vinn slotten och folket, och håll riket.</p><p class="syfte">Du spelar dig fram genom Sveriges historia, ett steg i taget.</p>'
         : '<h2>Dalarna 1521</h2><p>Du är <b>Gustav Eriksson</b>, 24 år. Kristian II av Danmark lät halshugga din far i Stockholm. Nu har dalkarlarna valt dig till ledare.</p><p class="mal">Samla folk, ta Kopparberget och driv ut danskarna.</p>';
+      if (varld === 0) {          // förspelet (Johannes 2026-12-05): vad man ska göra och vad man kan göra, i den ordning spelet sedan visar det: städerna, knappen, nästa steg
+        const rad = (ik, rubrik, t) => '<div class="sh-rad"><div class="ber-rund">' + ik + '</div><div class="sh-txt"><b>' + rubrik + '</b><span>' + t + '</span></div></div>';
+        UI.ruta('<h2>Sverige 1512</h2><p>Du är <b>Sten Sture</b>' + (V.Film1512 && V.Film1512.sett ? '' : ', inte ens tjugo år') + '.</p><p class="mal">Du ska styra riket!</p>' +
+          '<p class="start-om">Din far har sett till att nästan alla rikets slott är lovade åt dig. Ta hem dem! Städerna och slotten du tar ger dig mark, rikets pengar.</p><div class="ber-lin">✦</div><div class="start-hur">' +
+          rad(M.stad, 'Bygg ut dina städer', 'Varje stad skickar mark i leveranser. Bygg ut den, så blir leveranserna större.') +
+          rad('<span class="knapp">' + UI.gorOrd(G.uppdrag()) + '</span>', 'Tryck på den runda knappen', 'Varje tryck ger lite mark. Är ringen runt knappen full, kommer leveranserna dubbelt så fort.') +
+          rad(M.krona, 'Ta nästa steg i historien', 'Tryck på stegets kort när du har råd.') +
+          '</div><p class="spar-rad">Spelet sparar av sig självt. Dina orter arbetar vidare medan du är borta, i upp till åtta timmar.</p><button class="stang" id="forklara-knapp">' + (igen ? 'Stäng' : 'Börja') + '</button>', !igen);
+        UI._paus = !igen; if (!igen && V.Musik) V.Musik.spar('titel'); return;
+      }
       UI.ruta(text + '<div class="ber-lin">✦</div><div class="ber-med start">' + hur.map(h => '<div class="ber-mk"><div class="ber-rund">' + h[0] + '</div><div class="ber-stor">' + h[1] + '</div><div class="ber-liten">' + h[2] + '</div></div>').join('') + '</div><p class="spar-rad">Spelet sparar av sig självt. Dina orter arbetar vidare medan du är borta, i upp till åtta timmar.</p><button class="stang" id="forklara-knapp">' + (igen ? 'Stäng' : 'Börja') + '</button>', !igen);
       UI._paus = !igen; if (!igen && V.Musik) V.Musik.spar('titel');
     },
@@ -858,10 +871,11 @@
       if (!spel) { e.innerHTML = ''; tips.nu = null; document.querySelectorAll('.peka-mal').forEach(x => x.classList.remove('peka-mal')); return; }
       const forst = (D.VARLDAR[S.varld] || D.VARLDAR[1]).hem, synlig = sel => { const m = document.querySelector(sel); return !!(m && m.offsetParent); };
       const steg = [
-        ['steg0', '#uppdrag', 'Ditt första steg: ett bud till Västerås. Det kostar 60 mark.', S.varld === 0 && S.nasta === 0 && !S.tryck && !G.kanSkicka(), S.tryck > 0 || S.nasta > 0],          // guidad start (Johannes 2026-11-30): först målet, sedan knappen
-        ['ak', '#ak', S.varld === 0 && S.nasta === 0 ? 'Tryck här för att samla mark.' : 'Tryck här. Varje tryck ger ' + (S.varld === 1 ? 'män' : 'mark') + ' och fyller ringen runt knappen.' + (V.pek ? '' : ' Mellanslag går också, ett tryck i taget.'), S.tryck < 5, S.tryck >= 5],
-        ['full', '#ak', 'Fortsätt trycka. När ringen är full går alla mätare dubbelt så fort en stund.', S.tryck >= 5 && !S.full && S.nasta < 2, S.full],
-        ['kop', '#baser .bas:not(.skatt)', G.BAS[forst].namn + ' ger ' + (G.BAS[forst].ger === 'man' ? 'män' : 'mark') + ' av sig själv. Bygg ut ' + (S.varld === 1 ? 'byn' : 'staden') + ' här, så ger den mer.', G.kanKopa(forst) && S.bas[forst] === 1, S.bas[forst] > 1],
+        // förspelet (Johannes 2026-12-05): efter startrutan först leveranserna och hur staden byggs ut, sedan den runda knappen
+        ['lev', '#baser .sida:not(.dold) .bas.ort[data-id="' + forst + '"]', G.BAS[forst].namn + ' skickar mark till dig, en leverans i taget. Stapeln visar när nästa kommer.', S.varld === 0 && S.nasta === 0 && S.bas[forst] === 1 && !G.kanKopa(forst), S.bas[forst] > 1 || G.kanKopa(forst), false, 'ovan'],
+        ['kop', '#baser .sida:not(.dold) .bas.ort[data-id="' + forst + '"]', S.varld === 0 ? 'Nu har du råd. Tryck här, så bygger du ut ' + G.BAS[forst].namn + ' och leveranserna blir större.' : G.BAS[forst].namn + ' ger ' + (G.BAS[forst].ger === 'man' ? 'män' : 'mark') + ' av sig själv. Bygg ut ' + (S.varld === 1 ? 'byn' : 'staden') + ' här, så ger den mer.', G.kanKopa(forst) && S.bas[forst] === 1, S.bas[forst] > 1, false, S.varld === 0 ? 'ovan' : ''],
+        ['ak', '#ak', S.varld === 0 && S.nasta === 0 ? 'Tryck här för mer mark.' : 'Tryck här. Varje tryck ger ' + (S.varld === 1 ? 'män' : 'mark') + ' och fyller ringen runt knappen.' + (V.pek ? '' : ' Mellanslag går också, ett tryck i taget.'), S.tryck < 5 && (S.varld !== 0 || S.bas[forst] > 1 || S.nasta > 0), S.tryck >= 5],
+        ['full', '#ak', 'Fortsätt trycka. När ringen är full kommer leveranserna dubbelt så fort en stund.', S.tryck >= 5 && !S.full && S.nasta < 2, S.full],
         ['upp', '#uppdrag', S.varld === 0 && S.nasta === 0 ? 'Nu räcker marken. Tryck här, så rider budet till Västerås.' : 'Nästa steg i historien. Tryck här när du har råd.', S.nasta === 0 && G.kanSkicka(), S.nasta > 0 || !!S.aktivt],
         ['ort2', '#stadlista .sl-rad[data-id="vasteras"]', 'Västerås slott hålls nu åt dig. Varje ort ger dig mark eller män, och du kan bygga ut dem alla.', S.varld === 0 && S.nasta === 1 && !S.aktivt && !!S.bas.vasteras, S.nasta > 1 || (S.bas.vasteras || 0) > 1],
         ['lasmer', '#upp-mer', 'Så går det till: samla, bygg ut och ta nästa steg. Läs mer berättar vad som händer.', S.varld === 0 && S.nasta === 1 && !S.aktivt && !!T.ort2 && !!(G.uppdrag() || {}).mer, S.nasta > 1],
@@ -901,7 +915,7 @@
           t.style.setProperty('--pilY', Math.max(10, Math.min(h - 10, r.top + r.height / 2 - parseFloat(t.style.top))) + 'px');
         } else if (lista || paKort) {
           t.classList.remove('vid'); t.classList.add('pa'); t.style.left = Math.max(8, Math.min(innerWidth - w - 8, lista ? r.right - w - 6 : r.left + r.width / 2 - w / 2)) + 'px'; t.style.top = (r.top + r.height / 2 - h / 2) + 'px';
-        } else if (pr && pr.left - w - 16 >= 8 && !mal.classList.contains('flik') && !t.classList.contains('lar') && !t.classList.contains('peka')) {          // pekar den på något i panelen står rutan bredvid panelen, inte över korten (Johannes 2026-11-28). Tryck här och rutan som förklarar står i stället ovanför, med pilen rakt ner
+        } else if (pr && pr.left - w - 16 >= 8 && !mal.classList.contains('flik') && !t.classList.contains('lar') && !t.classList.contains('peka') && !t.classList.contains('ovan')) {          // pekar den på något i panelen står rutan bredvid panelen, inte över korten (Johannes 2026-11-28). Tryck här och rutan som förklarar står i stället ovanför, med pilen rakt ner
           t.classList.remove('pa'); t.classList.add('vid'); t.style.left = (pr.left - w - 14) + 'px'; t.style.top = Math.max(8, Math.min(innerHeight - h - 8, r.top + r.height / 2 - h / 2)) + 'px';
           t.style.setProperty('--pilY', Math.max(10, Math.min(h - 10, r.top + r.height / 2 - parseFloat(t.style.top))) + 'px');
         } else {

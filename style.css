@@ -940,3 +940,24 @@ button { font-family: inherit; cursor: pointer; }
 .glod-nytt { box-shadow: 0 0 0 2px var(--guld2), 0 0 18px 4px rgba(242, 207, 90, 0.8) !important; animation: glodNytt 2.4s ease-in-out infinite; }          /* något nytt: bara en lugn lysande kant, ingen ruta (Johannes 2026-11-30) */
 @keyframes glodNytt { 0%, 100% { box-shadow: 0 0 0 2px var(--guld2), 0 0 10px 2px rgba(242, 207, 90, 0.55); } 50% { box-shadow: 0 0 0 2px var(--guld2), 0 0 22px 6px rgba(242, 207, 90, 0.95); } }
 .hk.glod-nytt { box-shadow: none !important; animation: none; } .hk.glod-nytt .hk-b { box-shadow: 0 0 0 2px var(--guld2) inset, 0 0 22px 5px rgba(242, 207, 90, 0.9); }
+/* Startrutan i förspelet (Johannes 2026-12-05): vad man ska göra och vad man kan göra, en rad per sak i den ordning spelet visar dem */
+.ruta-in p.start-om { font-size: 16px; margin: 8px auto 0; max-width: 520px; }
+.start-hur { display: flex; flex-direction: column; gap: 10px; max-width: 520px; margin: 2px auto 0; }
+.sh-rad { display: flex; align-items: center; gap: 14px; text-align: left; animation: medin 0.5s backwards; }
+.sh-rad:nth-child(2) { animation-delay: 0.12s; } .sh-rad:nth-child(3) { animation-delay: 0.24s; }
+.sh-rad .ber-rund { flex: none; width: 58px; height: 58px; } .sh-rad .ber-rund svg { width: 38px; height: 38px; }
+.sh-rad .ber-rund .knapp { width: 46px; height: 46px; font-size: 10.5px; line-height: 1.05; text-align: center; }
+.sh-txt b { display: block; font-size: 18px; font-weight: normal; color: #3a2a18; }
+.sh-txt span { display: block; font-size: 14.5px; color: #7a6040; font-style: italic; line-height: 1.3; margin-top: 1px; }
+/* Stadskortet (Johannes 2026-12-05): nästa leverans och stapeln överst, utbyggnaden och priset under */
+.bas.ort .k-lev { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 3px; }
+.bas.ort .k-lev-t { font-size: 11.5px; color: var(--svag); letter-spacing: 0.02em; }
+.bas.ort .k-lev-n { font-size: 15.5px; font-weight: 600; color: #c4e092; }
+.bas.ort .bas-bar { position: relative; display: block; left: auto; right: auto; bottom: auto; height: 7px; border-radius: 4px; margin-top: 3px; overflow: hidden; }
+.bas.ort .bas-bar i { border-radius: 4px; }
+.bas.ort .k-rad { margin-top: 5px; }
+.bas.ort .k-ger, .bas.ort:not(.ej) .k-ger { color: #cbbd9c; } .bas.ort .k-upp { color: var(--svag); } .bas.ort .k-ger .k-ps { color: #e8dcbc; } .bas.ort .k-ger .k-mer { margin-left: 1px; }
+.bas.ort.snart .k-ger .k-ps { color: var(--guld2); }
+.bas.ort.fullfart .bas-bar i { background: linear-gradient(90deg, #d9a92e, #f7dc7a); }
+.bas.ort.fullfart .k-lev-t { color: var(--guld2); }
+.flik-res .ks > i:empty, #kassa .ks > i:empty { display: none; }
