@@ -214,6 +214,7 @@
     harKonst0(id) {
       if (id === 'langd' && (S.varld === 0 || !G.harSkatt())) return false;          // jordeböckerna först när det finns skatt att driva in, och aldrig hos Sten Sture (de kom under Gustav Vasa)
       const k = KONST[id]; if (S.varld !== 0) { const p = k.per && k.per[S.varld]; return !!S.las.konster && !!p && G.egOpen(p); }          // bara regentens egna förmågor (data.js, per)
+      if (k.flik0 === 'man' && !Object.keys(S.bas).some(b => BAS[b].ger === 'man')) return false;          // Ordets makt först när någon ort ger män (Viborg), annars finns varken män eller fliken Män (2026-12-05)
       return k.steg0 ? S.nasta > D.STURE.findIndex(u => u.id === k.steg0) : !!(S.bygg && S.bygg[k.bygg0]);          // steg0 först: Hästar har sin gård (bygg0) men kommer med ett steg, för gården fanns redan (2026-11-29)
     },
     kanKonst(id) { return G.harKonst(id) && S.konst[id] < G.konstMax(id) && S.res.mark >= G.konstPris(id); },
