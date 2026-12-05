@@ -79,7 +79,7 @@
     jNarva2: 'Narva anfalls. Johan kallar hem sina befälhavare.',
     jSlut: 'Johan dör på Tre Kronor den 17 november.',
     // ---- förspelet: Sten Sture ----
-    sVasteras: 'Budet är tillbaka. Slottens hövitsmän står på Sten Stures sida.',
+    sVasteras: 'Budet är tillbaka. Slottens hövitsmän står på Sten Stures sida, och rådet måste ta tillbaka valet av Erik Trolle.',
     sAbo: 'Tönne Eriksson håller Viborg åt Sten Sture. Nils Bosson får fara hem tomhänt.',
     sAllmoge: 'Bönderna står bakom Sten Sture, och rådet ger med sig. Han är riksföreståndare.',
     sNykoping: 'Nyköpings slott är ditt. I Stockholm bekänner Sten Kristiernsson att han har förhandlat med Danmarks kung, och att ärkebiskopen och Erik Trolle var med.',

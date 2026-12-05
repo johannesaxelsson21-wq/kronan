@@ -7,10 +7,13 @@
   const RADER = {
     // repliker i rollen, inget om knappar (Johannes 2026-11-28: förklaringar bryter inlevelsen, det gör guldrutorna). Han ville ändå ha fler än en:
     // "Jag fick bara bubbla över sten sture? Ska de inte vara flera?" Raderna bygger på stegets text i data.js (sVasteras, sv. Wikipedia Sten Sture den yngre).
-    0: ['Min far är död. Riket får inte gå förlorat.', 'Rådet vill ha en annan man i fars ställe. Men den som har slotten har makten.', 'Jag måste skicka ett bud till slottet i Västerås.', 'Budet ska ha lön för resan. Det kostar mark.', 'Jag ska vinna slotten och folket, och hålla riket samman.'],
+    // Johannes 2026-12-05: bubblorna ska följa på filmen, där rådet i Arboga redan har valt Erik Trolle. SBL Sten Sture d.y. (34642): rådet "valde efter dennes död raskt
+    // Erik Trolle"; S "tvingat rådet att annullera valet", eftersom "slottsloven på alla slott i riket utom ett var ställd på S" (Svantes verk); han tog in försäkringar om trohet
+    // från slottshövitsmännen. Sten börjar alltså med att utmana ett val som redan är gjort, och slotten är det som tvingar rådet. Västerås syns på stegets kort.
+    0: ['Min far är död. Han styrde riket, för Sverige har ingen kung.', 'Nu har rådet valt en annan, Erik Trolle. Det valet ska de få ta tillbaka!', 'Den som har slotten har makten. Jag skickar bud till slottens hövitsmän.', 'Budet ska ha lön för resan. Det kostar mark.'],
     // Efter introfilmen (js/film1512.js) vet man redan att fadern är död och att rådet har valt en annan, och målet står i rutan efteråt:
     // bara det som är nytt (Johannes 2026-12-01: samma besked får inte komma flera gånger i rad). Hoppar man över filmen gäller raderna ovan.
-    film0: ['Den som har slotten har makten.', 'Jag måste skicka ett bud till slottet i Västerås.', 'Budet ska ha lön för resan. Det kostar mark.']
+    film0: ['Erik Trolle! Det valet ska rådet få ta tillbaka.', 'Den som har slotten har makten. Jag skickar bud till slottens hövitsmän.', 'Budet ska ha lön för resan. Det kostar mark.']
   };
   let stil = false;
   function css() {
@@ -41,7 +44,7 @@
       const nasta = () => {
         document.querySelectorAll('.prat-glod').forEach(x => x.classList.remove('prat-glod'));
         i++; if (i >= rader.length) { cancelAnimationFrame(raf); e.classList.remove('in'); setTimeout(() => e.remove(), 450); P.aktiv = false; if (V.Musik) V.Musik.spar(V.Musik.grund()); if (klar) klar(); return; }
-        e.classList.remove('in'); setTimeout(() => { const r = rader[i], t = r.t || r; e.innerHTML = '<span class="prat-vem">Sten Sture</span>' + t + (r.pek ? '' : '<span class="prat-vid">' + (i < rader.length - 1 ? 'Tryck ▸' : 'Börja ▸') + '</span>'); if (r.pek) { const m = document.querySelector(r.pek); if (m) m.classList.add('prat-glod'); } void e.offsetWidth; e.classList.add('in'); if (V.Ljud) V.Ljud.spela && V.Ljud.spela('klocka'); }, i ? 260 : 0);
+        e.classList.remove('in'); setTimeout(() => { if (i >= rader.length) return; const r = rader[i], t = r.t || r;          /* ett tryck samtidigt som bubblan går bort av sig själv: pratet är redan slut */ e.innerHTML = '<span class="prat-vem">Sten Sture</span>' + t + (r.pek ? '' : '<span class="prat-vid">' + (i < rader.length - 1 ? 'Tryck ▸' : 'Börja ▸') + '</span>'); if (r.pek) { const m = document.querySelector(r.pek); if (m) m.classList.add('prat-glod'); } void e.offsetWidth; e.classList.add('in'); if (V.Ljud) V.Ljud.spela && V.Ljud.spela('klocka'); }, i ? 260 : 0);
       };
       e.addEventListener('click', ev => { ev.stopPropagation(); nasta(); });
       // sista bubblan pekar på knappen: ett tryck på knappen avslutar pratet, och trycket räknas som vanligt (visa hellre än förklara)
