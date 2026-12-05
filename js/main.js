@@ -101,27 +101,45 @@
       UI.efter = vidare; setTimeout(vidare, 30000 / Math.min(snabb, 10));
     }
   }
-  // Årstiden följer historien, inte klockan: den är den årstid då det senaste steget skedde,
-  // och står still tills nästa steg görs. Då glider den fram till det stegets månad medan hären är på väg.
+  // Årstiden följer historien, inte klockan: den är den årstid då det senaste steget skedde. När nästa steg görs glider den fram till det stegets månad
+  // medan hären är på väg. I förspelet följer den dessutom datumet medan man samlar (samlarDatum nedan); i de andra världarna står den still tills nästa steg.
   // Det steg vars datum kartan ska visa: det som pågår, annars det senaste. efterMan = månaden som scenen efter steget slutade i (förspelet).
   function senaste() {
     const S = G.s, a = S.aktivt; if (a) return D.UPPDRAG.find(u => u.id === a.id);
     if (S.nasta > 0) { const p = D.UPPDRAG[S.nasta - 1]; return S.varld === 0 && p.efterMan ? { ar: p.ar, man: p.efterMan } : p; }
     return { ar: D.VARLDAR[S.varld].ar0, man: D.VARLDAR[S.varld].man0 || 1 };          // världens början
   }
+  // Medan man samlar till nästa steg i förspelet följer kartan samma datum som fienderna (G.datum), så att årstiden och året går fram med det som händer på kartan
+  // (Johannes 2026-12-05). Är glappet längre än ett år (Nyköping, hösten 1512 till 1516) räknas året upp, men årstiden står still tills det sista året, så att snön bara kommer en gång.
+  // Ger { m: månaden vars årstid ska synas, räknad i månader från år 0, ar: året medan årstiden står still } eller null när ett steg pågår, och i de andra världarna.
+  function samlarDatum() {
+    const S = G.s, nu = D.UPPDRAG[S.nasta]; if (S.varld !== 0 || S.aktivt || S.slut || !nu) return null;
+    const p = senaste(), d = G.datum(), m0 = p.ar * 12 + p.man - 1, m = d.ar * 12 + d.man - 1, nar = (nu.ar * 12 + nu.man - 1 - m0) * 0.92;          // nar: så långt kalendern hinner innan steget skickas (0,92 i G.datum)
+    const fran = nar > 12 ? m0 + 12 * (Math.ceil(nar / 12) - 1) : m0;          // från den månaden följer årstiden datumet (samma årstid som m0, så att inget hoppar)
+    return m < fran ? { m: m0, ar: d.ar } : { m };
+  }
+  const arstidMal = () => { const sd = samlarDatum(); return ((((sd ? sd.m / 12 : (senaste().man - 1) / 12) % 1) + 1) % 1); };
   function arstidSteg(dt) {
-    const u = senaste(), a = G.s.aktivt, mal = (u.man - 1) / 12;
+    const u = senaste(), a = G.s.aktivt, sd = samlarDatum(), mal = arstidMal();
     {
       // Det som händer visas i den årstid det hände (Johannes 2026-11-26). När ett steg går iväg är kartan framme vid stegets
       // årstid inom en sekund, kortaste vägen (från höst till sommar går den bakåt genom sensommaren, inte framåt genom vintern).
       // Bara belägringen av Stockholm låter månaderna gå medan den pågår: från april till september.
-      let d = ((((mal - arstid) % 1) + 1.5) % 1) - 0.5; if (Math.abs(d) < 0.002) return;
+      let d = ((((mal - arstid) % 1) + 1.5) % 1) - 0.5;
+      if (sd) { const fram = (((mal - arstid) % 1) + 1) % 1; if (fram <= 0.92) d = fram; }          // medan man samlar går tiden bara framåt: hösten blir vinter, inte sommar igen (också när allt kommer på en gång, upp till elva månader)
+      if (Math.abs(d) < 0.002) return;
       const v = a && !a.val ? (u.belagring ? Math.abs(d) / Math.max(1, a.dur - a.t) : 0.5) : 1 / 30;
       arstid = (((arstid + Math.sign(d) * Math.min(Math.abs(d), v * dt)) % 1) + 1) % 1; return;
     }
   }
-  // Datumet uppe i hörnet: året då det senaste steget skedde, årstiden så som den syns på kartan.
-  V.kalender = () => ({ ar: senaste().ar, man: arstid * 12 + 1 });
+  // Datumet uppe i hörnet: året då det senaste steget skedde, årstiden så som den syns på kartan. Medan man samlar i förspelet: det år som årstiden på kartan hör till,
+  // så att året och årstiden byts samtidigt också när årstiden glider ikapp datumet (året styr också orternas storlek och texter).
+  V.kalender = () => {
+    const sd = samlarDatum(); if (!sd) return { ar: senaste().ar, man: arstid * 12 + 1 };
+    if (sd.ar !== undefined) return { ar: sd.ar, man: arstid * 12 + 1 };
+    const efter = ((((((sd.m / 12) % 1) - arstid) % 1) + 1.25) % 1) - 0.25;          // så långt årstiden på kartan ligger efter datumet
+    return { ar: Math.floor((sd.m - efter * 12) / 12), man: arstid * 12 + 1 };
+  };
   // Hoppa fram till ett visst uppdrag (för prov och skärmbilder):  ?fusk=7
   V.fusk = function (n) {
     V.tyst = true; G.s.intro = true;
@@ -188,7 +206,7 @@
     if (q.has('fusk')) V.fusk(+q.get('fusk'));
     if (hoppFusk) { V.fusk(hoppFusk); delete G.s.arstid; }
     Varld.sync(true);
-    arstid = hade && G.s.arstid >= 0 && !q.has('fusk') ? G.s.arstid % 1 : ((senaste().man - 1) / 12) % 1; Scene.setSeason(q.has('season') ? +q.get('season') : arstid);
+    arstid = hade && G.s.arstid >= 0 && !q.has('fusk') ? G.s.arstid % 1 : arstidMal(); Scene.setSeason(q.has('season') ? +q.get('season') : arstid);
     const p = q.has('lon') ? Geo.place(+q.get('lon'), +q.get('lat')) : hemma(); Scene.jump(p.x, p.z + 1.5, +q.get('d') || 30);
     if ((hoppat || hoppFusk) && !q.has('lon')) { const tj = n => forsok('testhoppet', () => { const w = Varld.gustavVid(); if (!w.x && !w.z && n < 90) { requestAnimationFrame(() => tj(n + 1)); return; } Scene.jump(w.x, w.z + 1.5, 30); }); tj(0); }          // efter ett testhopp: där hjälten är. Hjälten har ingen plats förrän världen har ritats en gång; på stora kartan (2026-12-03) hamnade kameran därför ute på havet vid 0,0
     UI.onTryck = tryck; UI.onSkicka = () => Varld.skicka(); UI.onSkatt = () => G.skatt();
