@@ -961,3 +961,4 @@ button { font-family: inherit; cursor: pointer; }
 .bas.ort.fullfart .bas-bar i { background: linear-gradient(90deg, #d9a92e, #f7dc7a); }
 .bas.ort.fullfart .k-lev-t { color: var(--guld2); }
 .flik-res .ks > i:empty, #kassa .ks > i:empty { display: none; }
+.tip-tryck { font-size: 15.5px; white-space: normal; }          /* "Tryck på kortet …" namnger det man ska trycka på och kan vara längre än "Tryck här" (Johannes 2026-12-05) */

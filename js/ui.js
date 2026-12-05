@@ -808,7 +808,18 @@
     },
 
     // En bubbla som bara säger var man ska trycka (Johannes 2026-11-28 13:42: "Det ska vara mer Tryck här").
-    _pekText(under) { return '<b class="tip-tryck">Tryck här</b>' + (under ? '<small>' + under + '</small>' : ''); },
+    _pekText(under, mal) { return '<b class="tip-tryck">' + (mal ? 'Tryck på ' + mal : 'Tryck här') + '</b>' + (under ? '<small>' + under + '</small>' : ''); },
+    // Vad det man ska trycka på heter, som det står på skärmen (Johannes 2026-12-05: "Tryck här" i en ruta som pekar på något annat förvirrar)
+    _malNamn(sel) {
+      const m = sel && document.querySelector(sel); if (!m) return '';
+      if (m.id === 'res-man') return 'fliken Män'; if (m.id === 'res-mark') return 'fliken Mark';
+      if (m.classList.contains('flik')) { const t = (m.textContent || '').trim(); return t ? 'fliken ' + t : 'fliken'; }
+      const n = m.querySelector('.k-namn'); if (n && n.textContent.trim()) return 'kortet ' + n.textContent.trim().replace(/^Bygg: /, '');
+      const h = m.querySelector('.hk-t'); if (h && h.textContent.trim()) return 'knappen ' + h.textContent.trim();
+      if (m.id === 'ak') return 'den runda knappen'; return '';
+    },
+    // Stegets knapp som den står (Skicka budet, Res, Kalla …)
+    _stegKnapp() { const k = $('upp-knapp'); return k && k.textContent.trim() ? k.textContent.trim().replace(/ ▸$/, '') : 'stegets knapp'; },
     // Rutan som förklarar något nytt (Johannes 2026-11-28: Driv in skatt-rutan "var bra, mer som den"): bilder först, en kort rad, kryss för att stänga.
     // bild: [{ ik, stor, liten }, { pil: '12 s' }, { ik, stor, liten }] med medaljongerna i V.MED.
     _lar(rubrik, bild, text) {
@@ -873,28 +884,28 @@
       const steg = [
         // förspelet (Johannes 2026-12-05): efter startrutan först leveranserna och hur staden byggs ut, sedan den runda knappen
         ['lev', '#baser .sida:not(.dold) .bas.ort[data-id="' + forst + '"]', G.BAS[forst].namn + ' skickar mark till dig, en leverans i taget. Stapeln visar när nästa kommer.', S.varld === 0 && S.nasta === 0 && S.bas[forst] === 1 && !G.kanKopa(forst), S.bas[forst] > 1 || G.kanKopa(forst), false, 'ovan'],
-        ['kop', '#baser .sida:not(.dold) .bas.ort[data-id="' + forst + '"]', S.varld === 0 ? 'Nu har du råd. Tryck här, så bygger du ut ' + G.BAS[forst].namn + ' och leveranserna blir större.' : G.BAS[forst].namn + ' ger ' + (G.BAS[forst].ger === 'man' ? 'män' : 'mark') + ' av sig själv. Bygg ut ' + (S.varld === 1 ? 'byn' : 'staden') + ' här, så ger den mer.', G.kanKopa(forst) && S.bas[forst] === 1, S.bas[forst] > 1, false, S.varld === 0 ? 'ovan' : ''],
-        ['ak', '#ak', S.varld === 0 && S.nasta === 0 ? 'Tryck här för mer mark.' : 'Tryck här. Varje tryck ger ' + (S.varld === 1 ? 'män' : 'mark') + ' och fyller ringen runt knappen.' + (V.pek ? '' : ' Mellanslag går också, ett tryck i taget.'), S.tryck < 5 && (S.varld !== 0 || S.bas[forst] > 1 || S.nasta > 0), S.tryck >= 5],
-        ['full', '#ak', 'Fortsätt trycka. När ringen är full kommer leveranserna dubbelt så fort en stund.', S.tryck >= 5 && !S.full && S.nasta < 2, S.full],
-        ['upp', '#uppdrag', S.varld === 0 && S.nasta === 0 ? 'Nu räcker marken. Tryck här, så rider budet till Västerås.' : 'Nästa steg i historien. Tryck här när du har råd.', S.nasta === 0 && G.kanSkicka(), S.nasta > 0 || !!S.aktivt],
+        ['kop', '#baser .sida:not(.dold) .bas.ort[data-id="' + forst + '"]', S.varld === 0 ? 'Nu har du råd. Tryck på kortet ' + G.BAS[forst].namn + ', så bygger du ut staden och leveranserna blir större.' : G.BAS[forst].namn + ' ger ' + (G.BAS[forst].ger === 'man' ? 'män' : 'mark') + ' av sig själv. Tryck på kortet ' + G.BAS[forst].namn + ', så bygger du ut ' + (S.varld === 1 ? 'byn' : 'staden') + ' och den ger mer.', G.kanKopa(forst) && S.bas[forst] === 1, S.bas[forst] > 1, false, S.varld === 0 ? 'ovan' : ''],
+        ['ak', '#ak', S.varld === 0 && S.nasta === 0 ? 'Tryck på den runda knappen för mer mark.' : 'Tryck på den runda knappen. Varje tryck ger ' + (S.varld === 1 ? 'män' : 'mark') + ' och fyller ringen runt den.' + (V.pek ? '' : ' Mellanslag går också, ett tryck i taget.'), S.tryck < 5 && (S.varld !== 0 || S.bas[forst] > 1 || S.nasta > 0), S.tryck >= 5],
+        ['full', '#ak', 'Fortsätt trycka på knappen. När ringen runt den är full kommer leveranserna dubbelt så fort en stund.', S.tryck >= 5 && !S.full && S.nasta < 2, S.full],
+        ['upp', '#uppdrag', S.varld === 0 && S.nasta === 0 ? 'Nu räcker marken. Tryck på ' + UI._stegKnapp() + ', så rider budet till Västerås.' : 'Nästa steg i historien. Tryck på ' + UI._stegKnapp() + ' när du har råd.', S.nasta === 0 && G.kanSkicka(), S.nasta > 0 || !!S.aktivt],
         ['ort2', '#stadlista .sl-rad[data-id="vasteras"]', 'Västerås slott hålls nu åt dig. Varje ort ger dig mark eller män, och du kan bygga ut dem alla.', S.varld === 0 && S.nasta === 1 && !S.aktivt && !!S.bas.vasteras, S.nasta > 1 || (S.bas.vasteras || 0) > 1],
         ['lasmer', '#upp-mer', 'Så går det till: samla, bygg ut och ta nästa steg. Läs mer berättar vad som händer.', S.varld === 0 && S.nasta === 1 && !S.aktivt && !!T.ort2 && !!(G.uppdrag() || {}).mer, S.nasta > 1],
         ['driv', '#ak', 'Striden har börjat. Tryck så anfaller dina män.', !!G.skede(), !!(S.aktivt && S.aktivt.slag >= 3)],
         ['dags', '#baser .sida:not(.dold) .bas.dags', 'Ett stort bygge. Det kostar mark, och dina män gör dagsverken på det.', !!document.querySelector('#baser .sida:not(.dold) .bas.dags'), S.dagsN > 0],
-        ['byggFlik', '#flik-stad', 'Under Stockholm kan du bygga ett hus för knektar. Sedan blir mark till män.', G.kanBygga('knektar') && !synlig('#bygg-knektar'), !!(S.bygg && S.bygg.knektar) || synlig('#bygg-knektar')],
-        ['bygg', '#bygg-knektar', UI._pekText('Bygg huset för knektar. Det kostar mark.'), G.kanBygga('knektar'), !!(S.bygg && S.bygg.knektar), false, 'peka', 'Bygg huset för knektar. Det kostar mark.'],
-        ['knekt', '#sold', UI._pekText('Köp knektar för mark, så får du fler män.'), S.varld === 0 && G.kanSold() && !S.sold, S.sold > 0, false, 'peka', 'Knektar i tjänst: köp knektar för mark, så får du fler män.'],          // på kortet, inte bredvid panelen där den såg ut att gälla den runda knappen (Johannes 2026-11-29)
+        ['byggFlik', '#flik-stad', 'Tryck på fliken Stockholm. Där kan du bygga ett hus för knektar, så blir mark till män.', G.kanBygga('knektar') && !synlig('#bygg-knektar'), !!(S.bygg && S.bygg.knektar) || synlig('#bygg-knektar')],
+        ['bygg', '#bygg-knektar', UI._pekText('Bygg huset för knektar. Det kostar mark.', UI._malNamn('#bygg-knektar')), G.kanBygga('knektar'), !!(S.bygg && S.bygg.knektar), false, 'peka', 'Bygg huset för knektar. Det kostar mark.'],
+        ['knekt', '#sold', UI._pekText('Köp knektar för mark, så får du fler män.', UI._malNamn('#sold')), S.varld === 0 && G.kanSold() && !S.sold, S.sold > 0, false, 'peka', 'Knektar i tjänst: köp knektar för mark, så får du fler män.'],          // på kortet, inte bredvid panelen där den såg ut att gälla den runda knappen (Johannes 2026-11-29)
         ['stad', '#flik-stad', 'Varje stad har en egen flik med sina hus. Tryck på en stad på kartan, så öppnas den.', G.husLista().length > 0 && !S.stadSett, !!S.stadSett],
         ['stadByt', '#flik-stad', 'Tryck på fliken igen för att byta stad.', flik === 'stad' && Object.keys(S.bas).length > 1 && !S.stadMenyN && !UI._listaSyns(), !!S.stadMenyN],
-        ['skattFlik', '#res-man', UI._pekText('Under Män finns Driv in skatt'), G.kanSkatt() && !S.skattN && !synlig('#skatt'), S.skattN > 0 || synlig('#skatt'), false, 'peka', 'Driv in skatt finns under fliken Män.'],
+        ['skattFlik', '#res-man', UI._pekText('Där finns Driv in skatt.', 'fliken Män'), G.kanSkatt() && !S.skattN && !synlig('#skatt'), S.skattN > 0 || synlig('#skatt'), false, 'peka', 'Driv in skatt finns under fliken Män.'],
         ['skatt', '#skatt', UI._skattLar(), G.kanSkatt() && !S.skattN, !!S.skatt || S.skattN > 0, false, 'lar', 'Driv in skatt: skicka ut ett lag män. Efter tolv sekunder kommer de hem med mark. Upp till tre lag kan vara ute samtidigt.'],
-        synlig('#skatt') ? ['tak', '#skatt', 'Armén är full. Skicka ut män här, så kommer de hem med mark.', S.res.man >= G.tak() * 0.999 && S.nasta >= 2 && !S.aktivt, S.res.man < G.tak() * 0.9]
-          : ['tak', '#res-man', UI._pekText('Armén är full. Under Män kan de driva in skatt.'), S.res.man >= G.tak() * 0.999 && S.nasta >= 2 && !S.aktivt, S.res.man < G.tak() * 0.9, false, 'peka', 'Armén är full. Under Män kan de driva in skatt, så blir männen till mark.']
+        synlig('#skatt') ? ['tak', '#skatt', 'Armén är full. Tryck på Driv in skatt, så går män ut och kommer hem med mark.', S.res.man >= G.tak() * 0.999 && S.nasta >= 2 && !S.aktivt, S.res.man < G.tak() * 0.9]
+          : ['tak', '#res-man', UI._pekText('Armén är full. Där kan männen driva in skatt.', 'fliken Män'), S.res.man >= G.tak() * 0.999 && S.nasta >= 2 && !S.aktivt, S.res.man < G.tak() * 0.9, false, 'peka', 'Armén är full. Under Män kan de driva in skatt, så blir männen till mark.']
       ];
       // efter Visa i en notis: Tryck här vid det den gällde, tills man har tryckt (eller gått till en annan flik)
       // Nytt sedan förra rutan (S.nytt): en glödande pekbubbla i taget. Den går bort när man trycker på saken, eller efter en stund.
       const nyttSteg = UI._nyttSteg(); if (nyttSteg) steg.unshift(nyttSteg);
-      if (UI._pek) { const p = UI._pek; if (!synlig(p.sel) && performance.now() - p.t0 > 1200) UI._pek = null; else steg.unshift(['pek', p.sel, UI._pekText(), true, false, false, 'peka', '']); }
+      if (UI._pek) { const p = UI._pek; if (!synlig(p.sel) && performance.now() - p.t0 > 1200) UI._pek = null; else steg.unshift(['pek', p.sel, UI._pekText('', UI._malNamn(p.sel)), true, false, false, 'peka', '']); }
       if (tips.nu) { const s = steg.find(q => q[0] === tips.nu); if (!s || s[4]) { if (tips.nu.slice(0, 5) !== 'nytt:' && tips.nu !== 'pek') T[tips.nu] = 1; tips.nu = null; e.innerHTML = ''; } else if (!s[3] || !synlig(s[1]) || (tips.malSel && s[1] !== tips.malSel)) { tips.nu = null; tips.malSel = null; e.innerHTML = ''; } }
       if (tips.nu && nyttSteg && tips.nu.slice(0, 5) !== 'nytt:' && tips.nu !== 'pek') { tips.nu = null; tips.malSel = null; e.innerHTML = ''; }          // en ny sak går före ett vanligt tips, som kommer tillbaka efteråt (annars kan förspelets nya saker fastna bakom det)
       if (tips.nu === 'steg0' && performance.now() - tips.t0 > 7000) { T.steg0 = 1; tips.nu = null; e.innerHTML = ''; document.querySelectorAll('.peka-mal').forEach(x => x.classList.remove('peka-mal')); }          // målet står en stund, sedan pekar nästa ruta på knappen
