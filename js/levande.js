@@ -40,8 +40,8 @@
       { id: 'gustavE', namn: 'Gustav Eriksson', sort: 'gustav', sok: 'Gustav Eriksson', kalla: 'sv. Wikipedia, Gustav Vasa och Kalø', stopp: [
         [1512, 1, 'uppsala', { mer: 'Gustav Eriksson är en ung adelsman, son till riksrådet Erik Johansson. Han har gått i skola i Uppsala.' }],
         [1514, 6, 'stockholm', { mer: 'Gustav Eriksson tjänar vid Sten Stures hov i Stockholm, som många unga adelsmän.' }],
-        [1518, 7.4, 'brannkyrka', { via: ['nykoping'], mer: 'Gustav Eriksson rider med Sten Stures här. Vid Brännkyrka bär han rikets fana.' }],
-        [1518, 8.6, 'stockholm', { mer: 'Kristian II vill förhandla och kräver gisslan. Gustav Eriksson är en av de sex unga männen som skickas ut till honom.' }],
+        [1518, 7.4, 'brannkyrka', { via: ['nykoping'], mer: 'Gustav Eriksson rider med Sten Stures här. Vid Brännkyrka ska han ha burit rikets fana.' }],
+        [1518, 8.6, 'stockholm', { mer: 'Kristian II vill förhandla och kräver gisslan. Gustav Eriksson är en av de sex som skickas ut till honom.' }],
         [1518, 10.2, 'kopenhamn', { sjo: 'danmark', med: ['kristian', 'kopenhamn'], mer: 'Kristian håller inte sitt ord. Han seglar hem till Danmark med gisslan ombord, och Gustav Eriksson är fånge.' }],
         [1518, 10.8, 'kalo', { sjo: 'danmark', med: ['kristian', 'kopenhamn'], mer: 'Gustav Eriksson hålls fången på Kalø slott på Jylland, hos Erik Banér, en släkting till honom.' }],
         [1519, 9.3, 'lubeck', { mer: 'Gustav Eriksson rymmer från Kalø. Han är klädd som oxdrivare. Han tar sig söderut till den fria staden Lübeck.' }],
@@ -62,7 +62,7 @@
         // Han syns först i steget om Stäket och sitter då redan på borgen (Johannes 2026-11-29: "Trolle ska väl redan vara där inne?"). SBL, Sten Sture d.y.
         // (34642): Sten Cristiernsson hade besökt Gustav och Erik Trolle på Stäket innan Sten Sture tog Nyköping och fick hans bekännelse, och ärkebiskopen vägrade
         // uppge Stäkets slott. Förut red han från Uppsala till Stäket medan Sten Sture tågade dit.
-        [1516, 1, 'staket', { mer: 'Gustav Trolle är ny ärkebiskop i Uppsala, kyrkans högste man i Sverige. Han sitter på ärkebiskopens borg Stäket vid Mälaren och vägrar lämna den. Han håller på unionen och Danmarks kung.' }],
+        [1516, 1, 'staket', { mer: 'Gustav Trolle är ny ärkebiskop i Uppsala, kyrkans högste man i Sverige. Han sitter på ärkebiskopens borg Stäket vid Mälaren. Han vill inte svära Sten Sture trohet förrän Stäket erkänns som kyrkans.' }],
         // 2026-11-30: han gick förut fritt omkring i Stockholm 1518–1519. sv. Wikipedia, Stäkets rivning: 'Ärkebiskopen tvingades kapitulera före årsskiftet 1518 och fängslades';
         // var han satt skiljer sig mellan källorna (Västerås slott resp. Stockholm), så han syns inte på kartan förrän han är fri igen 1520.
         [1517, 12.4, null, {}],

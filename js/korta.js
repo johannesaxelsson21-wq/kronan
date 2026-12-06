@@ -79,9 +79,9 @@
     jNarva2: 'Narva anfalls. Johan kallar hem sina befälhavare.',
     jSlut: 'Johan dör på Tre Kronor den 17 november.',
     // ---- förspelet: Sten Sture ----
-    sVasteras: 'Budet är tillbaka. Slottens hövitsmän står på Sten Stures sida, och rådet måste ta tillbaka valet av Erik Trolle.',
+    sVasteras: 'Budet är tillbaka med rådets lejdbrev, och det märks att rådet inte tar Sten på allvar. Men slotten är lovade åt honom, och rådet måste riva upp valet av Erik Trolle.',          // SBL 34642: lejd "med godmodig ironi", valet annullerades för slottslovens skull
     sAbo: 'Tönne Eriksson håller Viborg åt Sten Sture. Nils Bosson får fara hem tomhänt.',
-    sAllmoge: 'Bönderna står bakom Sten Sture, och rådet ger med sig. Han är riksföreståndare.',
+    sAllmoge: 'I flera veckor mäter Sten och rådet sina krafter, ibland med dragna vapen. Den 23 juli ger rådet med sig. Sten Sture är riksföreståndare, den som styr ett rike utan kung.',          // SBL 34642
     sNykoping: 'Nyköpings slott är ditt. I Stockholm bekänner Sten Kristiernsson att han har förhandlat med Danmarks kung, och att ärkebiskopen och Erik Trolle var med.',
     // Scenen visar lägret runt borgen, så kortet säger det nya. SBL 34642: S hävdar att lydnaden till honom är ovillkorlig.
     sStaket: 'Sten Sture kräver att ärkebiskopen lyder honom, utan villkor.',
@@ -92,7 +92,7 @@
     sRiv: 'Innan året är slut ger Gustav Trolle upp på Stäket och förs bort som fånge. Men bara påven får avsätta en ärkebiskop.',
     // Scenen (gisslan) visar att de sex förs bort, och att Gustav Eriksson är en av dem. SBL Gustav I (13315): "internering" hos en frände på Kalø slott i östra Jylland.
     sBrannkyrka: 'Gustav Eriksson hålls fången hos en släkting på Kalø slott i Jylland.',
-    sTegel: 'Stäket är rivet. Påven lyser Sten Sture i bann.',          // flykten till Lübeck har scenen (kalo) visat
+    sTegel: 'Stäket är rivet. På påvens uppdrag lyses Sten Sture i bann.',          // SBL 34642: ärkebiskop Birger och biskop Lage Urne lyste bannet          // flykten till Lübeck har scenen (kalo) visat
     // Filmen (isen) visar färden och döden, så kortet säger det nya. SBL Sten Sture d.y. (34642): "Genom S:s död blev Sverige ett herrelöst land. Kristina Nilsdotter
     // sökte få någon av rådet att överta riksföreståndarskapet, men förgäves."
     sAsunden: 'Sverige står utan ledare. Hans änka Kristina Gyllenstierna försöker få någon i rådet att ta över som riksföreståndare, men förgäves.',

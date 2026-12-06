@@ -9,11 +9,13 @@
     // "Jag fick bara bubbla över sten sture? Ska de inte vara flera?" Raderna bygger på stegets text i data.js (sVasteras, sv. Wikipedia Sten Sture den yngre).
     // Johannes 2026-12-05: bubblorna ska följa på filmen, där rådet i Arboga redan har valt Erik Trolle. SBL Sten Sture d.y. (34642): rådet "valde efter dennes död raskt
     // Erik Trolle"; S "tvingat rådet att annullera valet", eftersom "slottsloven på alla slott i riket utom ett var ställd på S" (Svantes verk); han tog in försäkringar om trohet
-    // från slottshövitsmännen. Sten börjar alltså med att utmana ett val som redan är gjort, och slotten är det som tvingar rådet. Västerås syns på stegets kort.
-    0: ['Min far är död. Han styrde riket, för Sverige har ingen kung.', 'Nu har rådet valt en annan, Erik Trolle. Det valet ska de få ta tillbaka!', 'Den som har slotten har makten. Jag skickar bud till slottens hövitsmän.', 'Budet ska ha lön för resan. Det kostar mark.'],
+    // från slottshövitsmännen. Sten börjar alltså med att utmana ett val som redan är gjort, och slotten är det som tvingar rådet.
+    // 2026-12-06 (Johannes: "Rätta så att allt blir korrekt ordning"): budet går till rådet i Arboga, för SBL: "S begärde lejd för att komma till mötet, en utmanande
+    // handling som visar att han var inställd på strid." Trohetslöftena från hövitsmännen kom först senare, när rådet hade tagit slottsloven ifrån honom (steg 2).
+    0: ['Min far är död. Han styrde riket, för Sverige har ingen kung.', 'Nu har rådet valt en annan, Erik Trolle. Det valet ska de få ta tillbaka!', 'Den som har slotten har makten. Jag skickar bud till rådet i Arboga.', 'Budet ska ha lön för resan. Det kostar mark.'],
     // Efter introfilmen (js/film1512.js) vet man redan att fadern är död och att rådet har valt en annan, och målet står i rutan efteråt:
     // bara det som är nytt (Johannes 2026-12-01: samma besked får inte komma flera gånger i rad). Hoppar man över filmen gäller raderna ovan.
-    film0: ['Erik Trolle! Det valet ska rådet få ta tillbaka.', 'Den som har slotten har makten. Jag skickar bud till slottens hövitsmän.', 'Budet ska ha lön för resan. Det kostar mark.']
+    film0: ['Erik Trolle! Det valet ska rådet få ta tillbaka.', 'Den som har slotten har makten. Jag skickar bud till rådet i Arboga.', 'Budet ska ha lön för resan. Det kostar mark.']
   };
   let stil = false;
   function css() {

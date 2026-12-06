@@ -514,8 +514,28 @@
       else if (u.slag === 'flotta') { const n = u.id === 'lubeck' ? 5 : u.strid === 'sjo' ? 5 : 3, sort = u.fran === 'lubeck' ? 'lubeck' : 'sverige'; for (let k = 0; k < n; k++) { const s = V.skepp(sort, k === 0 && G.s.las.orlog); s.scale.setScalar(2.1); scene.add(s); vis.skepp.push(s); } vis.gustav = !!u.gustav;
         if (u.strid === 'sjo') { vis.fiende = []; const e = R.along(pts, vis.len); for (let k = 0; k < 4; k++) { const s = V.skepp('lubeck'); s.scale.setScalar(2.1); s.position.set(e.x + 3 + k * 2.4, 0.02, e.z - 2 + (k % 2) * 2.4); s.rotation.y = -1.6; scene.add(s); vis.fiende.push(s); } } }
       else if (u.slag === 'bygg') { const mb = new V.MB(); B.stallning(mb, 0, 0, 1.3, 1.1); const m = B.mesh(mb), bas = G.BAS[u.plats], off = bas && steg[u.plats].length ? tomt[u.plats].R * 0.5 : 0; m.position.set(p.x + off, p.y, p.z + off * 0.4); scene.add(m); vis.stallning = m; for (let k = 0; k < 5; k++) vis.enh.push(Folk.add(p.x + off + (Math.random() - 0.5) * 1.6, p.z + off * 0.4 + 0.5 + Math.random() * 0.8, 'bonde', { gar: true, arb: 1 })); }
+      if (u.folje) W._foljeStart(u);
       if (u.belagring && u.order) { if (u.belagring === 2) W._bel2Start(p); else W._belStart(p); }
-      if (!V.tyst) { if (pts) Scene.flyTo(pts[0][0], pts[0][1] + 1, u.slag === 'flotta' ? 46 : 32, 1.4); else Scene.flyTo(p.x, p.z + 1, 28, 1.4); }
+      if (!V.tyst) { if (pts) Scene.flyTo(pts[0][0], pts[0][1] + 1, u.slag === 'flotta' ? 46 : 32, 1.4); else Scene.flyTo(p.x, p.z + 1, u.folje ? 40 : 28, 1.4); }
+    },
+    // Valmötet i Stockholm 1512 (steg 2 i förspelet): Sten Stures följe kommer gående längs vägarna in mot staden och samlas utanför den. SBL Sten Sture d.y. (34642):
+    // "S kom till mötet med ett stort uppbåd av anhängare." Varifrån de kom står inte, så man ser bara sista biten av vägarna in till staden (u.folje säger bara vilka vägar).
+    _foljeStart(u) {
+      const L = 6.5 * Geo.F, n = 12; vis.folje = [];
+      u.folje.forEach((id, g) => {
+        if (!R.P[id] || !grafHar(id) || !grafHar(u.plats)) return; const hel = W._runt(R.path(id, u.plats), id, u.plats, false, true); if (hel.length < 2) return;
+        let k = hel.length - 1, s = 0; while (k > 0 && s < L) { s += Math.hypot(hel[k][0] - hel[k - 1][0], hel[k][1] - hel[k - 1][1]); k--; }          // bara sista biten in mot staden
+        const pts = hel.slice(k), grupp = { pts, len: R.length(pts), enh: [] };
+        for (let i = 0; i < n; i++) { const m = Folk.add(pts[0][0], pts[0][1], i % 4 === 3 ? 'knekt' : 'bonde', { pike: i % 3 === 0, gar: true }); grupp.enh.push(m); vis.enh.push(m); }
+        if (g < 2) { const f = B.flagga('sverige'); f.scale.setScalar(0.8); scene.add(f); if (g === 0) vis.fana = f; else vis.fana2 = f; grupp.fana = f; }
+        vis.folje.push(grupp);
+      });
+    },
+    _folje(f) {
+      const k = Math.min(1, f / 0.7), e = k * k * (3 - 2 * k);
+      vis.folje.forEach(g => { const bredd = 3, rader = Math.ceil(g.enh.length / bredd), d = Math.max(0, g.len - 2.2 - rader * 0.36) * e;          // de stannar en bit framför porten, inte i den
+        g.enh.forEach((m, i) => { const r = Math.floor(i / bredd), a = R.along(g.pts, d + (rader - 1 - r) * 0.36), kol = (i % bredd - (bredd - 1) / 2) * 0.3; m.x = a.x + Math.cos(a.ang) * kol; m.z = a.z - Math.sin(a.ang) * kol; m.ang = a.ang; m.gar = k < 1; m.skidar = false; });
+        if (g.fana) { const m0 = g.enh[0]; g.fana.position.set(m0.x, Geo.groundAt(m0.x, m0.z) + 0.1, m0.z); } });
     },
     _slutVis() {
       if (!vis) return; V.Gustav.slass = 0; V.Gustav.stupad = false; W._foljVis = null;
@@ -1685,6 +1705,7 @@
       const u = vis.u, f = Math.min(1, a.t / a.dur), p = R.P[u.plats], strid = !!u.strid, K0 = G.KAMP, gf = strid ? Math.min(1, f / K0) : f, kamp = strid && f > K0, kf = strid ? Math.max(0, (f - K0) / (1 - K0)) : 0;
       if (vis.stot > 0) vis.stot = Math.max(0, vis.stot - dt * 2.5); else if (vis.stot < 0) vis.stot = Math.min(0, vis.stot + dt * 0.8);
       if (vis.noll) return W._tag0(dt, t, a, u);
+      if (vis.folje) return W._folje(f);
       const lu = W._lugn(dt, a);          // förspelets fälttåg och slag har sin egen ordning
       if (u.belagring === 2 && !a.val) W._bel2(dt);          // Gustav belägrar Stockholm 1522
       else if (u.belagring && !a.val) {          // Stockholm sommaren 1520: lägret på Brunkeberg och slottet skjuter på varandra medan månaderna går

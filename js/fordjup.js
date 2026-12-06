@@ -21,7 +21,7 @@
       // rådets rätt att bestämma styrelsen; S hävdade att valet inte var något rådet ensamt kunde avgöra utan att rikets menigheter måste ha ett ord med i laget;
       // försäkringar om trohet från slottshövitsmän, häradshövdingar och fogdar; propaganda vid de stora marknaderna (som fadern Svante, SBL 34641).
       radet: { fraga: 'Varför vill rådet inte ha Sten Sture?', text: [
-        'Rådet är rikets mäktigaste herrar och biskopar. En stor del av dem har slutit förbund: de vill hålla avtalet med Danmarks kung Hans, och de vill själva bestämma vem som ska styra riket.',
+        'Rådet är rikets mäktigaste herrar och biskopar. De vill själva bestämma vem som ska styra riket.',
         'Sten Sture säger att det inte är rådet ensamt som ska välja. Folket i riket måste också få ett ord med i laget.',
         'Som sin far söker han stöd hos bönderna och borgarna, och hos fogdarna och häradshövdingarna som har lovat honom trohet.'] },
       // SBL Sten Sture d.y. (34642): Jakob Ulvsson avträdde till förmån för Gustav Trolle; frågan om Stäkets län var kronans eller kyrkans; Trolle utverkade i Rom bullor
@@ -55,7 +55,7 @@
       kristian: { fraga: 'Varför lägger sig Kristian II i?', text: [
         'Kristian II har varit kung i Danmark och Norge sedan 1513, då hans far kung Hans dog. Han vill att Sverige ska tillbaka i unionen, med honom som kung.',
         'I fredsavtalet från Malmö 1513 står Kristian som Sveriges utvalde kung. Men sedan förra året kallar rådet honom inte längre så.',
-        'Ärkebiskopen och hans far Erik Trolle har förhandlat med honom i hemlighet.',
+        'Sten Kristiernsson har bekänt att ärkebiskopen och Erik Trolle var med när han förhandlade med Kristian.',          // bekännelsen, som flera rådsherrar inte trodde på (SBL 34642)
         'Inför anfallet har Kristian fått ärkebiskop Birger i Lund att bannlysa Sten Sture för hur han behandlar Gustav Trolle. Sten bryr sig inte om det. Danska skepp härjar längs Östersjökusten.'] },
       // Tillagt 2026-11-29 (Johannes: "fördjupning på alla, så att man kan lära sig mer"): resten av förspelets steg.
       // SBL Sten Sture d.y. (34642): slottsloven på alla slott i riket utom ett var ställd på S, "ett verk av Svante Nilsson"; slottshövitsmännen hans främsta
@@ -356,7 +356,7 @@
       // Svante Nilsson". SBL Sten Sture d.y.: rådet valde honom i Arboga; rådsförbundet ville fullfölja avtalet med kung Hans. (Valets datum skiljer sig mellan källorna och utelämnas.)
       eriktrolle: { fraga: 'Vem är Erik Trolle?', text: [
         'Erik Trolle har suttit i rikets råd i tjugofem år. Först höll han på kung Hans, men när Hans förlorade Sverige gick han över till Svante Nilsson.',
-        'Nu vill rådet ha honom som riksföreståndare. Med honom kan rådet hålla avtalet med Danmark och själv bestämma över riket.'] },
+        'Riksföreståndare blev han aldrig på riktigt. Valet i Arboga revs upp innan han hann ta över.'] },          // en. Wikipedia, Erik Trolle: "never actually took office"
       // sv. Wikipedia, Sten Kristiernsson (Oxenstierna): en av Sten Sture d.ä:s närmaste män, våldsaktioner mot kung Hans män, bannlyst 1504 på kung Hans begäran; hövitsman på
       // Nyköpingshus flera gånger 1502–1516; 1511 lämnade han ett rådsmöte och försökte resa bönderna i Uppland mot Svante Nilsson; 1516 vägrade han hörsamma en kallelse till
       // riksföreståndaren. SBL Sten Sture d.y.: "den gamle fribytaren"; "S misstänkte, att han hade besökt Gustav och Erik Trolle på Stäket". Inget om hur det går.

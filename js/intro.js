@@ -1051,7 +1051,7 @@
         await tryckN('Slå läger', 6, k => { for (let j = 0; j < per; j++) talt(); L.spela('hammare'); L.spela('trumma'); if (k === 2) text(''); }, 18);
         while (satta < ring.length) talt();
         text('Striden gäller också Stäkets län: ska det höra till kyrkan eller till riket?'); await vanta(7);          // bara det nya: att han är instängd och vägrar svära trohet har raden ovan sagt (Johannes 2026-12-01: inga upprepningar)
-        text('Från Danmark kommer rykten: kungen tänker skicka soldater till hans hjälp.'); await vanta(6);
+        text('Flera av rådets herrar tror inte på Sten Kristiernssons bekännelse.');          // SBL 34642: "En rad rådsherrar hade uttalat misstro till Sten Cristiernssons bekännelse" (raden om rykten från Danmark saknade källa) await vanta(6);
       },
       // November 1517. Riksmötet har avsatt ärkebiskopen, och alla sätter sitt sigill under brevet. Biskop Brask ska ha lagt en lapp under sitt.
       async sigill() {
